@@ -101,8 +101,8 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
       end)
 
     with {:ok, interfaces} <- result,
-         {:ok, universe} <- environment(interfaces),
-         :ok <- verify_all(interfaces, universe) do
+         {:ok, universe} <- environment_validated(interfaces),
+         :ok <- verify_all_in_universe(interfaces, universe) do
       {:ok, interfaces}
     end
   end
@@ -312,6 +312,57 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
         {:error, reason} -> {:halt, {:error, reason}}
       end
     end)
+  end
+
+  defp environment_validated(interfaces) when is_map(interfaces) do
+    interfaces
+    |> Map.values()
+    |> Enum.uniq_by(&{&1.module_name, &1.interface_hash})
+    |> Enum.reduce_while({:ok, Env.empty()}, fn interface, {:ok, env} ->
+      case Program.merge_canonical_environments(env, to_env_validated(interface)) do
+        {:ok, merged} -> {:cont, {:ok, merged}}
+        {:error, reason} -> {:halt, {:error, reason}}
+      end
+    end)
+  end
+
+  defp verify_all_in_universe(interfaces, %Env{} = universe) when is_map(interfaces) do
+    unique =
+      interfaces
+      |> Map.values()
+      |> Enum.uniq_by(&{&1.module_name, &1.interface_hash})
+
+    case unique do
+      [] ->
+        :ok
+
+      many ->
+        seeded = Program.canonical_base_environment()
+
+        with {:ok, base_env} <- Program.merge_canonical_environments(seeded, universe) do
+          many
+          |> Task.async_stream(
+            fn interface -> {interface.module_name, verify_already_merged(interface, base_env)} end,
+            ordered: true,
+            timeout: :infinity
+          )
+          |> Enum.reduce_while(:ok, fn
+            {:ok, {_name, :ok}}, :ok ->
+              {:cont, :ok}
+
+            {:ok, {name, {:error, reason}}}, :ok ->
+              {:halt, {:error, {:invalid_checked_interface, name, reason}}}
+          end)
+        end
+    end
+  end
+
+  defp verify_already_merged(%ModuleInterface{} = interface, %Env{} = env) do
+    with :ok <- verify_families(env, interface),
+         :ok <- verify_constructors(env, interface),
+         :ok <- verify_definitions(env, interface) do
+      :ok
+    end
   end
 
   @spec verify_all(map(), Env.t()) :: :ok | {:error, term()}

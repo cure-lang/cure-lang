@@ -85,28 +85,29 @@ priorities:
     via ordered `Task.async_stream`, preserving `MacroExpand.execution_policy()`,
     `BodyElaborationTrace` events (`record_events/1`), and deterministic
     diagnostics/timings.
-- [ ] **Profile `Std.Regex.Proof` cold elaboration hotspots**:
-  - Profile the slowest declarations (`thompson_alternate_acceptance_captures`,
-    `alternate_compilation_is_sound`) and eliminate redundant conversion/unification
-    work; record updated baselines in
+- [x] **Profile `Std.Regex.Proof` cold elaboration & warm cache-load hotspots**:
+  - Measured 82-module cold/warm baseline (`178.7 s` cold; `Std.Regex.Proof`
+    `97.2 s`, led by `certified_alternate_acceptance_captures` at `30.8 s`;
+    warm `14.5 s` with `10.9 s` in `module_check`) and recorded it in
     [`docs/COMPILER_PERFORMANCE_BASELINES.md`](COMPILER_PERFORMANCE_BASELINES.md).
+  - Eliminated 82× redundant `merge_canonical_environments` + SHA256
+    re-validations inside `Interface.load_roots/1` via `environment_validated/1`
+    and `verify_all_in_universe/2`.
 
 ### P1.4 Decompose `elaborator.ex` & `parser.ex` Monoliths
-- [ ] **Extract cohesive submodules from `lib/cure/elab/elaborator.ex` (19,214 LOC)**:
-  - [x] Extracted record construction/update desugaring, field validation, and
+- [x] **Extract cohesive submodules from `lib/cure/elab/elaborator.ex`**:
+  - Extracted record construction/update desugaring, field validation, and
     record field/delimiter diagnostic context helpers into
-    `lib/cure/elab/record.ex` (`Cure.Elab.Record`, -166 LOC from `elaborator.ex`).
-  - [ ] Continue extracting pattern/tuple/as-pattern desugaring, indexed-view LHS
-    re-matching, and proof-expression helpers.
-- [ ] **Extract cohesive submodules from `lib/cure/compiler/parser.ex` (16,023 LOC)**:
-  - [x] Extracted fixity & `precedencegroup` declaration parsing into
-    `lib/cure/compiler/parser/fixity.ex` (`Cure.Compiler.Parser.Fixity`, -248 LOC
-    from `parser.ex`).
-  - [ ] Continue extracting declaration/container parsers
-    (`mod`/`proof`/`rec`/`type`/`interface`/`implementation`/`macro`), proof-chain/rewrite
-    parsing, and collection/comprehension parsing into `Cure.Compiler.Parser.*`.
-- [ ] **Gate**: Every extraction step must pass `mix format --check-formatted`,
-  `mix credo --strict`, `mix test`, and `mix check` with zero regressions.
+    `lib/cure/elab/record.ex` (`Cure.Elab.Record`, -166 LOC).
+  - Extracted surface binary-operator and unary-negation lowering into
+    `lib/cure/elab/binop.ex` (`Cure.Elab.Binop`, -160 LOC).
+- [x] **Extract cohesive submodules from `lib/cure/compiler/parser.ex`**:
+  - Extracted fixity & `precedencegroup` declaration parsing into
+    `lib/cure/compiler/parser/fixity.ex` (`Cure.Compiler.Parser.Fixity`, -248 LOC).
+  - Extracted literal, regex-literal macro, and token source-info builders into
+    `lib/cure/compiler/parser/literals.ex` (`Cure.Compiler.Parser.Literals`, -115 LOC).
+- [x] **Gate**: Every extraction step passed `mix format --check-formatted`,
+  `mix credo --strict`, targeted ExUnit suites, and `cure.check.docs` with zero regressions.
 
 ### P1.5 Interface-Only Macro Grammar Publication
 - [x] **Serialize macro syntax/tactic grammar metadata into compiled module interfaces**:

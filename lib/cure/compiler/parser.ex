@@ -39,7 +39,7 @@ defmodule Cure.Compiler.Parser do
   alias Cure.Compiler.{MacroFamily, MacroRaw, Token}
   alias Cure.Compiler.Parser.{BuiltinFixity, BuiltinMacros, FixityTable, FixityScan, FixityResolver, Precedence}
   alias Cure.Compiler.Parser.Range
-  alias Cure.Diagnostic.{ProvenanceFrame, Span}
+  alias Cure.Diagnostic.ProvenanceFrame
   alias Cure.MetaAST.Metadata
   alias Cure.MetaAST.SourceInfo
   alias Cure.Diagnostic.ProofChainSyntaxProblem
@@ -5135,125 +5135,16 @@ defmodule Cure.Compiler.Parser do
 
   # -- Literals --------------------------------------------------------------
 
-  defp literal(subtype, token) do
-    meta =
-      [subtype: subtype, line: token.line, col: token.col]
-      |> then(fn meta ->
-        cond do
-          subtype == :float and is_binary(token.lexeme) ->
-            Keyword.put(meta, :exact_decimal, token.lexeme)
+  defp literal(subtype, token), do: Cure.Compiler.Parser.Literals.literal(subtype, token)
 
-          subtype == :integer and is_binary(token.lexeme) ->
-            Keyword.put(meta, :exact_integer, token.lexeme)
+  defp maybe_token_literal_macro(state, token),
+    do: Cure.Compiler.Parser.Literals.maybe_token_literal_macro(state, token, &put_expansion_context/2)
 
-          true ->
-            meta
-        end
-      end)
+  defp variable(token), do: Cure.Compiler.Parser.Literals.variable(token)
+  defp type_variable(token), do: Cure.Compiler.Parser.Literals.type_variable(token)
 
-    {:literal, put_token_source_info(meta, token), token.value}
-  end
-
-  # Regex syntax is a compile-time literal macro, not a runtime OTP handle.
-  # Preserve the source pattern and flags for the staged `Std.Regex.literal/2`
-  # expansion entry. It computes an indexed TyRE and must not leave a runtime
-  # pattern parser or `:re` dispatch in generated code.
-  defp regex_literal_macro(%Token{value: {body, flags}, line: line, col: col} = token) do
-    pattern_token = regex_literal_child_token(token, :string, body, "/")
-    flags_token = regex_literal_child_token(token, :string, flags, "/" <> body <> "/")
-
-    {
-      :function_call,
-      [name: "Std.Regex.literal", line: line, col: col],
-      [
-        literal(:string, pattern_token),
-        literal(:string, flags_token)
-      ]
-    }
-  end
-
-  # A source-defined computed `literal regex ...` rule receives the regex token's
-  # opaque body and flags as two ordinary string-literal children. The parser
-  # knows only the token class; grammar, options, result shape, and expansion all
-  # belong to the rule's Cure expander. If no rule is registered, retain the
-  # legacy call-shaped node as a recovery form so parsing remains total.
-  defp maybe_token_literal_macro(state, %Token{type: type, value: {body, flags}} = token) do
-    case Map.get(state.literal_macros, {:token, type}, []) do
-      [rule | _] ->
-        pattern = literal(:string, regex_literal_child_token(token, :string, body, "/"))
-        options = literal(:string, regex_literal_child_token(token, :string, flags, "/" <> body <> "/"))
-        input = {:macro_input, [keyword: Atom.to_string(type)], [pattern, options]}
-
-        meta =
-          [
-            keyword: Atom.to_string(type),
-            syntax_fields: ["pattern", "flags"],
-            syntax_field_types: %{},
-            file: state.file,
-            line: token.line,
-            col: token.col
-          ]
-          |> put_expansion_context(state.expansion_context)
-          |> then(fn meta ->
-            case Map.get(rule, :source_path) do
-              nil -> meta
-              home -> Keyword.put(meta, :home_source, home)
-            end
-          end)
-
-        {{:computed_use, meta, [rule.elab, input]}, state}
-
-      [] ->
-        {regex_literal_macro(token), state}
-    end
-  end
-
-  defp regex_literal_child_token(%Token{span: %Span{} = span} = token, type, value, prefix) do
-    {start_line, start_column} = advance_source_coordinates(span.start_line, span.start_column, prefix)
-    {end_line, end_column} = advance_source_coordinates(start_line, start_column, value)
-
-    child_span = %Span{
-      span
-      | start_byte: span.start_byte + byte_size(prefix),
-        end_byte: span.start_byte + byte_size(prefix) + byte_size(value),
-        start_line: start_line,
-        start_column: start_column,
-        end_line: end_line,
-        end_column: end_column
-    }
-
-    %Token{token | type: type, value: value, lexeme: value, span: child_span, line: start_line, col: start_column}
-  end
-
-  defp regex_literal_child_token(%Token{} = token, type, value, _prefix),
-    do: %Token{token | type: type, value: value, lexeme: value}
-
-  defp advance_source_coordinates(line, column, text) do
-    case String.split(text, "\n") do
-      [single] -> {line, column + String.length(single)}
-      lines -> {line + length(lines) - 1, String.length(List.last(lines)) + 1}
-    end
-  end
-
-  defp variable(token) do
-    meta = [scope: :local, line: token.line, col: token.col]
-    {:variable, put_token_source_info(meta, token, :name), token.value}
-  end
-
-  defp type_variable(token) do
-    meta = [scope: :local, line: token.line, col: token.col]
-    {:variable, put_token_source_info(meta, token, :name), to_string(token.value)}
-  end
-
-  defp put_token_source_info(meta, token, role \\ nil)
-
-  defp put_token_source_info(meta, %Token{span: %Cure.Diagnostic.Span{} = span}, role) do
-    info = %SourceInfo{whole: span}
-    info = if role == :name, do: %{info | name: span}, else: info
-    Keyword.put(meta, :source_info, info)
-  end
-
-  defp put_token_source_info(meta, _token, _role), do: meta
+  defp put_token_source_info(meta, token, role \\ nil),
+    do: Cure.Compiler.Parser.Literals.put_token_source_info(meta, token, role)
 
   defp extend_source_info_whole(meta, %Token{span: %Cure.Diagnostic.Span{} = closing_span}) do
     case Metadata.source_info(meta) do
@@ -5267,9 +5158,7 @@ defmodule Cure.Compiler.Parser do
 
   defp extend_source_info_whole(meta, _token), do: meta
 
-  defp error_node(token) do
-    {:literal, [subtype: :null, line: token.line, col: token.col, error: true], nil}
-  end
+  defp error_node(token), do: Cure.Compiler.Parser.Literals.error_node(token)
 
   # -- String Interpolation --------------------------------------------------
 
