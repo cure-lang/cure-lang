@@ -162,11 +162,16 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
     end
   end
 
-  @spec from_checked_env(Env.t(), Cure.Compiler.ModuleManifest.Entry.t(), String.t(), map()) ::
+  @spec from_checked_env(Env.t(), Cure.Compiler.ModuleManifest.Entry.t(), String.t(), map(), map()) ::
           ModuleInterface.t()
-  def from_checked_env(%Env{} = env, entry, package, dependency_hashes \\ %{}) do
+  def from_checked_env(%Env{} = env, entry, package, dependency_hashes \\ %{}, macro_rules \\ %{}) do
     owner = entry.module_name
     payload = canonical_payload(env, owner)
+
+    extensions =
+      payload.extension_payloads
+      |> Map.put(:canonical_identity, {package, owner})
+      |> maybe_put_macro_rules(macro_rules)
 
     ModuleInterface.new(%{
       module_name: owner,
@@ -177,12 +182,22 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
       direct_edges: Enum.map(entry.dependencies, &interface_edge/1),
       canonical_declarations: payload.canonical_declarations,
       canonical_externs: payload.canonical_externs,
-      extension_payloads: Map.put(payload.extension_payloads, :canonical_identity, {package, owner}),
+      extension_payloads: extensions,
       source_metadata: %{package: package, prelude_provider?: entry.prelude_provider?},
       owned_env: nil,
       export_env: nil
     })
   end
+
+  @doc "Macro syntax and tactic grammar rules published in `interface`."
+  @spec macro_rules(ModuleInterface.t()) :: map()
+  def macro_rules(%ModuleInterface{extension_payloads: extensions}) when is_map(extensions),
+    do: Map.get(extensions, :macro_rules, %{})
+
+  defp maybe_put_macro_rules(extensions, macro_rules) when is_map(macro_rules) and map_size(macro_rules) > 0,
+    do: Map.put(extensions, :macro_rules, macro_rules)
+
+  defp maybe_put_macro_rules(extensions, _macro_rules), do: extensions
 
   @doc false
   @spec canonical_payload(Env.t(), String.t()) :: map()

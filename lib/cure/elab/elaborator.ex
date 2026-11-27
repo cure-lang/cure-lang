@@ -4018,12 +4018,7 @@ defmodule Cure.Elab.Elaborator do
     |> Map.merge(record_delimiter_context(meta))
   end
 
-  defp record_field_spans(meta) do
-    case Cure.MetaAST.Metadata.source_info(meta) do
-      %Cure.MetaAST.SourceInfo{fields: fields} when is_map(fields) -> fields
-      _ -> %{}
-    end
-  end
+  defp record_field_spans(meta), do: Cure.Elab.Record.field_spans(meta)
 
   defp attach_record_update_context({:error, {:source_context, reason, context}}, meta, children, env)
        when is_map(context) do
@@ -4054,15 +4049,7 @@ defmodule Cure.Elab.Elaborator do
     |> Map.put(:base_span, children |> List.first() |> surface_expression_span())
   end
 
-  defp record_delimiter_context(meta) do
-    case Cure.MetaAST.Metadata.source_info(meta) do
-      %Cure.MetaAST.SourceInfo{} = info ->
-        %{record_name_span: info.name, opener_span: info.opener, closer_span: info.closer}
-
-      _ ->
-        %{}
-    end
-  end
+  defp record_delimiter_context(meta), do: Cure.Elab.Record.delimiter_context(meta)
 
   defp attach_record_field_reason({:source_context, reason, context}, meta, field_pairs, env)
        when is_map(context) do
@@ -4079,44 +4066,8 @@ defmodule Cure.Elab.Elaborator do
     end
   end
 
-  defp record_field_context(meta, field_pairs, context, env) do
-    index = Map.get(context, :argument_index) || singleton_record_field_index(field_pairs)
-    name = Keyword.get(meta, :name)
-    ctor = name && Inductive.get_ctor(env, String.to_atom(name))
-
-    with index when is_integer(index) <- index,
-         %{args: fields} <- ctor,
-         {field, _type} <- Enum.at(fields, index),
-         {:ok, value} <- fetch_record_field_value(field_pairs, field),
-         %Cure.Diagnostic.Span{} = span <- surface_expression_span(value) do
-      %{
-        line: span.start_line,
-        column: span.start_column,
-        length: max(1, span.end_byte - span.start_byte),
-        span: span,
-        expectation_span: span,
-        checking: field,
-        expectation_origin: :record_field,
-        argument_index: index
-      }
-    else
-      _ -> nil
-    end
-  end
-
-  defp fetch_record_field_value(field_pairs, field) do
-    Enum.find_value(field_pairs, :error, fn
-      {:pair, _meta, [{:literal, _label_meta, value_field}, value]}
-      when value_field == field ->
-        {:ok, value}
-
-      _ ->
-        false
-    end)
-  end
-
-  defp singleton_record_field_index([{:pair, _meta, [_label, _value]}]), do: 0
-  defp singleton_record_field_index(_field_pairs), do: nil
+  defp record_field_context(meta, field_pairs, context, env),
+    do: Cure.Elab.Record.field_context(meta, field_pairs, context, env, &surface_expression_span/1)
 
   # The saturated (or non-function-goal) checking-mode path for a non-constructor
   # call: try the goal-first pre-pass when the goal can inform implicit solving,

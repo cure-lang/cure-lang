@@ -9,7 +9,7 @@ defmodule Cure.Elab.Record do
 
   alias Cure.Core.{Env, Inductive}
   alias Cure.Diagnostic.Span
-  alias Cure.MetaAST.Metadata
+  alias Cure.MetaAST.{Metadata, SourceInfo}
 
   @doc """
   Desugar record construction `Point{x: .., y: ..}` into the positional
@@ -127,6 +127,72 @@ defmodule Cure.Elab.Record do
         spans = for {^duplicate, %Span{} = span} <- occurrences, do: span
 
         {:error, {:duplicate_field, %{name: duplicate, record: record, operation: operation, spans: spans}}}
+    end
+  end
+
+  @doc "Extract field source spans from record node metadata."
+  @spec field_spans(keyword()) :: map()
+  def field_spans(meta) do
+    case Metadata.source_info(meta) do
+      %SourceInfo{fields: fields} when is_map(fields) -> fields
+      _ -> %{}
+    end
+  end
+
+  @doc "Extract record name/opener/closer delimiter spans from metadata."
+  @spec delimiter_context(keyword()) :: map()
+  def delimiter_context(meta) do
+    case Metadata.source_info(meta) do
+      %SourceInfo{} = info ->
+        %{record_name_span: info.name, opener_span: info.opener, closer_span: info.closer}
+
+      _ ->
+        %{}
+    end
+  end
+
+  @doc "Locate the value AST for `field` inside record `field_pairs`."
+  @spec fetch_field_value(list(), atom()) :: {:ok, term()} | :error
+  def fetch_field_value(field_pairs, field) do
+    Enum.find_value(field_pairs, :error, fn
+      {:pair, _meta, [{:literal, _label_meta, value_field}, value]}
+      when value_field == field ->
+        {:ok, value}
+
+      _ ->
+        false
+    end)
+  end
+
+  @doc "Returns `0` when `field_pairs` has a single field entry, else `nil`."
+  @spec singleton_field_index(list()) :: 0 | nil
+  def singleton_field_index([{:pair, _meta, [_label, _value]}]), do: 0
+  def singleton_field_index(_field_pairs), do: nil
+
+  @doc "Build per-field diagnostic context when a record field fails elaboration."
+  @spec field_context(keyword(), list(), map(), Env.t(), (term() -> Span.t() | nil)) :: map() | nil
+  def field_context(meta, field_pairs, context, env, span_fn) do
+    index = Map.get(context, :argument_index) || singleton_field_index(field_pairs)
+    name = Keyword.get(meta, :name)
+    ctor = name && Inductive.get_ctor(env, String.to_atom(name))
+
+    with index when is_integer(index) <- index,
+         %{args: fields} <- ctor,
+         {field, _type} <- Enum.at(fields, index),
+         {:ok, value} <- fetch_field_value(field_pairs, field),
+         %Span{} = span <- span_fn.(value) do
+      %{
+        line: span.start_line,
+        column: span.start_column,
+        length: max(1, span.end_byte - span.start_byte),
+        span: span,
+        expectation_span: span,
+        checking: field,
+        expectation_origin: :record_field,
+        argument_index: index
+      }
+    else
+      _ -> nil
     end
   end
 end

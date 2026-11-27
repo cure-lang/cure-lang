@@ -34,6 +34,7 @@ defmodule Cure.Compiler.ModulePipeline.Expansion do
           skeletons: %{ModuleManifest.identity() => ModuleSkeleton.t()},
           asts: %{ModuleManifest.identity() => term()},
           sources: %{ModuleManifest.identity() => String.t()},
+          macro_rules: %{ModuleManifest.identity() => map()},
           generated: [ModuleManifest.dependency()],
           rounds: pos_integer()
         }
@@ -67,6 +68,7 @@ defmodule Cure.Compiler.ModulePipeline.Expansion do
       skeletons: Map.new(units, fn {identity, unit} -> {identity, unit.skeleton} end),
       asts: Map.new(units, fn {identity, unit} -> {identity, unit.ast} end),
       sources: Map.new(units, fn {identity, unit} -> {identity, unit.source} end),
+      macro_rules: Map.new(units, fn {identity, unit} -> {identity, unit.rules} end),
       generated: Enum.uniq_by(generated, &{&1.source, &1.target}),
       rounds: rounds
     }
@@ -172,11 +174,13 @@ defmodule Cure.Compiler.ModulePipeline.Expansion do
   # its members are parsed with whatever their peers published in an earlier
   # round, which is the same answer the round loop converges on anyway.
   defp parse_units(manifest, manifest_options) do
+    initial_rules = Keyword.get(manifest_options, :external_macro_rules, %{})
+
     manifest.entries
     |> Map.values()
     |> Enum.sort_by(& &1.identity)
     |> provider_order(manifest)
-    |> Enum.reduce_while({:ok, %{}, %{}}, fn entry, {:ok, units, rules} ->
+    |> Enum.reduce_while({:ok, %{}, initial_rules}, fn entry, {:ok, units, rules} ->
       imported = imported_rules(manifest, entry.identity, rules)
       imported_fixity = imported_fixity(manifest, entry.identity)
 

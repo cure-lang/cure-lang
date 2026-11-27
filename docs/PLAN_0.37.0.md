@@ -79,33 +79,46 @@ priorities:
     re-validation in `ModulePipeline.check_modules/8` (`Interface.to_env_validated/1`).
   - Skipped wiping/rewriting unchanged interface caches in `Cache.store/3` and
     parallelized cache writes when interfaces do change.
-- [ ] **Profile `Std.Regex.Proof` cold elaboration & parallelize DAG checking waves**:
+- [x] **Parallelize independent DAG checking waves in `ModulePipeline`**:
+  - Partitioned topologically ordered SCC components into dependency waves
+    (`component_waves/2`) and executed multi-component stale waves concurrently
+    via ordered `Task.async_stream`, preserving `MacroExpand.execution_policy()`,
+    `BodyElaborationTrace` events (`record_events/1`), and deterministic
+    diagnostics/timings.
+- [ ] **Profile `Std.Regex.Proof` cold elaboration hotspots**:
   - Profile the slowest declarations (`thompson_alternate_acceptance_captures`,
     `alternate_compilation_is_sound`) and eliminate redundant conversion/unification
-    work; parallelize independent DAG waves in `ModulePipeline.check_modules/8`
-    and record updated baselines in [`docs/COMPILER_PERFORMANCE_BASELINES.md`](COMPILER_PERFORMANCE_BASELINES.md).
+    work; record updated baselines in
+    [`docs/COMPILER_PERFORMANCE_BASELINES.md`](COMPILER_PERFORMANCE_BASELINES.md).
 
 ### P1.4 Decompose `elaborator.ex` & `parser.ex` Monoliths
 - [ ] **Extract cohesive submodules from `lib/cure/elab/elaborator.ex` (19,214 LOC)**:
-  - [x] Extracted record construction/update desugaring & field validation into
-    `lib/cure/elab/record.ex` (`Cure.Elab.Record`, -113 LOC from `elaborator.ex`).
+  - [x] Extracted record construction/update desugaring, field validation, and
+    record field/delimiter diagnostic context helpers into
+    `lib/cure/elab/record.ex` (`Cure.Elab.Record`, -166 LOC from `elaborator.ex`).
   - [ ] Continue extracting pattern/tuple/as-pattern desugaring, indexed-view LHS
     re-matching, and proof-expression helpers.
 - [ ] **Extract cohesive submodules from `lib/cure/compiler/parser.ex` (16,023 LOC)**:
-  - Extract fixity/precedencegroup parsing, declaration/container parsers
+  - [x] Extracted fixity & `precedencegroup` declaration parsing into
+    `lib/cure/compiler/parser/fixity.ex` (`Cure.Compiler.Parser.Fixity`, -248 LOC
+    from `parser.ex`).
+  - [ ] Continue extracting declaration/container parsers
     (`mod`/`proof`/`rec`/`type`/`interface`/`implementation`/`macro`), proof-chain/rewrite
     parsing, and collection/comprehension parsing into `Cure.Compiler.Parser.*`.
 - [ ] **Gate**: Every extraction step must pass `mix format --check-formatted`,
   `mix credo --strict`, `mix test`, and `mix check` with zero regressions.
 
 ### P1.5 Interface-Only Macro Grammar Publication
-- [ ] **Serialize macro syntax/tactic grammar metadata into compiled module interfaces**:
-  - Extend `Cure.Compiler.ModuleInterface` / `Cure.Core.Serialize` (with explicit
-    interface schema version bump) so compiled `.curei` / module interfaces carry
-    exported `syntax` and `tactic` macro rules without requiring raw `.cure` sources
-    on disk.
-  - Add round-trip and cross-package tests verifying macro imports from compiled
-    interfaces alone.
+- [x] **Serialize macro syntax/tactic grammar metadata into compiled module interfaces**:
+  - Retained harvested `macro_rules` from `ModulePipeline.Expansion.run/2` and
+    persisted non-empty rules in `ModuleInterface.extension_payloads[:macro_rules]`
+    (authenticated by `interface_hash`, preserving schema version 9 and existing
+    hashes for non-macro modules).
+  - Seeded `Expansion.parse_units/2` with `:external_macro_rules` loaded from
+    external `.cureinterface` files so consumers can import `syntax` and `tactic`
+    macros without provider `.cure` sources on disk.
+  - Added end-to-end round-trip & source-deleted consumer test in
+    `test/cure/compiler/interface_macro_grammar_test.exs`.
 
 ---
 
