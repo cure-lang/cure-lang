@@ -191,8 +191,9 @@ module.my_function(args)
 - `Cure.Diagnostic.Registry`, `Cure.Diagnostic.Adapter`, and
   `Cure.Diagnostic.Sink` -- stable diagnostic ownership, conversion, and shared
   terminal/JSON/editor presentation
-- `Cure.SMT.Process` -- Z3 solver process management via Erlang port;
-  interactive query execution with timeout and sentinel-based response parsing
+- `Cure.SMT.Process` -- optional Z3 solver process management via Erlang port
+  (used strictly for guard linting in `Cure.Elab.GuardLint`, never in the
+  trusted type-checking or proof-admission boundary)
 - `Mix.Tasks.Cure.Compile` -- `mix cure.compile` task with formatted error output
 - `Mix.Tasks.Cure.CompileStdlib` -- `mix cure.compile_stdlib` compiles the standard library
 - `Mix.Tasks.Cure.Release` -- `mix cure.release` builds a bootable BEAM

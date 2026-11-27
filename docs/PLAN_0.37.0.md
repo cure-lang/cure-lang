@@ -1,0 +1,180 @@
+# Cure v0.37.0+ Roadmap & Implementation Plan
+
+> Derived from the v0.36.0 codebase, Lean 4 parity, and metatheory audit (2026-11-27).
+> Tracks Priority 1 (v0.37.0 engineering, performance, DX, and hygiene), Priority 2
+> (v0.38–v0.39 proof-engineering depth), and Priority 3 (strategic differentiators
+> unique to Cure on the BEAM).
+
+---
+
+## Executive Summary of Audit Findings
+
+Cure `v0.36.0` ships a single kernel-checked dependent pipeline (181,215 LOC in `lib/`,
+82 acyclic self-hosted stdlib modules, 1,644 test files, 238 Agda metatheory modules,
+zero Credo/format warnings, 54/54 Lean 4 parity tests, 363/363 doc snippets).
+
+All six phases (`C1`–`C10`) of [`docs/LEAN4_PARITY.md`](LEAN4_PARITY.md) are complete
+within their documented contracts. The remaining high-leverage gaps fall into three
+priorities:
+
+1. **Priority 1 (v0.37.0 — Engineering, Performance, DX & Hygiene)**:
+   doc drift after Phase 5 universe polymorphism, dead legacy modules, root clutter,
+   editor goal-view asymmetry (`neovim-cure`), elaboration performance (`Std.Regex.Proof`
+   takes 62–105s cold; warm checks 5–36s), mega-monoliths (`elaborator.ex` 19.2K LOC,
+   `parser.ex` 16K LOC), and interface-only macro grammar publication.
+2. **Priority 2 (v0.38–v0.39 — Practical Lean 4 Proof Parity)**:
+   full Presburger `omega` (Farkas checker-to-goal theorem + `Int`/`Nat` + `<`/`=`),
+   `by ring`, `by conv`, well-founded recursion (`termination_by` / `decreasing_by`),
+   ergonomic tactics (`rcases`/`obtain`, `ext`, `induction ... generalizing`),
+   dependent-return elaboration (`g5-decide-dependent-return`), and Agda soundness
+   milestones M3/M4b/M6 ([`proof/PLAN.md`](../proof/PLAN.md)).
+3. **Priority 3 (Strategic Differentiators — Beyond Lean 4)**:
+   verified distributed/concurrent OTP systems (Core-checked `Std.CRDT` laws,
+   linear/session-typed `actor`/`fsm`/`Cure.Protocol`/`Cure.Temporal` stacks),
+   proof-carrying OTP releases (`cure release` + Agda-replayed `ProofWire` receipts),
+   and LLM-native verified proof synthesis over `Cure.MCP` + `cure/proofState` + `Std.Tactic`.
+
+---
+
+## Priority 1 — v0.37.0: Engineering, Performance, DX & Hygiene
+
+### P1.1 Housekeeping, Doc Sync & Dead-Code Cleanup
+- [x] **Sync kernel/soundness docs with Phase 5 universe polymorphism**:
+  - Updated [`docs/SOUNDNESS.md`](SOUNDNESS.md) (§1.1, §5.1) to replace the retired fixed
+    `Type 0 : Type 1 : Type 2` (`ceiling 2`) description with unbounded canonical
+    maximum-plus universe levels (`Cure.Core.UniverseLevel`) and current TCB layout.
+  - Updated [`docs/KERNEL.md`](KERNEL.md) to reflect the current TCB layout and
+    unbounded Agda-style universe hierarchy (`Type(l)`, `TypeN`, `TypeLimit`).
+  - Clarified in [`README.md`](../README.md) that `Cure.SMT.Process` (Z3) is used
+    strictly for guard linting (`Cure.Elab.GuardLint`), not type checking or proof
+    admission.
+- [x] **Remove dead legacy `Cure.Types` modules**:
+  - Deleted `lib/cure/types/holes.ex`, `lib/cure/types/synth.ex`, and
+    `test/cure/types/synth_test.exs` (no production callers remained after the v0.34
+    single-pipeline convergence; typed holes live in `Cure.Elab.ProofState` /
+    `Cure.Elab.SourceContext`).
+- [x] **Clean up workspace clutter**:
+  - Deleted stale `erl_crash.dump` (already gitignored).
+  - Kept `AUDIT-*.md` / `ROADMAP-0.34.md` references intact where `mix.exs` or
+    `Cure.Doc.Snippets` depends on them.
+
+### P1.2 Editor Proof-State Parity (`neovim-cure`)
+- [x] **Add `cure/proofState` goal view to `neovim-cure`**:
+  - Created `neovim-cure/lua/cure/goals.lua` querying the active `cure-lsp` client
+    via `cure/proofState` at the cursor position (respecting LSP offset encoding,
+    document URI/version, and request cancellation/staleness).
+  - Renders remaining goals, targets, and local hypotheses in a dedicated side
+    split / scratch buffer updated on `CursorHold`/`CursorHoldI`/`BufEnter`/`BufWritePost`.
+  - Exposed `:CureGoals` (`toggle`, `open`, `close`, `refresh`) and `<leader>cg` in
+    `neovim-cure/lua/cure/init.lua`, documented in `neovim-cure/README.md`, and
+    verified in headless Neovim.
+
+### P1.3 Elaboration Performance & Pipeline Parallelism
+- [x] **Warm-path & interface-loading optimizations**:
+  - Parallelized `.cureinterface` file reading/decoding/validation in
+    `Cure.Compiler.ModulePipeline.Interface.load_roots/1` via ordered `Task.async_stream`.
+  - Eliminated redundant 82× `seeded + universe` merges in `Interface.verify_all/2`
+    and parallelized per-interface kernel verification across BEAM schedulers.
+  - Eliminated O(N²) `published_hashes` map rebuilds and redundant interface
+    re-validation in `ModulePipeline.check_modules/8` (`Interface.to_env_validated/1`).
+  - Skipped wiping/rewriting unchanged interface caches in `Cache.store/3` and
+    parallelized cache writes when interfaces do change.
+- [ ] **Profile `Std.Regex.Proof` cold elaboration & parallelize DAG checking waves**:
+  - Profile the slowest declarations (`thompson_alternate_acceptance_captures`,
+    `alternate_compilation_is_sound`) and eliminate redundant conversion/unification
+    work; parallelize independent DAG waves in `ModulePipeline.check_modules/8`
+    and record updated baselines in [`docs/COMPILER_PERFORMANCE_BASELINES.md`](COMPILER_PERFORMANCE_BASELINES.md).
+
+### P1.4 Decompose `elaborator.ex` & `parser.ex` Monoliths
+- [ ] **Extract cohesive submodules from `lib/cure/elab/elaborator.ex` (19,214 LOC)**:
+  - [x] Extracted record construction/update desugaring & field validation into
+    `lib/cure/elab/record.ex` (`Cure.Elab.Record`, -113 LOC from `elaborator.ex`).
+  - [ ] Continue extracting pattern/tuple/as-pattern desugaring, indexed-view LHS
+    re-matching, and proof-expression helpers.
+- [ ] **Extract cohesive submodules from `lib/cure/compiler/parser.ex` (16,023 LOC)**:
+  - Extract fixity/precedencegroup parsing, declaration/container parsers
+    (`mod`/`proof`/`rec`/`type`/`interface`/`implementation`/`macro`), proof-chain/rewrite
+    parsing, and collection/comprehension parsing into `Cure.Compiler.Parser.*`.
+- [ ] **Gate**: Every extraction step must pass `mix format --check-formatted`,
+  `mix credo --strict`, `mix test`, and `mix check` with zero regressions.
+
+### P1.5 Interface-Only Macro Grammar Publication
+- [ ] **Serialize macro syntax/tactic grammar metadata into compiled module interfaces**:
+  - Extend `Cure.Compiler.ModuleInterface` / `Cure.Core.Serialize` (with explicit
+    interface schema version bump) so compiled `.curei` / module interfaces carry
+    exported `syntax` and `tactic` macro rules without requiring raw `.cure` sources
+    on disk.
+  - Add round-trip and cross-package tests verifying macro imports from compiled
+    interfaces alone.
+
+---
+
+## Priority 2 — v0.38–v0.39: Practical Lean 4 Proof Parity
+
+### P2.1 Full Arithmetic & Algebraic Automation (`omega`, `ring`, `conv`)
+- **Full `by omega`**: Prove the general Farkas checker-to-goal soundness theorem in
+  `Std.Proof.LinearArithmetic`, lifting `by omega` beyond non-strict `IntOrder` to
+  cover `Int` + `Nat`, strict `<`, `=`, and integer linear combinations.
+- **`by ring`**: Implement untrusted polynomial normalization into a canonical Horner
+  / multivariate form with kernel-checked `Std.Equivalent` reconstruction over
+  commutative semirings/rings (`Nat`, `Int`).
+- **`by conv`**: Add targeted subterm rewriting (`conv` / path-directed congruence)
+  so users can rewrite inside specific subexpressions without manual `cong` boilerplate.
+
+### P2.2 Well-Founded Recursion (`termination_by` / `decreasing_by`)
+- Add surface `termination_by <measure>` and optional `decreasing_by <tactic>` clauses
+  elaborating to kernel-checked `Acc` (accessibility) recursion in Core.
+- Keep the trusted kernel unchanged; unlock certified totality (and therefore
+  type-level δ-reduction) for non-structural algorithms (division, binary search,
+  merge sort, recursive descent parsers).
+
+### P2.3 Proof Ergonomics & Reach Closures
+- Add `rcases` / `obtain`-style destructuring in proof blocks, `ext` (extensionality
+  hook), and `induction x generalizing [y, z]`.
+- Close the remaining `g5-decide-dependent-return` reach pin in
+  [`test/lean4_parity/corpus.exs`](../test/lean4_parity/corpus.exs).
+- Explore tabled interface/typeclass resolution (`outParam` / diamond coherence) and
+  record/structure η-equality where compatible with QTT erasure.
+
+### P2.4 Agda Soundness G1 → G2 ([`proof/PLAN.md`](../proof/PLAN.md))
+- Complete **M3** (closure-valued semantic contexts), **M4b** (fuel-indexed value-only
+  evaluator for `unbound` impossibility), **M5b** (migrating typed η into `Conversion`),
+  and **M6** (bounded release-admission theorem).
+- Replace permissive `.cureproof` verification branches with fail-closed source-bound
+  `CheckedAdmission` replay.
+
+---
+
+## Priority 3 — Strategic Vision: Where Cure Surpasses Lean 4
+
+### P3.1 Verified Distributed & Concurrent OTP Systems
+- **Core-Checked `Std.CRDT`**: Discharge CRDT merge commutativity, associativity, and
+  idempotence laws directly in Core (closing the open gap in
+  [`docs/STDLIB_DEPENDENT_CLAIMS_AUDIT.md`](STDLIB_DEPENDENT_CLAIMS_AUDIT.md)).
+- **Unified Verified Concurrency Stack**: Combine QTT linear/affine resource handles
+  (`examples/cure_pool`), session-typed binary protocols (`Cure.Protocol`), typed
+  `actor`/`sup`/`fsm` containers, and `Cure.Temporal` LTL liveness proofs into a
+  reusable verified-protocol showcase (e.g., consensus/replication state machine or
+  linearly-tracked distributed transaction coordinator).
+
+### P3.2 Proof-Carrying BEAM Releases
+- Wire `cure release` and `mix cure.verify` to emit and offline-verify Agda-replayed
+  `ProofWire` certificates alongside compiled `.beam` artifacts — giving OTP releases
+  machine-checkable compile-time safety receipts with zero runtime overhead.
+
+### P3.3 LLM-Native Verified Proof Synthesis (`Cure.MCP` + `Std.Tactic`)
+- Expose `cure/proofState`, incremental tactic step execution, `simp?` rule traces,
+  and hole-goal queries as first-class `Cure.MCP` tools.
+- Because Cure's `Std.Tactic` protocol is kernel-firewalled, external AI agents can
+  interactively synthesize and refine proofs while Cure's Core kernel guarantees 100%
+  soundness.
+
+---
+
+## Verification Gates (Every Milestone)
+
+1. `mix format --check-formatted`
+2. `mix credo --strict`
+3. `mix test` (includes `--warnings-as-errors` and `cure.check.docs`)
+4. `mix check` (stdlib + examples regression suite)
+5. `mix test test/lean4_parity_test.exs` (parity corpus pins)

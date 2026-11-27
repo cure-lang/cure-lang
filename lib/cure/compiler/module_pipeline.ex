@@ -752,34 +752,53 @@ defmodule Cure.Compiler.ModulePipeline do
   defp check_modules(request, manifest, skeletons, asts, sources, external_interfaces, external_envs, components) do
     cached = Cache.load(request.cache)
     reusable_products = reusable_product_identities(request, manifest, cached)
+    initial_interfaces = external_interface_table(manifest, external_interfaces)
+
+    initial_published_hashes =
+      Map.new(initial_interfaces, fn {identity, interface} -> {elem(identity, 1), interface.interface_hash} end)
 
     initial =
-      {:ok, external_interface_table(manifest, external_interfaces),
+      {:ok, initial_interfaces, initial_published_hashes,
        external_env_table(manifest, external_envs, external_interfaces), %{}, [], []}
 
     result =
-      Enum.reduce_while(components, initial, fn component, {:ok, interfaces, envs, bodies, diagnostics, rebuilt} ->
-        timed(request, :component, %{modules: component |> Enum.map(&elem(&1, 1)) |> Enum.sort()}, fn ->
-          case reuse_component(cached, component, manifest, interfaces, reusable_products) do
-            {:ok, reused, reused_envs} ->
-              {:cont, {:ok, Map.merge(interfaces, reused), Map.merge(envs, reused_envs), bodies, diagnostics, rebuilt}}
+      Enum.reduce_while(
+        components,
+        initial,
+        fn component, {:ok, interfaces, published_hashes, envs, bodies, diagnostics, rebuilt} ->
+          timed(request, :component, %{modules: component |> Enum.map(&elem(&1, 1)) |> Enum.sort()}, fn ->
+            case reuse_component(cached, component, manifest, published_hashes, reusable_products) do
+              {:ok, reused, reused_envs} ->
+                next_hashes = put_interface_hashes(published_hashes, reused)
 
-            :stale ->
-              check_or_report(manifest, skeletons, component, asts, sources, request, {
-                interfaces,
-                envs,
-                bodies,
-                diagnostics,
-                rebuilt
-              })
-          end
-        end)
-      end)
+                {:cont,
+                 {:ok, Map.merge(interfaces, reused), next_hashes, Map.merge(envs, reused_envs), bodies, diagnostics,
+                  rebuilt}}
 
-    with {:ok, interfaces, envs, bodies, diagnostics, rebuilt} <- result do
-      Cache.store(request.cache, interfaces)
+              :stale ->
+                check_or_report(manifest, skeletons, component, asts, sources, request, {
+                  interfaces,
+                  published_hashes,
+                  envs,
+                  bodies,
+                  diagnostics,
+                  rebuilt
+                })
+            end
+          end)
+        end
+      )
+
+    with {:ok, interfaces, _published_hashes, envs, bodies, diagnostics, rebuilt} <- result do
+      Cache.store(request.cache, interfaces, cached)
       {:ok, interfaces, envs, bodies, diagnostics, Enum.sort(rebuilt)}
     end
+  end
+
+  defp put_interface_hashes(published_hashes, new_interfaces) do
+    Enum.reduce(new_interfaces, published_hashes, fn {identity, interface}, acc ->
+      Map.put(acc, elem(identity, 1), interface.interface_hash)
+    end)
   end
 
   defp reusable_product_identities(
@@ -804,7 +823,7 @@ defmodule Cure.Compiler.ModulePipeline do
   end
 
   defp check_or_report(manifest, skeletons, component, asts, sources, request, state) do
-    {interfaces, envs, bodies, diagnostics, rebuilt} = state
+    {interfaces, published_hashes, envs, bodies, diagnostics, rebuilt} = state
 
     Enum.each(component, fn identity ->
       entry = Map.fetch!(manifest.entries, identity)
@@ -813,27 +832,26 @@ defmodule Cure.Compiler.ModulePipeline do
 
     case check_component(request, manifest, skeletons, component, asts, sources, interfaces, envs) do
       {:ok, next_interfaces, next_envs, checked} ->
+        next_hashes = put_interface_hashes(published_hashes, Map.take(next_interfaces, component))
+
         {:cont,
-         {:ok, next_interfaces, next_envs, Map.merge(bodies, checked), diagnostics,
+         {:ok, next_interfaces, next_hashes, next_envs, Map.merge(bodies, checked), diagnostics,
           rebuilt ++ Enum.map(component, &elem(&1, 1))}}
 
       {:error, reason} when request.collect_diagnostics ->
         {:cont,
-         {:ok, interfaces, envs, bodies, diagnostics ++ component_diagnostics(manifest, component, reason), rebuilt}}
+         {:ok, interfaces, published_hashes, envs, bodies,
+          diagnostics ++ component_diagnostics(manifest, component, reason), rebuilt}}
 
       {:error, _} = error ->
         {:halt, error}
     end
   end
 
-  defp reuse_component(cached, component, manifest, published_interfaces, reusable_products) do
-    published =
-      Map.new(published_interfaces, fn {identity, interface} -> {elem(identity, 1), interface.interface_hash} end)
-
-    with {:ok, reused} <- Cache.reusable(cached, component, manifest.entries, published),
-         true <- products_reusable?(component, reusable_products),
-         {:ok, envs} <- reused_environments(reused) do
-      {:ok, reused, envs}
+  defp reuse_component(cached, component, manifest, published_hashes, reusable_products) do
+    with {:ok, reused} <- Cache.reusable(cached, component, manifest.entries, published_hashes),
+         true <- products_reusable?(component, reusable_products) do
+      {:ok, reused, Map.new(reused, fn {identity, interface} -> {identity, Interface.to_env_validated(interface)} end)}
     else
       _ -> :stale
     end
@@ -841,15 +859,6 @@ defmodule Cure.Compiler.ModulePipeline do
 
   defp products_reusable?(_component, nil), do: true
   defp products_reusable?(component, reusable), do: Enum.all?(component, &MapSet.member?(reusable, &1))
-
-  defp reused_environments(reused) do
-    Enum.reduce_while(reused, {:ok, %{}}, fn {identity, interface}, {:ok, envs} ->
-      case Interface.to_env(interface) do
-        {:ok, env} -> {:cont, {:ok, Map.put(envs, identity, env)}}
-        {:error, _} = error -> {:halt, error}
-      end
-    end)
-  end
 
   # A component that failed publishes no interface, so every module that names it
   # fails too. Only the first failure is a cause; the rest are its shadow, and

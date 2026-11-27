@@ -64,113 +64,11 @@ defmodule Cure.Elab.Elaborator do
 
   def elaborate(other, _env), do: {:error, {:unsupported_expression, other}}
 
-  # Desugar record construction `Point{x: .., y: ..}` (a `record: true` call whose
-  # arguments are `field: value` pairs) into the positional constructor application
-  # `Point(.., ..)`, ordering the values by the record constructor's field telescope
-  # (the constructor's argument names ARE the field names). Missing or extra fields
-  # are rejected.
-  defp desugar_record_construction(meta, field_pairs, env) do
-    name = Keyword.fetch!(meta, :name)
-    atom = String.to_atom(name)
+  defp desugar_record_construction(meta, field_pairs, env),
+    do: Cure.Elab.Record.desugar_construction(meta, field_pairs, env)
 
-    case Inductive.get_ctor(env, atom) do
-      nil ->
-        {:error, {:unknown_record, atom}}
-
-      ctor ->
-        with :ok <- reject_duplicate_record_fields(field_pairs, atom, :construction) do
-          order = Enum.map(ctor.args, fn {n, _t} -> n end)
-          defaults = Map.get(ctor, :field_defaults, %{})
-          provided = Map.new(field_pairs, fn {:pair, _m, [{:literal, _s, f}, val]} -> {f, val} end)
-
-          cond do
-            # A named field is not a field of this record.
-            not Enum.all?(Map.keys(provided), &(&1 in order)) ->
-              {:error, record_field_mismatch(atom, order, defaults, Map.keys(provided))}
-
-            # Every field must be supplied by the caller or carry a declared default
-            # (`name: String = "Anonymous"`); an omitted field with no default is a
-            # genuine mismatch.
-            not Enum.all?(order, &(Map.has_key?(provided, &1) or Map.has_key?(defaults, &1))) ->
-              {:error, record_field_mismatch(atom, order, defaults, Map.keys(provided))}
-
-            true ->
-              values =
-                Enum.map(order, fn f ->
-                  case Map.fetch(provided, f) do
-                    {:ok, val} -> val
-                    :error -> Map.fetch!(defaults, f)
-                  end
-                end)
-
-              {:ok, {:function_call, [name: name], values}}
-          end
-        end
-    end
-  end
-
-  # Desugar record update `Point{base | x: .., …}` into the positional constructor
-  # `Point(.., ..)`: each overridden field takes its new value, every other field is
-  # projected from the base (`base.field`), reusing construction and projection. An
-  # override that names a non-field is rejected.
-  defp desugar_record_update(meta, [base | field_pairs], env) do
-    name = Keyword.fetch!(meta, :name)
-    atom = String.to_atom(name)
-
-    case Inductive.get_ctor(env, atom) do
-      nil ->
-        {:error, {:unknown_record, atom}}
-
-      ctor ->
-        with :ok <- reject_duplicate_record_fields(field_pairs, atom, :update) do
-          order = Enum.map(ctor.args, fn {n, _t} -> n end)
-          overrides = Map.new(field_pairs, fn {:pair, _m, [{:literal, _s, f}, val]} -> {f, val} end)
-
-          if Enum.all?(Map.keys(overrides), &(&1 in order)) do
-            values =
-              Enum.map(order, fn f ->
-                case Map.fetch(overrides, f) do
-                  {:ok, val} -> val
-                  :error -> {:attribute_access, [attribute: Atom.to_string(f)], [base]}
-                end
-              end)
-
-            {:ok, {:function_call, [name: name], values}}
-          else
-            {:error, record_field_mismatch(atom, order, Map.new(order, &{&1, :from_base}), Map.keys(overrides))}
-          end
-        end
-    end
-  end
-
-  defp record_field_mismatch(record, declared, defaults, provided) do
-    %{
-      record: record,
-      declared: declared,
-      provided: provided,
-      unknown: Enum.reject(provided, &(&1 in declared)),
-      missing: Enum.reject(declared, &(Enum.member?(provided, &1) or Map.has_key?(defaults, &1)))
-    }
-    |> then(&{:record_field_mismatch, &1})
-  end
-
-  defp reject_duplicate_record_fields(field_pairs, record, operation) do
-    occurrences =
-      Enum.map(field_pairs, fn {:pair, meta, [{:literal, _symbol_meta, field}, _value]} ->
-        source_info = Cure.MetaAST.Metadata.source_info(meta)
-        {field, source_info && source_info.name}
-      end)
-
-    case Enum.find(occurrences, fn {field, _span} -> Enum.count(occurrences, &(elem(&1, 0) == field)) > 1 end) do
-      nil ->
-        :ok
-
-      {duplicate, _span} ->
-        spans = for {^duplicate, %Cure.Diagnostic.Span{} = span} <- occurrences, do: span
-
-        {:error, {:duplicate_field, %{name: duplicate, record: record, operation: operation, spans: spans}}}
-    end
-  end
+  defp desugar_record_update(meta, children, env),
+    do: Cure.Elab.Record.desugar_update(meta, children, env)
 
   defp validate_record_update_base(meta, [base | _fields], names, ctx, env) do
     record = meta |> Keyword.fetch!(:name) |> String.to_atom()
@@ -192,12 +90,7 @@ defmodule Cure.Elab.Elaborator do
     end
   end
 
-  defp available_record_names(%Env{} = env) do
-    env.ctors
-    |> Map.keys()
-    |> Enum.filter(&(Map.get(env.ctor_to_family, &1) == &1))
-    |> Enum.sort_by(&Atom.to_string/1)
-  end
+  defp available_record_names(%Env{} = env), do: Cure.Elab.Record.available_names(env)
 
   # Normalize a constructor atom to a registry key via the resolution layer:
   # a flattened dotted path (`:"Std.Nat.Z"`) via qualified resolution; a bare atom

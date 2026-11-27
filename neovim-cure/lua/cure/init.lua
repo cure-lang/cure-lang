@@ -1,5 +1,6 @@
 local M = {}
 
+local goals = require("cure.goals")
 local lsp = require("cure.lsp")
 local mcp = require("cure.mcp")
 local repl = require("cure.repl")
@@ -119,6 +120,27 @@ function M.register_user_commands()
     repl.open()
   end, { desc = "Open Cure interactive REPL in split terminal" })
 
+  vim.api.nvim_create_user_command("CureGoals", function(opts)
+    local sub = vim.trim(opts.args or "")
+    if sub == "" or sub == "toggle" then
+      goals.toggle()
+    elseif sub == "open" then
+      goals.open()
+    elseif sub == "close" then
+      goals.close()
+    elseif sub == "refresh" then
+      goals.refresh()
+    else
+      vim.notify("Usage: :CureGoals [toggle|open|close|refresh]", vim.log.levels.WARN)
+    end
+  end, {
+    nargs = "?",
+    complete = function()
+      return { "toggle", "open", "close", "refresh" }
+    end,
+    desc = "Toggle or control the live Cure proof-state Goals panel (LSP cure/proofState)",
+  })
+
   vim.api.nvim_create_user_command("CureMcpDocs", function(opts)
     mcp.get_docs(opts.args)
   end, { nargs = "?", desc = "Get stdlib documentation via Cure MCP" })
@@ -159,6 +181,7 @@ function M.setup_buffer_commands(bufnr)
     local opts = { noremap = true, silent = true, buffer = bufnr }
 
     vim.keymap.set("n", p .. "f", "<cmd>CureFmt<cr>", vim.tbl_extend("force", opts, { desc = "Format Cure File" }))
+    vim.keymap.set("n", p .. "g", "<cmd>CureGoals<cr>", vim.tbl_extend("force", opts, { desc = "Toggle Cure Goals" }))
     vim.keymap.set("n", p .. "r", "<cmd>CureRepl<cr>", vim.tbl_extend("force", opts, { desc = "Open Cure REPL" }))
     vim.keymap.set("n", p .. "d", "<cmd>CureMcpDocs<cr>", vim.tbl_extend("force", opts, { desc = "Cure MCP Docs" }))
     vim.keymap.set("n", p .. "h", "<cmd>CureMcpHelp<cr>", vim.tbl_extend("force", opts, { desc = "Cure MCP Help" }))
@@ -168,6 +191,7 @@ function M.setup_buffer_commands(bufnr)
 end
 
 -- Export helper submodules
+M.goals = goals
 M.lsp = lsp
 M.mcp = mcp
 M.repl = repl

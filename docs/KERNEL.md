@@ -1,7 +1,7 @@
 # The Dependent Kernel
 
 The kernel is Cure's trusted dependent-type checker: a small core
-(`lib/cure/core/`, ~9,200 lines) that re-checks everything the elaborator
+(`lib/cure/core/`, ~12,600 lines including wire/snapshot codecs) that re-checks everything the elaborator
 produces and trusts nothing it says. This guide explains what the kernel
 does today and why each piece exists. For the surface-language view of the
 same machinery see [DEPENDENT_TYPES.md](DEPENDENT_TYPES.md) and
@@ -85,7 +85,7 @@ That's the other reading of Sigma: **"there exists."** A value of
 So the duo: Pi says "for all x, ...". Sigma says "there is an x — and
 here it is."
 
-### Universes (`Type 0 : Type 1 : Type 2`)
+### Universes (`Type(l)`, `TypeN`, `TypeLimit`)
 
 If types are first-class expressions, they need types of their own.
 What's the type of `Nat`? `Type`. And the type of `Type`? The naive
@@ -104,17 +104,19 @@ Don't worry, I got it from the multiverse.
 To ground this back down, `Nat` is a box, while `Type` is a hyperbox.
 
 Ah, but what if you wanted a hyperbox of hyperboxes?
-I'll have my crack team of multiverse-spanning box-thiefs get your new hyperbox of hyperboxes packed up in a jiffy, so long as you're okay with a `Type 1` hyperbox.
+I'll have my crack team of multiverse-spanning box-thiefs get your new hyperbox of hyperboxes packed up in a jiffy, so long as you're okay with a `Type1` hyperbox.
 
-You see, `Type` (our hyperbox) is actually shorthand for `Type 0`.
-But `Type 0` also needs a type, so its type is `Type 1`.
-But `Type 1` also needs a type, so its type is `Type 2`.
-In a universe polymorphic language, this goes on forever.
-In Cure, we stop there for now.
+You see, `Type` (our hyperbox) is actually shorthand for `Type0`.
+`Type0` has type `Type1`, `Type1` has type `Type2`, and so on without a fixed
+ceiling (`TypeN` for any natural `N`). With Agda-style universe polymorphism
+(`UniverseLevel`, `universe_zero`, `universe_succ`, `universe_max`, `Type(l)`,
+and limit sorts `TypeLimit` / `TypeLimitN`), definitions such as `Equivalent`,
+`List`, `Option`, and `Sigma` work uniformly at any universe level — while
+level binders remain grade-0 erased at runtime.
 
-Three type universes is enough for data, functions over data, and generic functions over types.
-
-*Cumulativity* is the associated subtyping rule: something in `Type 0` may be used where `Type 1` is expected (small types are also big types).
+*Cumulativity* is the associated subtyping rule: something at a lower level
+`Type(l)` may be used where a higher level `Type(l')` (`l ≤ l'`) is expected
+(small types are also big types).
 
 ### Telescopes
 
@@ -369,7 +371,7 @@ is textbook dependent type theory:
 
 | Node | Meaning |
 |------|---------|
-| `{:type, l}` | universe; fixed hierarchy `Type 0 : Type 1 : Type 2` |
+| `{:type, l}` / `{:sort, s}` | unbounded predicative universes (`Cure.Core.UniverseLevel`, `Cure.Core.Sort`) |
 | `{:pi, grade, dom, cod}` / `{:lam, grade, dom, body}` / `{:app, f, a}` | graded dependent functions |
 | `{:let, grade, type, value, body}` | graded, definitionally transparent local binding |
 | `{:data, name, params, indices}` | inductive family applied to params + indices |
@@ -381,8 +383,9 @@ is textbook dependent type theory:
 | `{:effect_type, t}` / `{:effect_pure, a}` / `{:effect_bind, e, k}` | inert effect terms |
 | `{:hole, name}` | a typed gap: checks against anything, blocks codegen (see the TCB note above) |
 
-The universe ceiling is hard: `Type 3` is not even a well-formed term
-(`Cure.Core.Universe`, `@ceiling 2`).
+Universe levels have no fixed ceiling: `Cure.Core.UniverseLevel` represents
+arbitrary canonical maximum-plus levels (`Type0`, `TypeN`, `Type(l)`, and
+`TypeLimit` / `TypeLimitN`) with cumulative ordering and grade-0 erasure.
 
 Note what is *not* in the grammar: there are no boolean literals or
 boolean primitives. `Bool` (like `Nat`) is a genuine inductive family,

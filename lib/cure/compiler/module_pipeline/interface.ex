@@ -75,13 +75,24 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
 
   @spec load_roots([Path.t()]) :: {:ok, %{String.t() => ModuleInterface.t()}} | {:error, term()}
   def load_roots(roots) when is_list(roots) do
-    result =
+    artifacts =
       roots
       |> Enum.flat_map(&Path.wildcard(Path.join(&1, "*" <> @extension)))
       |> Enum.uniq()
       |> Enum.sort()
-      |> Enum.reduce_while({:ok, %{}}, fn artifact, {:ok, interfaces} ->
-        with {:ok, interface} <- read(artifact),
+
+    decoded =
+      if length(artifacts) > 1 do
+        artifacts
+        |> Task.async_stream(fn artifact -> {artifact, read(artifact)} end, ordered: true, timeout: :infinity)
+        |> Enum.map(fn {:ok, item} -> item end)
+      else
+        Enum.map(artifacts, fn artifact -> {artifact, read(artifact)} end)
+      end
+
+    result =
+      Enum.reduce_while(decoded, {:ok, %{}}, fn {artifact, read_result}, {:ok, interfaces} ->
+        with {:ok, interface} <- read_result,
              :ok <- reject_duplicate_provider(interfaces, interface, artifact) do
           {:cont, {:ok, Map.put(interfaces, interface.module_name, interface)}}
         else
@@ -208,38 +219,44 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
   @spec to_env(ModuleInterface.t()) :: {:ok, Env.t()} | {:error, term()}
   def to_env(%ModuleInterface{} = interface) do
     with :ok <- ModuleInterface.validate(interface) do
-      declarations = interface.canonical_declarations
-      extensions = interface.extension_payloads
-      empty = Env.empty()
-
-      env =
-        %Env{
-          empty
-          | defs: Map.get(declarations, :defs, %{}),
-            direct_call_summaries: Map.get(declarations, :direct_call_summaries, %{}),
-            totality_components: Map.get(declarations, :totality_components, %{}),
-            totality_component_of: Map.get(declarations, :totality_component_of, %{}),
-            families: Map.get(declarations, :families, %{}),
-            ctors: Map.get(declarations, :ctors, %{}),
-            ctor_to_family: Map.get(declarations, :ctor_to_family, %{}),
-            equations: Map.get(declarations, :equations, %{}),
-            interfaces: %{},
-            coherence: Map.get(extensions, :coherence),
-            primitives: Map.get(extensions, :primitives, %{}),
-            builtins: Map.get(extensions, :builtins, %{}),
-            constrained: Map.get(extensions, :constrained, %{}),
-            lemmas: Map.get(extensions, :lemmas, %{}),
-            certified:
-              MapSet.intersection(
-                Map.get(declarations, :delta_certified, MapSet.new()),
-                transparent_definitions(Map.get(declarations, :defs, %{}))
-              ),
-            totality_certified: Map.get(declarations, :totality_certified, MapSet.new()),
-            module_owner: interface.module_name
-        }
-
-      {:ok, Env.with_interfaces(env, Map.get(extensions, :interfaces, %{}))}
+      {:ok, to_env_validated(interface)}
     end
+  end
+
+  @doc false
+  @spec to_env_validated(ModuleInterface.t()) :: Env.t()
+  def to_env_validated(%ModuleInterface{} = interface) do
+    declarations = interface.canonical_declarations
+    extensions = interface.extension_payloads
+    empty = Env.empty()
+
+    env =
+      %Env{
+        empty
+        | defs: Map.get(declarations, :defs, %{}),
+          direct_call_summaries: Map.get(declarations, :direct_call_summaries, %{}),
+          totality_components: Map.get(declarations, :totality_components, %{}),
+          totality_component_of: Map.get(declarations, :totality_component_of, %{}),
+          families: Map.get(declarations, :families, %{}),
+          ctors: Map.get(declarations, :ctors, %{}),
+          ctor_to_family: Map.get(declarations, :ctor_to_family, %{}),
+          equations: Map.get(declarations, :equations, %{}),
+          interfaces: %{},
+          coherence: Map.get(extensions, :coherence),
+          primitives: Map.get(extensions, :primitives, %{}),
+          builtins: Map.get(extensions, :builtins, %{}),
+          constrained: Map.get(extensions, :constrained, %{}),
+          lemmas: Map.get(extensions, :lemmas, %{}),
+          certified:
+            MapSet.intersection(
+              Map.get(declarations, :delta_certified, MapSet.new()),
+              transparent_definitions(Map.get(declarations, :defs, %{}))
+            ),
+          totality_certified: Map.get(declarations, :totality_certified, MapSet.new()),
+          module_owner: interface.module_name
+      }
+
+    Env.with_interfaces(env, Map.get(extensions, :interfaces, %{}))
   end
 
   # δ-unfolding is permitted exactly where a body survived into the interface.
@@ -284,15 +301,50 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
 
   @spec verify_all(map(), Env.t()) :: :ok | {:error, term()}
   def verify_all(interfaces, %Env{} = universe) when is_map(interfaces) do
-    interfaces
-    |> Map.values()
-    |> Enum.uniq_by(&{&1.module_name, &1.interface_hash})
-    |> Enum.reduce_while(:ok, fn interface, :ok ->
-      case verify(interface, universe) do
-        :ok -> {:cont, :ok}
-        {:error, reason} -> {:halt, {:error, {:invalid_checked_interface, interface.module_name, reason}}}
-      end
-    end)
+    unique =
+      interfaces
+      |> Map.values()
+      |> Enum.uniq_by(&{&1.module_name, &1.interface_hash})
+
+    case unique do
+      [] ->
+        :ok
+
+      [single] ->
+        case verify(single, universe) do
+          :ok -> :ok
+          {:error, reason} -> {:error, {:invalid_checked_interface, single.module_name, reason}}
+        end
+
+      many ->
+        seeded = Program.canonical_base_environment()
+
+        with {:ok, base_env} <- Program.merge_canonical_environments(seeded, universe) do
+          many
+          |> Task.async_stream(
+            fn interface -> {interface.module_name, verify_in_seeded_universe(interface, base_env)} end,
+            ordered: true,
+            timeout: :infinity
+          )
+          |> Enum.reduce_while(:ok, fn
+            {:ok, {_name, :ok}}, :ok ->
+              {:cont, :ok}
+
+            {:ok, {name, {:error, reason}}}, :ok ->
+              {:halt, {:error, {:invalid_checked_interface, name, reason}}}
+          end)
+        end
+    end
+  end
+
+  defp verify_in_seeded_universe(%ModuleInterface{} = interface, %Env{} = seeded_universe) do
+    with {:ok, interface_env} <- to_env(interface),
+         {:ok, env} <- Program.merge_canonical_environments(seeded_universe, interface_env),
+         :ok <- verify_families(env, interface),
+         :ok <- verify_constructors(env, interface),
+         :ok <- verify_definitions(env, interface) do
+      :ok
+    end
   end
 
   # The interface carries a body exactly where checking a published type requires

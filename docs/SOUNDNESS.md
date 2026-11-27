@@ -49,8 +49,10 @@ This establishes specification confluence, not executable soundness. See §8.
 The object language is the **Core** calculus of `Cure.Core.Term` — a
 bidirectional, intensional Martin-Löf type theory with:
 
-- **a fixed predicative universe hierarchy** `Type 0 : Type 1 : Type 2`
-  (`Cure.Core.Universe`, ceiling `2`; `Type 3` is not a well-formed term);
+- **an unbounded predicative, universe-polymorphic hierarchy** `Type(l)`
+  with canonical maximum-plus universe levels (`Cure.Core.UniverseLevel`) and
+  limit sorts `TypeLimit` (`Cure.Core.Sort`), cumulatively ordered without a
+  fixed level ceiling;
 - **graded dependent functions** `{:pi, g, dom, cod}`, `{:lam, g, dom, body}`,
   `{:app, f, a}` where the grade `g` ranges over the four-element QTT carrier
   `{:erased, :linear, :affine, :unrestricted}` (`Cure.Core.Grade`);
@@ -349,11 +351,13 @@ it directly.
 
 ### 5.1 The TCB
 
-`lib/cure/core/` (~9,200 LOC): `term.ex`, `value.ex`, `eval.ex`, `quote.ex`,
-`conv.ex`, `normalise.ex`, `kernel.ex`, `context.ex`, `inductive.ex`,
-`universe.ex`, `grade.ex`, `certificate.ex`, `size_change.ex`, `builtins.ex`,
-`serialize.ex`, `validator.ex`, `runtime_refs.ex`, `totality_certificate.ex`,
-`scc_certificate.ex`, `meta_check.ex`, `printer.ex`.
+`lib/cure/core/` (~12,600 LOC including wire/snapshot codecs): `term.ex`,
+`value.ex`, `eval.ex`, `quote.ex`, `conv.ex`, `normalise.ex`, `kernel.ex`,
+`context.ex`, `inductive.ex`, `universe.ex`, `universe_level.ex`, `sort.ex`,
+`level_value.ex`, `universe_codec.ex`, `grade.ex`, `certificate.ex`,
+`size_change.ex`, `builtins.ex`, `serialize.ex`, `validator.ex`,
+`runtime_refs.ex`, `totality_certificate.ex`, `scc_certificate.ex`,
+`meta_check.ex`, `printer.ex`.
 
 ### 5.2 Explicit trust roots
 
