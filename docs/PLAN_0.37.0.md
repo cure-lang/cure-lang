@@ -150,12 +150,17 @@ priorities:
 - [ ] **`by conv`**: Add targeted subterm rewriting (`conv` / path-directed congruence)
   beyond the existing 1-based `rewrite using h at N` occurrence selection.
 
-### P2.2 Well-Founded Recursion (`termination_by` / `decreasing_by`)
-- Add surface `termination_by <measure>` and optional `decreasing_by <tactic>` clauses
-  elaborating to kernel-checked `Acc` (accessibility) recursion in Core.
-- Keep the trusted kernel unchanged; unlock certified totality (and therefore
-  type-level δ-reduction) for non-structural algorithms (division, binary search,
-  merge sort, recursive descent parsers).
+### P2.2 Well-Founded Recursion (`Acc`, `wf_rec`, `termination_by`)
+- [x] **Kernel-checked `Acc` accessibility & well-founded recursion library (`Std.Proof.WellFounded`)**:
+  - Implemented `lib/std/proof_well_founded.cure` (`Std.Proof.WellFounded`) with
+    strictly-positive `Acc(a, rel, x)`, `@reducible nat_lt`, `@total true nat_lt_wf`,
+    generic `@total true wf_rec`, and `@total true nat_wf_rec` — all certified total
+    by Cure's existing size-change + guarded-lambda checker with zero TCB changes.
+  - Added end-to-end compile-time totality + runtime BEAM execution test for
+    non-structural halving recursion (`log2_steps`) in `test/cure/elab/well_founded_test.exs`.
+- [ ] **Surface sugar (`termination_by` / `decreasing_by`)**:
+  - Add surface `termination_by <measure>` and optional `decreasing_by <tactic>` clauses
+    elaborating directly to `Std.Proof.WellFounded.wf_rec` / `nat_wf_rec` in Core.
 
 ### P2.3 Proof Ergonomics & Reach Closures
 - Add `rcases` / `obtain`-style destructuring in proof blocks, `ext` (extensionality

@@ -1,0 +1,105 @@
+@group(:core)
+mod Std.Proof.WellFounded
+  ## Kernel-checked well-founded recursion via the accessibility predicate `Acc`.
+  ##
+  ## Rather than widening the trusted kernel with bespoke measure-termination
+  ## rules, well-founded recursion is encoded as structural recursion over
+  ## `Acc(a, rel, x)` — the standard Martin-Löf / Agda / Lean encoding.
+  ##
+  ## Every proof and recursion combinator in this module is checked by the
+  ## dependent kernel and certified total by Cure's size-change checker.
+
+  use Std.Decision
+  use Std.Nat
+  use Std.Proof.Math
+
+  ## Accessibility predicate: `x` is accessible under `rel` when every
+  ## `rel`-predecessor `y` of `x` is itself accessible.
+  type Acc(a: Type, rel: (a, a) -> Type) indices (x: a)
+    AccIntro : ((y: a) -> (rel(y, x)) -> Acc(a, rel, y)) -> Acc(a, rel, x)
+
+  ## First-class relation wrapper around `Std.Proof.Math.IsLessThan`.
+  @reducible
+  fn nat_lt(left: Nat, right: Nat) -> Type = IsLessThan(left, right)
+
+  ## `a < b` implies `S(a) <= b`.
+  fn lt_implies_succ_le(
+    {a: Nat},
+    {b: Nat},
+    proof: IsLessThan(a, b)
+  ) -> IsLessThanOrEqual(S(a), b) = match proof
+    ZeroIsLessThanSuccessor() -> SuccessorsAreLessThanOrEqual(ZeroIsLessThanOrEqual())
+    SuccessorsAreLessThan(inner) -> SuccessorsAreLessThanOrEqual(lt_implies_succ_le(inner))
+
+  ## `y < S(k)` implies `y <= k`.
+  fn lt_succ_implies_le(
+    {y: Nat},
+    {k: Nat},
+    proof: IsLessThan(y, S(k))
+  ) -> IsLessThanOrEqual(y, k) = match proof
+    ZeroIsLessThanSuccessor() -> ZeroIsLessThanOrEqual()
+    SuccessorsAreLessThan(inner) -> lt_implies_succ_le(inner)
+
+  ## Mixed transitivity: `a < b` and `b <= c` imply `a < c`.
+  fn lt_le_trans(
+    {a: Nat},
+    {b: Nat},
+    {c: Nat},
+    hab: IsLessThan(a, b),
+    hbc: IsLessThanOrEqual(b, c)
+  ) -> IsLessThan(a, c) = match hab
+    ZeroIsLessThanSuccessor() -> match hbc
+      SuccessorsAreLessThanOrEqual(_) -> ZeroIsLessThanSuccessor()
+    SuccessorsAreLessThan(p) -> match hbc
+      SuccessorsAreLessThanOrEqual(q) -> SuccessorsAreLessThan(lt_le_trans(p, q))
+
+  ## Nothing is strictly less than zero.
+  fn lt_zero_absurd(y: Nat) -> (IsLessThan(y, Z)) -> Empty = match y
+    Z() -> zero_is_not_less_than_zero
+    S(k) -> successor_is_not_less_than_zero(k)
+
+  ## Eliminate `Empty` into any `Acc(Nat, nat_lt, y)`.
+  fn absurd_acc(y: Nat, void: Empty) -> Acc(Nat, nat_lt, y) = match void
+
+  ## Nothing is strictly less than zero, so any `IsLessThan(y, Z)` discharges `Acc`.
+  fn lt_zero_acc(y: Nat, proof: IsLessThan(y, Z)) -> Acc(Nat, nat_lt, y) =
+    absurd_acc(y, lt_zero_absurd(y, proof))
+
+  fn nat_lt_wf_step(
+    k: Nat,
+    y: Nat,
+    proof: IsLessThan(y, S(k))
+  ) -> Acc(Nat, nat_lt, y) =
+    AccIntro(fn(z) -> fn(hz) -> nat_lt_wf_aux(k, z, lt_le_trans(hz, lt_succ_implies_le(proof))))
+
+  ## Every natural number strictly below `bound` is accessible under `nat_lt`.
+  fn nat_lt_wf_aux(bound: Nat) -> (y: Nat) -> (IsLessThan(y, bound)) -> Acc(Nat, nat_lt, y) = match bound
+    Z() -> lt_zero_acc
+    S(k) -> nat_lt_wf_step(k)
+
+  ## Well-foundedness of strict less-than (`nat_lt` / `IsLessThan`) on `Nat`.
+  @total true
+  fn nat_lt_wf(n: Nat) -> Acc(Nat, nat_lt, n) =
+    AccIntro(fn(y) -> fn(h) -> nat_lt_wf_aux(n, y, h))
+
+  ## Generic well-founded recursion eliminator over an accessibility witness.
+  @total true
+  fn wf_rec(
+    {a: Type},
+    {rel: (a, a) -> Type},
+    {motive: (a) -> Type},
+    step: (x: a) -> ((y: a) -> (rel(y, x)) -> motive(y)) -> motive(x),
+    x: a,
+    acc: Acc(a, rel, x)
+  ) -> motive(x) = match acc
+    AccIntro(inv) -> step(x, fn(y) -> fn(proof) -> wf_rec(step, y, inv(y, proof)))
+
+  ## Well-founded recursion over `Nat` using `IsLessThan` (strong / course-of-values
+  ## induction and non-structural certified algorithms).
+  @total true
+  fn nat_wf_rec(
+    {motive: (Nat) -> Type},
+    step: (n: Nat) -> ((m: Nat) -> (IsLessThan(m, n)) -> motive(m)) -> motive(n),
+    n: Nat
+  ) -> motive(n) = wf_rec(step, n, nat_lt_wf(n))
+end
