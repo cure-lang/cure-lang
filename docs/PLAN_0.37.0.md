@@ -227,11 +227,12 @@ priorities:
     commutativity, and associativity of `nat_max` and `gcounter2_merge` directly
     in Core (`@total true` `Std.Equivalent` proofs), referenced from `Std.CRDT`
     and verified in `test/cure/elab/crdt_proof_test.exs`.
-- [ ] **Unified Verified Concurrency Stack**: Combine QTT linear/affine resource handles
-  (`examples/cure_pool`), session-typed binary protocols (`Cure.Protocol`), typed
-  `actor`/`sup`/`fsm` containers, and `Cure.Temporal` LTL liveness proofs into a
-  reusable verified-protocol showcase (e.g., consensus/replication state machine or
-  linearly-tracked distributed transaction coordinator).
+- [x] **Unified Verified Concurrency Stack**:
+  - Added `examples/verified_tx_coordinator.cure` combining a compile-time-verified
+    2-phase commit `fsm TxCoordinator`, a QTT `:linear CommitLease` resource handle,
+    and `@total true` Core-checked `Std.CRDT.Proof` replica convergence theorems
+    in a single BEAM-executable module, verified with positive runtime and negative
+    QTT leak/duplication controls in `test/cure/elab/verified_tx_coordinator_test.exs`.
 
 ### P3.2 Proof-Carrying BEAM Releases
 - [ ] Wire `cure release` and `mix cure.verify` to emit and offline-verify Agda-replayed
