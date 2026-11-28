@@ -270,6 +270,8 @@ MODULES=(
   Core/DeltaPolicy
   Core/TypedEta
   Core/ClosureContext
+  Core/ClosureContextTyping
+  Core/FuelValueEval
   Proof/ClosureContextExamples
   Fixtures/ExecutableResidualCaller
   Proof/ResidualCallerExamples

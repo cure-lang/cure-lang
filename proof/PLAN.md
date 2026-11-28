@@ -133,8 +133,8 @@ or the checks -- `Validated` is a MODEL of them, not a refinement of
 **Acceptance gate:** dependent defined locals containing functions, data and residual cases compose with open checking and coherent closure; later binders preserve original values and the original goal.
 **Controls:** scoped-but-untyped environment images, wrong captured environments, unequal store lengths, changed signatures, escaped levels and replacement of defined slots by neutrals. The existing closing-coincidence rejection remains valid for abstract caller checking.
 
-**M3 progress — closure-valued semantic store & preservation DONE; native typing replay open.**
-`proof/Core/ClosureContext.agda` generalizes `Core.FlatContext` from flat values to full `Core.ClosureEval.Value` (closures, constructors, canonical data types, and residual `n-case` neutrals). `Admitted depth value term` pairs `Core.ClosureScope.ValueScoped` with `Proof.ClosureEvaluation.Denotes`, so `weaken` reuses `Proof.ClosureWeakening.value` and preserves captured closure/motive/branch syntax across extensions. `Store`, `Built`, `type-view`, `environment-view`, `environment-scoped`, `environment-denotes`, `lookup-view`, and `opaque-identity` generalize directly, and `defined-survives-opaque` proves that defined locals survive subsequent opaque extensions intact rather than being replaced by invented fresh neutrals. `proof/Proof/ClosureContextExamples.agda` verifies positive controls (defined lambda closure, constructor, and residual case surviving opaque extensions) and negative controls (escaped de Bruijn level refusal and `OpaqueOnly` rejection of defined locals). **Open:** native typing replay (`ClosureContextTyping`) checking each environment image at its substituted native type and M2 host `Context` correspondence.
+**M3 progress — closure-valued semantic store & native typing replay DONE.**
+`proof/Core/ClosureContext.agda` generalizes `Core.FlatContext` from flat values to full `Core.ClosureEval.Value` (closures, constructors, canonical data types, and residual `n-case` neutrals). `Admitted depth value term` pairs `Core.ClosureScope.ValueScoped` with `Proof.ClosureEvaluation.Denotes`, so `weaken` reuses `Proof.ClosureWeakening.value` and preserves captured closure/motive/branch syntax across extensions. `Store`, `Built`, `type-view`, `environment-view`, `environment-scoped`, `environment-denotes`, `lookup-view`, and `opaque-identity` generalize directly, and `defined-survives-opaque` proves that defined locals survive subsequent opaque extensions intact rather than being replaced by invented fresh neutrals. `proof/Core/ClosureContextTyping.agda` adds native typing replay (`Typed`, `typed-wf`, `Frame`, `step-opaque`, `step-defined`, per-slot recipe `images`, `Checked`, `transport`, `verify`) mirroring `Core.FlatContextTyping` over full closure-valued stores. `proof/Proof/ClosureContextExamples.agda` verifies positive controls (defined lambda closure, constructor, and residual case surviving opaque extensions) and negative controls (escaped de Bruijn level refusal and `OpaqueOnly` rejection of defined locals). **Open:** M2 host `Context` correspondence.
 ## 9. M4 — Universal positive execution and failure correspondence
 **Priority/dependencies:** M2 representation; M3 for the broader context claim. Start with the already modeled beta/zeta/exact-iota/residual/data slice.
 **Existing anchors:** `lib/cure/core/eval.ex:140`, `lib/cure/core/eval.ex:213`, `lib/cure/core/quote.ex:40`, `proof/Proof/ClosureEvaluation.agda:1` and `proof/Proof/ClosureQuotation.agda:1`.
@@ -160,23 +160,8 @@ native evidence: `applicable-neutral-done` (a neutral application returns
 `eval.ex:151`/`:172` cannot fire) and `neutral-case-strict` (a neutral
 scrutinee takes the stuck arm, not `eval.ex:182`'s catch-all).
 
-**M4b — investigated, planned, ATTEMPTED and REFUTED.** `unbound`
-impossibility is not derivable from the current worker: `run-config`'s
-variable clause is `with lookup-value env k in found`, and `in found` is
-necessary (it supplies `e-var`'s equation premise) but makes the clause
-irreducible at an abstract de Bruijn index. The migration planned in
-`proof/M4B-PLAN.md` -- drop the equation from `e-var`, fix its two
-consumers, prove fuel monotonicity -- was attempted and does not work; §8 of
-that document records the probes. An equation-free `e-var` inhabits
-`Evaluates env (tm-var k) v` for EVERY `v`, so the relation stops
-determining what a variable evaluates to and both consumers fail; and a
-plain `with` cannot BUILD the equation at all (the hole is unsolvable), so
-`in found` is unavoidable while `e-var` carries it. Fuel adequacy for
-`run-config` needs a different worker shape (a fuel-indexed evaluator
-returning values only, related to `Evaluates` by a separate soundness
-theorem) and is scoped as its own milestone, not folded into M4b.
-`UnboundInversion` states exactly what such a change would have to make
-provable, so the boundary is visible at every use site.
+**M4b — resolved via separate value-only evaluator (`Core.FuelValueEval.agda`).**
+The earlier `in found` obstruction on `Core.ClosureEval.run-config` (recorded in `proof/M4B-PLAN.md` §8) is resolved by separating the fuel-indexed value-only worker (`eval-val` / `apply-val` / `spine-val` / `case-val` returning plain `Result Value` with no `in found`) from its soundness theorem (`eval-val-sound` / `apply-val-sound` / `spine-val-sound` / `case-val-sound` relating every `done v` to `Core.ClosureEval.Evaluates env term v`). With `in found` removed from the worker, `eval-val-var-done`, `eval-val-var-not-unbound`, and `eval-val-var-safe` prove that any in-bounds de Bruijn index `k < length env` evaluates directly to `done v` and cannot stop with `unbound`; `eval-val-var-out-of-bounds-unbound` provides the negative control.
 ## 10. M5 — Certified unfolding, stuck cases and typed positive conversion
 ### M5a — Operational delta and normalization policy
 **Dependencies:** M2/M4 and a precise snapshot/certification visibility contract.

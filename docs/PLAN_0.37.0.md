@@ -186,18 +186,27 @@ priorities:
   record/structure η-equality where compatible with QTT erasure.
 
 ### P2.4 Agda Soundness G1 → G2 ([`proof/PLAN.md`](../proof/PLAN.md))
-- [x] **M3 (closure-valued semantic store & defined-local preservation)**:
+- [x] **M3 (closure-valued semantic store, defined-local preservation & native typing replay)**:
   - Added `proof/Core/ClosureContext.agda` generalizing `Core.FlatContext` to
     full `Core.ClosureEval.Value` (closures, constructors, canonical data, and
     residual cases) via `Admitted` (`ValueScoped × Denotes`), `weaken`, `Store`,
     `Built`, `type-view`, `environment-view`, `lookup-view`, `opaque-identity`,
     and `defined-survives-opaque`.
+  - Added `proof/Core/ClosureContextTyping.agda` implementing native typing replay
+    (`Typed`, `typed-wf`, `Frame`, `step-opaque`, `step-defined`, per-slot recipe
+    `images`, `Checked`, `transport`, `verify`).
   - Added positive and negative controls in `proof/Proof/ClosureContextExamples.agda`,
-    registered both in `proof/check.sh`, and verified with Agda 2.8.0 +
-    `check-postulates.sh` + `check-hygiene.py` (exact postulate inventory preserved).
-- [ ] Complete **M3 typing replay** (`ClosureContextTyping`), **M4b** (fuel-indexed
-  value-only evaluator for `unbound` impossibility), **M5b** (migrating typed η into
-  `Conversion`), and **M6** (bounded release-admission theorem).
+    registered all modules in `proof/check.sh`.
+- [x] **M4b (fuel-indexed value-only evaluator & `unbound` impossibility)**:
+  - Added `proof/Core/FuelValueEval.agda` separating the value-only worker
+    (`eval-val` / `apply-val` / `spine-val` / `case-val` with zero `in found`
+    obstructions) from its soundness theorem (`eval-val-sound` → `ClosureEval.Evaluates`),
+    discharging `eval-val-var-done`, `eval-val-var-not-unbound`, and `eval-val-var-safe`
+    for all `k < length env` alongside the out-of-bounds negative control.
+  - Verified with Agda 2.8.0 + `check-postulates.sh` + `check-hygiene.py`
+    (242 modules, exact postulate inventory preserved, zero holes/warnings).
+- [ ] Complete **M5b** (migrating typed η into `Conversion`) and **M6** (bounded
+  release-admission theorem).
 - [ ] Replace permissive `.cureproof` verification branches with fail-closed
   source-bound `CheckedAdmission` replay.
 
