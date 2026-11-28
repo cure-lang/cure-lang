@@ -42,10 +42,15 @@ defmodule Cure.Compiler.ModulePipeline.Cache do
       :ok
     else
       File.rm_rf(root)
+      File.mkdir_p(root)
 
-      unique
-      |> Task.async_stream(&Interface.write(&1, root), ordered: false, timeout: :infinity)
-      |> Stream.run()
+      if length(unique) > 1 do
+        unique
+        |> Task.async_stream(&Interface.write(&1, root), ordered: false, timeout: :infinity)
+        |> Stream.run()
+      else
+        Enum.each(unique, &Interface.write(&1, root))
+      end
 
       :ok
     end

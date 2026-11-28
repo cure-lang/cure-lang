@@ -926,7 +926,23 @@ defmodule Cure.Compiler.ModulePipeline do
           {result, trace_events} =
             MacroExpand.with_execution(policy, fn ->
               BodyElaborationTrace.run(fn ->
-                check_component(request, manifest, skeletons, component, asts, sources, macro_rules, interfaces, envs)
+                case check_component(
+                       request,
+                       manifest,
+                       skeletons,
+                       component,
+                       asts,
+                       sources,
+                       macro_rules,
+                       interfaces,
+                       envs
+                     ) do
+                  {:ok, next_interfaces, next_envs, checked} ->
+                    {:ok, Map.take(next_interfaces, component), Map.take(next_envs, component), checked}
+
+                  other ->
+                    other
+                end
               end)
             end)
 

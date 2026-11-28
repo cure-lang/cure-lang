@@ -9,6 +9,9 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
   @artifact_magic "CUREIFACE\0"
   @artifact_version 1
   @extension ".cureinterface"
+  @root_cache_min_artifacts 16
+  @max_cached_roots 4
+  @root_cache_counter_key {__MODULE__, :verified_root_cache_count}
 
   @spec path(Path.t(), String.t()) :: Path.t()
   def path(root, module_name) when is_binary(root) and is_binary(module_name),
@@ -75,20 +78,161 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
 
   @spec load_roots([Path.t()]) :: {:ok, %{String.t() => ModuleInterface.t()}} | {:error, term()}
   def load_roots(roots) when is_list(roots) do
-    artifacts =
+    grouped =
       roots
-      |> Enum.flat_map(&Path.wildcard(Path.join(&1, "*" <> @extension)))
-      |> Enum.uniq()
-      |> Enum.sort()
+      |> Enum.uniq_by(&Path.expand/1)
+      |> Enum.map(fn root ->
+        artifacts =
+          root
+          |> Path.join("*" <> @extension)
+          |> Path.wildcard()
+          |> Enum.uniq()
+          |> Enum.sort()
 
-    decoded =
-      if length(artifacts) > 1 do
-        artifacts
-        |> Task.async_stream(fn artifact -> {artifact, read(artifact)} end, ordered: true, timeout: :infinity)
-        |> Enum.map(fn {:ok, item} -> item end)
-      else
-        Enum.map(artifacts, fn artifact -> {artifact, read(artifact)} end)
+        {root, artifacts}
+      end)
+      |> Enum.reject(fn {_root, artifacts} -> artifacts == [] end)
+
+    case grouped do
+      [] ->
+        {:ok, %{}}
+
+      [{_root, artifacts}] ->
+        load_single_root(artifacts)
+
+      many ->
+        load_multiple_roots(many)
+    end
+  end
+
+  defp load_single_root(artifacts) do
+    case root_cache_digest(artifacts) do
+      {:ok, digest} ->
+        case lookup_verified_root(digest) do
+          {:ok, cached} ->
+            {:ok, cached.interfaces}
+
+          :miss ->
+            with {:ok, interfaces, base_env} <- load_and_verify_artifacts(artifacts) do
+              maybe_cache_verified_root(digest, interfaces, base_env)
+              {:ok, interfaces}
+            end
+        end
+
+      :uncacheable ->
+        with {:ok, interfaces, _base_env} <- load_and_verify_artifacts(artifacts) do
+          {:ok, interfaces}
+        end
+    end
+  end
+
+  defp load_multiple_roots(grouped) do
+    # Reuse a cached (or newly self-verified) large root's verified `base_env`
+    # so combining a small user root with the immutable stdlib generation avoids
+    # re-decoding, re-merging, and re-verifying all 84 stdlib interfaces.
+    case pick_cached_base_root(grouped) do
+      {:ok, base_root, cached, remaining_artifacts} ->
+        load_against_cached_root(base_root, cached, remaining_artifacts)
+
+      :none ->
+        artifacts =
+          grouped
+          |> Enum.flat_map(fn {_root, list} -> list end)
+          |> Enum.uniq()
+          |> Enum.sort()
+
+        with {:ok, interfaces, _base_env} <- load_and_verify_artifacts(artifacts) do
+          {:ok, interfaces}
+        end
+    end
+  end
+
+  defp pick_cached_base_root(grouped) do
+    candidates =
+      grouped
+      |> Enum.filter(fn {_root, artifacts} -> length(artifacts) >= @root_cache_min_artifacts end)
+      |> Enum.sort_by(fn {_root, artifacts} -> -length(artifacts) end)
+
+    Enum.find_value(candidates, :none, fn {root, artifacts} ->
+      case ensure_cached_root(artifacts) do
+        {:ok, cached} ->
+          base_set = MapSet.new(artifacts)
+
+          remaining =
+            grouped
+            |> Enum.reject(fn {other_root, _} -> other_root == root end)
+            |> Enum.flat_map(fn {_other_root, list} -> list end)
+            |> Enum.uniq()
+            |> Enum.reject(&MapSet.member?(base_set, &1))
+            |> Enum.sort()
+
+          {:ok, root, cached, remaining}
+
+        :miss ->
+          nil
       end
+    end)
+  end
+
+  defp ensure_cached_root(artifacts) do
+    with {:ok, digest} <- root_cache_digest(artifacts) do
+      case lookup_verified_root(digest) do
+        {:ok, _cached} = hit ->
+          hit
+
+        :miss ->
+          if cache_has_capacity?() do
+            case load_and_verify_artifacts(artifacts) do
+              {:ok, interfaces, base_env} ->
+                entry = %{interfaces: interfaces, base_env: base_env}
+                maybe_cache_verified_root(digest, interfaces, base_env)
+                {:ok, entry}
+
+              {:error, _reason} ->
+                # A large root may depend on another root in the same call; fall
+                # back to combined verification without caching.
+                :miss
+            end
+          else
+            :miss
+          end
+      end
+    else
+      :uncacheable -> :miss
+    end
+  end
+
+  defp load_against_cached_root(_base_root, cached, []), do: {:ok, cached.interfaces}
+
+  defp load_against_cached_root(_base_root, cached, extra_artifacts) do
+    decoded = decode_artifacts(extra_artifacts)
+
+    with {:ok, merged_interfaces, new_interfaces} <- merge_decoded_into_cached(decoded, cached.interfaces),
+         {:ok, extra_env} <- environment_validated(new_interfaces),
+         {:ok, merged_base_env} <- Program.merge_canonical_environments(cached.base_env, extra_env),
+         :ok <- verify_subset_in_base_env(new_interfaces, merged_base_env) do
+      {:ok, merged_interfaces}
+    end
+  end
+
+  defp merge_decoded_into_cached(decoded, base_interfaces) do
+    Enum.reduce_while(decoded, {:ok, base_interfaces, %{}}, fn {artifact, read_result}, {:ok, all, added} ->
+      with {:ok, interface} <- read_result,
+           :ok <- reject_duplicate_provider(all, interface, artifact) do
+        next_added =
+          if Map.has_key?(base_interfaces, interface.module_name),
+            do: added,
+            else: Map.put(added, interface.module_name, interface)
+
+        {:cont, {:ok, Map.put(all, interface.module_name, interface), next_added}}
+      else
+        {:error, reason} -> {:halt, {:error, rejection(artifact, reason)}}
+      end
+    end)
+  end
+
+  defp load_and_verify_artifacts(artifacts) do
+    decoded = decode_artifacts(artifacts)
 
     result =
       Enum.reduce_while(decoded, {:ok, %{}}, fn {artifact, read_result}, {:ok, interfaces} ->
@@ -102,8 +246,105 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
 
     with {:ok, interfaces} <- result,
          {:ok, universe} <- environment_validated(interfaces),
-         :ok <- verify_all_in_universe(interfaces, universe) do
-      {:ok, interfaces}
+         seeded = Program.canonical_base_environment(),
+         {:ok, base_env} <- Program.merge_canonical_environments(seeded, universe),
+         :ok <- verify_subset_in_base_env(interfaces, base_env) do
+      {:ok, interfaces, base_env}
+    end
+  end
+
+  defp decode_artifacts(artifacts) do
+    if length(artifacts) > 1 do
+      artifacts
+      |> Task.async_stream(fn artifact -> {artifact, read(artifact)} end, ordered: true, timeout: :infinity)
+      |> Enum.map(fn {:ok, item} -> item end)
+    else
+      Enum.map(artifacts, fn artifact -> {artifact, read(artifact)} end)
+    end
+  end
+
+  defp verify_subset_in_base_env(interfaces, %Env{} = base_env) when is_map(interfaces) do
+    interfaces
+    |> Map.values()
+    |> Enum.uniq_by(&{&1.module_name, &1.interface_hash})
+    |> Enum.reduce_while(:ok, fn interface, :ok ->
+      case verify_already_merged(interface, base_env) do
+        :ok ->
+          {:cont, :ok}
+
+        {:error, reason} ->
+          {:halt, {:error, {:invalid_checked_interface, interface.module_name, reason}}}
+      end
+    end)
+  end
+
+  defp root_cache_digest(artifacts) when length(artifacts) < @root_cache_min_artifacts, do: :uncacheable
+
+  defp root_cache_digest(artifacts) do
+    file_hashes =
+      Enum.reduce_while(artifacts, {:ok, []}, fn artifact, {:ok, acc} ->
+        case File.read(artifact) do
+          {:ok, raw} -> {:cont, {:ok, [{artifact, :crypto.hash(:sha256, raw)} | acc]}}
+          {:error, _} -> {:halt, :uncacheable}
+        end
+      end)
+
+    case file_hashes do
+      {:ok, hashed} ->
+        fingerprint =
+          {
+            Enum.reverse(hashed),
+            @artifact_version,
+            ModuleInterface.schema_version(),
+            __MODULE__.module_info(:md5),
+            Kernel.module_info(:md5),
+            Program.module_info(:md5)
+          }
+
+        {:ok, :crypto.hash(:sha256, :erlang.term_to_binary(fingerprint))}
+
+      :uncacheable ->
+        :uncacheable
+    end
+  end
+
+  defp lookup_verified_root(digest) do
+    case :persistent_term.get({__MODULE__, :verified_root, digest}, :miss) do
+      %{interfaces: _, base_env: _} = cached -> {:ok, cached}
+      :miss -> :miss
+    end
+  end
+
+  defp maybe_cache_verified_root(digest, interfaces, base_env) do
+    key = {__MODULE__, :verified_root, digest}
+
+    if :persistent_term.get(key, :miss) == :miss do
+      counter = root_cache_counter()
+      count = :atomics.add_get(counter, 1, 1)
+
+      if count <= @max_cached_roots do
+        :persistent_term.put(key, %{interfaces: interfaces, base_env: base_env})
+      else
+        :atomics.sub(counter, 1, 1)
+      end
+    end
+
+    :ok
+  end
+
+  defp cache_has_capacity? do
+    :atomics.get(root_cache_counter(), 1) < @max_cached_roots
+  end
+
+  defp root_cache_counter do
+    case :persistent_term.get(@root_cache_counter_key, :missing) do
+      :missing ->
+        ref = :atomics.new(1, signed: true)
+        :persistent_term.put(@root_cache_counter_key, ref)
+        ref
+
+      ref ->
+        ref
     end
   end
 
@@ -326,37 +567,6 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
     end)
   end
 
-  defp verify_all_in_universe(interfaces, %Env{} = universe) when is_map(interfaces) do
-    unique =
-      interfaces
-      |> Map.values()
-      |> Enum.uniq_by(&{&1.module_name, &1.interface_hash})
-
-    case unique do
-      [] ->
-        :ok
-
-      many ->
-        seeded = Program.canonical_base_environment()
-
-        with {:ok, base_env} <- Program.merge_canonical_environments(seeded, universe) do
-          many
-          |> Task.async_stream(
-            fn interface -> {interface.module_name, verify_already_merged(interface, base_env)} end,
-            ordered: true,
-            timeout: :infinity
-          )
-          |> Enum.reduce_while(:ok, fn
-            {:ok, {_name, :ok}}, :ok ->
-              {:cont, :ok}
-
-            {:ok, {name, {:error, reason}}}, :ok ->
-              {:halt, {:error, {:invalid_checked_interface, name, reason}}}
-          end)
-        end
-    end
-  end
-
   defp verify_already_merged(%ModuleInterface{} = interface, %Env{} = env) do
     with :ok <- verify_families(env, interface),
          :ok <- verify_constructors(env, interface),
@@ -386,18 +596,14 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
         seeded = Program.canonical_base_environment()
 
         with {:ok, base_env} <- Program.merge_canonical_environments(seeded, universe) do
-          many
-          |> Task.async_stream(
-            fn interface -> {interface.module_name, verify_in_seeded_universe(interface, base_env)} end,
-            ordered: true,
-            timeout: :infinity
-          )
-          |> Enum.reduce_while(:ok, fn
-            {:ok, {_name, :ok}}, :ok ->
-              {:cont, :ok}
+          Enum.reduce_while(many, :ok, fn interface, :ok ->
+            case verify_in_seeded_universe(interface, base_env) do
+              :ok ->
+                {:cont, :ok}
 
-            {:ok, {name, {:error, reason}}}, :ok ->
-              {:halt, {:error, {:invalid_checked_interface, name, reason}}}
+              {:error, reason} ->
+                {:halt, {:error, {:invalid_checked_interface, interface.module_name, reason}}}
+            end
           end)
         end
     end

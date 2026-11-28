@@ -42,8 +42,10 @@ defmodule Cure.Compiler.LiftModule do
   # (`State`, `Message`, `start_link`) that its callbacks are written against,
   # and an enclosing definition of the same name must not displace them.
   defp inherit_scope(request, inherited) do
+    inherit_imports? = Map.get(request, :inherit_imports, true)
+
     inherited =
-      if Map.get(request, :inherit_imports, true) do
+      if inherit_imports? do
         inherited
       else
         Enum.reject(inherited, &match?({:import, _, _}, &1))
@@ -57,6 +59,18 @@ defmodule Cure.Compiler.LiftModule do
         (name != nil and name in taken) or depends_on_lifted_module?(node, request.module)
       end)
 
+    inherited =
+      if inherit_imports? do
+        inherited
+      else
+        # An isolated lifted module (`inherit_imports: false`) does not inherit
+        # the enclosing module's `use` imports, so copying unreferenced sibling
+        # declarations into it would re-elaborate functions whose own imports
+        # were stripped. Retain only the transitive closure of enclosing
+        # declarations actually referenced by the lifted module.
+        filter_referenced_declarations(inherited, request)
+      end
+
     # Inherited declarations come FIRST: they lexically precede the lifted module
     # in the source, and the template's own declarations refer to them (a
     # `typealias Message = Tick` needs `Tick` already bound — unlike an inductive,
@@ -64,7 +78,7 @@ defmodule Cure.Compiler.LiftModule do
     declarations = inherited ++ request.declarations
 
     imports =
-      if Map.get(request, :inherit_imports, true) do
+      if inherit_imports? do
         Enum.uniq(request.imports ++ imports_from_declarations(inherited))
       else
         request.imports
@@ -72,6 +86,112 @@ defmodule Cure.Compiler.LiftModule do
 
     %{request | declarations: declarations, imports: imports, dependencies: imports}
   end
+
+  defp filter_referenced_declarations(inherited, request) do
+    seed =
+      MapSet.union(
+        collect_identifiers(request.declarations),
+        collect_identifiers(request.callbacks)
+      )
+
+    needed = close_referenced_declarations(inherited, seed)
+
+    Enum.filter(inherited, fn node ->
+      names = defined_names(node)
+      names == [] or Enum.any?(names, &MapSet.member?(needed, &1))
+    end)
+  end
+
+  defp close_referenced_declarations(inherited, needed) do
+    next =
+      Enum.reduce(inherited, needed, fn node, acc ->
+        names = defined_names(node)
+
+        if names != [] and Enum.any?(names, &MapSet.member?(acc, &1)) do
+          MapSet.union(acc, collect_identifiers(node))
+        else
+          acc
+        end
+      end)
+
+    if MapSet.equal?(next, needed), do: needed, else: close_referenced_declarations(inherited, next)
+  end
+
+  defp defined_names(node) do
+    base =
+      case declared_name(node) do
+        name when is_binary(name) -> [name]
+        _ -> []
+      end
+
+    ctors =
+      case node do
+        {:container, _meta, children} when is_list(children) ->
+          Enum.flat_map(children, &constructor_names/1)
+
+        {:indexed_type, _meta, children} when is_list(children) ->
+          Enum.flat_map(children, &constructor_names/1)
+
+        {:type_annotation, _meta, children} when is_list(children) ->
+          Enum.flat_map(children, &constructor_names/1)
+
+        _ ->
+          []
+      end
+
+    Enum.uniq(base ++ ctors)
+  end
+
+  defp constructor_names({:gadt_ctor, meta, _}) when is_list(meta) do
+    case Keyword.get(meta, :name) do
+      name when is_binary(name) -> [name]
+      _ -> []
+    end
+  end
+
+  defp constructor_names({:function_call, meta, _}) when is_list(meta) do
+    case Keyword.get(meta, :name) do
+      name when is_binary(name) -> [name]
+      _ -> []
+    end
+  end
+
+  defp constructor_names({:variable, _meta, name}) when is_binary(name), do: [name]
+
+  defp constructor_names({:union_type, _meta, variants}) when is_list(variants),
+    do: Enum.flat_map(variants, &constructor_names/1)
+
+  defp constructor_names(_), do: []
+
+  defp collect_identifiers(term), do: collect_identifiers(term, MapSet.new())
+
+  defp collect_identifiers(term, acc) when is_binary(term), do: MapSet.put(acc, term)
+
+  defp collect_identifiers({tag, meta, children}, acc) when is_atom(tag) do
+    acc =
+      if is_list(meta) do
+        Enum.reduce(meta, acc, fn
+          {_k, v}, inner when is_binary(v) -> MapSet.put(inner, v)
+          {_k, v}, inner when is_list(v) or is_tuple(v) or is_map(v) -> collect_identifiers(v, inner)
+          _, inner -> inner
+        end)
+      else
+        acc
+      end
+
+    collect_identifiers(children, acc)
+  end
+
+  defp collect_identifiers(list, acc) when is_list(list),
+    do: Enum.reduce(list, acc, &collect_identifiers/2)
+
+  defp collect_identifiers(map, acc) when is_map(map) and not is_struct(map),
+    do: Enum.reduce(Map.values(map), acc, &collect_identifiers/2)
+
+  defp collect_identifiers(tuple, acc) when is_tuple(tuple),
+    do: tuple |> Tuple.to_list() |> collect_identifiers(acc)
+
+  defp collect_identifiers(_other, acc), do: acc
 
   # The enclosing unit may contain consumers of the module being lifted:
   #
