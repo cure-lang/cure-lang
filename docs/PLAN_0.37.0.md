@@ -235,15 +235,23 @@ priorities:
     for all `k < length env` alongside the out-of-bounds negative control.
   - Verified with Agda 2.8.0 + `check-postulates.sh` + `check-hygiene.py`
     (242 modules, exact postulate inventory preserved, zero holes/warnings).
-- [x] **M6 (G1 bounded release-admission theorem & fail-closed driver)**:
+- [x] **M5b (typed η renaming & substitution stability)**:
+  - Added `proof/Proof/TypedEtaStability.agda` proving `has-pi-head-rename`,
+    `has-pi-head-subst`, `≈η-rename`, `≈η-subst`, `eta-step-rename`, and
+    `eta-step-subst` for `Core.TypedEta._≈η_` via `Core.Syntax.ext-wk-rename`
+    and `Proof.Substitution.subst-extSub-wk`, preserving `Proof.ReductionConversion`'s
+    common-reduct refutation cleanly.
+- [x] **M6 (G1 bounded release-admission theorem, fail-closed driver & examples)**:
   - Added `proof/Core/ReleaseAdmission.agda` composing `CheckedAdmission`,
     `ClosureContextTyping`, `FuelValueEval`, and `FailureImpossibility` into a
     fail-closed `admit-release` driver returning a `ReleaseReceipt` preserving
     `original-goal` with `native-admitted`, `native-eligible`, `trace-safe`,
-    `budgets-agree`, `eval-sound`, and `in-bounds-var-safe` (243 Agda modules,
-    exact postulate surface preserved).
-- [ ] Complete **M5b** (migrating typed η into `Conversion`) and universal G2
-  Elixir-producer correspondence (M2 obligation 2).
+    `budgets-agree`, `eval-sound`, and `in-bounds-var-safe`.
+  - Added `proof/Proof/ReleaseAdmissionExamples.agda` exercising positive
+    receipt construction and fail-closed rejection of ill-typed and absent bodies
+    (245 Agda modules, exact postulate surface preserved).
+- [ ] **Future G2/G3 horizon**: universal Elixir-producer correspondence
+  (M2 obligation 2) and BEAM runtime lowering refinement (G3).
 
 ---
 

@@ -191,7 +191,7 @@ the fuel counter's arithmetic, stuck-case exposure and the builtin-op fold.
 * Prove positive actual conversion soundness for related well-typed inputs. Preserve the current strict and residual common-reduct paths as subcases where applicable.
 **Gate/controls:** typed lambda/neutral eta, open dependent functions, motive/branch capture, wrong grades, distinct universes and raw comparisons without a common expected type. No completeness, rejection soundness or universal decidability follows from this positive theorem.
 
-**M5b progress — positive eta relation DONE; record migration open.**
+**M5b progress — positive eta relation + renaming/substitution stability DONE; record migration open.**
 `proof/Core/TypedEta.agda` defines eta as a SEPARATE relation `_≈η_` layered on
 any `Conversion`, rather than adding a field to the record (which would
 invalidate the common-reduct model and its explicit refutation). It is a
@@ -199,11 +199,12 @@ congruence and `≈-embeds` shows it contains every ordinary conversion. Head
 separation holds BY CONSTRUCTION: `HasTypeHead` classifies type formers only,
 `lam-has-no-head` shows a lambda has none, and the eta rule relates a lambda to
 a NEUTRAL, so it can never be the term whose head is separated. The Pi premise
-on the neutral side is load-bearing (`eta-needs-pi`). **Open:** eta
-completeness, adding eta to the `Conversion` record and migrating its
-consumers, and the rule's renaming/substitution stability (which needs
-commutation laws from `Proof.Substitution`, a module that imports `Core.Typing`
-and cannot be imported back).
+on the neutral side is load-bearing (`eta-needs-pi`). `proof/Proof/TypedEtaStability.agda`
+closes the renaming and substitution stability gap without import cycles,
+proving `has-pi-head-rename`, `has-pi-head-subst`, `≈η-rename`, `≈η-subst`,
+`eta-step-rename`, and `eta-step-subst` via `Core.Syntax.ext-wk-rename` and
+`Proof.Substitution.subst-extSub-wk`. **Open:** eta completeness and migrating
+the `Conversion` record consumers if a joint eta-enabled model is adopted.
 ## 11. M6 — A bounded release-admission theorem, not only replay
 **Priority/dependencies:** M0/M2/M4; include M1/M3/M5 only to the extent advertised by the chosen profile.
 **Anchors:** `lib/cure/core/kernel.ex:654`, `proof/Core/CheckedAdmission.agda:1`, `proof/Core/NativeRecipe.agda:1`, `lib/cure/project/proof.ex:113` and `lib/cure/elab/emit.ex:94`.
