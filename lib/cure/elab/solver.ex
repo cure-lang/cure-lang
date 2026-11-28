@@ -4,7 +4,7 @@ defmodule Cure.Elab.Solver do
   alias Cure.Core.{Context, Env, Eval, Inductive, Kernel, Normalise}
   alias Cure.Diagnostic.ProofChainMismatchProblem
   alias Cure.Elab.{Elaborator, Omega, ProofSearch, Ring}
-  alias Cure.Elab.Omega.{Certificate, Linear, Proof}
+  alias Cure.Elab.Omega.{Certificate, Linear, NatProof, Proof}
   alias Cure.MetaAST.Metadata
 
   @decision :"Std.Decision#Decision"
@@ -50,16 +50,23 @@ defmodule Cure.Elab.Solver do
   # does not supply premise evidence or imply the source goal. Admission also
   # requires a separately reconstructed, kernel-checked IntOrder proof.
   defp omega(expected, names, ctx, env) do
-    with :ok <- checker_available(ctx),
-         hypotheses = Linear.reify_hypotheses(ctx, names),
-         {:ok, problems} <- Linear.obligations(hypotheses, expected, ctx, env),
-         :ok <- validate_candidates(problems, ctx),
-         {:ok, evidence} <- Proof.solve(expected, ctx, env) do
-      {:ok, evidence}
+    if NatProof.nat_order_goal?(expected, ctx) do
+      case NatProof.solve(expected, ctx, env) do
+        {:ok, evidence} -> {:ok, evidence}
+        :unknown -> {:error, :omega_no_checked_reconstruction}
+      end
     else
-      :outside_fragment -> {:error, {:omega_outside_fragment, expected}}
-      :unknown -> {:error, :omega_no_checked_reconstruction}
-      {:error, _} = error -> error
+      with :ok <- checker_available(ctx),
+           hypotheses = Linear.reify_hypotheses(ctx, names),
+           {:ok, problems} <- Linear.obligations(hypotheses, expected, ctx, env),
+           :ok <- validate_candidates(problems, ctx),
+           {:ok, evidence} <- Proof.solve(expected, ctx, env) do
+        {:ok, evidence}
+      else
+        :outside_fragment -> {:error, {:omega_outside_fragment, expected}}
+        :unknown -> {:error, :omega_no_checked_reconstruction}
+        {:error, _} = error -> error
+      end
     end
   end
 

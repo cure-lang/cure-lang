@@ -138,11 +138,17 @@ priorities:
   - Wired `by ring` across `Parser`, `Tactic.Step`, `Tactic.Computed`, and `Solver`,
     verified by `test/cure/elab/ring_solver_test.exs` (including `(x + y)² = x² + 2xy + y²`
     and fail-closed negative controls).
-- [ ] **Full `by omega`**: Prove the general Farkas checker-to-goal soundness theorem in
-  `Std.Proof.LinearArithmetic`, lifting `by omega` beyond non-strict `IntOrder` to
-  cover `Int` + `Nat`, strict `<`, `=`, and integer linear combinations.
+- [ ] **Full `by omega`**:
+  - [x] Extended `by omega` to `Std.Proof.Math` `Nat` order goals
+    (`IsLessThanOrEqual` and strict `IsLessThan`) via `Cure.Elab.Omega.NatProof`
+    (`lib/cure/elab/omega/nat_proof.ex`), covering zero, reflexivity, concrete
+    `Nat` comparisons, successor peeling, transitivity, and addition monotonicity,
+    with fail-closed negative controls (`test/cure/elab/omega_nat_test.exs`).
+  - [ ] Prove the general Farkas checker-to-goal soundness theorem in
+    `Std.Proof.LinearArithmetic`, lifting `IntOrder` `by omega` to strict `<`,
+    `=`, and general linear integer combinations.
 - [ ] **`by conv`**: Add targeted subterm rewriting (`conv` / path-directed congruence)
-  so users can rewrite inside specific subexpressions without manual `cong` boilerplate.
+  beyond the existing 1-based `rewrite using h at N` occurrence selection.
 
 ### P2.2 Well-Founded Recursion (`termination_by` / `decreasing_by`)
 - Add surface `termination_by <measure>` and optional `decreasing_by <tactic>` clauses
