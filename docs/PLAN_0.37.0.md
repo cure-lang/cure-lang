@@ -250,8 +250,28 @@ priorities:
   - Added `proof/Proof/ReleaseAdmissionExamples.agda` exercising positive
     receipt construction and fail-closed rejection of ill-typed and absent bodies
     (245 Agda modules, exact postulate surface preserved).
-- [ ] **Future G2/G3 horizon**: universal Elixir-producer correspondence
-  (M2 obligation 2) and BEAM runtime lowering refinement (G3).
+- [x] **G2/G3 horizon: universal Elixir-producer correspondence (M2 obligation 2) & BEAM runtime lowering refinement (G3)**:
+  - Added `proof/Core/ProducerCorrespondence.agda`, `proof/Core/G2Admission.agda`,
+    and `proof/Proof/G2CorrespondenceExamples.agda` formalising the pure
+    functional semantics of `Cure.Core.ProofSnapshot.capture/1` over arbitrary
+    finite `ElixirEnv` registries, proving universal family/global lookup
+    agreement, constructor-order preservation, `AdapterChecks.Validated`
+    discharge, fail-closed negative controls, and composing with
+    `Core.ReleaseAdmission` into `G2Receipt` (with the syntactic Elixir-source
+    transcription cross-checked by `test/cure/core/g2_producer_correspondence_test.exs`).
+  - Added `proof/Core/TypedErasure.agda` (M8/M9), `proof/Core/BeamLowering.agda`
+    (M10), `proof/Core/G3Refinement.agda`, and `proof/Proof/G3RefinementExamples.agda`
+    proving grade-filtered survivor preservation (`Grade.present?`), erased
+    runtime Core forward simulation (`erase-simulates` with `let x = v in x`
+    collapse and hole exclusion), and universal Erlang Abstract-Form lowering
+    refinement (`lower-refines`, `core-to-erl-refines` — nullary constructors
+    to bare atoms, n-ary constructors to tagged tuples, closures, and `case`
+    dispatch), with OTP `:compile.forms/2` + BEAM VM explicitly scoped as the
+    external compiler/runtime TCB and cross-checked live on the BEAM by
+    `test/cure/elab/g3_beam_lowering_refinement_test.exs`.
+  - Registered all 7 modules in `proof/check.sh` and verified with Agda 2.8.0 +
+    `check-postulates.sh` + `check-hygiene.py` (252 Agda modules, exact
+    postulate surface preserved, zero holes/warnings).
 
 ---
 

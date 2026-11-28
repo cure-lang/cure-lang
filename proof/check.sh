@@ -276,6 +276,13 @@ MODULES=(
   Core/ReleaseAdmission
   Proof/ClosureContextExamples
   Proof/ReleaseAdmissionExamples
+  Core/ProducerCorrespondence
+  Core/G2Admission
+  Proof/G2CorrespondenceExamples
+  Core/TypedErasure
+  Core/BeamLowering
+  Core/G3Refinement
+  Proof/G3RefinementExamples
   Fixtures/ExecutableResidualCaller
   Proof/ResidualCallerExamples
 )

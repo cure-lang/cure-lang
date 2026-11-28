@@ -119,9 +119,7 @@ PARTIAL, because a character-faithful `String` round-trip would need the
 
 Only obligation (2) remains, and it is not provable from the payload: "the
 host payload IS the registry" is a fact about Elixir state that no Agda type
-can witness. **Open:** that any Elixir function implements the construction
-or the checks -- `Validated` is a MODEL of them, not a refinement of
-`Cure.Core.ProofSnapshot` -- plus every other item in this section.
+can witness. **G2 producer correspondence update:** `proof/Core/ProducerCorrespondence.agda`, `proof/Core/G2Admission.agda`, and `proof/Proof/G2CorrespondenceExamples.agda` formalise the pure functional semantics of `Cure.Core.ProofSnapshot.capture/1` over arbitrary finite `ElixirEnv` registries, prove universal family/global lookup preservation, constructor-order preservation, `AdapterChecks.Validated` discharge, and fail-closed rejection of builtins/primitives/aliases/unknown owners/dropped certified globals/inconsistent certification, and compose with `Core.ReleaseAdmission` into `G2Receipt`; the syntactic transcription from `lib/cure/core/proof_snapshot.ex` is cross-checked by `test/cure/core/g2_producer_correspondence_test.exs`.
 ## 8. M3 — Closure-valued semantic contexts and defined locals
 **Priority/dependencies:** after the representation contracts are fixed; reuse the syntactic caller theorem rather than weakening fresh comparison.
 **Existing anchors:** `lib/cure/core/context.ex:40`, `lib/cure/core/context.ex:58`, `proof/Core/FlatContext.agda:1`, `proof/Core/FlatContextTyping.agda:1`, `proof/Core/ClosureScope.agda:1` and `proof/Proof/ClosureWeakening.agda:1`.
@@ -269,6 +267,8 @@ Stop and fix the underlying theorem or mechanically exclude the branch if the ne
 * State the `:compile.forms`, loader and OTP VM boundary explicitly. Initially prove to abstract Erlang forms and make the remaining compiler/VM assumption conditional; an unconditional BEAM claim requires a further validated or proved connection.
 * Handle externs, primitive operations, exceptions, effects, concurrency and host resources through explicit contracts or mechanically enforced exclusions. Preserve failure diagnostics without calling all host exceptions kernel stuck states.
 **Gate/controls:** a compositional observation theorem for the selected emitted subset, closed runtime references, correct module/arity routing and no erased-slot leaks. Tampered artifacts, wrong owners, missing dependencies and stale provenance are distinct integrity controls, not semantic proof substitutes.
+
+**G3 (M8/M9/M10) progress — typed erasure simulation & Erlang abstract-form lowering refinement DONE.** `proof/Core/TypedErasure.agda` formalises M8 grade-filtered survivor spines (`Grade.present?`), the erased runtime Core AST/evaluator, `let x = v in x` administrative collapse, hole exclusion (`hole-not-runtime`), and the M9 forward simulation theorem (`erase-simulates`). `proof/Core/BeamLowering.agda` formalises the emitted Erlang abstract-form subset (nullary constructors as bare atoms, n-ary constructors as tagged tuples, closures, application, `let`, and `case` dispatch) and proves universal lowering refinement (`lower-refines`). `proof/Core/G3Refinement.agda` composes M9 and M10 into `core-to-erl-refines` / `closed-core-to-erl-refines`, with `proof/Proof/G3RefinementExamples.agda` and `test/cure/elab/g3_beam_lowering_refinement_test.exs` providing Agda and live-BEAM conformance controls. OTP `:compile.forms/2`, `.beam` loading, and BEAM VM execution remain the explicit external compiler/runtime TCB.
 ## 16. M11 — Semantic positivity and totality certification
 **Dependencies:** stable representation/signature and call/execution semantics. These are independent semantic tracks; do not block existing finite-trace safety on a nonexistent general termination theorem.
 ### Positivity
