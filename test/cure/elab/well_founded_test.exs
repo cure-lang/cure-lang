@@ -104,4 +104,122 @@ defmodule Cure.Elab.WellFoundedTest do
       assert 0 == mod.sum_via_measure({:Pair, 0, 0})
     end
   end
+
+  describe "surface termination_by / decreasing_by sugar" do
+    test "desugars termination_by n + decreasing_by lemma to certified @total true nat_wf_rec" do
+      source = """
+      mod WellFoundedTest.TerminationByNat
+        use Std.Nat
+        use Std.Proof.Math
+        use Std.Proof.WellFounded
+
+        fn halve(n: Nat) -> Nat = match n
+          Z() -> Z()
+          S(Z()) -> Z()
+          S(S(k)) -> S(halve(k))
+
+        fn le_weaken({a: Nat}, {b: Nat}, p: IsLessThanOrEqual(a, b)) -> IsLessThanOrEqual(a, S(b)) = match p
+          ZeroIsLessThanOrEqual() -> ZeroIsLessThanOrEqual()
+          SuccessorsAreLessThanOrEqual(inner) -> SuccessorsAreLessThanOrEqual(le_weaken(inner))
+
+        fn halve_le(n: Nat) -> IsLessThanOrEqual(halve(n), n) = match n
+          Z() -> ZeroIsLessThanOrEqual()
+          S(Z()) -> ZeroIsLessThanOrEqual()
+          S(S(k)) -> SuccessorsAreLessThanOrEqual(le_weaken(halve_le(k)))
+
+        fn le_implies_lt_succ({a: Nat}, {b: Nat}, p: IsLessThanOrEqual(a, b)) -> IsLessThan(a, S(b)) = match p
+          ZeroIsLessThanOrEqual() -> ZeroIsLessThanSuccessor()
+          SuccessorsAreLessThanOrEqual(inner) -> SuccessorsAreLessThan(le_implies_lt_succ(inner))
+
+        fn halve_lt_succ(k: Nat) -> IsLessThan(halve(S(k)), S(k)) = match k
+          Z() -> ZeroIsLessThanSuccessor()
+          S(m) -> SuccessorsAreLessThan(le_implies_lt_succ(halve_le(m)))
+
+        @total true
+        fn log2_steps(n: Nat) -> Nat = match n
+          Z() -> Z()
+          S(k) -> S(log2_steps(halve(S(k))))
+        termination_by n
+        decreasing_by halve_lt_succ(k)
+      end
+      """
+
+      assert {:ok, mod} = Compiler.compile_and_load(source)
+      assert 0 == mod.log2_steps(0)
+      assert 1 == mod.log2_steps(1)
+      assert 2 == mod.log2_steps(2)
+      assert 3 == mod.log2_steps(4)
+    end
+
+    test "desugars termination_by n without decreasing_by using default by omega" do
+      source = """
+      mod WellFoundedTest.TerminationByDefaultOmega
+        use Std.Nat
+        use Std.Proof.Math
+        use Std.Proof.WellFounded
+
+        @total true
+        fn collapse_to_one(n: Nat) -> Nat = match n
+          Z() -> Z()
+          S(_) -> S(collapse_to_one(Z()))
+        termination_by n
+      end
+      """
+
+      assert {:ok, mod} = Compiler.compile_and_load(source)
+      assert 0 == mod.collapse_to_one(0)
+      assert 1 == mod.collapse_to_one(1)
+      assert 1 == mod.collapse_to_one(5)
+    end
+
+    test "desugars termination_by measure_fn(p) over a custom ADT" do
+      source = """
+      mod WellFoundedTest.TerminationByMeasure
+        use Std.Nat
+        use Std.Proof.Math
+        use Std.Proof.WellFounded
+
+        type NatPair = Pair(Nat, Nat)
+
+        @reducible
+        fn pair_sum(p: NatPair) -> Nat = match p
+          Pair(a, b) -> plus(a, b)
+
+        fn lt_succ_self(n: Nat) -> IsLessThan(n, S(n)) = match n
+          Z() -> ZeroIsLessThanSuccessor()
+          S(k) -> SuccessorsAreLessThan(lt_succ_self(k))
+
+        @total true
+        fn sum_pair(p: NatPair) -> Nat = match p
+          Pair(a, b) -> match a
+            Z() -> b
+            S(k) -> S(sum_pair(Pair(k, b)))
+        termination_by pair_sum(p)
+        decreasing_by lt_succ_self(plus(k, b))
+      end
+      """
+
+      assert {:ok, mod} = Compiler.compile_and_load(source)
+      assert 5 == mod.sum_pair({:Pair, 2, 3})
+      assert 0 == mod.sum_pair({:Pair, 0, 0})
+    end
+
+    test "rejects a bogus decreasing_by proof at the kernel boundary" do
+      source = """
+      mod WellFoundedTest.BogusDecrease
+        use Std.Nat
+        use Std.Proof.Math
+        use Std.Proof.WellFounded
+
+        @total true
+        fn bad(n: Nat) -> Nat = match n
+          Z() -> Z()
+          S(k) -> S(bad(S(k)))
+        termination_by n
+      end
+      """
+
+      assert {:error, _} = Cure.Elab.Program.elaborate(source)
+    end
+  end
 end

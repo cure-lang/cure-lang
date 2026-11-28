@@ -8669,7 +8669,7 @@ defmodule Cure.Compiler.Parser do
         assign_token = peek(state)
         state = advance(state)
         {body, state} = parse_required_function_body(state, assign_token)
-
+        {termination_by, decreasing_by, state} = parse_post_body_termination(state)
         {where_bindings, where_span, state} = parse_post_body_where(state)
 
         meta =
@@ -8690,6 +8690,7 @@ defmodule Cure.Compiler.Parser do
             requirements_span
           )
           |> put_function_body_source_info(body, assign_token, where_span)
+          |> put_termination_meta(termination_by, decreasing_by)
 
         meta = if where_bindings == [], do: meta, else: Keyword.put(meta, :where, where_bindings)
         ast = {:function_def, meta, [body]}
@@ -8706,6 +8707,7 @@ defmodule Cure.Compiler.Parser do
             {body, state} = parse_required_function_body(state, assign_token)
             state = expect_dedent(state)
 
+            {termination_by, decreasing_by, state} = parse_post_body_termination(state)
             {where_bindings, where_span, state} = parse_post_body_where(state)
 
             meta =
@@ -8726,6 +8728,7 @@ defmodule Cure.Compiler.Parser do
                 requirements_span
               )
               |> put_function_body_source_info(body, assign_token, where_span)
+              |> put_termination_meta(termination_by, decreasing_by)
 
             meta = if where_bindings == [], do: meta, else: Keyword.put(meta, :where, where_bindings)
 
@@ -8736,6 +8739,7 @@ defmodule Cure.Compiler.Parser do
             # Could be multi-clause: indented | pattern -> body lines
             {clauses, state} = parse_fn_clauses(state)
             state = expect_dedent(state)
+            {termination_by, decreasing_by, state} = parse_post_body_termination(state)
 
             meta =
               build_fn_meta(
@@ -8754,6 +8758,7 @@ defmodule Cure.Compiler.Parser do
                 guard_span,
                 requirements_span
               )
+              |> put_termination_meta(termination_by, decreasing_by)
 
             meta = Keyword.put(meta, :clauses, clauses)
             meta = put_function_clause_source_info(meta, clauses)
@@ -8849,6 +8854,41 @@ defmodule Cure.Compiler.Parser do
   # A function-local `where` follows the function body at the function's own
   # indentation.  It is kept as metadata and lowered by the dependent
   # elaborator before signatures are registered.
+  # Contextual post-body `termination_by <measure>` and optional
+  # `decreasing_by <proof>` clauses for well-founded recursion over
+  # `Std.Proof.WellFounded`.
+  defp parse_post_body_termination(state) do
+    probe = skip_newlines(state)
+
+    case peek(probe) do
+      %Token{type: :identifier, value: "termination_by"} ->
+        probe = advance(probe)
+        {measure_expr, probe} = parse_expr(probe, 0)
+        probe2 = skip_newlines(probe)
+
+        case peek(probe2) do
+          %Token{type: :identifier, value: "decreasing_by"} ->
+            probe2 = advance(probe2)
+            {decreasing_expr, probe2} = parse_expr(probe2, 0)
+            {measure_expr, decreasing_expr, probe2}
+
+          _ ->
+            {measure_expr, nil, probe}
+        end
+
+      _ ->
+        {nil, nil, state}
+    end
+  end
+
+  defp put_termination_meta(meta, nil, _decreasing_by), do: meta
+
+  defp put_termination_meta(meta, termination_by, nil),
+    do: Keyword.put(meta, :termination_by, termination_by)
+
+  defp put_termination_meta(meta, termination_by, decreasing_by),
+    do: meta |> Keyword.put(:termination_by, termination_by) |> Keyword.put(:decreasing_by, decreasing_by)
+
   defp parse_post_body_where(state) do
     probe = skip_newlines(state)
 

@@ -165,9 +165,17 @@ priorities:
   - Added end-to-end compile-time totality + runtime BEAM execution tests for
     non-structural halving recursion (`log2_steps`) and custom-ADT measure recursion
     (`sum_via_measure`) in `test/cure/elab/well_founded_test.exs`.
-- [ ] **Surface sugar (`termination_by` / `decreasing_by`)**:
-  - Add surface `termination_by <measure>` and optional `decreasing_by <tactic>` clauses
-    elaborating directly to `Std.Proof.WellFounded.wf_rec` / `nat_wf_rec` in Core.
+- [x] **Surface sugar (`termination_by` / `decreasing_by`)**:
+  - Added contextual post-body `termination_by <measure>` and optional
+    `decreasing_by <proof>` (defaulting to `by omega`) parsing in
+    `lib/cure/compiler/parser.ex` and pure surface-AST desugaring to
+    `Std.Proof.WellFounded.nat_wf_rec` / `measure_wf_rec` in
+    `lib/cure/elab/well_founded.ex` (`Cure.Elab.WellFounded`), wired into
+    `Cure.Elab.Declarations.elaborate_function_body/3` with zero TCB changes.
+  - Verified end-to-end compile-time `@total true` certification, runtime BEAM
+    execution (direct `Nat` measure, default `by omega` decrease, custom-ADT
+    `measure_fn(p)`), and fail-closed kernel rejection of bogus decreases in
+    `test/cure/elab/well_founded_test.exs`.
 
 ### P2.3 Proof Ergonomics & Reach Closures
 - Add `rcases` / `obtain`-style destructuring in proof blocks, `ext` (extensionality
