@@ -152,8 +152,13 @@ priorities:
     all `@total true` and kernel-checked (`test/cure/elab/farkas_soundness_test.exs`),
     leaving only the untrusted `Omega.Proof` reconstruction bridge to lift
     `IntOrder` `by omega` beyond the pinned `corpus.exs` controls.
-- [ ] **`by conv`**: Add targeted subterm rewriting (`conv` / path-directed congruence)
-  beyond the existing 1-based `rewrite using h at N` occurrence selection.
+- [x] **`conv lhs` / `conv rhs` targeted subterm rewriting**:
+  - Added contextual `conv lhs => rewrite [backwards] using e [all]` and
+    `conv rhs => rewrite [backwards] using e [all]` in `Cure.Compiler.Parser`,
+    `Cure.Elab.Rewrite` (`conv_directed_plan` filtering occurrences by
+    `[2, 0 | _]` / `[2, 1 | _]` equality-index paths), `Cure.Elab.ProofGoal`,
+    and `Cure.Elab.Tactic.Step`, with fail-closed rejection on non-equality goals
+    (`test/cure/elab/conv_and_obtain_test.exs`).
 
 ### P2.2 Well-Founded Recursion (`Acc`, `wf_rec`, `termination_by`)
 - [x] **Kernel-checked `Acc` accessibility & well-founded recursion library (`Std.Proof.WellFounded`)**:
@@ -185,10 +190,13 @@ priorities:
     with zero TCB changes and full `@total true` compatibility
     (`test/cure/elab/induction_generalizing_test.exs`, proving tail-recursive
     `add_acc(n, acc) == plus(n, acc)`).
-- [ ] Add `rcases` / `obtain`-style destructuring in proof blocks and `ext`
-  (extensionality hook).
-- [ ] Close the remaining `g5-decide-dependent-return` reach pin in
-  [`test/lean4_parity/corpus.exs`](../test/lean4_parity/corpus.exs).
+- [x] **`obtain <pattern> = <expr>` proof-block destructuring**:
+  - Parsed contextual `obtain <pattern> = <expr>` in `Cure.Compiler.Parser` and
+    handled pattern-destructuring bindings in `Cure.Elab.ProofGoal` via
+    `Elaborator.elaborate_let_block` (ordinary exhaustiveness-checked Core
+    `case` elimination with zero TCB changes; `test/cure/elab/conv_and_obtain_test.exs`).
+- [ ] Add `ext` (extensionality hook) and close the remaining
+  `g5-decide-dependent-return` reach pin in [`test/lean4_parity/corpus.exs`](../test/lean4_parity/corpus.exs).
 - [ ] Explore tabled interface/typeclass resolution (`outParam` / diamond coherence) and
   record/structure η-equality where compatible with QTT erasure.
 
@@ -212,10 +220,15 @@ priorities:
     for all `k < length env` alongside the out-of-bounds negative control.
   - Verified with Agda 2.8.0 + `check-postulates.sh` + `check-hygiene.py`
     (242 modules, exact postulate inventory preserved, zero holes/warnings).
-- [ ] Complete **M5b** (migrating typed η into `Conversion`) and **M6** (bounded
-  release-admission theorem).
-- [ ] Replace permissive `.cureproof` verification branches with fail-closed
-  source-bound `CheckedAdmission` replay.
+- [x] **M6 (G1 bounded release-admission theorem & fail-closed driver)**:
+  - Added `proof/Core/ReleaseAdmission.agda` composing `CheckedAdmission`,
+    `ClosureContextTyping`, `FuelValueEval`, and `FailureImpossibility` into a
+    fail-closed `admit-release` driver returning a `ReleaseReceipt` preserving
+    `original-goal` with `native-admitted`, `native-eligible`, `trace-safe`,
+    `budgets-agree`, `eval-sound`, and `in-bounds-var-safe` (243 Agda modules,
+    exact postulate surface preserved).
+- [ ] Complete **M5b** (migrating typed η into `Conversion`) and universal G2
+  Elixir-producer correspondence (M2 obligation 2).
 
 ---
 

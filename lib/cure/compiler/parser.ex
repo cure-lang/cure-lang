@@ -3656,6 +3656,12 @@ defmodule Cure.Compiler.Parser do
           "rewrite" ->
             parse_rewrite(state, token)
 
+          "conv" ->
+            parse_conv(state, token)
+
+          "obtain" ->
+            parse_obtain(state, token)
+
           "simplify" ->
             parse_simplify(state, token)
 
@@ -4093,6 +4099,64 @@ defmodule Cure.Compiler.Parser do
 
       _ ->
         parse_legacy_rewrite(state, token)
+    end
+  end
+
+  # Targeted subterm rewriting on equality goals:
+  #   `conv lhs => rewrite [backwards] using e [all]`
+  #   `conv rhs => rewrite [backwards] using e [all]`
+  # Contextual keyword: if not followed by `lhs`/`rhs` and `=>`, `conv` stays
+  # a normal variable identifier.
+  defp parse_conv(state, token) do
+    case {peek_at(state, 1), peek_at(state, 2)} do
+      {%Token{type: :identifier, value: side}, %Token{type: :fat_arrow}}
+      when side in ["lhs", "rhs"] ->
+        state = state |> advance() |> advance() |> advance() |> skip_newlines()
+
+        case peek(state) do
+          %Token{type: :identifier, value: "rewrite"} = rw_token ->
+            {{:rewrite_command, rw_meta, args}, next_state} = parse_rewrite(state, rw_token)
+            side_atom = String.to_atom(side)
+
+            conv_target =
+              if Keyword.get(rw_meta, :target) == :all,
+                do: {:conv, side_atom, :all},
+                else: {:conv, side_atom}
+
+            meta =
+              rw_meta
+              |> Keyword.put(:target, conv_target)
+              |> Keyword.put(:line, token.line)
+              |> Keyword.put(:col, token.col)
+
+            {{:rewrite_command, meta, args}, next_state}
+
+          _ ->
+            {variable(token), advance(state)}
+        end
+
+      _ ->
+        {variable(token), advance(state)}
+    end
+  end
+
+  # Proof-block existential/constructor destructuring:
+  #   `obtain Pair(x, y) = expr`
+  # Lowers to a pattern-valued `have`/`let` assignment handled by
+  # `ProofGoal` and `Elaborator.elaborate_let_block`.
+  defp parse_obtain(state, token) do
+    probe = advance(state)
+    {pattern, probe} = parse_expr(probe, bp_above(probe, "="))
+
+    case peek(probe) do
+      %Token{type: :assign} ->
+        probe = advance(probe)
+        {rhs, next_state} = parse_expr(probe, 0)
+        meta = [let: true, have: true, obtain: true, line: token.line, col: token.col]
+        {{:assignment, meta, [pattern, rhs]}, next_state}
+
+      _ ->
+        {variable(token), advance(state)}
     end
   end
 

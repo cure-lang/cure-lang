@@ -190,6 +190,8 @@ defmodule Cure.Elab.Tactic.Step do
   defp valid_target?(target) when target in [:goal, :all], do: true
   defp valid_target?({:at, n}) when is_integer(n) and n > 0, do: true
   defp valid_target?({:in, name}) when is_binary(name), do: true
+  defp valid_target?({:conv, side}) when side in [:lhs, :rhs], do: true
+  defp valid_target?({:conv, side, :all}) when side in [:lhs, :rhs], do: true
   defp valid_target?(_target), do: false
 
   defp classify_sequence(statements) do
