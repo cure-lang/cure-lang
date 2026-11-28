@@ -13,8 +13,37 @@ mod Std.CRDT.Proof
   ## Every law below is an ordinary `Std.Equivalent` proof checked by the
   ## dependent kernel and certified total with zero TCB changes.
 
+  use Std.Bool
   use Std.Equivalent
   use Std.Nat
+
+  ## Boolean join (`bool_or`) underlying grow-only flags and set membership.
+  @reducible
+  fn bool_or(left: Bool, right: Bool) -> Bool = match left
+    True() -> True()
+    False() -> right
+
+  ## Idempotence: `bool_or(b, b) == b`.
+  @total true
+  fn bool_or_idempotent(b: Bool) -> Equivalent(Bool, bool_or(b, b), b) = match b
+    True() -> reflexive(True())
+    False() -> reflexive(False())
+
+  ## Commutativity: `bool_or(a, b) == bool_or(b, a)`.
+  @total true
+  fn bool_or_comm(a: Bool, b: Bool) -> Equivalent(Bool, bool_or(a, b), bool_or(b, a)) = match a
+    True() -> match b
+      True() -> reflexive(True())
+      False() -> reflexive(True())
+    False() -> match b
+      True() -> reflexive(True())
+      False() -> reflexive(False())
+
+  ## Associativity: `bool_or(bool_or(a, b), c) == bool_or(a, bool_or(b, c))`.
+  @total true
+  fn bool_or_assoc(a: Bool, b: Bool, c: Bool) -> Equivalent(Bool, bool_or(bool_or(a, b), c), bool_or(a, bool_or(b, c))) = match a
+    True() -> reflexive(True())
+    False() -> reflexive(bool_or(b, c))
 
   ## Structural maximum on `Nat`, the per-replica join behind `GCounter`.
   @reducible

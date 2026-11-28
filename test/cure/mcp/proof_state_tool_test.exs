@@ -55,4 +55,78 @@ defmodule Cure.MCP.ProofStateToolTest do
     assert result["structuredContent"]["status"] == "checked"
     assert result["structuredContent"]["goals"] == []
   end
+
+  test "try_tactic closes a Nat ring hole and rejects a false tactic" do
+    source = """
+    mod McpProof.TryRing
+      use Std.Equivalent
+      use Std.Nat
+      use Std.Proof
+
+      fn swap(a: Nat, b: Nat) -> Equivalent(Nat, plus(a, b), plus(b, a)) = ?goal
+    end
+    """
+
+    ok_resp =
+      Server.handle_request(%{
+        "jsonrpc" => "2.0",
+        "id" => 4,
+        "method" => "tools/call",
+        "params" => %{"name" => "try_tactic", "arguments" => %{"source" => source, "tactic" => "by ring"}}
+      })
+
+    assert ok_resp["result"]["structuredContent"]["closed"] == true
+    assert ok_resp["result"]["structuredContent"]["remaining_goals"] == []
+
+    bad_resp =
+      Server.handle_request(%{
+        "jsonrpc" => "2.0",
+        "id" => 5,
+        "method" => "tools/call",
+        "params" => %{"name" => "try_tactic", "arguments" => %{"source" => source, "tactic" => "by assumption"}}
+      })
+
+    assert bad_resp["result"]["structuredContent"]["closed"] == false
+    assert is_binary(bad_resp["result"]["structuredContent"]["diagnostic"])
+  end
+
+  test "try_tactic captures simp? rule traces" do
+    source = """
+    mod McpProof.SimpTrace
+      use Std.Equivalent
+
+      type Nat = Z | S(Nat)
+
+      fn plus(a: Nat, b: Nat) -> Nat = match a
+        Z() -> b
+        S(k) -> S(plus(k, b))
+
+      @simp
+      fn plus_z(n: Nat) -> Equivalent(Nat, plus(n, Z()), n) = induction n
+        case Z => reflexive(Z())
+        case S(k, ih) => rewrite ih in reflexive(S(k))
+
+      fn theorem(n: Nat) -> Equivalent(Nat, plus(n, Z()), n) = proof chain
+        plus(n, Z()) == n
+        because
+          ?step
+    end
+    """
+
+    resp =
+      Server.handle_request(%{
+        "jsonrpc" => "2.0",
+        "id" => 6,
+        "method" => "tools/call",
+        "params" => %{
+          "name" => "try_tactic",
+          "arguments" => %{"source" => source, "hole" => "?step", "tactic" => "simp?"}
+        }
+      })
+
+    structured = resp["result"]["structuredContent"]
+    assert structured["closed"] == true
+    assert [%{"lemmas" => lemmas} | _] = structured["simp_trace"]
+    assert Enum.any?(lemmas, &String.contains?(&1, "plus_z"))
+  end
 end

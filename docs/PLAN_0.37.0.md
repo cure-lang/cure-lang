@@ -206,9 +206,11 @@ priorities:
     `Cure.Elab.ProofState` returning structured open goals, targets, and local
     hypotheses (whole-buffer or cursor-scoped) even on refused proof attempts,
     verified by `test/cure/mcp/proof_state_tool_test.exs`.
-- [ ] Expose incremental tactic step execution and `simp?` rule traces as
-  first-class `Cure.MCP` tools so AI agents can interactively synthesize proofs
-  against Cure's kernel-firewalled `Std.Tactic` protocol.
+- [x] **Expose `try_tactic` & `simp?` rule traces in `Cure.MCP.Server`**:
+  - Added `try_tactic` MCP tool substituting candidate tactics at named holes
+    (or first `?hole`), kernel-checking through `SourceContext.analyze`, and
+    returning closure status, remaining goals, diagnostics, and captured
+    `:simp_trace` rule/lemma events.
 
 ---
 
