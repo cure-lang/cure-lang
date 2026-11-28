@@ -178,11 +178,18 @@ priorities:
     `test/cure/elab/well_founded_test.exs`.
 
 ### P2.3 Proof Ergonomics & Reach Closures
-- Add `rcases` / `obtain`-style destructuring in proof blocks, `ext` (extensionality
-  hook), and `induction x generalizing [y, z]`.
-- Close the remaining `g5-decide-dependent-return` reach pin in
+- [x] **`induction x generalizing [y, z]` (and single-variable `induction x generalizing y`)**:
+  - Parsed contextual `generalizing` clauses in `lib/cure/compiler/parser.ex`
+    and lowered them cleanly via private universally-quantified helper
+    declarations in `lib/cure/elab/induction.ex` (`lift_generalizing_induction`),
+    with zero TCB changes and full `@total true` compatibility
+    (`test/cure/elab/induction_generalizing_test.exs`, proving tail-recursive
+    `add_acc(n, acc) == plus(n, acc)`).
+- [ ] Add `rcases` / `obtain`-style destructuring in proof blocks and `ext`
+  (extensionality hook).
+- [ ] Close the remaining `g5-decide-dependent-return` reach pin in
   [`test/lean4_parity/corpus.exs`](../test/lean4_parity/corpus.exs).
-- Explore tabled interface/typeclass resolution (`outParam` / diamond coherence) and
+- [ ] Explore tabled interface/typeclass resolution (`outParam` / diamond coherence) and
   record/structure η-equality where compatible with QTT erasure.
 
 ### P2.4 Agda Soundness G1 → G2 ([`proof/PLAN.md`](../proof/PLAN.md))

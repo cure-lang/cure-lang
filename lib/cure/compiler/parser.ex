@@ -4592,6 +4592,7 @@ defmodule Cure.Compiler.Parser do
   defp parse_induction(state, token) do
     state = advance(state)
     {subject, state} = parse_expr(state, 0)
+    {generalizing, state} = parse_induction_generalizing(state)
     state = skip_newlines(state)
 
     case peek(state) do
@@ -4600,6 +4601,7 @@ defmodule Cure.Compiler.Parser do
         {cases, state} = parse_induction_cases(state, [], token)
         state = expect_dedent(state)
         meta = induction_meta(token, subject, cases)
+        meta = if generalizing == [], do: meta, else: Keyword.put(meta, :generalizing, generalizing)
         {{:induction, meta, [subject | cases]}, state}
 
       observed ->
@@ -4621,6 +4623,47 @@ defmodule Cure.Compiler.Parser do
           )
 
         {{:induction, put_token_source_info([line: token.line, col: token.col], token), [subject]}, state}
+    end
+  end
+
+  defp parse_induction_generalizing(state) do
+    case peek(state) do
+      %Token{type: :identifier, value: "generalizing"} ->
+        state = advance(state)
+
+        case peek(state) do
+          %Token{type: :lbracket} ->
+            state = advance(state)
+            parse_generalizing_list(state, [])
+
+          %Token{type: :identifier, value: name} ->
+            {[to_string(name)], advance(state)}
+
+          _ ->
+            {[], state}
+        end
+
+      _ ->
+        {[], state}
+    end
+  end
+
+  defp parse_generalizing_list(state, acc) do
+    case peek(state) do
+      %Token{type: :rbracket} ->
+        {Enum.reverse(acc), advance(state)}
+
+      %Token{type: :identifier, value: name} ->
+        state = advance(state)
+
+        case peek(state) do
+          %Token{type: :comma} -> parse_generalizing_list(advance(state), [to_string(name) | acc])
+          %Token{type: :rbracket} -> {Enum.reverse([to_string(name) | acc]), advance(state)}
+          _ -> {Enum.reverse([to_string(name) | acc]), state}
+        end
+
+      _ ->
+        {Enum.reverse(acc), state}
     end
   end
 

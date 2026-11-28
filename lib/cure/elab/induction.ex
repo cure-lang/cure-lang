@@ -37,17 +37,23 @@ defmodule Cure.Elab.Induction do
   def lift_declarations(other), do: {:ok, other}
 
   defp lift_expr(
-         {:induction, _meta, [{:variable, _, name} | _]} = node,
+         {:induction, meta, [{:variable, _, name} | _]} = node,
          function_meta,
          types,
          signatures,
          constructors,
          counter
        ) do
-    if Enum.any?(Keyword.get(function_meta, :params, []), fn {:param, _meta, param_name} -> param_name == name end) do
-      {:ok, annotate_induction_cases(node, constructors), [], counter}
-    else
-      lift_nonparameter_induction(node, function_meta, types, signatures, constructors, counter)
+    case Keyword.get(meta, :generalizing, []) do
+      [_ | _] = generalizing ->
+        lift_generalizing_induction(node, generalizing, function_meta, constructors, counter)
+
+      [] ->
+        if Enum.any?(Keyword.get(function_meta, :params, []), fn {:param, _meta, param_name} -> param_name == name end) do
+          {:ok, annotate_induction_cases(node, constructors), [], counter}
+        else
+          lift_nonparameter_induction(node, function_meta, types, signatures, constructors, counter)
+        end
     end
   end
 
@@ -81,6 +87,104 @@ defmodule Cure.Elab.Induction do
 
   defp lift_expr(other, _function_meta, _types, _signatures, _constructors, counter),
     do: {:ok, other, [], counter}
+
+  defp lift_generalizing_induction(
+         {:induction, meta, [{:variable, _, subject_name} = subject | cases]},
+         generalizing,
+         function_meta,
+         constructors,
+         counter
+       ) do
+    params = Keyword.get(function_meta, :params, [])
+    return_type = Keyword.get(function_meta, :return_type)
+    param_map = Map.new(params, fn {:param, pm, pname} = p -> {to_string(pname), {p, Keyword.get(pm, :type)}} end)
+
+    cond do
+      is_nil(return_type) ->
+        {:error, induction_error(:generalizing_requires_return_type, meta, subject: subject_name)}
+
+      not Map.has_key?(param_map, to_string(subject_name)) ->
+        {:error, induction_error(:generalizing_requires_parameter_subject, meta, subject: subject_name)}
+
+      to_string(subject_name) in generalizing ->
+        {:error, induction_error(:generalizing_includes_subject, meta, subject: subject_name)}
+
+      length(generalizing) != length(Enum.uniq(generalizing)) ->
+        {:error, induction_error(:generalizing_duplicate_variable, meta, subject: subject_name)}
+
+      Enum.any?(generalizing, fn gname ->
+        case Map.get(param_map, gname) do
+          {_p, type} when not is_nil(type) -> false
+          _ -> true
+        end
+      end) ->
+        {:error, induction_error(:generalizing_unknown_variable, meta, subject: subject_name)}
+
+      true ->
+        gen_set = MapSet.new(generalizing)
+
+        kept_params =
+          Enum.reject(params, fn {:param, _pm, pname} -> MapSet.member?(gen_set, to_string(pname)) end)
+
+        gen_params = Enum.map(generalizing, fn gname -> param_map |> Map.fetch!(gname) |> elem(0) end)
+
+        helper_name = "__induction_gen_#{Keyword.fetch!(function_meta, :name)}_#{counter + 1}"
+
+        helper_return =
+          Enum.reduce(Enum.reverse(gen_params), return_type, fn {:param, pm, gname}, acc ->
+            {:pi_type, [binders: [to_string(gname)]], [Keyword.fetch!(pm, :type), acc]}
+          end)
+
+        wrapped_cases =
+          Enum.map(cases, fn
+            {:induction_case, case_meta, [pattern, nil]} ->
+              {:induction_case, case_meta, [pattern, nil]}
+
+            {:induction_case, case_meta, [pattern, case_body]} ->
+              wrapped =
+                Enum.reduce(Enum.reverse(gen_params), case_body, fn {:param, pm, gname}, acc ->
+                  {:lambda, [params: [{:param, [type: Keyword.fetch!(pm, :type)], to_string(gname)}]], [acc]}
+                end)
+
+              {:induction_case, case_meta, [pattern, wrapped]}
+
+            other ->
+              other
+          end)
+
+        helper_induction =
+          annotate_induction_cases(
+            {:induction, Keyword.delete(meta, :generalizing), [subject | wrapped_cases]},
+            constructors
+          )
+
+        helper_meta = [
+          name: helper_name,
+          params: kept_params,
+          return_type: helper_return,
+          visibility: :private,
+          arity: length(kept_params),
+          line: Keyword.get(meta, :line, Keyword.get(function_meta, :line, 0)),
+          col: Keyword.get(meta, :col, Keyword.get(function_meta, :col, 0)),
+          generated_induction_helper: true,
+          induction_origin: source_whole(meta)
+        ]
+
+        helper_decl = {:function_def, helper_meta, [helper_induction]}
+
+        base_call =
+          {:function_call, [name: helper_name, line: Keyword.get(meta, :line, 0)],
+           Enum.map(kept_params, fn {:param, _pm, pname} -> {:variable, [scope: :local], to_string(pname)} end)}
+
+        applied_call =
+          Enum.reduce(gen_params, base_call, fn {:param, _pm, gname}, acc ->
+            {:function_call, [callee: acc, line: Keyword.get(meta, :line, 0)],
+             [{:variable, [scope: :local], to_string(gname)}]}
+          end)
+
+        {:ok, applied_call, [helper_decl], counter + 1}
+    end
+  end
 
   defp lift_nonparameter_induction(
          {:induction, meta, [subject | cases]},
