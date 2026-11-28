@@ -272,6 +272,7 @@ MODULES=(
   Core/ClosureContext
   Core/ClosureContextTyping
   Core/FuelValueEval
+  Core/ReleaseAdmission
   Proof/ClosureContextExamples
   Fixtures/ExecutableResidualCaller
   Proof/ResidualCallerExamples

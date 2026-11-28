@@ -215,6 +215,9 @@ and cannot be imported back).
 * Keep permissive package receipts distinct from these source-bound certificates and from artifact integrity metadata.
 **Acceptance gate G1:** a useful restricted release path with exact coverage and an honest TCB. **Acceptance gate toward G2:** universal actual-acceptance correspondence for that coverage, not merely a driver that happens to emit a finite corpus of passing certificates.
 Stop and fix the underlying theorem or mechanically exclude the branch if the needed evidence cannot be derived. Never insert a checker-success-to-typing callback as the missing bridge.
+
+**M6 progress — G1 bounded release-admission theorem & driver DONE.**
+`proof/Core/ReleaseAdmission.agda` composes `Core.CheckedAdmission` (source/payload/certificate replay), `Core.ClosureContextTyping` (M3b), `Core.FuelValueEval` (M4b), and `Core.FailureImpossibility` (M4a) into a fail-closed `admit-release` driver returning a `ReleaseReceipt` bound to `(source, table, characters, name)`. Every accepted receipt preserves `original-goal`, supplies `native-admitted`, `native-eligible`, `trace-safe`, `budgets-agree`, `eval-sound`, and `in-bounds-var-safe`, and explicitly scopes the claim to G1 (leaving M2 Elixir-producer correspondence and G3 BEAM lowering outside the claim). `empty-globals-select-nothing` provides a fail-closed negative control.
 ## 12. M7 — Expand kernel coverage in independently reviewed slices
 ### M7a — Names, literals and builtin computation
 **Dependencies:** representation contracts, operational refinement and the appropriate native typing/reduction laws.
