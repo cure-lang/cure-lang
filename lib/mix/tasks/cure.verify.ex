@@ -122,15 +122,15 @@ defmodule Mix.Tasks.Cure.Verify do
       Enum.each(proof_files, fn file ->
         Mix.shell().info("Verifying #{file}...")
         bytes = File.read!(file)
-        verify_bytes(bytes, file)
+        verify_bytes(bytes, file, strict: strict?, root: dir)
       end)
     end
   end
 
-  defp verify_bytes(bytes, label) do
+  defp verify_bytes(bytes, label, opts \\ []) do
     case Cure.Project.Proof.deserialize(bytes) do
       {:ok, certs} ->
-        run_verification(certs, label)
+        run_verification(certs, label, opts)
 
       {:error, :E067} ->
         Mix.shell().error(
@@ -154,10 +154,10 @@ defmodule Mix.Tasks.Cure.Verify do
     end
   end
 
-  defp run_verification(certs, label) do
+  defp run_verification(certs, label, opts \\ []) do
     Mix.shell().info("  #{label}: #{length(certs)} certificate(s) found")
 
-    case Cure.Project.Proof.verify(certs) do
+    case Cure.Project.Proof.verify(certs, opts) do
       {:ok, count} ->
         Mix.shell().info("  #{label}: all #{count} certificate(s) verified")
 

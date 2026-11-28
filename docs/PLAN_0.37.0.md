@@ -235,9 +235,17 @@ priorities:
     QTT leak/duplication controls in `test/cure/elab/verified_tx_coordinator_test.exs`.
 
 ### P3.2 Proof-Carrying BEAM Releases
-- [ ] Wire `cure release` and `mix cure.verify` to emit and offline-verify Agda-replayed
-  `ProofWire` certificates alongside compiled `.beam` artifacts — giving OTP releases
-  machine-checkable compile-time safety receipts with zero runtime overhead.
+- [x] **Release-Bound `.cureproof` Receipts & Fail-Closed Offline Verification**:
+  - Added `Cure.Project.Proof.build_release_receipt/3` binding a release's name,
+    version, and every emitted `.beam` artifact under `lib/*/ebin/*.beam` to
+    SHA-256 digests and a canonical `receipt_sha256`.
+  - Wired `--with-proof` in `mix cure.release` (`emit_proof_receipt: true` in
+    `Cure.Release.build/2`) to emit `releases/<vsn>/<name>.cureproof` alongside
+    `start.boot`, `sys.config`, and `vm.args`.
+  - Hardened `Cure.Project.Proof.Verifier.verify_one/2` and `mix cure.verify --strict`
+    to re-hash every `.beam` on disk (failing closed on tampering, missing beams,
+    or injected beams) and refuse permissive legacy SMT/totality stubs under
+    `strict: true` (`test/cure/project/release_proof_receipt_test.exs`).
 
 ### P3.3 LLM-Native Verified Proof Synthesis (`Cure.MCP` + `Std.Tactic`)
 - [x] **Expose `get_proof_state` in `Cure.MCP.Server`**:

@@ -74,9 +74,22 @@ defmodule Cure.Release do
          :ok <- make_boot_script(rel_path, release_dir, release),
          :ok <- write_sys_config(release, project, release_dir),
          :ok <- write_vm_args(release, project, release_dir),
-         :ok <- write_runner(release, project, release_dir) do
+         :ok <- write_runner(release, project, release_dir),
+         :ok <- maybe_write_proof_receipt(release, project, release_dir, opts) do
       maybe_copy_erts(release, release_dir, opts)
       {:ok, release_dir}
+    end
+  end
+
+  defp maybe_write_proof_receipt(release, project, release_dir, opts) do
+    if Keyword.get(opts, :emit_proof_receipt, false) do
+      {:ok, certs} = Cure.Project.Proof.collect(project.root)
+      receipt = Cure.Project.Proof.build_release_receipt(release.name, release.vsn, release_dir)
+      bytes = Cure.Project.Proof.serialize(certs ++ [receipt])
+      path = Path.join([release_dir, "releases", to_string(release.vsn), "#{release.name}.cureproof"])
+      File.write(path, bytes)
+    else
+      :ok
     end
   end
 

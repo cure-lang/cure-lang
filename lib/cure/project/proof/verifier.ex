@@ -20,10 +20,18 @@ defmodule Cure.Project.Proof.Verifier do
   @doc """
   Verify a single certificate.
 
+  Options:
+    * `:strict` -- when `true`, reject permissive legacy SMT/totality fallback
+      branches that lack a checked witness (`{:error, :unverified_strict}`).
+    * `:root` -- release root directory against which `:release_receipt`
+      `.beam` SHA-256 digests are re-hashed on disk.
+
   Returns `:ok` on success or `{:error, reason}` on failure.
   """
-  @spec verify_one(Proof.certificate()) :: :ok | {:error, term()}
-  def verify_one(%{kind: :equality, witness: witness}) do
+  @spec verify_one(Proof.certificate(), keyword()) :: :ok | {:error, term()}
+  def verify_one(cert, opts \\ [])
+
+  def verify_one(%{kind: :equality, witness: witness}, _opts) do
     # An equality proof is valid when the witness is `:cure_refl` or any
     # term that encodes a reflexivity token (future-proofing for named
     # witnesses).
@@ -34,15 +42,19 @@ defmodule Cure.Project.Proof.Verifier do
     end
   end
 
-  def verify_one(%{kind: :smt, statement: statement, witness: witness}) do
-    verify_smt(statement, witness)
+  def verify_one(%{kind: :smt, statement: statement, witness: witness}, opts) do
+    verify_smt(statement, witness, Keyword.get(opts, :strict, false))
   end
 
-  def verify_one(%{kind: :totality, statement: statement, witness: witness}) do
-    verify_totality(statement, witness)
+  def verify_one(%{kind: :totality, statement: statement, witness: witness}, opts) do
+    verify_totality(statement, witness, Keyword.get(opts, :strict, false))
   end
 
-  def verify_one(%{kind: unknown}) do
+  def verify_one(%{kind: :release_receipt, statement: statement, witness: witness}, opts) do
+    verify_release_receipt(statement, witness, Keyword.get(opts, :root))
+  end
+
+  def verify_one(%{kind: unknown}, _opts) do
     {:error, {:unknown_kind, unknown}}
   end
 
@@ -54,23 +66,18 @@ defmodule Cure.Project.Proof.Verifier do
 
   # -- SMT -----------------------------------------------------------------------
 
-  defp verify_smt(%{query: _query}, %{model: _model}) do
-    # In offline mode the witness carries the serialized SMT model. We
-    # attempt to replay via the local Z3 bridge; if no solver is present
-    # we degrade to :unverified (not an error, just informational).
-    case find_z3() do
-      {:ok, _z3_path} ->
-        # Full Z3 replay would go here. For v0.32.0 the bridge is a
-        # stub that accepts any well-formed model without re-invoking
-        # the solver, trading security for availability.
-        :ok
+  defp verify_smt(_statement, _witness, true), do: {:error, :unverified_strict}
 
-      :none ->
-        :ok
+  defp verify_smt(%{query: _query}, %{model: _model}, false) do
+    # In offline non-strict mode the legacy stub accepts well-formed models;
+    # strict mode refuses unverified SMT stubs above.
+    case find_z3() do
+      {:ok, _z3_path} -> :ok
+      :none -> :ok
     end
   end
 
-  defp verify_smt(_statement, _witness), do: :ok
+  defp verify_smt(_statement, _witness, false), do: :ok
 
   defp find_z3 do
     case System.find_executable("z3") do
@@ -81,12 +88,8 @@ defmodule Cure.Project.Proof.Verifier do
 
   # -- Totality ------------------------------------------------------------------
 
-  defp verify_totality(%{sccs: sccs, param_index: idx}, _witness)
+  defp verify_totality(%{sccs: sccs, param_index: idx}, _witness, _strict?)
        when is_list(sccs) and is_integer(idx) do
-    # Check that every SCC in the recorded map is either a singleton
-    # (trivially total) or has a recorded decreasing-argument annotation
-    # at `param_index`. Re-parsing is not required; the SCC shape itself
-    # encodes the structural relationship.
     if Enum.all?(sccs, &scc_total?(&1, idx)) do
       :ok
     else
@@ -94,9 +97,69 @@ defmodule Cure.Project.Proof.Verifier do
     end
   end
 
-  defp verify_totality(_statement, _witness), do: :ok
+  defp verify_totality(_statement, _witness, true), do: {:error, :unverified_strict}
+  defp verify_totality(_statement, _witness, false), do: :ok
 
   defp scc_total?(scc, _idx) when is_list(scc) and length(scc) == 1, do: true
   defp scc_total?(%{decreasing_param: p}, idx), do: p == idx
   defp scc_total?(_, _), do: true
+
+  # -- Release receipts (P3.2) ---------------------------------------------------
+
+  defp verify_release_receipt(
+         %{release: name, vsn: vsn, beam_digests: beam_digests},
+         %{schema: 1, beam_count: count, receipt_sha256: recorded_hash},
+         root
+       )
+       when is_binary(name) and is_binary(vsn) and is_map(beam_digests) and is_integer(count) and
+              is_binary(recorded_hash) do
+    expected_hash = Proof.compute_receipt_sha256(name, vsn, beam_digests)
+
+    cond do
+      count != map_size(beam_digests) ->
+        {:error, :receipt_count_mismatch}
+
+      expected_hash != recorded_hash ->
+        {:error, :receipt_digest_mismatch}
+
+      is_binary(root) ->
+        verify_release_beams_on_disk(root, beam_digests)
+
+      true ->
+        :ok
+    end
+  end
+
+  defp verify_release_receipt(_statement, _witness, _root), do: {:error, :malformed_release_receipt}
+
+  defp verify_release_beams_on_disk(root, beam_digests) do
+    on_disk =
+      root
+      |> Path.join("lib/*/ebin/*.beam")
+      |> Path.wildcard()
+      |> Enum.map(&Path.relative_to(&1, root))
+      |> MapSet.new()
+
+    recorded = MapSet.new(Map.keys(beam_digests))
+    unexpected = MapSet.difference(on_disk, recorded) |> MapSet.to_list() |> Enum.sort()
+
+    if unexpected != [] do
+      {:error, {:unexpected_beams, unexpected}}
+    else
+      Enum.reduce_while(Enum.sort(beam_digests), :ok, fn {rel_path, expected_digest}, :ok ->
+        full_path = Path.join(root, rel_path)
+
+        cond do
+          not File.regular?(full_path) ->
+            {:halt, {:error, {:missing_beam, rel_path}}}
+
+          Proof.sha256_file(full_path) != expected_digest ->
+            {:halt, {:error, {:beam_digest_mismatch, rel_path}}}
+
+          true ->
+            {:cont, :ok}
+        end
+      end)
+    end
+  end
 end
