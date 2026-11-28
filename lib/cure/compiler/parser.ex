@@ -141,7 +141,7 @@ defmodule Cure.Compiler.Parser do
   # `by` dispatch guard and `solver_name/1` must agree: a solver missing from the
   # guard parses as an ordinary call to a function of that name, and one missing
   # from `solver_name/1` crashes when the node is built.
-  @solver_names ["search", "positivity", "decide", "omega", "assumption", "ring"]
+  @solver_names ["search", "positivity", "decide", "omega", "assumption", "ring", "ext"]
 
   # Decorators that describe the *module*, not the declaration that follows.
   # A `@name(...)` in this set NEVER attaches to the next `fn`/`rec`/`type`;
@@ -4585,6 +4585,7 @@ defmodule Cure.Compiler.Parser do
   defp solver_name("omega"), do: :omega
   defp solver_name("assumption"), do: :assumption
   defp solver_name("ring"), do: :ring
+  defp solver_name("ext"), do: :ext
 
   defp parse_solver(state, token, solver) do
     solver_token = peek_at(state, 1)

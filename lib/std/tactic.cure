@@ -197,6 +197,9 @@ mod Std.Tactic
   ## `by ring` at `g`: commutative-semiring normalization over `Std.Nat` equalities.
   fn ring(g: Goal) -> Syntax = operation(:ring, g, [])
 
+  ## `by ext` at `g`: structural constructor congruence and registered `@ext` lemmas.
+  fn ext(g: Goal) -> Syntax = operation(:ext, g, [])
+
   ## Refuse the goal with a diagnostic of the expander's own making.
   fn reject_goal(reason: String) -> MacroResult =
     reject(diagnostic_details(Failure(:tactic_rejected, []), reason, ""))

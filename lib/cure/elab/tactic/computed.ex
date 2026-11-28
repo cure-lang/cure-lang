@@ -67,7 +67,8 @@ defmodule Cure.Elab.Tactic.Computed do
     decide: 0,
     decide_using: 1,
     omega: 0,
-    ring: 0
+    ring: 0,
+    ext: 0
   }
 
   @doc """
@@ -302,8 +303,9 @@ defmodule Cure.Elab.Tactic.Computed do
   defp build_command(:apply, [proof], site_meta),
     do: {:ok, {:command, {:proof_application, Keyword.put(command_meta(site_meta), :kind, :apply), [proof]}}}
 
-  defp build_command(kind, [], site_meta) when kind in [:search, :positivity, :assumption, :decide, :omega, :ring],
-    do: {:ok, {:command, {:solver_command, Keyword.put(command_meta(site_meta), :solver, kind), []}}}
+  defp build_command(kind, [], site_meta)
+       when kind in [:search, :positivity, :assumption, :decide, :omega, :ring, :ext],
+       do: {:ok, {:command, {:solver_command, Keyword.put(command_meta(site_meta), :solver, kind), []}}}
 
   defp build_command(:decide_using, [decision], site_meta),
     do: {:ok, {:command, {:solver_command, Keyword.put(command_meta(site_meta), :solver, :decide), [decision]}}}

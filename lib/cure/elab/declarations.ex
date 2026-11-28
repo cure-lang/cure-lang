@@ -609,7 +609,8 @@ defmodule Cure.Elab.Declarations do
     with :ok <- validate_extern_typed_head(meta),
          :ok <- validate_total_decorator(meta),
          {:ok, sig} <- function_signature(meta, env),
-         :ok <- Cure.Elab.SimpSet.validate(meta, sig.pi, env) do
+         :ok <- Cure.Elab.SimpSet.validate(meta, sig.pi, env),
+         :ok <- Cure.Elab.Ext.validate(meta, sig.pi, env) do
       env1 =
         env
         |> Env.add_def(sig.name, sig.pi, {:hole, "__pending__"}, sig.quantities, sig.plicities)
@@ -4888,7 +4889,7 @@ defmodule Cure.Elab.Declarations do
   # {:global, ...} term matches what ordinary elaboration produces for the same
   # call — see Cure.Elab.ProofSearch.
   defp maybe_register_lemma(env, sig, meta) do
-    with true <- Cure.Elab.SimpSet.lemma?(meta),
+    with true <- Cure.Elab.SimpSet.lemma?(meta) or Cure.Elab.Ext.ext_decorator?(meta),
          head when not is_nil(head) <- conclusion_head(sig.pi) do
       entry = %{
         name: Env.owned_name(env, sig.name),
@@ -4897,6 +4898,7 @@ defmodule Cure.Elab.Declarations do
       }
 
       entry = if Cure.Elab.SimpSet.explicit?(meta), do: Map.put(entry, :simp, true), else: entry
+      entry = if Cure.Elab.Ext.ext_decorator?(meta), do: Map.put(entry, :ext, true), else: entry
       Env.put_lemma(env, head, entry)
     else
       _ -> env

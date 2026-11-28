@@ -195,10 +195,17 @@ priorities:
     handled pattern-destructuring bindings in `Cure.Elab.ProofGoal` via
     `Elaborator.elaborate_let_block` (ordinary exhaustiveness-checked Core
     `case` elimination with zero TCB changes; `test/cure/elab/conv_and_obtain_test.exs`).
-- [ ] Add `ext` (extensionality hook) and close the remaining
-  `g5-decide-dependent-return` reach pin in [`test/lean4_parity/corpus.exs`](../test/lean4_parity/corpus.exs).
-- [ ] Explore tabled interface/typeclass resolution (`outParam` / diamond coherence) and
-  record/structure η-equality where compatible with QTT erasure.
+- [x] **`@ext` decorator & `by ext` extensionality / constructor congruence tactic**:
+  - Implemented `Cure.Elab.Ext` (`lib/cure/elab/ext.ex`) handling reflexivity,
+    nested structural constructor congruence (`Ctor(a1..an) == Ctor(b1..bn)`),
+    and `@ext`-registered extensionality lemmas (cross-module via `Env.lemmas`,
+    preserving ModuleInterface schema v9) with zero TCB changes.
+  - Wired `by ext` across `Parser`, `Solver`, `Tactic.Step`, `Tactic.Computed`,
+    `Declarations`, and `Std.Tactic.ext/1`, verified with positive & fail-closed
+    negative controls in `test/cure/elab/ext_solver_test.exs`.
+- [ ] Keep `g5-decide-dependent-return` pinned in [`test/lean4_parity/corpus.exs`](../test/lean4_parity/corpus.exs)
+  unless explicitly reviewed; explore tabled interface/typeclass resolution
+  (`outParam` / diamond coherence).
 
 ### P2.4 Agda Soundness G1 → G2 ([`proof/PLAN.md`](../proof/PLAN.md))
 - [x] **M3 (closure-valued semantic store, defined-local preservation & native typing replay)**:
