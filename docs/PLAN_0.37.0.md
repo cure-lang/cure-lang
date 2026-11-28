@@ -144,9 +144,14 @@ priorities:
     (`lib/cure/elab/omega/nat_proof.ex`), covering zero, reflexivity, concrete
     `Nat` comparisons, successor peeling, transitivity, and addition monotonicity,
     with fail-closed negative controls (`test/cure/elab/omega_nat_test.exs`).
-  - [ ] Prove the general Farkas checker-to-goal soundness theorem in
-    `Std.Proof.LinearArithmetic`, lifting `IntOrder` `by omega` to strict `<`,
-    `=`, and general linear integer combinations.
+  - [x] Proved the general Farkas unsatisfiability & classical refutation-to-proof
+    soundness theorems in `Std.Proof.LinearArithmetic.Semantics`
+    (`farkas_contradiction_is_empty`, `farkas_fold_unsat`, `not_le_int_implies_gt`,
+    `not_lt_int_implies_ge`, `farkas_refute_to_le`, `farkas_refute_to_lt`,
+    `is_less_than_to_le_pred`, `le_int_antisymmetric`, `farkas_refute_to_eq`),
+    all `@total true` and kernel-checked (`test/cure/elab/farkas_soundness_test.exs`),
+    leaving only the untrusted `Omega.Proof` reconstruction bridge to lift
+    `IntOrder` `by omega` beyond the pinned `corpus.exs` controls.
 - [ ] **`by conv`**: Add targeted subterm rewriting (`conv` / path-directed congruence)
   beyond the existing 1-based `rewrite using h at N` occurrence selection.
 
