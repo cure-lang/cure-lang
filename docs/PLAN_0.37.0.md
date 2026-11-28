@@ -203,9 +203,17 @@ priorities:
   - Wired `by ext` across `Parser`, `Solver`, `Tactic.Step`, `Tactic.Computed`,
     `Declarations`, and `Std.Tactic.ext/1`, verified with positive & fail-closed
     negative controls in `test/cure/elab/ext_solver_test.exs`.
-- [ ] Keep `g5-decide-dependent-return` pinned in [`test/lean4_parity/corpus.exs`](../test/lean4_parity/corpus.exs)
-  unless explicitly reviewed; explore tabled interface/typeclass resolution
-  (`outParam` / diamond coherence).
+- [x] **Tabled interface/typeclass resolution (`outParam` & diamond coherence)**:
+  - Added tabled, cycle-safe dictionary resolution (`Cure.Elab.Resolve.resolve_dict_tabled/6`)
+    memoizing subgoal dictionaries by canonical `(iface, reified_type)` key so
+    diamond constraint graphs share identical Core dictionary terms in O(1) and
+    cyclic dependencies fail closed with `{:cyclic_instance, iface, head}`.
+  - Added diamond coherence detection (`Cure.Elab.Coherence.diamond_conflicts/2`,
+    `merge_checked/2`) distinguishing coherent diamond imports from conflicting
+    orphan instances, plus functional-dependency `out_param_lookup/3`, verified
+    in `test/cure/elab/tabled_resolution_test.exs`.
+  - Kept `g5-decide-dependent-return` deliberately pinned in
+    [`test/lean4_parity/corpus.exs`](../test/lean4_parity/corpus.exs).
 
 ### P2.4 Agda Soundness G1 → G2 ([`proof/PLAN.md`](../proof/PLAN.md))
 - [x] **M3 (closure-valued semantic store, defined-local preservation & native typing replay)**:

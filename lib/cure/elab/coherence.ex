@@ -162,4 +162,73 @@ defmodule Cure.Elab.Coherence do
         anon_origins: Map.merge(o1, o2),
         named_origins: Map.merge(no1, no2)
       }
+
+  @doc """
+  Detect diamond coherence conflicts between two registries.
+
+  Two modules importing the SAME upstream instance along two diamond paths
+  agree on `ref.methods` (coherent diamond -> no conflict). Two modules
+  providing DIFFERENT anonymous instances for the same `(iface, head)` are a
+  genuine diamond conflict and are returned as a sorted list of conflict maps.
+  """
+  @spec diamond_conflicts(t() | nil, t() | nil) :: [map()]
+  def diamond_conflicts(nil, _other), do: []
+  def diamond_conflicts(_other, nil), do: []
+
+  def diamond_conflicts(%__MODULE__{anon: a1}, %__MODULE__{anon: a2}) do
+    a1
+    |> Enum.flat_map(fn {{iface, head} = key, ref1} ->
+      case Map.fetch(a2, key) do
+        {:ok, ref2} ->
+          if same_instance?(ref1, ref2) do
+            []
+          else
+            [%{interface: iface, head: head, left: ref1, right: ref2}]
+          end
+
+        :error ->
+          []
+      end
+    end)
+    |> Enum.sort_by(&{&1.interface, &1.head})
+  end
+
+  @doc """
+  Merge two coherence registries while enforcing diamond coherence: identical
+  upstream instances imported along multiple paths merge cleanly, while
+  conflicting instances for the same `(iface, head)` fail closed.
+  """
+  @spec merge_checked(t() | nil, t() | nil) :: {:ok, t() | nil} | {:error, {:diamond_instance_conflict, [map()]}}
+  def merge_checked(c1, c2) do
+    case diamond_conflicts(c1, c2) do
+      [] -> {:ok, merge(c1, c2)}
+      conflicts -> {:error, {:diamond_instance_conflict, conflicts}}
+    end
+  end
+
+  @doc """
+  Functional-dependency / `outParam` lookup: given an interface and a
+  predicate over registered anonymous instances for that interface, returns
+  `{:ok, ref}` when uniquely determined, `{:error, {:ambiguous_out_param, ...}}`
+  when multiple instances match, or `{:error, {:no_instance, ...}}` when none.
+  """
+  @spec out_param_lookup(t() | nil, atom(), (atom(), map() -> boolean())) ::
+          {:ok, map()} | {:error, term()}
+  def out_param_lookup(nil, iface, _matcher), do: {:error, {:no_instance, iface, :out_param}}
+
+  def out_param_lookup(%__MODULE__{anon: anon}, iface, matcher) when is_function(matcher, 2) do
+    matches =
+      for {{i, head}, ref} <- anon, i == iface, matcher.(head, ref), do: {head, ref}
+
+    case matches do
+      [] -> {:error, {:no_instance, iface, :out_param}}
+      [{_head, ref}] -> {:ok, ref}
+      many -> {:error, {:ambiguous_out_param, iface, Enum.map(many, &elem(&1, 0)) |> Enum.sort()}}
+    end
+  end
+
+  defp same_instance?(ref1, ref2) do
+    Map.get(ref1, :methods) == Map.get(ref2, :methods) and
+      Map.get(ref1, :as) == Map.get(ref2, :as)
+  end
 end

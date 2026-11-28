@@ -685,51 +685,108 @@ defmodule Cure.Elab.Resolve do
   # emits as a fixed-arity `fun name/n`, which a 1-argument apply would mis-call. The
   # eta-expansion lowers to curried 1-argument funs whose inner *saturated* spine is
   # a direct `impl(x, y)` call — ABI-correct at both the projection and the call.
-  defp dict_term_for_type_value(env, iface, head, type_value, names, ctx) do
-    case Coherence.lookup_anon(Env.coherence(env), iface, head) do
-      {:ok, ref} ->
-        bindings = bind_instance_type(Map.get(ref, :for_type), type_value, %{})
+  @doc """
+  Tabled dictionary resolution for `(iface, head, type_value)`.
 
-        with {:ok, dependencies} <- instance_constraint_terms(ref, bindings, names, ctx, env) do
-          type_args =
-            ref
-            |> Map.get(:for_type)
-            |> surface_type_variables()
-            |> Enum.map(&Map.fetch!(bindings, &1))
-            |> Enum.map(&Quote.reify(&1, Context.length(ctx)))
+  Memoizes resolved subgoal dictionaries by canonical `(iface, reified_type)`
+  key so diamond constraint graphs reuse identical dictionary terms in O(1)
+  (guaranteeing diamond coherence and avoiding exponential re-synthesis), and
+  tracks the active resolution stack to reject cyclic instance dependencies
+  with `{:error, {:cyclic_instance, iface, head}}` instead of looping.
+  """
+  @spec resolve_dict_tabled(Env.t(), atom(), atom(), term(), [term()], term()) ::
+          {:ok, term(), %{hits: non_neg_integer(), misses: non_neg_integer()}} | {:error, term()}
+  def resolve_dict_tabled(env, iface, head, type_value, names, ctx) do
+    table = %{cache: %{}, visiting: MapSet.new(), hits: 0, misses: 0}
 
-          {:ok, dict_term_from_ref(env, iface, ref, type_args, dependencies)}
-        end
+    case dict_term_for_type_value(env, iface, head, type_value, names, ctx, table) do
+      {:ok, term, final_table} ->
+        {:ok, term, %{hits: final_table.hits, misses: final_table.misses}}
 
-      {:error, _} ->
-        {:error, {:no_instance, iface, head}}
+      {:error, _} = err ->
+        err
     end
   end
 
-  defp instance_constraint_terms(ref, bindings, names, ctx, env) do
+  defp dict_term_for_type_value(env, iface, head, type_value, names, ctx) do
+    case resolve_dict_tabled(env, iface, head, type_value, names, ctx) do
+      {:ok, term, _stats} -> {:ok, term}
+      {:error, _} = err -> err
+    end
+  end
+
+  defp dict_term_for_type_value(env, iface, head, type_value, names, ctx, table) do
+    key = table_key(env, iface, type_value, ctx)
+
+    cond do
+      MapSet.member?(table.visiting, key) ->
+        {:error, {:cyclic_instance, iface, head}}
+
+      Map.has_key?(table.cache, key) ->
+        {:ok, Map.fetch!(table.cache, key), %{table | hits: table.hits + 1}}
+
+      true ->
+        case Coherence.lookup_anon(Env.coherence(env), iface, head) do
+          {:ok, ref} ->
+            bindings = bind_instance_type(Map.get(ref, :for_type), type_value, %{})
+            table1 = %{table | visiting: MapSet.put(table.visiting, key), misses: table.misses + 1}
+
+            with {:ok, dependencies, table2} <-
+                   instance_constraint_terms(ref, bindings, names, ctx, env, table1) do
+              type_args =
+                ref
+                |> Map.get(:for_type)
+                |> surface_type_variables()
+                |> Enum.map(&Map.fetch!(bindings, &1))
+                |> Enum.map(&Quote.reify(&1, Context.length(ctx)))
+
+              term = dict_term_from_ref(env, iface, ref, type_args, dependencies)
+
+              table3 = %{
+                table2
+                | visiting: MapSet.delete(table2.visiting, key),
+                  cache: Map.put(table2.cache, key, term)
+              }
+
+              {:ok, term, table3}
+            end
+
+          {:error, _} ->
+            {:error, {:no_instance, iface, head}}
+        end
+    end
+  end
+
+  defp table_key(env, iface, type_value, ctx) do
+    canonical_iface = Env.resolve_key(env, env.families, iface)
+    reified = Quote.reify(type_value, Context.length(ctx), Context.signature(ctx))
+    {canonical_iface, reified}
+  end
+
+  defp instance_constraint_terms(ref, bindings, names, ctx, env, table) do
     ref
     |> Map.get(:constraints, [])
-    |> Enum.reduce_while({:ok, []}, fn constraint, {:ok, acc} ->
+    |> Enum.reduce_while({:ok, [], table}, fn constraint, {:ok, acc, cur_table} ->
       with {:ok, iface, type_value} <- constraint_type_value(constraint, bindings),
-           {:ok, term} <- dictionary_term_for_value(iface, type_value, names, ctx, env) do
-        {:cont, {:ok, acc ++ [term]}}
+           {:ok, term, next_table} <- dictionary_term_for_value(iface, type_value, names, ctx, env, cur_table) do
+        {:cont, {:ok, acc ++ [term], next_table}}
       else
         {:error, _} = error -> {:halt, error}
       end
     end)
   end
 
-  defp dictionary_term_for_value(iface, type_value, names, ctx, env) do
+  defp dictionary_term_for_value(iface, type_value, names, ctx, env, table) do
     case classify(env, type_value, MapSet.new()) do
       {:concrete, head} ->
-        dict_term_for_type_value(env, iface, head, type_value, names, ctx)
+        dict_term_for_type_value(env, iface, head, type_value, names, ctx, table)
 
       {:rigid, level} ->
         case find_dict_binder(ctx, names, iface, level, env) do
           {:ok, name} ->
             case Enum.find_index(names, &(&1 == name)) do
               nil -> {:error, {:no_instance, iface, {:rigid, level}}}
-              index -> {:ok, {:var, index}}
+              index -> {:ok, {:var, index}, table}
             end
 
           :error ->
