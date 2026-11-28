@@ -126,13 +126,22 @@ priorities:
 ## Priority 2 — v0.38–v0.39: Practical Lean 4 Proof Parity
 
 ### P2.1 Full Arithmetic & Algebraic Automation (`omega`, `ring`, `conv`)
-- **Full `by omega`**: Prove the general Farkas checker-to-goal soundness theorem in
+- [x] **`by ring` (commutative semiring automation for `Std.Nat`)**:
+  - Added kernel-checked structural induction lemmas to `Std.Proof`
+    (`plus_assoc`, `plus_left_comm`, `plus_cong`) and `Std.Proof.Math`
+    (`multiply_zero_right`, `multiply_succ_right`, `multiply_one_right`,
+    `multiply_comm`, `multiply_plus_right`, `multiply_plus_left`,
+    `multiply_assoc`, `multiply_left_comm`, `multiply_cong`).
+  - Implemented `Cure.Elab.Ring` (`lib/cure/elab/ring.ex`) normalizing both sides
+    to canonical sorted sum-of-products polynomials and reconstructing ordinary
+    `Std.Equivalent` Core proof terms checked by `Cure.Core.Kernel` (zero TCB change).
+  - Wired `by ring` across `Parser`, `Tactic.Step`, `Tactic.Computed`, and `Solver`,
+    verified by `test/cure/elab/ring_solver_test.exs` (including `(x + y)² = x² + 2xy + y²`
+    and fail-closed negative controls).
+- [ ] **Full `by omega`**: Prove the general Farkas checker-to-goal soundness theorem in
   `Std.Proof.LinearArithmetic`, lifting `by omega` beyond non-strict `IntOrder` to
   cover `Int` + `Nat`, strict `<`, `=`, and integer linear combinations.
-- **`by ring`**: Implement untrusted polynomial normalization into a canonical Horner
-  / multivariate form with kernel-checked `Std.Equivalent` reconstruction over
-  commutative semirings/rings (`Nat`, `Int`).
-- **`by conv`**: Add targeted subterm rewriting (`conv` / path-directed congruence)
+- [ ] **`by conv`**: Add targeted subterm rewriting (`conv` / path-directed congruence)
   so users can rewrite inside specific subexpressions without manual `cong` boilerplate.
 
 ### P2.2 Well-Founded Recursion (`termination_by` / `decreasing_by`)

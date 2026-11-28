@@ -9,7 +9,9 @@ mod Std.Proof.Math
 
   use Std.Bool
   use Std.Decision
+  use Std.Equivalent
   use Std.Nat
+  use Std.Proof
   use Std.Proof.IntMath
 
   ## Evidence that a natural number is strictly positive.
@@ -220,5 +222,55 @@ mod Std.Proof.Math
     proof: IsPositive(value)
   ) -> IsTrue(natural_is_positive(value)) = match proof
     PositiveSuccessor() -> Confirmed()
+
+  ## `n * 0 = 0`.
+  fn multiply_zero_right(n: Nat) -> Equivalent(Nat, multiply(n, Z), Z) = match n
+    Z() -> reflexive(Z)
+    S(k) -> multiply_zero_right(k)
+
+  ## `m * S(n) = m + m * n`.
+  fn multiply_succ_right(m: Nat, n: Nat) -> Equivalent(Nat, multiply(m, S(n)), plus(m, multiply(m, n))) = match m
+    Z() -> reflexive(Z)
+    S(k) -> rewrite multiply_succ_right(k, n) in rewrite plus_left_comm(n, k, multiply(k, n)) in reflexive(S(plus(k, plus(n, multiply(k, n)))))
+
+  ## `n * 1 = n`.
+  fn multiply_one_right(n: Nat) -> Equivalent(Nat, multiply(n, S(Z)), n) = match n
+    Z() -> reflexive(Z)
+    S(k) -> rewrite multiply_one_right(k) in reflexive(S(k))
+
+  ## Commutativity of multiplication, `m * n = n * m`.
+  fn multiply_comm(m: Nat, n: Nat) -> Equivalent(Nat, multiply(m, n), multiply(n, m)) = match m
+    Z() -> sym(multiply_zero_right(n))
+    S(k) -> rewrite multiply_comm(k, n) in sym(multiply_succ_right(n, k))
+
+  ## Right distributivity, `(a + b) * c = a * c + b * c`.
+  fn multiply_plus_right(a: Nat, b: Nat, c: Nat) -> Equivalent(Nat, multiply(plus(a, b), c), plus(multiply(a, c), multiply(b, c))) = match a
+    Z() -> reflexive(multiply(b, c))
+    S(k) -> rewrite multiply_plus_right(k, b, c) in sym(plus_assoc(c, multiply(k, c), multiply(b, c)))
+
+  ## Left distributivity, `a * (b + c) = a * b + a * c`.
+  fn multiply_plus_left(a: Nat, b: Nat, c: Nat) -> Equivalent(Nat, multiply(a, plus(b, c)), plus(multiply(a, b), multiply(a, c))) =
+    rewrite multiply_comm(a, plus(b, c)) in rewrite multiply_plus_right(b, c, a) in rewrite multiply_comm(b, a) in rewrite multiply_comm(c, a) in reflexive(plus(multiply(a, b), multiply(a, c)))
+
+  ## Associativity of multiplication, `(a * b) * c = a * (b * c)`.
+  fn multiply_assoc(a: Nat, b: Nat, c: Nat) -> Equivalent(Nat, multiply(multiply(a, b), c), multiply(a, multiply(b, c))) = match a
+    Z() -> reflexive(Z)
+    S(k) -> rewrite multiply_plus_right(b, multiply(k, b), c) in rewrite multiply_assoc(k, b, c) in reflexive(plus(multiply(b, c), multiply(k, multiply(b, c))))
+
+  ## Left-commutativity of multiplication, `a * (b * c) = b * (a * c)`.
+  fn multiply_left_comm(a: Nat, b: Nat, c: Nat) -> Equivalent(Nat, multiply(a, multiply(b, c)), multiply(b, multiply(a, c))) =
+    rewrite sym(multiply_assoc(a, b, c)) in rewrite multiply_comm(a, b) in multiply_assoc(b, a, c)
+
+  ## Binary congruence for `Nat` multiplication.
+  fn multiply_cong(
+    a1: Nat,
+    a2: Nat,
+    b1: Nat,
+    b2: Nat,
+    p: Equivalent(Nat, a1, a2),
+    q: Equivalent(Nat, b1, b2)
+  ) -> Equivalent(Nat, multiply(a1, b1), multiply(a2, b2)) = match p
+    reflexive() -> match q
+      reflexive() -> reflexive(multiply(a1, b1))
 
 end

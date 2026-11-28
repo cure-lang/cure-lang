@@ -148,7 +148,7 @@ defmodule Cure.Elab.Tactic.Step do
 
   defp valid_command?(:solver_command, meta, arguments) do
     case Keyword.get(meta, :solver) do
-      mode when mode in [:search, :positivity, :assumption, :omega] -> arguments == []
+      mode when mode in [:search, :positivity, :assumption, :omega, :ring] -> arguments == []
       :decide -> arguments == [] or match?([_], arguments)
       _ -> false
     end

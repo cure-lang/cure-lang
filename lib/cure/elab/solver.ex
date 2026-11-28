@@ -3,7 +3,7 @@ defmodule Cure.Elab.Solver do
 
   alias Cure.Core.{Context, Env, Eval, Inductive, Kernel, Normalise}
   alias Cure.Diagnostic.ProofChainMismatchProblem
-  alias Cure.Elab.{Elaborator, Omega, ProofSearch}
+  alias Cure.Elab.{Elaborator, Omega, ProofSearch, Ring}
   alias Cure.Elab.Omega.{Certificate, Linear, Proof}
   alias Cure.MetaAST.Metadata
 
@@ -27,6 +27,9 @@ defmodule Cure.Elab.Solver do
 
         {:omega, []} ->
           omega(expected, names, ctx, env)
+
+        {:ring, []} ->
+          Ring.solve(expected, ctx, env)
 
         _ ->
           {:error, :invalid_solver_arguments}
