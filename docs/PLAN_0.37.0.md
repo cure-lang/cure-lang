@@ -186,11 +186,20 @@ priorities:
   record/structure η-equality where compatible with QTT erasure.
 
 ### P2.4 Agda Soundness G1 → G2 ([`proof/PLAN.md`](../proof/PLAN.md))
-- Complete **M3** (closure-valued semantic contexts), **M4b** (fuel-indexed value-only
-  evaluator for `unbound` impossibility), **M5b** (migrating typed η into `Conversion`),
-  and **M6** (bounded release-admission theorem).
-- Replace permissive `.cureproof` verification branches with fail-closed source-bound
-  `CheckedAdmission` replay.
+- [x] **M3 (closure-valued semantic store & defined-local preservation)**:
+  - Added `proof/Core/ClosureContext.agda` generalizing `Core.FlatContext` to
+    full `Core.ClosureEval.Value` (closures, constructors, canonical data, and
+    residual cases) via `Admitted` (`ValueScoped × Denotes`), `weaken`, `Store`,
+    `Built`, `type-view`, `environment-view`, `lookup-view`, `opaque-identity`,
+    and `defined-survives-opaque`.
+  - Added positive and negative controls in `proof/Proof/ClosureContextExamples.agda`,
+    registered both in `proof/check.sh`, and verified with Agda 2.8.0 +
+    `check-postulates.sh` + `check-hygiene.py` (exact postulate inventory preserved).
+- [ ] Complete **M3 typing replay** (`ClosureContextTyping`), **M4b** (fuel-indexed
+  value-only evaluator for `unbound` impossibility), **M5b** (migrating typed η into
+  `Conversion`), and **M6** (bounded release-admission theorem).
+- [ ] Replace permissive `.cureproof` verification branches with fail-closed
+  source-bound `CheckedAdmission` replay.
 
 ---
 

@@ -269,6 +269,8 @@ MODULES=(
   Core/FailureImpossibility
   Core/DeltaPolicy
   Core/TypedEta
+  Core/ClosureContext
+  Proof/ClosureContextExamples
   Fixtures/ExecutableResidualCaller
   Proof/ResidualCallerExamples
 )
