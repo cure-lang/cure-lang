@@ -135,9 +135,9 @@ priorities:
   - Implemented `Cure.Elab.Ring` (`lib/cure/elab/ring.ex`) normalizing both sides
     to canonical sorted sum-of-products polynomials and reconstructing ordinary
     `Std.Equivalent` Core proof terms checked by `Cure.Core.Kernel` (zero TCB change).
-  - Wired `by ring` across `Parser`, `Tactic.Step`, `Tactic.Computed`, and `Solver`,
-    verified by `test/cure/elab/ring_solver_test.exs` (including `(x + y)² = x² + 2xy + y²`
-    and fail-closed negative controls).
+  - Wired `by ring` across `Parser`, `Tactic.Step`, `Tactic.Computed`, `Std.Tactic.ring/1`,
+    and `Solver`, verified by `test/cure/elab/ring_solver_test.exs` (including
+    `(x + y)² = x² + 2xy + y²`, computed tactic invocation, and fail-closed negative controls).
 - [ ] **Full `by omega`**:
   - [x] Extended `by omega` to `Std.Proof.Math` `Nat` order goals
     (`IsLessThanOrEqual` and strict `IsLessThan`) via `Cure.Elab.Omega.NatProof`
@@ -153,11 +153,13 @@ priorities:
 ### P2.2 Well-Founded Recursion (`Acc`, `wf_rec`, `termination_by`)
 - [x] **Kernel-checked `Acc` accessibility & well-founded recursion library (`Std.Proof.WellFounded`)**:
   - Implemented `lib/std/proof_well_founded.cure` (`Std.Proof.WellFounded`) with
-    strictly-positive `Acc(a, rel, x)`, `@reducible nat_lt`, `@total true nat_lt_wf`,
-    generic `@total true wf_rec`, and `@total true nat_wf_rec` — all certified total
+    strictly-positive `Acc(a, rel, x)`, `@reducible nat_lt` & `measure_lt`,
+    `@total true nat_lt_wf` & `measure_wf`, generic `@total true wf_rec`,
+    `@total true nat_wf_rec`, and `@total true measure_wf_rec` — all certified total
     by Cure's existing size-change + guarded-lambda checker with zero TCB changes.
-  - Added end-to-end compile-time totality + runtime BEAM execution test for
-    non-structural halving recursion (`log2_steps`) in `test/cure/elab/well_founded_test.exs`.
+  - Added end-to-end compile-time totality + runtime BEAM execution tests for
+    non-structural halving recursion (`log2_steps`) and custom-ADT measure recursion
+    (`sum_via_measure`) in `test/cure/elab/well_founded_test.exs`.
 - [ ] **Surface sugar (`termination_by` / `decreasing_by`)**:
   - Add surface `termination_by <measure>` and optional `decreasing_by <tactic>` clauses
     elaborating directly to `Std.Proof.WellFounded.wf_rec` / `nat_wf_rec` in Core.

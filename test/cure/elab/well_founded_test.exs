@@ -56,5 +56,52 @@ defmodule Cure.Elab.WellFoundedTest do
       assert 2 == mod.log2_steps(2)
       assert 3 == mod.log2_steps(4)
     end
+
+    test "certifies measure_wf_rec over a custom ADT measured into Nat" do
+      source = """
+      mod WellFoundedTest.MeasurePair
+        use Std.Nat
+        use Std.Proof.Math
+        use Std.Proof.WellFounded
+
+        type NatPair = Pair(Nat, Nat)
+
+        @reducible
+        fn pair_sum(p: NatPair) -> Nat = match p
+          Pair(a, b) -> plus(a, b)
+
+        fn le_refl_lt_succ(n: Nat) -> IsLessThan(n, S(n)) = match n
+          Z() -> ZeroIsLessThanSuccessor()
+          S(k) -> SuccessorsAreLessThan(le_refl_lt_succ(k))
+
+        fn pair_step_left(
+          a: Nat,
+          b: Nat,
+          recurse: (y: NatPair) -> (IsLessThan(pair_sum(y), pair_sum(Pair(S(a), b)))) -> Nat
+        ) -> Nat =
+          S(recurse(Pair(a, b), le_refl_lt_succ(plus(a, b))))
+
+        fn pair_step_zero(
+          b: Nat,
+          _recurse: (y: NatPair) -> (IsLessThan(pair_sum(y), pair_sum(Pair(Z(), b)))) -> Nat
+        ) -> Nat = b
+
+        fn pair_step_first(a: Nat) -> (b: Nat) -> ((y: NatPair) -> (IsLessThan(pair_sum(y), pair_sum(Pair(a, b)))) -> Nat) -> Nat = match a
+          Z() -> pair_step_zero
+          S(k) -> pair_step_left(k)
+
+        fn pair_step(p: NatPair) -> ((y: NatPair) -> (IsLessThan(pair_sum(y), pair_sum(p))) -> Nat) -> Nat = match p
+          Pair(a, b) -> pair_step_first(a, b)
+
+        ## Certified non-structural recursion on `NatPair` via `measure_wf_rec(pair_sum, ...)`.
+        @total true
+        fn sum_via_measure(p: NatPair) -> Nat = measure_wf_rec(pair_sum, pair_step, p)
+      end
+      """
+
+      assert {:ok, mod} = Compiler.compile_and_load(source)
+      assert 5 == mod.sum_via_measure({:Pair, 2, 3})
+      assert 0 == mod.sum_via_measure({:Pair, 0, 0})
+    end
   end
 end

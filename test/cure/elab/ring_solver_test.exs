@@ -105,5 +105,33 @@ defmodule Cure.Elab.RingSolverTest do
 
       assert {:error, _} = Compiler.compile_and_load(source)
     end
+
+    test "callable from user-defined computed tactics via Std.Tactic.ring/1" do
+      source = """
+      mod RingTest.ComputedTactic
+        use Std.Tactic
+        use Std.Equivalent
+        use Std.Syntax
+        use Std.Bool
+        use Std.Nat
+        use Std.Proof
+
+        macro RingMacros
+          tactic auto_ring computed by run_ring
+
+        fn run_ring(g: Goal) -> MacroResult = match is_equality(g)
+          True() -> expand(Std.Tactic.ring(g))
+          False() -> reject_goal("expected Nat equality")
+
+        fn swap_add(a: Nat, b: Nat) -> Equivalent(Nat, plus(a, b), plus(b, a)) =
+          proof chain
+            plus(a, b) == plus(b, a)
+            because
+              auto_ring
+      end
+      """
+
+      assert {:ok, _mod} = Compiler.compile_and_load(source)
+    end
   end
 end

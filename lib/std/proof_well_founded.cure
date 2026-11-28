@@ -102,4 +102,73 @@ mod Std.Proof.WellFounded
     step: (n: Nat) -> ((m: Nat) -> (IsLessThan(m, n)) -> motive(m)) -> motive(n),
     n: Nat
   ) -> motive(n) = wf_rec(step, n, nat_lt_wf(n))
+
+  ## Measure-induced strict order: `u` precedes `v` when `measure(u) < measure(v)`.
+  @reducible
+  fn measure_lt(a: Type, measure: (a) -> Nat, left: a, right: a) -> Type =
+    IsLessThan(measure(left), measure(right))
+
+  ## Eliminate `Empty` into any `Acc(a, measure_lt(a, measure), x)`.
+  fn absurd_measure_acc(
+    @erased a: Type,
+    measure: (a) -> Nat,
+    x: a,
+    void: Empty
+  ) -> Acc(a, measure_lt(a, measure), x) = match void
+
+  fn measure_wf_zero(
+    @erased a: Type,
+    measure: (a) -> Nat,
+    x: a,
+    proof: IsLessThan(measure(x), Z)
+  ) -> Acc(a, measure_lt(a, measure), x) =
+    absurd_measure_acc(a, measure, x, lt_zero_absurd(measure(x), proof))
+
+  fn measure_wf_inv(
+    @erased a: Type,
+    measure: (a) -> Nat,
+    k: Nat,
+    x: a,
+    proof: IsLessThan(measure(x), S(k)),
+    y: a,
+    hy: IsLessThan(measure(y), measure(x))
+  ) -> Acc(a, measure_lt(a, measure), y) =
+    measure_wf_aux(a, measure, k)(y, lt_le_trans(hy, lt_succ_implies_le(proof)))
+
+  fn measure_wf_step(
+    @erased a: Type,
+    measure: (a) -> Nat,
+    k: Nat,
+    x: a,
+    proof: IsLessThan(measure(x), S(k))
+  ) -> Acc(a, measure_lt(a, measure), x) =
+    AccIntro(fn(y) -> fn(hy) -> measure_wf_inv(a, measure, k, x, proof, y, hy))
+
+  ## Every `x` with `measure(x) < bound` is accessible under `measure_lt(a, measure)`.
+  fn measure_wf_aux(
+    @erased a: Type,
+    measure: (a) -> Nat,
+    bound: Nat
+  ) -> (x: a) -> (IsLessThan(measure(x), bound)) -> Acc(a, measure_lt(a, measure), x) = match bound
+    Z() -> fn(x) -> fn(proof) -> measure_wf_zero(a, measure, x, proof)
+    S(k) -> fn(x) -> fn(proof) -> measure_wf_step(a, measure, k, x, proof)
+
+  ## Well-foundedness of any `Nat`-valued measure `measure : (a) -> Nat`.
+  @total true
+  fn measure_wf(
+    {a: Type},
+    measure: (a) -> Nat,
+    x: a
+  ) -> Acc(a, measure_lt(a, measure), x) =
+    AccIntro(fn(y) -> fn(h) -> measure_wf_aux(a, measure, measure(x))(y, h))
+
+  ## Well-founded recursion over any type `a` driven by a `Nat` measure `measure : (a) -> Nat`.
+  @total true
+  fn measure_wf_rec(
+    {a: Type},
+    {motive: (a) -> Type},
+    measure: (a) -> Nat,
+    step: (x: a) -> ((y: a) -> (IsLessThan(measure(y), measure(x))) -> motive(y)) -> motive(x),
+    x: a
+  ) -> motive(x) = wf_rec(step, x, measure_wf(measure, x))
 end

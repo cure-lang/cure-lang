@@ -66,7 +66,8 @@ defmodule Cure.Elab.Tactic.Computed do
     assumption: 0,
     decide: 0,
     decide_using: 1,
-    omega: 0
+    omega: 0,
+    ring: 0
   }
 
   @doc """
