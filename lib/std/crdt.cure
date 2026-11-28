@@ -9,11 +9,11 @@ mod Std.CRDT
   ##   2. `merge(a, merge(b, c)) == merge(merge(a, b), c)` (associative)
   ##   3. `merge(a, a) == a`                (idempotent)
   ##
-  ## The runtime implementation in `:cure_std_crdt` is intended to
-  ## satisfy those laws, but Cure does not yet emit trusted Core proof
-  ## obligations for CRDTs. For genuine kernel-checked equality proofs,
-  ## see `Std.Proof` (arithmetic laws over `Std.Nat`) and `Std.Equivalent`
-  ## (the propositional-equality combinators).
+  ## The runtime implementation in `:cure_std_crdt` is backed by the
+  ## kernel-checked join-semilattice proofs in `Std.CRDT.Proof` (idempotence,
+  ## commutativity, and associativity of `nat_max` and `gcounter2_merge`,
+  ## certified `@total true` in Core). For general arithmetic and equality
+  ## combinators, see `Std.Proof` and `Std.Equivalent`.
   ##
   ## Types included:
   ##

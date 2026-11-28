@@ -9,6 +9,7 @@ defmodule Cure.MCP.Server do
   - `compile_cure` -- compile Cure source code, return result or errors
   - `parse_cure` -- parse source and return AST summary
   - `type_check_cure` -- type-check source, return errors/warnings
+  - `get_proof_state` -- inspect open proof goals, targets, and hypotheses at a position or whole buffer
   - `validate_syntax` -- quick syntax validation (lex + parse only)
   - `get_syntax_help` -- get help on a Cure syntax topic
   - `get_examples` -- list or show example programs
@@ -77,6 +78,20 @@ defmodule Cure.MCP.Server do
         "type" => "object",
         "properties" => %{"module" => %{"type" => "string", "description" => "Module name, e.g. Std.List"}},
         "required" => ["module"]
+      }
+    },
+    %{
+      "name" => "get_proof_state",
+      "description" =>
+        "Inspect kernel-checked open proof goals, targets, and local hypotheses for Cure source code (optionally at a 0-based line/character cursor position).",
+      "inputSchema" => %{
+        "type" => "object",
+        "properties" => %{
+          "source" => %{"type" => "string", "description" => "Cure source code"},
+          "line" => %{"type" => "integer", "description" => "Optional 0-based cursor line"},
+          "character" => %{"type" => "integer", "description" => "Optional 0-based cursor character"}
+        },
+        "required" => ["source"]
       }
     }
   ]
@@ -221,6 +236,54 @@ defmodule Cure.MCP.Server do
     text_result(stdlib_docs(module))
   end
 
+  defp call_tool("get_proof_state", %{"source" => source} = args) when is_binary(source) do
+    {_result, context} = Cure.Elab.SourceContext.analyze(source, file: "mcp.cure", emit_events: false)
+
+    goals =
+      case {Map.get(args, "line"), Map.get(args, "character")} do
+        {line, char} when is_integer(line) and is_integer(char) ->
+          Cure.Elab.SourceContext.at(context, %{"line" => line, "character" => char})
+
+        _ ->
+          Cure.Elab.SourceContext.remaining(context)
+      end
+
+    formatted_goals = Enum.map(goals, &format_proof_goal/1)
+
+    payload = %{
+      "status" => Atom.to_string(context.status),
+      "goals" => formatted_goals
+    }
+
+    text =
+      case formatted_goals do
+        [] ->
+          "Status: #{context.status}\nNo open proof goals."
+
+        list ->
+          rendered =
+            list
+            |> Enum.with_index(1)
+            |> Enum.map_join("\n\n", fn {goal, idx} ->
+              header =
+                if goal["function"] != "",
+                  do: "Goal #{idx} — #{goal["function"]}",
+                  else: "Goal #{idx}"
+
+              hyps = Enum.map_join(goal["context"], "\n", &("  " <> &1))
+              if hyps == "", do: "#{header}\n  ⊢ #{goal["goal"]}", else: "#{header}\n#{hyps}\n  ⊢ #{goal["goal"]}"
+            end)
+
+          "Status: #{context.status}\n#{rendered}"
+      end
+
+    %{
+      "content" => [%{"type" => "text", "text" => text}],
+      "structuredContent" => payload,
+      "isError" => false
+    }
+  end
+
   defp call_tool(name, _args) when name in @tool_names do
     diagnostic = Cure.Diagnostic.Operational.usage("Invalid arguments for MCP tool '#{name}'")
     diagnostic_result(diagnostic, nil)
@@ -229,6 +292,14 @@ defmodule Cure.MCP.Server do
   defp call_tool(name, _args) do
     diagnostic = Cure.Diagnostic.Operational.usage("Unknown MCP tool '#{name}'")
     diagnostic_result(diagnostic, nil)
+  end
+
+  defp format_proof_goal(goal) do
+    %{
+      "function" => to_string(Map.get(goal, :function, "")),
+      "goal" => to_string(Map.get(goal, :goal, "")),
+      "context" => Enum.map(Map.get(goal, :context, []), &to_string/1)
+    }
   end
 
   defp text_result(text) when is_binary(text) do

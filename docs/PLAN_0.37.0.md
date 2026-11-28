@@ -184,26 +184,31 @@ priorities:
 ## Priority 3 — Strategic Vision: Where Cure Surpasses Lean 4
 
 ### P3.1 Verified Distributed & Concurrent OTP Systems
-- **Core-Checked `Std.CRDT`**: Discharge CRDT merge commutativity, associativity, and
-  idempotence laws directly in Core (closing the open gap in
-  [`docs/STDLIB_DEPENDENT_CLAIMS_AUDIT.md`](STDLIB_DEPENDENT_CLAIMS_AUDIT.md)).
-- **Unified Verified Concurrency Stack**: Combine QTT linear/affine resource handles
+- [x] **Core-Checked `Std.CRDT` Semilattice Laws (`Std.CRDT.Proof`)**:
+  - Added `lib/std/crdt_proof.cure` (`Std.CRDT.Proof`) discharging idempotence,
+    commutativity, and associativity of `nat_max` and `gcounter2_merge` directly
+    in Core (`@total true` `Std.Equivalent` proofs), referenced from `Std.CRDT`
+    and verified in `test/cure/elab/crdt_proof_test.exs`.
+- [ ] **Unified Verified Concurrency Stack**: Combine QTT linear/affine resource handles
   (`examples/cure_pool`), session-typed binary protocols (`Cure.Protocol`), typed
   `actor`/`sup`/`fsm` containers, and `Cure.Temporal` LTL liveness proofs into a
   reusable verified-protocol showcase (e.g., consensus/replication state machine or
   linearly-tracked distributed transaction coordinator).
 
 ### P3.2 Proof-Carrying BEAM Releases
-- Wire `cure release` and `mix cure.verify` to emit and offline-verify Agda-replayed
+- [ ] Wire `cure release` and `mix cure.verify` to emit and offline-verify Agda-replayed
   `ProofWire` certificates alongside compiled `.beam` artifacts — giving OTP releases
   machine-checkable compile-time safety receipts with zero runtime overhead.
 
 ### P3.3 LLM-Native Verified Proof Synthesis (`Cure.MCP` + `Std.Tactic`)
-- Expose `cure/proofState`, incremental tactic step execution, `simp?` rule traces,
-  and hole-goal queries as first-class `Cure.MCP` tools.
-- Because Cure's `Std.Tactic` protocol is kernel-firewalled, external AI agents can
-  interactively synthesize and refine proofs while Cure's Core kernel guarantees 100%
-  soundness.
+- [x] **Expose `get_proof_state` in `Cure.MCP.Server`**:
+  - Added `get_proof_state` MCP tool backed by `Cure.Elab.SourceContext` +
+    `Cure.Elab.ProofState` returning structured open goals, targets, and local
+    hypotheses (whole-buffer or cursor-scoped) even on refused proof attempts,
+    verified by `test/cure/mcp/proof_state_tool_test.exs`.
+- [ ] Expose incremental tactic step execution and `simp?` rule traces as
+  first-class `Cure.MCP` tools so AI agents can interactively synthesize proofs
+  against Cure's kernel-firewalled `Std.Tactic` protocol.
 
 ---
 
