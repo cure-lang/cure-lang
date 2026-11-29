@@ -1820,16 +1820,17 @@ defmodule Cure.Compiler.Lexer do
   # and gives omitted trivia honest ownership between authored tokens.
   defp attach_token_spans(tokens, source, file) do
     line_starts = source_line_starts(source)
-    {tokens, _cursor} = attach_token_spans(tokens, source, file, line_starts, 0)
+    ascii? = ascii_only?(source)
+    {tokens, _cursor} = attach_token_spans(tokens, source, file, line_starts, ascii?, 0)
     tokens
   end
 
-  defp attach_token_spans(tokens, source, file, line_starts, initial_cursor) do
+  defp attach_token_spans(tokens, source, file, line_starts, ascii?, initial_cursor) do
     Enum.map_reduce(tokens, initial_cursor, fn token, cursor ->
       {start_byte, end_byte, next_cursor} = token_bytes(token, source, cursor)
-      span = token_span(source, file, line_starts, start_byte, end_byte)
+      span = token_span(source, file, line_starts, ascii?, start_byte, end_byte)
       token = %Token{token | span: span, line: span.start_line, col: span.start_column}
-      {attach_interpolation_spans(token, source, file, line_starts), next_cursor}
+      {attach_interpolation_spans(token, source, file, line_starts, ascii?), next_cursor}
     end)
   end
 
@@ -1837,13 +1838,14 @@ defmodule Cure.Compiler.Lexer do
          %Token{type: :string_interpolation, value: parts, span: span} = token,
          source,
          file,
-         line_starts
+         line_starts,
+         ascii?
        ) do
     {parts, _cursor} =
       Enum.map_reduce(parts, span.start_byte, fn
         {:expr, tokens}, cursor ->
           expr_start = find_sequence_end(source, cursor, "\#{")
-          {tokens, token_end} = attach_token_spans(tokens, source, file, line_starts, expr_start)
+          {tokens, token_end} = attach_token_spans(tokens, source, file, line_starts, ascii?, expr_start)
           {{:expr, tokens}, token_end}
 
         text, cursor when is_binary(text) ->
@@ -1856,7 +1858,7 @@ defmodule Cure.Compiler.Lexer do
     %{token | value: parts}
   end
 
-  defp attach_interpolation_spans(token, _source, _file, _line_starts), do: token
+  defp attach_interpolation_spans(token, _source, _file, _line_starts, _ascii?), do: token
 
   defp source_line_starts(source) do
     starts =
@@ -1867,9 +1869,9 @@ defmodule Cure.Compiler.Lexer do
     List.to_tuple([0 | starts])
   end
 
-  defp token_span(source, file, line_starts, start_byte, end_byte) do
-    {start_line, start_column} = source_coordinates(source, line_starts, start_byte)
-    {end_line, end_column} = source_coordinates(source, line_starts, end_byte)
+  defp token_span(source, file, line_starts, ascii?, start_byte, end_byte) do
+    {start_line, start_column} = source_coordinates(source, line_starts, ascii?, start_byte)
+    {end_line, end_column} = source_coordinates(source, line_starts, ascii?, end_byte)
 
     Cure.Diagnostic.Span.new(
       source_id: file,
@@ -1883,20 +1885,28 @@ defmodule Cure.Compiler.Lexer do
     )
   end
 
-  defp source_coordinates(source, line_starts, byte) do
+  defp source_coordinates(source, line_starts, ascii?, byte) do
     index = line_index(line_starts, byte, 0, tuple_size(line_starts) - 1)
     line_start = elem(line_starts, index)
-    column = source |> binary_part(line_start, byte - line_start) |> scalar_length() |> Kernel.+(1)
+
+    column =
+      if ascii? do
+        byte - line_start + 1
+      else
+        source |> binary_part(line_start, byte - line_start) |> scalar_length(0) |> Kernel.+(1)
+      end
+
     {index + 1, column}
   end
 
-  defp scalar_length(binary) do
-    case :unicode.characters_to_list(binary, :utf8) do
-      characters when is_list(characters) -> length(characters)
-      {:error, valid, rest} -> length(valid) + byte_size(rest)
-      {:incomplete, valid, rest} -> length(valid) + byte_size(rest)
-    end
-  end
+  defp ascii_only?(<<>>), do: true
+  defp ascii_only?(<<byte, rest::binary>>) when byte < 128, do: ascii_only?(rest)
+  defp ascii_only?(_), do: false
+
+  defp scalar_length(<<>>, count), do: count
+  defp scalar_length(<<byte, rest::binary>>, count) when byte < 128, do: scalar_length(rest, count + 1)
+  defp scalar_length(<<_::utf8, rest::binary>>, count), do: scalar_length(rest, count + 1)
+  defp scalar_length(<<_byte, rest::binary>>, count), do: count + 1 + byte_size(rest)
 
   defp line_index(starts, byte, low, high) when low >= high do
     if elem(starts, high) <= byte, do: high, else: max(0, high - 1)

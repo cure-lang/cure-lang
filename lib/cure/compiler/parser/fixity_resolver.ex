@@ -61,6 +61,8 @@ defmodule Cure.Compiler.Parser.FixityResolver do
   # immutable for that process, so harvesting every transitive module for every
   # parse is pure repeated work. Include file identity and the base table in the
   # key so edited fixtures and alternate editions cannot reuse a stale scan.
+  @harvest_cache_table :cure_fixity_harvest_cache
+
   defp cached_harvest(path, base) do
     stat =
       case File.stat(path, time: :posix) do
@@ -68,21 +70,44 @@ defmodule Cure.Compiler.Parser.FixityResolver do
         _ -> :nostat
       end
 
-    key = {__MODULE__, :harvest, path, stat, :erlang.phash2(base)}
+    key = {path, stat, :erlang.phash2(base)}
 
-    case Process.get(key) do
-      nil ->
+    case lookup_harvest_cache(key) do
+      {:ok, cached} ->
+        cached
+
+      :miss ->
         result =
           case File.read(path) do
             {:ok, source} -> {:ok, FixityScan.harvest_source(source, diagnostic_source_path(path), base)}
             {:error, _} -> :error
           end
 
-        Process.put(key, result)
+        store_harvest_cache(key, result)
         result
+    end
+  end
 
-      cached ->
-        cached
+  defp lookup_harvest_cache(key) do
+    case :ets.whereis(@harvest_cache_table) do
+      :undefined ->
+        case Process.get({__MODULE__, :harvest, key}) do
+          nil -> :miss
+          cached -> {:ok, cached}
+        end
+
+      tid ->
+        case :ets.lookup(tid, key) do
+          [{^key, cached}] -> {:ok, cached}
+          [] -> :miss
+        end
+    end
+  end
+
+  defp store_harvest_cache(key, value) do
+    case :ets.whereis(@harvest_cache_table) do
+      :undefined -> Process.put({__MODULE__, :harvest, key}, value)
+      tid -> :ets.insert(tid, {key, value})
     end
   end
 

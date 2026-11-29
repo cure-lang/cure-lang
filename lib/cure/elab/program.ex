@@ -3954,6 +3954,8 @@ defmodule Cure.Elab.Program do
     |> MapSet.new()
   end
 
+  @public_reexport_ets_table :cure_public_reexport_cache
+
   defp public_reexport_modules(path) do
     fingerprint =
       case File.stat(path) do
@@ -3961,20 +3963,47 @@ defmodule Cure.Elab.Program do
         _ -> :missing
       end
 
-    cache = Process.get(@public_reexport_cache_key, %{})
-
-    case Map.get(cache, path) do
-      {^fingerprint, owners} ->
+    case lookup_public_reexport_cache(path, fingerprint) do
+      {:ok, owners} ->
         owners
 
-      _ ->
+      :miss ->
         owners =
           path
           |> public_reexport_modules_with_state(MapSet.new(), MapSet.new())
           |> elem(1)
 
-        Process.put(@public_reexport_cache_key, Map.put(cache, path, {fingerprint, owners}))
+        store_public_reexport_cache(path, fingerprint, owners)
         owners
+    end
+  end
+
+  defp lookup_public_reexport_cache(path, fingerprint) do
+    case :ets.whereis(@public_reexport_ets_table) do
+      :undefined ->
+        cache = Process.get(@public_reexport_cache_key, %{})
+
+        case Map.get(cache, path) do
+          {^fingerprint, owners} -> {:ok, owners}
+          _ -> :miss
+        end
+
+      tid ->
+        case :ets.lookup(tid, path) do
+          [{^path, ^fingerprint, owners}] -> {:ok, owners}
+          _ -> :miss
+        end
+    end
+  end
+
+  defp store_public_reexport_cache(path, fingerprint, owners) do
+    case :ets.whereis(@public_reexport_ets_table) do
+      :undefined ->
+        cache = Process.get(@public_reexport_cache_key, %{})
+        Process.put(@public_reexport_cache_key, Map.put(cache, path, {fingerprint, owners}))
+
+      tid ->
+        :ets.insert(tid, {path, fingerprint, owners})
     end
   end
 

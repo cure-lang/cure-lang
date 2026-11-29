@@ -108,6 +108,51 @@ defmodule Cure.Elab.TotalityClosureTest do
                    20
   end
 
+  test "certify_type_level and certify_roots skip already-sealed recursive components" do
+    :ok = Cure.Pipeline.Events.subscribe(:type_checker, :totality_metric)
+
+    nat = {:data, :Nat, [], []}
+    nat_motive = {:lam, Cure.Core.Grade.unrestricted(), nat, nat}
+    nat_id_type = {:pi, Cure.Core.Grade.unrestricted(), nat, nat}
+
+    nat_id_body =
+      {:lam, Cure.Core.Grade.unrestricted(), nat,
+       {:case, {:var, 0}, nat_motive,
+        [
+          {:Z, 0, {:ctor, :Z, []}},
+          {:S, 1, {:ctor, :S, [{:app, {:global, :nat_id}, {:var, 0}}]}}
+        ]}}
+
+    tag_family = Inductive.family(:Tag, [], [{:n, nat}], Cure.Core.Sort.finite_closed(0))
+    tag_ctor = Inductive.ctor(:MkTag, [{:n, nat}], [{:app, {:global, :nat_id}, {:var, 0}}])
+
+    env =
+      Env.empty()
+      |> Inductive.declare(
+        Inductive.family(:Nat, [], [], Cure.Core.Sort.finite_closed(0)),
+        [Inductive.ctor(:Z, [], []), Inductive.ctor(:S, [{:prev, nat}], [])]
+      )
+      |> Inductive.declare(tag_family, [tag_ctor])
+      |> Env.add_def(:nat_id, nat_id_type, nat_id_body)
+
+    assert {:ok, certified} = TotalityClosure.certify_type_level(env)
+    assert Env.total?(certified, :nat_id)
+
+    assert_receive {Cure.Pipeline.Events, :type_checker, :totality_metric,
+                    %{operation: :closure_generation, members: [:nat_id]}, _metadata}
+
+    drain_totality_metrics()
+
+    assert {:ok, ^certified} = TotalityClosure.certify_type_level(certified)
+    assert {:ok, ^certified} = TotalityClosure.certify_roots(certified, [:nat_id])
+
+    refute_receive {Cure.Pipeline.Events, :type_checker, :totality_metric, %{operation: :closure_generation},
+                    _metadata},
+                   20
+
+    refute_receive {Cure.Pipeline.Events, :type_checker, :totality_metric, %{operation: :scc_proposal}, _metadata}, 20
+  end
+
   defp drain_totality_metrics do
     receive do
       {Cure.Pipeline.Events, :type_checker, :totality_metric, _payload, _metadata} ->
