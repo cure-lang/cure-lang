@@ -130,6 +130,26 @@ defmodule Cure.Elab.ModuleInterfaceTest do
     assert Program.prelude_manifest() == first
   end
 
+  test "warm elaboration reuses cached prelude bootstrap and slice without persistent_term writes" do
+    source = "mod WarmPreludeCacheProbe\n  fn id(x: Int) -> Int = x\nend\n"
+    assert {:ok, _} = Program.elaborate(source)
+
+    :cprof.start()
+
+    try do
+      assert {:ok, _} = Program.elaborate(source)
+      :cprof.pause()
+
+      {:persistent_term, _pt_total, pt_entries} = :cprof.analyse(:persistent_term)
+      refute Enum.any?(pt_entries, fn {{:persistent_term, fun, _arity}, _count} -> fun == :put end)
+
+      {Cure.Compiler.SourceResolver, _sr_total, sr_entries} = :cprof.analyse(Cure.Compiler.SourceResolver)
+      refute Enum.any?(sr_entries, fn {{Cure.Compiler.SourceResolver, fun, _arity}, _count} -> fun == :stdlib_path end)
+    after
+      :cprof.stop()
+    end
+  end
+
   test "a fresh in-memory loader reuses the fingerprinted interface artifact" do
     path = Path.expand("lib/std/core.cure")
     cache_key = {Program, :module_interface, path, Program.module_interface_cache_identity()}

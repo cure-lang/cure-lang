@@ -75,6 +75,7 @@ defmodule Cure.Stdlib.Paths do
   @source_dir_cache_key {__MODULE__, :source_dir}
   @all_source_dirs_cache_key {__MODULE__, :all_source_dirs}
   @priv_dir_pt_key {__MODULE__, :priv_dir}
+  @launcher_home_pt_key {__MODULE__, :launcher_home}
 
   @doc """
   Return every candidate stdlib source directory that currently exists,
@@ -92,12 +93,7 @@ defmodule Cure.Stdlib.Paths do
   @doc "Return foundational and embedded package source directories."
   @spec all_source_dirs() :: [String.t()]
   def all_source_dirs do
-    cwd =
-      case File.cwd() do
-        {:ok, dir} -> dir
-        {:error, _} -> ""
-      end
-
+    cwd = current_cwd()
     key = {cwd, source_candidates(), embedded_source_candidates()}
 
     case Process.get(@all_source_dirs_cache_key) do
@@ -141,24 +137,55 @@ defmodule Cure.Stdlib.Paths do
     # into a queue and can push otherwise-fast tests past ExUnit's timeout. A
     # compiler process observes one filesystem snapshot; configuration and cwd
     # are part of the key, so a caller that changes resolution inputs gets a
-    # fresh snapshot automatically.
-    cwd =
-      case File.cwd() do
-        {:ok, dir} -> dir
-        {:error, _} -> ""
-      end
-
+    # fresh snapshot automatically. When the winning directory is absolute and
+    # no relative candidate precedes it, cwd cannot affect the outcome, so a
+    # cache hit skips `File.cwd/0` (which would still serialize on file_server_2).
     candidates = source_candidates()
-    key = {cwd, candidates}
 
     case Process.get(@source_dir_cache_key) do
-      {^key, source_dir} ->
+      {^candidates, :cwd_independent, source_dir} ->
         source_dir
 
+      {^candidates, {:cwd, cached_cwd}, source_dir} ->
+        if current_cwd() == cached_cwd do
+          source_dir
+        else
+          resolve_and_cache_source_dir(candidates)
+        end
+
       _missing_or_changed ->
-        source_dir = List.first(source_dirs())
-        Process.put(@source_dir_cache_key, {key, source_dir})
-        source_dir
+        resolve_and_cache_source_dir(candidates)
+    end
+  end
+
+  defp resolve_and_cache_source_dir(candidates) do
+    source_dir = List.first(source_dirs())
+
+    cwd_tag =
+      if cwd_independent_source_dir?(candidates, source_dir) do
+        :cwd_independent
+      else
+        {:cwd, current_cwd()}
+      end
+
+    Process.put(@source_dir_cache_key, {candidates, cwd_tag, source_dir})
+    source_dir
+  end
+
+  defp cwd_independent_source_dir?(candidates, source_dir) when is_binary(source_dir) do
+    Path.type(source_dir) == :absolute and
+      candidates
+      |> Enum.reject(&is_nil/1)
+      |> Enum.take_while(&(&1 != source_dir))
+      |> Enum.all?(&(Path.type(&1) == :absolute))
+  end
+
+  defp cwd_independent_source_dir?(_candidates, _source_dir), do: false
+
+  defp current_cwd do
+    case File.cwd() do
+      {:ok, dir} -> dir
+      {:error, _} -> ""
     end
   end
 
@@ -436,29 +463,54 @@ defmodule Cure.Stdlib.Paths do
   end
 
   @doc false
+  @spec launcher_home_beam_dirs() :: [String.t()]
+  def launcher_home_beam_dirs, do: launcher_home_beam_dirs_for(default_launcher_home())
+
+  @doc false
   @spec launcher_home_beam_dirs(charlist() | String.t()) :: [String.t()]
-  def launcher_home_beam_dirs(script_name \\ :escript.script_name()) do
-    case launcher_home(script_name) do
-      nil -> []
-      home -> [Path.join([home, "priv", "ebin"]), Path.join([home, "_build", "cure", "ebin"])]
-    end
-  end
+  def launcher_home_beam_dirs(script_name), do: launcher_home_beam_dirs_for(launcher_home(script_name))
+
+  defp launcher_home_beam_dirs_for(nil), do: []
+
+  defp launcher_home_beam_dirs_for(home),
+    do: [Path.join([home, "priv", "ebin"]), Path.join([home, "_build", "cure", "ebin"])]
+
+  @doc false
+  @spec launcher_home_source_dirs() :: [String.t()]
+  def launcher_home_source_dirs, do: launcher_home_source_dirs_for(default_launcher_home())
 
   @doc false
   @spec launcher_home_source_dirs(charlist() | String.t()) :: [String.t()]
-  def launcher_home_source_dirs(script_name \\ :escript.script_name()) do
-    case launcher_home(script_name) do
-      nil -> []
-      home -> [Path.join([home, "priv", "std"]), Path.join([home, "lib", "std"])]
-    end
-  end
+  def launcher_home_source_dirs(script_name), do: launcher_home_source_dirs_for(launcher_home(script_name))
+
+  defp launcher_home_source_dirs_for(nil), do: []
+
+  defp launcher_home_source_dirs_for(home),
+    do: [Path.join([home, "priv", "std"]), Path.join([home, "lib", "std"])]
+
+  @doc false
+  @spec launcher_home_regex_source_dirs() :: [String.t()]
+  def launcher_home_regex_source_dirs, do: launcher_home_regex_source_dirs_for(default_launcher_home())
 
   @doc false
   @spec launcher_home_regex_source_dirs(charlist() | String.t()) :: [String.t()]
-  def launcher_home_regex_source_dirs(script_name \\ :escript.script_name()) do
-    case launcher_home(script_name) do
-      nil -> []
-      home -> [Path.join([home, "priv", "std_deps", "regex"]), Path.join([home, "lib", "std_deps", "regex"])]
+  def launcher_home_regex_source_dirs(script_name),
+    do: launcher_home_regex_source_dirs_for(launcher_home(script_name))
+
+  defp launcher_home_regex_source_dirs_for(nil), do: []
+
+  defp launcher_home_regex_source_dirs_for(home),
+    do: [Path.join([home, "priv", "std_deps", "regex"]), Path.join([home, "lib", "std_deps", "regex"])]
+
+  defp default_launcher_home do
+    case :persistent_term.get(@launcher_home_pt_key, :missing) do
+      :missing ->
+        home = launcher_home(:escript.script_name())
+        :persistent_term.put(@launcher_home_pt_key, home)
+        home
+
+      home ->
+        home
     end
   end
 

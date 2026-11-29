@@ -150,6 +150,24 @@ defmodule Cure.Stdlib.PathsTest do
       end
     end
 
+    test "skips File.cwd/0 on cache hits when the winning directory is cwd-independent" do
+      # Prime the process cache first.
+      assert is_binary(Paths.source_dir())
+
+      :cprof.start()
+
+      try do
+        assert is_binary(Paths.source_dir())
+        assert is_binary(Paths.source_dir())
+        :cprof.pause()
+
+        {File, _total, file_entries} = :cprof.analyse(File)
+        refute Enum.any?(file_entries, fn {{File, fun, _arity}, _count} -> fun in [:cwd, :cwd!] end)
+      after
+        :cprof.stop()
+      end
+    end
+
     test "returns the first element of source_dirs/0" do
       case Paths.source_dirs() do
         [] -> assert Paths.source_dir() == nil

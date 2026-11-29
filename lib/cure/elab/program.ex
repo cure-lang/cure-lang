@@ -342,7 +342,14 @@ defmodule Cure.Elab.Program do
     case Process.get(@loader_state_key, :no_loader_session) do
       :no_loader_session ->
         :ok = Cure.Elab.SourceMetadata.reset()
-        Process.put(@loader_state_key, %{modules: %{}, paths: %{}, prelude_bootstrap: nil})
+
+        Process.put(@loader_state_key, %{
+          modules: %{},
+          paths: %{},
+          prelude_bootstrap: nil,
+          canonical_published_set: :unset,
+          stdlib_source_dirs: nil
+        })
 
         try do
           fun.()
@@ -1470,8 +1477,19 @@ defmodule Cure.Elab.Program do
   defp prelude_slice_env(ast) do
     self = find_module_name(ast)
     local = declared_names(ast)
+    entries = prelude_manifest()
 
-    prelude_manifest()
+    case cached_default_prelude_slice_env(self, local, entries) do
+      {:ok, %Env{}} = cached ->
+        cached
+
+      :uncached ->
+        compute_prelude_slice_env(entries, self, local)
+    end
+  end
+
+  defp compute_prelude_slice_env(entries, self, local) do
+    entries
     |> Enum.reject(fn entry -> entry.source == self end)
     |> Enum.reduce_while({:ok, Env.empty()}, fn entry, {:ok, acc} ->
       case prelude_entry_env(entry, local) do
@@ -1485,6 +1503,77 @@ defmodule Cure.Elab.Program do
           {:halt, err}
       end
     end)
+  end
+
+  # Ordinary modules that neither belong to the prelude nor locally shadow any
+  # item-granular `@prelude` name all receive the exact same ambient slice.
+  # Caching that merged slice in `:persistent_term` (validated against the
+  # canonical published artifact digest and interface cache identity) avoids
+  # re-hashing every prelude source file and re-running `reachable_global_closure`
+  # on every elaboration call.
+  defp cached_default_prelude_slice_env(self, local, entries) do
+    with nil <- Process.get(:cure_module_loader_observer),
+         dir when is_binary(dir) <- Paths.source_dir(),
+         true <- default_prelude_slice_eligible?(self, local, entries),
+         {:ok, set} <- canonical_published_set(),
+         true <- canonical_published_entries_match?(set, dir, entries) do
+      digest = set.artifact_digest
+      identity = module_interface_cache_identity()
+      key = {__MODULE__, :default_prelude_slice_env, dir}
+
+      case :persistent_term.get(key, :miss) do
+        {^digest, ^identity, %Env{} = env} ->
+          {:ok, env}
+
+        _miss_or_stale ->
+          :global.trans({key, self()}, fn ->
+            case :persistent_term.get(key, :miss) do
+              {^digest, ^identity, %Env{} = env} ->
+                {:ok, env}
+
+              _ ->
+                case compute_prelude_slice_env(entries, nil, MapSet.new()) do
+                  {:ok, %Env{} = env} ->
+                    :persistent_term.put(key, {digest, identity, env})
+                    {:ok, env}
+
+                  {:error, _} ->
+                    :uncached
+                end
+            end
+          end)
+      end
+    else
+      _ -> :uncached
+    end
+  end
+
+  defp default_prelude_slice_eligible?(self, local, entries) do
+    entries != [] and
+      not Enum.any?(entries, fn entry ->
+        entry.source == self or
+          case entry.names do
+            :all -> false
+            %MapSet{} = names -> not MapSet.disjoint?(names, local)
+          end
+      end)
+  end
+
+  defp canonical_published_entries_match?(set, dir, entries) do
+    expanded_dir = Path.expand(dir)
+
+    case canonical_published_interface_table(set) do
+      {:ok, interfaces} ->
+        Enum.all?(entries, fn entry ->
+          case Map.fetch(interfaces, entry.source) do
+            {:ok, iface} -> source_path_under?(iface.source_path, expanded_dir)
+            :error -> false
+          end
+        end)
+
+      _ ->
+        false
+    end
   end
 
   # Elaborate one prelude-contributing module and restrict its env to the
@@ -1791,7 +1880,12 @@ defmodule Cure.Elab.Program do
 
       dir ->
         key = {__MODULE__, :prelude_manifest, dir}
-        :global.trans({key, self()}, fn -> :persistent_term.erase(key) end)
+
+        :global.trans({key, self()}, fn ->
+          :persistent_term.erase(key)
+          :persistent_term.erase({__MODULE__, :prelude_bootstrap_modules, dir})
+          :persistent_term.erase({__MODULE__, :default_prelude_slice_env, dir})
+        end)
     end
 
     :ok
@@ -3306,7 +3400,11 @@ defmodule Cure.Elab.Program do
 
       case canonical_published_interface(module_name, source_hash) do
         {:ok, %ModuleInterface{}} = canonical ->
-          :persistent_term.put(key, {:cached, source_hash, canonical})
+          case :persistent_term.get(key, :missing) do
+            {:cached, ^source_hash, {:ok, %ModuleInterface{}}} -> :ok
+            _ -> :persistent_term.put(key, {:cached, source_hash, canonical})
+          end
+
           canonical
 
         :error ->
@@ -3351,6 +3449,22 @@ defmodule Cure.Elab.Program do
   defp canonical_published_interface(_module_name, _source_hash), do: :error
 
   defp canonical_published_set do
+    case Process.get(@loader_state_key) do
+      %{canonical_published_set: cached} when cached != :unset ->
+        cached
+
+      state ->
+        result = compute_canonical_published_set()
+
+        if is_map(state) do
+          put_loader_state(%{Process.get(@loader_state_key) | canonical_published_set: result})
+        end
+
+        result
+    end
+  end
+
+  defp compute_canonical_published_set do
     # `beam_dirs/0` resolves publication pointers to immutable,
     # content-addressed generation directories.  That resolved candidate list
     # is therefore the cache identity: publishing a new generation changes the
@@ -3412,9 +3526,22 @@ defmodule Cure.Elab.Program do
   defp stdlib_source_path?(path) do
     expanded = Path.expand(path)
 
-    Paths.all_source_dirs()
-    |> Enum.map(&Path.expand/1)
-    |> Enum.any?(&(expanded == &1 or String.starts_with?(expanded, &1 <> "/")))
+    dirs =
+      case Process.get(@loader_state_key) do
+        %{stdlib_source_dirs: cached} when is_list(cached) ->
+          cached
+
+        state ->
+          resolved = Paths.all_source_dirs() |> Enum.map(&Path.expand/1)
+
+          if is_map(state) do
+            put_loader_state(%{Process.get(@loader_state_key) | stdlib_source_dirs: resolved})
+          end
+
+          resolved
+      end
+
+    Enum.any?(dirs, &(expanded == &1 or String.starts_with?(expanded, &1 <> "/")))
   end
 
   defp loader_active_stack(state) do
@@ -3887,15 +4014,43 @@ defmodule Cure.Elab.Program do
         cached
 
       _ ->
-        entries = prelude_manifest()
-        paths = Map.new(entries, &{&1.source, &1.path})
-        closure = prelude_bootstrap_modules(Enum.map(entries, & &1.source), paths, MapSet.new())
+        closure = cached_prelude_bootstrap_modules()
 
         if state do
           put_loader_state(%{Process.get(@loader_state_key) | prelude_bootstrap: closure})
         end
 
         closure
+    end
+  end
+
+  defp cached_prelude_bootstrap_modules do
+    case Paths.source_dir() do
+      nil ->
+        MapSet.new()
+
+      dir ->
+        key = {__MODULE__, :prelude_bootstrap_modules, dir}
+
+        case :persistent_term.get(key, :miss) do
+          %MapSet{} = cached ->
+            cached
+
+          :miss ->
+            :global.trans({key, self()}, fn ->
+              case :persistent_term.get(key, :miss) do
+                %MapSet{} = cached ->
+                  cached
+
+                :miss ->
+                  entries = prelude_manifest()
+                  paths = Map.new(entries, &{&1.source, &1.path})
+                  closure = prelude_bootstrap_modules(Enum.map(entries, & &1.source), paths, MapSet.new())
+                  :persistent_term.put(key, closure)
+                  closure
+              end
+            end)
+        end
     end
   end
 
