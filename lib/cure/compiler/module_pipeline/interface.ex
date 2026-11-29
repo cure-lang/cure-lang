@@ -12,6 +12,48 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
   @root_cache_min_artifacts 16
   @max_cached_roots 4
   @root_cache_counter_key {__MODULE__, :verified_root_cache_count}
+  @root_cache_bypass_key {__MODULE__, :verified_root_cache_bypass}
+  @session_cache_key {__MODULE__, :session_root_cache}
+
+  @doc false
+  @spec without_root_cache((-> result)) :: result when result: var
+  def without_root_cache(fun) when is_function(fun, 0) do
+    counter = root_cache_bypass_counter()
+    prev_session = Process.put(@session_cache_key, %{})
+    :atomics.add(counter, 1, 1)
+
+    try do
+      fun.()
+    after
+      :atomics.sub(counter, 1, 1)
+
+      if is_nil(prev_session),
+        do: Process.delete(@session_cache_key),
+        else: Process.put(@session_cache_key, prev_session)
+    end
+  end
+
+  @doc false
+  @spec fetch_session_cache(term(), (-> {:ok, term()} | {:error, term()})) :: {:ok, term()} | {:error, term()}
+  def fetch_session_cache(key, loader) when is_function(loader, 0) do
+    case Process.get(@session_cache_key) do
+      %{^key => cached} ->
+        cached
+
+      session when is_map(session) ->
+        case loader.() do
+          {:ok, _} = result ->
+            Process.put(@session_cache_key, Map.put(session, key, result))
+            result
+
+          other ->
+            other
+        end
+
+      nil ->
+        loader.()
+    end
+  end
 
   @spec path(Path.t(), String.t()) :: Path.t()
   def path(root, module_name) when is_binary(root) and is_binary(module_name),
@@ -281,6 +323,14 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
   defp root_cache_digest(artifacts) when length(artifacts) < @root_cache_min_artifacts, do: :uncacheable
 
   defp root_cache_digest(artifacts) do
+    if root_cache_bypassed?() do
+      :uncacheable
+    else
+      do_root_cache_digest(artifacts)
+    end
+  end
+
+  defp do_root_cache_digest(artifacts) do
     file_hashes =
       Enum.reduce_while(artifacts, {:ok, []}, fn artifact, {:ok, acc} ->
         case File.read(artifact) do
@@ -345,6 +395,27 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
 
       ref ->
         ref
+    end
+  end
+
+  defp root_cache_bypass_counter do
+    case :persistent_term.get(@root_cache_bypass_key, :missing) do
+      :missing ->
+        ref = :atomics.new(1, signed: true)
+        :persistent_term.put(@root_cache_bypass_key, ref)
+        ref
+
+      ref ->
+        ref
+    end
+  end
+
+  @doc false
+  @spec root_cache_bypassed?() :: boolean()
+  def root_cache_bypassed? do
+    case :persistent_term.get(@root_cache_bypass_key, :missing) do
+      :missing -> false
+      ref -> :atomics.get(ref, 1) > 0
     end
   end
 

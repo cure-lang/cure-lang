@@ -55,7 +55,7 @@ defmodule Antigen.Cover do
         {:ok, ^m} = normalize_compile({:cover.compile_beam(m), m}, m)
       end)
 
-      fun.()
+      Cure.Compiler.ModulePipeline.Interface.without_root_cache(fun)
     after
       :cover.stop()
     end

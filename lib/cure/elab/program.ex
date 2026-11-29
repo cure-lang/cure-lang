@@ -2926,19 +2926,25 @@ defmodule Cure.Elab.Program do
     digest = Map.get(set, :artifact_digest) || Map.get(set, :input_snapshot)
     key = {__MODULE__, :canonical_published_interface_table, set.artifact_root, digest}
 
-    case :persistent_term.get(key, :missing) do
-      {:ok, interfaces} ->
-        {:ok, interfaces}
+    if PipelineInterface.root_cache_bypassed?() do
+      PipelineInterface.fetch_session_cache(key, fn ->
+        PipelineInterface.load_roots([set.artifact_root])
+      end)
+    else
+      case :persistent_term.get(key, :missing) do
+        {:ok, interfaces} ->
+          {:ok, interfaces}
 
-      :missing ->
-        case PipelineInterface.load_roots([set.artifact_root]) do
-          {:ok, interfaces} = result ->
-            :persistent_term.put(key, result)
-            {:ok, interfaces}
+        :missing ->
+          case PipelineInterface.load_roots([set.artifact_root]) do
+            {:ok, interfaces} = result ->
+              :persistent_term.put(key, result)
+              {:ok, interfaces}
 
-          {:error, _} = error ->
-            error
-        end
+            {:error, _} = error ->
+              error
+          end
+      end
     end
   end
 
