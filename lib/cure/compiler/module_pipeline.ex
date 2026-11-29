@@ -69,9 +69,15 @@ defmodule Cure.Compiler.ModulePipeline do
            end),
          external_interfaces = restrict_external_interfaces(request, loaded_external_interfaces),
          {:ok, external_envs} <- interface_environments(external_interfaces),
+         expansion_options =
+           Keyword.put(
+             manifest_options,
+             :external_macro_rules,
+             external_macro_rules(request, external_interfaces)
+           ),
          {:ok, expansion} <-
            timed(request, :expansion, %{source_count: length(paths)}, fn ->
-             Expansion.run(manifest, manifest_options)
+             Expansion.run(manifest, expansion_options)
            end),
          manifest = expansion.manifest,
          components = strongly_connected_components(manifest),
@@ -83,6 +89,7 @@ defmodule Cure.Compiler.ModulePipeline do
                expansion.skeletons,
                expansion.asts,
                expansion.sources,
+               expansion.macro_rules,
                external_interfaces,
                external_envs,
                components
@@ -749,37 +756,244 @@ defmodule Cure.Compiler.ModulePipeline do
     {Map.get(interface.source_metadata, :package, fallback_package), module_name}
   end
 
-  defp check_modules(request, manifest, skeletons, asts, sources, external_interfaces, external_envs, components) do
+  defp external_macro_rules(request, interfaces) do
+    fallback_package = request.package || "root"
+
+    Enum.reduce(interfaces, %{}, fn {module_name, interface}, acc ->
+      case Interface.macro_rules(interface) do
+        rules when is_map(rules) and map_size(rules) > 0 ->
+          Map.put(acc, external_module_identity({module_name, interface}, fallback_package), rules)
+
+        _ ->
+          acc
+      end
+    end)
+  end
+
+  defp check_modules(
+         request,
+         manifest,
+         skeletons,
+         asts,
+         sources,
+         macro_rules,
+         external_interfaces,
+         external_envs,
+         components
+       ) do
     cached = Cache.load(request.cache)
     reusable_products = reusable_product_identities(request, manifest, cached)
+    initial_interfaces = external_interface_table(manifest, external_interfaces)
+
+    initial_published_hashes =
+      Map.new(initial_interfaces, fn {identity, interface} -> {elem(identity, 1), interface.interface_hash} end)
 
     initial =
-      {:ok, external_interface_table(manifest, external_interfaces),
+      {:ok, initial_interfaces, initial_published_hashes,
        external_env_table(manifest, external_envs, external_interfaces), %{}, [], []}
 
     result =
-      Enum.reduce_while(components, initial, fn component, {:ok, interfaces, envs, bodies, diagnostics, rebuilt} ->
-        timed(request, :component, %{modules: component |> Enum.map(&elem(&1, 1)) |> Enum.sort()}, fn ->
-          case reuse_component(cached, component, manifest, interfaces, reusable_products) do
-            {:ok, reused, reused_envs} ->
-              {:cont, {:ok, Map.merge(interfaces, reused), Map.merge(envs, reused_envs), bodies, diagnostics, rebuilt}}
+      manifest
+      |> component_waves(components)
+      |> Enum.reduce_while(
+        initial,
+        fn wave, {:ok, interfaces, published_hashes, envs, bodies, diagnostics, rebuilt} ->
+          check_wave(
+            request,
+            manifest,
+            skeletons,
+            wave,
+            asts,
+            sources,
+            macro_rules,
+            cached,
+            reusable_products,
+            {interfaces, published_hashes, envs, bodies, diagnostics, rebuilt}
+          )
+        end
+      )
 
-            :stale ->
-              check_or_report(manifest, skeletons, component, asts, sources, request, {
-                interfaces,
-                envs,
-                bodies,
-                diagnostics,
-                rebuilt
-              })
-          end
-        end)
-      end)
-
-    with {:ok, interfaces, envs, bodies, diagnostics, rebuilt} <- result do
-      Cache.store(request.cache, interfaces)
+    with {:ok, interfaces, _published_hashes, envs, bodies, diagnostics, rebuilt} <- result do
+      Cache.store(request.cache, interfaces, cached)
       {:ok, interfaces, envs, bodies, diagnostics, Enum.sort(rebuilt)}
     end
+  end
+
+  # Partition topologically ordered SCC components into dependency waves so that
+  # every component in wave `k` depends only on external interfaces and waves `< k`.
+  # Preserves relative order within each wave for deterministic diagnostics/events.
+  defp component_waves(manifest, components) do
+    indexed = Enum.with_index(components)
+
+    owner_component =
+      Enum.reduce(indexed, %{}, fn {component, idx}, acc ->
+        Enum.reduce(component, acc, &Map.put(&2, &1, idx))
+      end)
+
+    {wave_by_idx, _} =
+      Enum.reduce(indexed, {%{}, 0}, fn {component, idx}, {waves, max_wave} ->
+        member_set = MapSet.new(component)
+
+        dep_wave =
+          component
+          |> Enum.flat_map(&ModuleManifest.dependencies(manifest, &1))
+          |> Enum.reject(&MapSet.member?(member_set, &1.target))
+          |> Enum.reduce(-1, fn dep, acc ->
+            case Map.fetch(owner_component, dep.target) do
+              {:ok, dep_idx} -> max(acc, Map.get(waves, dep_idx, 0))
+              :error -> acc
+            end
+          end)
+
+        wave = dep_wave + 1
+        {Map.put(waves, idx, wave), max(max_wave, wave)}
+      end)
+
+    indexed
+    |> Enum.group_by(fn {_component, idx} -> Map.fetch!(wave_by_idx, idx) end, &elem(&1, 0))
+    |> Enum.sort_by(&elem(&1, 0))
+    |> Enum.map(&elem(&1, 1))
+  end
+
+  defp check_wave(request, manifest, skeletons, wave, asts, sources, macro_rules, cached, reusable_products, state) do
+    {interfaces, published_hashes, envs, bodies, diagnostics, rebuilt} = state
+
+    {reused_state, stale} =
+      Enum.reduce(wave, {{interfaces, published_hashes, envs}, []}, fn component,
+                                                                       {{acc_ifaces, acc_hashes, acc_envs}, acc_stale} ->
+        case reuse_component(cached, component, manifest, published_hashes, reusable_products) do
+          {:ok, reused, reused_envs} ->
+            timed(request, :component, %{modules: component |> Enum.map(&elem(&1, 1)) |> Enum.sort()}, fn -> :ok end)
+
+            {{Map.merge(acc_ifaces, reused), put_interface_hashes(acc_hashes, reused),
+              Map.merge(acc_envs, reused_envs)}, acc_stale}
+
+          :stale ->
+            {{acc_ifaces, acc_hashes, acc_envs}, [component | acc_stale]}
+        end
+      end)
+
+    {interfaces, published_hashes, envs} = reused_state
+    stale = Enum.reverse(stale)
+
+    case stale do
+      [] ->
+        {:cont, {:ok, interfaces, published_hashes, envs, bodies, diagnostics, rebuilt}}
+
+      [single] ->
+        timed(request, :component, %{modules: single |> Enum.map(&elem(&1, 1)) |> Enum.sort()}, fn ->
+          check_or_report(manifest, skeletons, single, asts, sources, macro_rules, request, {
+            interfaces,
+            published_hashes,
+            envs,
+            bodies,
+            diagnostics,
+            rebuilt
+          })
+        end)
+
+      many ->
+        check_wave_parallel(
+          request,
+          manifest,
+          skeletons,
+          many,
+          asts,
+          sources,
+          macro_rules,
+          {interfaces, published_hashes, envs, bodies, diagnostics, rebuilt}
+        )
+    end
+  end
+
+  defp check_wave_parallel(request, manifest, skeletons, components, asts, sources, macro_rules, state) do
+    {interfaces, published_hashes, envs, bodies, diagnostics, rebuilt} = state
+    policy = MacroExpand.execution_policy()
+
+    Enum.each(components, fn component ->
+      Enum.each(component, fn identity ->
+        entry = Map.fetch!(manifest.entries, identity)
+        emit_event(request, {:compile_started, entry.module_name, entry.source_path})
+      end)
+    end)
+
+    outcomes =
+      components
+      |> Task.async_stream(
+        fn component ->
+          started = System.monotonic_time(:microsecond)
+
+          {result, trace_events} =
+            MacroExpand.with_execution(policy, fn ->
+              BodyElaborationTrace.run(fn ->
+                case check_component(
+                       request,
+                       manifest,
+                       skeletons,
+                       component,
+                       asts,
+                       sources,
+                       macro_rules,
+                       interfaces,
+                       envs
+                     ) do
+                  {:ok, next_interfaces, next_envs, checked} ->
+                    {:ok, Map.take(next_interfaces, component), Map.take(next_envs, component), checked}
+
+                  other ->
+                    other
+                end
+              end)
+            end)
+
+          elapsed = System.monotonic_time(:microsecond) - started
+          {component, result, trace_events, elapsed}
+        end,
+        ordered: true,
+        timeout: :infinity
+      )
+      |> Enum.map(fn {:ok, item} -> item end)
+
+    Enum.reduce_while(
+      outcomes,
+      {:cont, {:ok, interfaces, published_hashes, envs, bodies, diagnostics, rebuilt}},
+      fn {component, outcome, trace_events, elapsed},
+         {:cont, {:ok, acc_ifaces, acc_hashes, acc_envs, acc_bodies, acc_diags, acc_rebuilt}} ->
+        BodyElaborationTrace.record_events(trace_events)
+
+        emit_event(
+          request,
+          {:module_pipeline_timing, :component, elapsed, %{modules: component |> Enum.map(&elem(&1, 1)) |> Enum.sort()}}
+        )
+
+        case outcome do
+          {:ok, next_interfaces, next_envs, checked} ->
+            comp_ifaces = Map.take(next_interfaces, component)
+            comp_envs = Map.take(next_envs, component)
+
+            {:cont,
+             {:cont,
+              {:ok, Map.merge(acc_ifaces, comp_ifaces), put_interface_hashes(acc_hashes, comp_ifaces),
+               Map.merge(acc_envs, comp_envs), Map.merge(acc_bodies, checked), acc_diags,
+               acc_rebuilt ++ Enum.map(component, &elem(&1, 1))}}}
+
+          {:error, reason} when request.collect_diagnostics ->
+            {:cont,
+             {:cont,
+              {:ok, acc_ifaces, acc_hashes, acc_envs, acc_bodies,
+               acc_diags ++ component_diagnostics(manifest, component, reason), acc_rebuilt}}}
+
+          {:error, _} = error ->
+            {:halt, {:halt, error}}
+        end
+      end
+    )
+  end
+
+  defp put_interface_hashes(published_hashes, new_interfaces) do
+    Enum.reduce(new_interfaces, published_hashes, fn {identity, interface}, acc ->
+      Map.put(acc, elem(identity, 1), interface.interface_hash)
+    end)
   end
 
   defp reusable_product_identities(
@@ -803,37 +1017,36 @@ defmodule Cure.Compiler.ModulePipeline do
     end
   end
 
-  defp check_or_report(manifest, skeletons, component, asts, sources, request, state) do
-    {interfaces, envs, bodies, diagnostics, rebuilt} = state
+  defp check_or_report(manifest, skeletons, component, asts, sources, macro_rules, request, state) do
+    {interfaces, published_hashes, envs, bodies, diagnostics, rebuilt} = state
 
     Enum.each(component, fn identity ->
       entry = Map.fetch!(manifest.entries, identity)
       emit_event(request, {:compile_started, entry.module_name, entry.source_path})
     end)
 
-    case check_component(request, manifest, skeletons, component, asts, sources, interfaces, envs) do
+    case check_component(request, manifest, skeletons, component, asts, sources, macro_rules, interfaces, envs) do
       {:ok, next_interfaces, next_envs, checked} ->
+        next_hashes = put_interface_hashes(published_hashes, Map.take(next_interfaces, component))
+
         {:cont,
-         {:ok, next_interfaces, next_envs, Map.merge(bodies, checked), diagnostics,
+         {:ok, next_interfaces, next_hashes, next_envs, Map.merge(bodies, checked), diagnostics,
           rebuilt ++ Enum.map(component, &elem(&1, 1))}}
 
       {:error, reason} when request.collect_diagnostics ->
         {:cont,
-         {:ok, interfaces, envs, bodies, diagnostics ++ component_diagnostics(manifest, component, reason), rebuilt}}
+         {:ok, interfaces, published_hashes, envs, bodies,
+          diagnostics ++ component_diagnostics(manifest, component, reason), rebuilt}}
 
       {:error, _} = error ->
         {:halt, error}
     end
   end
 
-  defp reuse_component(cached, component, manifest, published_interfaces, reusable_products) do
-    published =
-      Map.new(published_interfaces, fn {identity, interface} -> {elem(identity, 1), interface.interface_hash} end)
-
-    with {:ok, reused} <- Cache.reusable(cached, component, manifest.entries, published),
-         true <- products_reusable?(component, reusable_products),
-         {:ok, envs} <- reused_environments(reused) do
-      {:ok, reused, envs}
+  defp reuse_component(cached, component, manifest, published_hashes, reusable_products) do
+    with {:ok, reused} <- Cache.reusable(cached, component, manifest.entries, published_hashes),
+         true <- products_reusable?(component, reusable_products) do
+      {:ok, reused, Map.new(reused, fn {identity, interface} -> {identity, Interface.to_env_validated(interface)} end)}
     else
       _ -> :stale
     end
@@ -841,15 +1054,6 @@ defmodule Cure.Compiler.ModulePipeline do
 
   defp products_reusable?(_component, nil), do: true
   defp products_reusable?(component, reusable), do: Enum.all?(component, &MapSet.member?(reusable, &1))
-
-  defp reused_environments(reused) do
-    Enum.reduce_while(reused, {:ok, %{}}, fn {identity, interface}, {:ok, envs} ->
-      case Interface.to_env(interface) do
-        {:ok, env} -> {:cont, {:ok, Map.put(envs, identity, env)}}
-        {:error, _} = error -> {:halt, error}
-      end
-    end)
-  end
 
   # A component that failed publishes no interface, so every module that names it
   # fails too. Only the first failure is a cause; the rest are its shadow, and
@@ -864,7 +1068,7 @@ defmodule Cure.Compiler.ModulePipeline do
     end
   end
 
-  defp check_component(request, manifest, skeletons, component, asts, sources, interfaces, checked_envs) do
+  defp check_component(request, manifest, skeletons, component, asts, sources, macro_rules, interfaces, checked_envs) do
     members = MapSet.new(component)
     check_order = component_check_order(manifest, component)
     timing_metadata = component_timing_metadata(manifest, component, interfaces)
@@ -895,7 +1099,7 @@ defmodule Cure.Compiler.ModulePipeline do
            end),
          {:ok, component_interfaces, component_envs} <-
            timed(request, :component_freeze, timing_metadata, fn ->
-             freeze_component_interfaces(manifest, component, checked, interfaces)
+             freeze_component_interfaces(manifest, component, checked, macro_rules, interfaces)
            end) do
       {:ok, Map.merge(interfaces, component_interfaces), Map.merge(checked_envs, component_envs), checked}
     end
@@ -1155,11 +1359,12 @@ defmodule Cure.Compiler.ModulePipeline do
     :ok
   end
 
-  defp freeze_component_interfaces(manifest, component, checked, available_interfaces) do
+  defp freeze_component_interfaces(manifest, component, checked, macro_rules, available_interfaces) do
     provisional =
       Map.new(component, fn identity ->
         entry = Map.fetch!(manifest.entries, identity)
-        {identity, Interface.from_checked_env(Map.fetch!(checked, identity), entry, manifest.package, %{})}
+        rules = Map.get(macro_rules, identity, %{})
+        {identity, Interface.from_checked_env(Map.fetch!(checked, identity), entry, manifest.package, %{}, rules)}
       end)
 
     all_interfaces = Map.merge(available_interfaces, provisional)
@@ -1169,6 +1374,7 @@ defmodule Cure.Compiler.ModulePipeline do
         manifest,
         component,
         checked,
+        macro_rules,
         all_interfaces,
         verification_env
       )
@@ -1179,13 +1385,15 @@ defmodule Cure.Compiler.ModulePipeline do
          manifest,
          component,
          checked,
+         macro_rules,
          all_interfaces,
          verification_env
        ) do
     Enum.reduce_while(component, {:ok, %{}, %{}}, fn identity, {:ok, interfaces, envs} ->
       entry = Map.fetch!(manifest.entries, identity)
       hashes = dependency_hashes(manifest, identity, all_interfaces)
-      interface = Interface.from_checked_env(Map.fetch!(checked, identity), entry, manifest.package, hashes)
+      rules = Map.get(macro_rules, identity, %{})
+      interface = Interface.from_checked_env(Map.fetch!(checked, identity), entry, manifest.package, hashes, rules)
 
       with :ok <- Interface.verify(interface, verification_env),
            {:ok, interface_env} <- Interface.to_env(interface) do

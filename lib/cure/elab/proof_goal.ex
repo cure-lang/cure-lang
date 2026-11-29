@@ -191,18 +191,33 @@ defmodule Cure.Elab.ProofGoal do
     end
   end
 
-  def command({:assignment, meta, [{:variable, _, name}, _rhs]} = statement, goal)
+  def command({:assignment, meta, [pattern, _rhs]} = statement, goal)
       when is_list(meta) do
-    if Keyword.get(meta, :have, false) do
-      {:open,
-       %{
-         goal
-         | names: [name | goal.names],
-           builders: goal.builders ++ [statement],
-           trace: goal.trace ++ [{:have, name, surface_span(statement)}]
-       }}
-    else
-      close_with_expression(statement, goal)
+    cond do
+      Keyword.get(meta, :obtain, false) ->
+        bound = pattern_var_names(pattern)
+
+        {:open,
+         %{
+           goal
+           | names: Enum.reverse(bound) ++ goal.names,
+             builders: goal.builders ++ [statement],
+             trace: goal.trace ++ [{:obtain, bound, surface_span(statement)}]
+         }}
+
+      Keyword.get(meta, :have, false) and match?({:variable, _, _}, pattern) ->
+        {:variable, _, name} = pattern
+
+        {:open,
+         %{
+           goal
+           | names: [name | goal.names],
+             builders: goal.builders ++ [statement],
+             trace: goal.trace ++ [{:have, name, surface_span(statement)}]
+         }}
+
+      true ->
+        close_with_expression(statement, goal)
     end
   end
 
@@ -216,6 +231,8 @@ defmodule Cure.Elab.ProofGoal do
       # than Lean's silent rewrite-all. `Rewrite.directed_plan/7` already
       # accepts `:all`, so this only routes the selector through.
       :all -> rewrite_goal(proof_ast, meta, goal, :all)
+      {:conv, side} -> rewrite_goal(proof_ast, meta, goal, {:conv, side})
+      {:conv, side, :all} -> rewrite_goal(proof_ast, meta, goal, {:conv, side, :all})
     end
   end
 
@@ -483,7 +500,7 @@ defmodule Cure.Elab.ProofGoal do
   defp adapt_existing_proof(proof_ast, meta, goal) do
     surface_builders = Enum.filter(goal.builders, &match?({:assignment, _, _}, &1))
     proof_block = {:block, [], surface_builders ++ [proof_ast]}
-    original_names = Enum.drop(goal.names, length(surface_builders))
+    original_names = original_names_for(goal, surface_builders)
     depth = Context.length(goal.context)
     expected_value = Eval.eval(goal.expected, Context.env(goal.context))
 
@@ -591,7 +608,7 @@ defmodule Cure.Elab.ProofGoal do
   defp apply_simplification_rule(rule_ast, goal, meta) do
     surface_builders = Enum.filter(goal.builders, &match?({:assignment, _, _}, &1))
     proof_block = {:block, [], surface_builders ++ [rule_ast]}
-    original_names = Enum.drop(goal.names, length(surface_builders))
+    original_names = original_names_for(goal, surface_builders)
     depth = Context.length(goal.context)
 
     with {:ok, proof, proof_type} <-
@@ -896,7 +913,7 @@ defmodule Cure.Elab.ProofGoal do
   defp close_with_expression(statement, goal, trace_kind \\ :exact, trace_meta \\ nil) do
     {surface_builders, transports} = Enum.split_with(goal.builders, &match?({:assignment, _, _}, &1))
     block = {:block, [], surface_builders ++ [statement]}
-    original_names = Enum.drop(goal.names, length(surface_builders))
+    original_names = original_names_for(goal, surface_builders)
 
     case Elaborator.elaborate_expr_checked(block, goal.expected, original_names, goal.context, goal.env) do
       {:ok, evidence} ->
@@ -1023,10 +1040,34 @@ defmodule Cure.Elab.ProofGoal do
   defp apply_builder({:core_fact, type, value}, body), do: {:let, Grade.unrestricted(), type, value, body}
   defp apply_builder({:named_fact, _name, grade, type, value}, body), do: {:let, grade, type, value, body}
 
+  defp pattern_var_names({:variable, _meta, "_"}), do: []
+  defp pattern_var_names({:variable, _meta, name}) when is_binary(name), do: [name]
+
+  defp pattern_var_names({:function_call, _meta, args}) when is_list(args),
+    do: Enum.flat_map(args, &pattern_var_names/1)
+
+  defp pattern_var_names({:tuple, _meta, elems}) when is_list(elems), do: Enum.flat_map(elems, &pattern_var_names/1)
+  defp pattern_var_names(_other), do: []
+
+  defp original_names_for(goal, surface_builders) do
+    bound_count =
+      Enum.reduce(surface_builders, 0, fn
+        {:assignment, meta, [pat, _]}, acc ->
+          if Keyword.get(meta, :obtain, false),
+            do: acc + length(pattern_var_names(pat)),
+            else: acc + 1
+
+        _, acc ->
+          acc
+      end)
+
+    Enum.drop(goal.names, bound_count)
+  end
+
   defp rewrite_goal(proof_ast, meta, goal, occurrence) do
     surface_builders = Enum.filter(goal.builders, &match?({:assignment, _, _}, &1))
     proof_block = {:block, [], surface_builders ++ [proof_ast]}
-    original_names = Enum.drop(goal.names, length(surface_builders))
+    original_names = original_names_for(goal, surface_builders)
     depth = Context.length(goal.context)
 
     with {:ok, proof, proof_type} <-

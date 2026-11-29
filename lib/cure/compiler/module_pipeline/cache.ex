@@ -28,18 +28,42 @@ defmodule Cure.Compiler.ModulePipeline.Cache do
   end
 
   @doc "Persist this run's interfaces for the next one."
-  @spec store(Path.t() | nil, %{term() => ModuleInterface.t()}) :: :ok
-  def store(nil, _interfaces), do: :ok
+  @spec store(Path.t() | nil, %{term() => ModuleInterface.t()}, %{String.t() => ModuleInterface.t()}) :: :ok
+  def store(root, interfaces, previous_cached \\ %{})
+  def store(nil, _interfaces, _previous_cached), do: :ok
 
-  def store(root, interfaces) do
-    File.rm_rf(root)
+  def store(root, interfaces, previous_cached) do
+    unique =
+      interfaces
+      |> Map.values()
+      |> Enum.uniq_by(& &1.module_name)
 
-    interfaces
-    |> Map.values()
-    |> Enum.uniq_by(& &1.module_name)
-    |> Enum.each(&Interface.write(&1, root))
+    if cache_unchanged?(unique, previous_cached) do
+      :ok
+    else
+      File.rm_rf(root)
+      File.mkdir_p(root)
 
-    :ok
+      if length(unique) > 1 do
+        unique
+        |> Task.async_stream(&Interface.write(&1, root), ordered: false, timeout: :infinity)
+        |> Stream.run()
+      else
+        Enum.each(unique, &Interface.write(&1, root))
+      end
+
+      :ok
+    end
+  end
+
+  defp cache_unchanged?(unique, previous_cached) when is_map(previous_cached) do
+    map_size(previous_cached) == length(unique) and
+      Enum.all?(unique, fn interface ->
+        case Map.fetch(previous_cached, interface.module_name) do
+          {:ok, prev} -> prev.interface_hash == interface.interface_hash
+          :error -> false
+        end
+      end)
   end
 
   @doc """

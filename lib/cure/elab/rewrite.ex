@@ -182,6 +182,16 @@ defmodule Cure.Elab.Rewrite do
     end
   end
 
+  def directed_plan(proof, ty, a, b, expected, direction, {:conv, side})
+      when side in [:lhs, :rhs] do
+    conv_directed_plan(proof, ty, a, b, expected, direction, side, :single)
+  end
+
+  def directed_plan(proof, ty, a, b, expected, direction, {:conv, side, :all})
+      when side in [:lhs, :rhs] do
+    conv_directed_plan(proof, ty, a, b, expected, direction, side, :all)
+  end
+
   def directed_plan(proof, ty, a, b, expected, direction, selector) do
     {target, replacement} = if direction == :backwards, do: {b, a}, else: {a, b}
     occurrences = occurrences(expected, target)
@@ -192,6 +202,60 @@ defmodule Cure.Elab.Rewrite do
          {:ok, transport_proof, left} <- transport_for_direction(direction, proof, ty, a, b) do
       {:ok, fn evidence -> {:app, transport_case(transport_proof, ty, motive, left), evidence} end, rewritten,
        occurrences}
+    end
+  end
+
+  defp conv_directed_plan(proof, ty, a, b, expected, direction, side, mode) do
+    case expected do
+      {:data, :"Std.Equivalent#Equivalent", _params, [_lhs, _rhs]} ->
+        side_index = if side == :lhs, do: 0, else: 1
+        {target, replacement} = if direction == :backwards, do: {b, a}, else: {a, b}
+
+        side_occurrences =
+          expected
+          |> occurrences(target)
+          |> Enum.filter(&match?([2, ^side_index | _], &1.traversal_path))
+
+        opposite_occurrences =
+          expected
+          |> occurrences(replacement)
+          |> Enum.filter(&match?([2, ^side_index | _], &1.traversal_path))
+
+        case mode do
+          :single ->
+            with {:ok, occurrence} <- select_occurrence(side_occurrences, opposite_occurrences, direction, nil),
+                 rewritten = replace_at(expected, occurrence.traversal_path, replacement),
+                 {:ok, motive} <- motive_at(expected, occurrence.traversal_path, ty),
+                 {:ok, transport_proof, left} <- transport_for_direction(direction, proof, ty, a, b) do
+              {:ok, fn evidence -> {:app, transport_case(transport_proof, ty, motive, left), evidence} end, rewritten,
+               side_occurrences}
+            end
+
+          :all ->
+            cond do
+              side_occurrences != [] ->
+                Enum.reduce(side_occurrences, {:ok, fn evidence -> evidence end, expected, side_occurrences}, fn occ,
+                                                                                                                 {:ok,
+                                                                                                                  outer,
+                                                                                                                  term,
+                                                                                                                  all} ->
+                  rewritten = replace_at(term, occ.traversal_path, replacement)
+                  {:ok, motive} = motive_at(term, occ.traversal_path, ty)
+                  {:ok, transport_proof, left} = transport_for_direction(direction, proof, ty, a, b)
+                  build = fn evidence -> {:app, transport_case(transport_proof, ty, motive, left), evidence} end
+                  {:ok, fn evidence -> outer.(build.(evidence)) end, rewritten, all}
+                end)
+
+              opposite_occurrences != [] ->
+                {:error, {:reverse_only, direction}}
+
+              true ->
+                {:error, {:no_occurrence, []}}
+            end
+        end
+
+      _ ->
+        {:error, :conv_goal_not_equality}
     end
   end
 

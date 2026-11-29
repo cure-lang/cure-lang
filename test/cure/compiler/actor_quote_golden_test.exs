@@ -55,6 +55,12 @@
 # fixture here whose generated request/reply path exercises that dependent
 # motive; its typed actor API and OTP behavior are covered separately. The
 # other three semantic hashes remain unchanged.
+#
+# Re-frozen after `LiftModule.inherit_scope/2` stopped leaking unreferenced
+# enclosing declarations into isolated lifted modules (`inherit_imports: false`).
+# GStructuredCall is the only fixture here with an unreferenced sibling function
+# (`make_request/0`), which is no longer copied into `Cure.Generated.GStructuredCall`;
+# the other three semantic hashes remain unchanged.
 defmodule Cure.Compiler.ActorQuoteGoldenTest do
   use ExUnit.Case, async: false
 
@@ -72,7 +78,7 @@ defmodule Cure.Compiler.ActorQuoteGoldenTest do
            reply state
 
      fn make_request() -> ActorRequest = Read()
-     """, "0dd122257591d90cb9668681586205a028b990bf6d7ccdae1171add1d8c33a52"},
+     """, "63c3939b25f718e5474c7a5c2c2b0df6401e86adc123f2f549e54911b2128771"},
     {"GSup",
      """
      mod M

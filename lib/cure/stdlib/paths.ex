@@ -73,6 +73,8 @@ defmodule Cure.Stdlib.Paths do
   @cure_home_env_var "CURE_HOME"
   @cure_lib_env_var "CURE_LIB"
   @source_dir_cache_key {__MODULE__, :source_dir}
+  @all_source_dirs_cache_key {__MODULE__, :all_source_dirs}
+  @priv_dir_pt_key {__MODULE__, :priv_dir}
 
   @doc """
   Return every candidate stdlib source directory that currently exists,
@@ -89,18 +91,40 @@ defmodule Cure.Stdlib.Paths do
 
   @doc "Return foundational and embedded package source directories."
   @spec all_source_dirs() :: [String.t()]
-  def all_source_dirs, do: Enum.uniq(source_dirs() ++ embedded_source_dirs())
+  def all_source_dirs do
+    cwd =
+      case File.cwd() do
+        {:ok, dir} -> dir
+        {:error, _} -> ""
+      end
+
+    key = {cwd, source_candidates(), embedded_source_candidates()}
+
+    case Process.get(@all_source_dirs_cache_key) do
+      {^key, dirs} ->
+        dirs
+
+      _missing_or_changed ->
+        dirs = Enum.uniq(source_dirs() ++ embedded_source_dirs())
+        Process.put(@all_source_dirs_cache_key, {key, dirs})
+        dirs
+    end
+  end
 
   @doc "Return source directories for embedded stdlib packages."
   @spec embedded_source_dirs() :: [String.t()]
   def embedded_source_dirs do
-    ([@checkout_regex_source, bundled_regex_source_dir()] ++
-       cure_home_regex_source_dirs() ++
-       launcher_home_regex_source_dirs() ++
-       [@legacy_cwd_regex_source])
+    embedded_source_candidates()
     |> Enum.reject(&is_nil/1)
     |> Enum.uniq()
     |> Enum.filter(&File.dir?/1)
+  end
+
+  defp embedded_source_candidates do
+    [@checkout_regex_source, bundled_regex_source_dir()] ++
+      cure_home_regex_source_dirs() ++
+      launcher_home_regex_source_dirs() ++
+      [@legacy_cwd_regex_source]
   end
 
   @doc """
@@ -234,18 +258,18 @@ defmodule Cure.Stdlib.Paths do
   @doc false
   @spec bundled_source_dir() :: String.t() | nil
   def bundled_source_dir do
-    case :code.priv_dir(:cure) do
-      {:error, _} -> nil
-      priv -> Path.join(to_string(priv), "std")
+    case cure_priv_dir() do
+      nil -> nil
+      priv -> Path.join(priv, "std")
     end
   end
 
   @doc false
   @spec bundled_regex_source_dir() :: String.t() | nil
   def bundled_regex_source_dir do
-    case :code.priv_dir(:cure) do
-      {:error, _} -> nil
-      priv -> Path.join([to_string(priv), "std_deps", "regex"])
+    case cure_priv_dir() do
+      nil -> nil
+      priv -> Path.join([priv, "std_deps", "regex"])
     end
   end
 
@@ -266,9 +290,27 @@ defmodule Cure.Stdlib.Paths do
   @doc false
   @spec bundled_beam_dir() :: String.t() | nil
   def bundled_beam_dir do
-    case :code.priv_dir(:cure) do
-      {:error, _} -> nil
-      priv -> Path.join(to_string(priv), "ebin")
+    case cure_priv_dir() do
+      nil -> nil
+      priv -> Path.join(priv, "ebin")
+    end
+  end
+
+  defp cure_priv_dir do
+    case :persistent_term.get(@priv_dir_pt_key, :missing) do
+      priv when is_binary(priv) ->
+        priv
+
+      :missing ->
+        case :code.priv_dir(:cure) do
+          {:error, _} ->
+            nil
+
+          priv ->
+            priv_str = to_string(priv)
+            :persistent_term.put(@priv_dir_pt_key, priv_str)
+            priv_str
+        end
     end
   end
 

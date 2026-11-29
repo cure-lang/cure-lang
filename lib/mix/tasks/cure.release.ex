@@ -33,7 +33,8 @@ defmodule Mix.Tasks.Cure.Release do
         switches: [
           include_erts: :boolean,
           output: :string,
-          overwrite: :boolean
+          overwrite: :boolean,
+          with_proof: :boolean
         ]
       )
 
@@ -44,7 +45,8 @@ defmodule Mix.Tasks.Cure.Release do
         release_opts = [
           include_erts: Keyword.get(opts, :include_erts, false),
           output_dir: Keyword.get(opts, :output),
-          overwrite: Keyword.get(opts, :overwrite, true)
+          overwrite: Keyword.get(opts, :overwrite, true),
+          emit_proof_receipt: Keyword.get(opts, :with_proof, false)
         ]
 
         release_opts = Enum.reject(release_opts, fn {_k, v} -> is_nil(v) end)

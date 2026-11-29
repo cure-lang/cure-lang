@@ -2,10 +2,13 @@
 ## The declarations relate coefficient lists and their evaluated sums.
 @group(:core)
 mod Std.Proof.LinearArithmetic.Semantics
+  use Std.Bool
   use Std.Nat
   use Std.Int
   use Std.List
+  use Std.Decision
   use Std.Equivalent
+  use Std.Proof.IntMath
   use Std.Proof.IntOrder
   use Std.Proof.IntDiscrete
   use Std.Proof.LinearArithmetic
@@ -265,5 +268,195 @@ mod Std.Proof.LinearArithmetic.Semantics
             alignment: addition_alignment,
             left_holds: scaled_holds,
             right_holds: tail_result_holds)
+
+  ## ── Farkas Unsatisfiability & Classical Refutation-to-Proof ──────────────
+
+  ## `0 ≤ c` and `c < 0` cannot hold simultaneously for any integer `c`.
+  @total true
+  fn farkas_contradiction_is_empty(
+    constant: Int,
+    zero_le: IsLessThanOrEqual(int_zero(), constant),
+    neg: IsLessThan(constant, int_zero())
+  ) -> Empty =
+    match constant
+      FromNat(_) -> match neg
+        StrictlyBelow(evidence) -> true_is_not_false(evidence)
+      NegativeSuccessor(_) -> match zero_le
+        AtMost(evidence) -> true_is_not_false(evidence)
+
+  ## Farkas Lemma (soundness of nonnegative weighted affine refutation):
+  ## if every affine inequality in a system holds at `valuation` and a
+  ## nonnegative weighted combination produces all-zero coefficients with a
+  ## strictly negative right-hand constant, the system is contradictory.
+  @total true
+  fn farkas_fold_unsat(
+    {coefficient_sets: List(List(Int))}, {constants: List(Int)}, {witness: List(Nat)},
+    result_coefficients: List(Int), result_constant: Int, valuation: List(Int),
+    fold: WeightedAffineFold(
+      coefficient_sets, constants, witness,
+      result_coefficients, result_constant, valuation),
+    holds: AllAffineFormsHold(coefficient_sets, constants, valuation),
+    result_zero: ZeroCoefficientsAt(result_coefficients, valuation),
+    negative_constant: IsLessThan(result_constant, int_zero())
+  ) -> Empty =
+    have folded_holds = folding_aligned_holding_affine_forms_preserves_holding(fold, holds)
+    have dot_is_zero = dot_zero_coefficients(result_zero)
+    have zero_le_result = less_than_or_equal_transport(
+      left: dot(result_coefficients, valuation),
+      left2: int_zero(),
+      right: result_constant,
+      right2: result_constant,
+      left_equal: dot_is_zero,
+      right_equal: reflexive(result_constant),
+      proof: folded_holds)
+    farkas_contradiction_is_empty(result_constant, zero_le_result, negative_constant)
+
+  @total true
+  fn le_nat_false_implies_lt_nat_swap(
+    a: Nat, b: Nat, not_le: (IsTrue(le_nat(a, b))) -> Empty
+  ) -> IsTrue(lt_nat(b, a)) =
+    match a
+      Z() -> absurd(not_le(Confirmed()))
+      S(ap) -> match b
+        Z() -> Confirmed()
+        S(bp) -> le_nat_false_implies_lt_nat_swap(ap, bp, not_le)
+
+  @total true
+  fn lt_nat_false_implies_le_nat_swap(
+    a: Nat, b: Nat, not_lt: (IsTrue(lt_nat(a, b))) -> Empty
+  ) -> IsTrue(le_nat(b, a)) =
+    match b
+      Z() -> Confirmed()
+      S(bp) -> match a
+        Z() -> absurd(not_lt(Confirmed()))
+        S(ap) -> lt_nat_false_implies_le_nat_swap(ap, bp, not_lt)
+
+  ## Negating `left ≤ right` yields `right < left`.
+  @total true
+  fn not_le_int_implies_gt(
+    left: Int, right: Int,
+    not_le: (IsLessThanOrEqual(left, right)) -> Empty
+  ) -> IsLessThan(right, left) =
+    match left
+      FromNat(m) -> match right
+        FromNat(n) -> StrictlyBelow(
+          le_nat_false_implies_lt_nat_swap(m, n, fn(ev) -> not_le(AtMost(ev))))
+        NegativeSuccessor(_) -> StrictlyBelow(Confirmed())
+      NegativeSuccessor(k) -> match right
+        FromNat(_) -> absurd(not_le(AtMost(Confirmed())))
+        NegativeSuccessor(j) -> StrictlyBelow(
+          le_nat_false_implies_lt_nat_swap(j, k, fn(ev) -> not_le(AtMost(ev))))
+
+  ## Negating `left < right` yields `right ≤ left`.
+  @total true
+  fn not_lt_int_implies_ge(
+    left: Int, right: Int,
+    not_lt: (IsLessThan(left, right)) -> Empty
+  ) -> IsLessThanOrEqual(right, left) =
+    match left
+      FromNat(m) -> match right
+        FromNat(n) -> AtMost(
+          lt_nat_false_implies_le_nat_swap(m, n, fn(ev) -> not_lt(StrictlyBelow(ev))))
+        NegativeSuccessor(_) -> AtMost(Confirmed())
+      NegativeSuccessor(k) -> match right
+        FromNat(_) -> absurd(not_lt(StrictlyBelow(Confirmed())))
+        NegativeSuccessor(j) -> AtMost(
+          lt_nat_false_implies_le_nat_swap(j, k, fn(ev) -> not_lt(StrictlyBelow(ev))))
+
+  ## Refutation-to-proof for `≤`: if assuming `right < left` leads to `Empty`
+  ## (for instance via `farkas_fold_unsat`), then `left ≤ right` holds.
+  @total true
+  fn farkas_refute_to_le(
+    left: Int, right: Int,
+    refuter: (IsLessThan(right, left)) -> Empty
+  ) -> IsLessThanOrEqual(left, right) =
+    match decide_is_less_than_or_equal(left, right)
+      Yes(proof) -> proof
+      No(not_le) -> absurd(refuter(not_le_int_implies_gt(left, right, not_le)))
+
+  ## Refutation-to-proof for `<`: if assuming `right ≤ left` leads to `Empty`,
+  ## then `left < right` holds.
+  @total true
+  fn farkas_refute_to_lt(
+    left: Int, right: Int,
+    refuter: (IsLessThanOrEqual(right, left)) -> Empty
+  ) -> IsLessThan(left, right) =
+    match decide_is_less_than(left, right)
+      Yes(proof) -> proof
+      No(not_lt) -> absurd(refuter(not_lt_int_implies_ge(left, right, not_lt)))
+
+  ## Discrete-integer conversion: `left < right` implies `left ≤ pred_int(right)`.
+  @total true
+  fn is_less_than_to_le_pred(
+    left: Int, right: Int,
+    proof: IsLessThan(left, right)
+  ) -> IsLessThanOrEqual(left, pred_int(right)) =
+    match proof
+      StrictlyBelow(ev) ->
+        have eq = lt_int_is_le_predecessor(left, right)
+        have le_ev : IsTrue(le_int(left, pred_int(right))) = rewrite sym(eq) in ev
+        AtMost(le_ev)
+
+  @total true
+  fn le_nat_antisymmetric(
+    left: Nat, right: Nat,
+    lr: IsTrue(le_nat(left, right)),
+    rl: IsTrue(le_nat(right, left))
+  ) -> Equivalent(Nat, left, right) =
+    match left
+      Z() -> match right
+        Z() -> reflexive(Z())
+        S(_) -> absurd(true_is_not_false(rl))
+      S(lp) -> match right
+        Z() -> absurd(true_is_not_false(lr))
+        S(rp) ->
+          have eq = le_nat_antisymmetric(lp, rp, lr, rl)
+          proof chain
+            S(lp) == S(rp)
+            because
+              rewrite using eq
+              simplify
+
+  ## Antisymmetry of `≤` on `Int`.
+  @total true
+  fn le_int_antisymmetric(
+    left: Int, right: Int,
+    lr: IsLessThanOrEqual(left, right),
+    rl: IsLessThanOrEqual(right, left)
+  ) -> Equivalent(Int, left, right) =
+    match lr
+      AtMost(lr_ev) -> match rl
+        AtMost(rl_ev) -> match left
+          FromNat(m) -> match right
+            FromNat(n) ->
+              have eq = le_nat_antisymmetric(m, n, lr_ev, rl_ev)
+              proof chain
+                FromNat(m) == FromNat(n)
+                because
+                  rewrite using eq
+                  simplify
+            NegativeSuccessor(_) -> absurd(true_is_not_false(lr_ev))
+          NegativeSuccessor(k) -> match right
+            FromNat(_) -> absurd(true_is_not_false(rl_ev))
+            NegativeSuccessor(j) ->
+              have eq = le_nat_antisymmetric(j, k, lr_ev, rl_ev)
+              proof chain
+                NegativeSuccessor(k) == NegativeSuccessor(j)
+                because
+                  rewrite backwards using eq
+                  simplify
+
+  ## Refutation-to-proof for integer equality: refuting both `right < left`
+  ## and `left < right` yields `Equivalent(Int, left, right)`.
+  @total true
+  fn farkas_refute_to_eq(
+    left: Int, right: Int,
+    refute_gt: (IsLessThan(right, left)) -> Empty,
+    refute_lt: (IsLessThan(left, right)) -> Empty
+  ) -> Equivalent(Int, left, right) =
+    le_int_antisymmetric(
+      left, right,
+      farkas_refute_to_le(left, right, refute_gt),
+      farkas_refute_to_le(right, left, refute_lt))
 
 end

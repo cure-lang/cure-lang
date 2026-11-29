@@ -191,8 +191,14 @@ mod Std.Tactic
   fn decide_using(g: Goal, decision: Syntax) -> Syntax =
     operation(:decide_using, g, [decision])
 
-  ## `by omega` at `g`: the bounded, checked non-strict IntOrder fragment.
+  ## `by omega` at `g`: the bounded, checked IntOrder and Nat order fragments.
   fn omega(g: Goal) -> Syntax = operation(:omega, g, [])
+
+  ## `by ring` at `g`: commutative-semiring normalization over `Std.Nat` equalities.
+  fn ring(g: Goal) -> Syntax = operation(:ring, g, [])
+
+  ## `by ext` at `g`: structural constructor congruence and registered `@ext` lemmas.
+  fn ext(g: Goal) -> Syntax = operation(:ext, g, [])
 
   ## Refuse the goal with a diagnostic of the expander's own making.
   fn reject_goal(reason: String) -> MacroResult =

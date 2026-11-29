@@ -26,6 +26,8 @@ mod Std.Proof
   ## ```
 
   ## Group tag consumed by `Cure.Stdlib.Preload`.
+  use Std.Equivalent
+
   ## `n + 0 = n`. Induction on `n`: the `Z` case is reflexive, and the
   ## `S` case rewrites by the inductive hypothesis before closing on
   ## `reflexive(S(k))`.
@@ -45,3 +47,24 @@ mod Std.Proof
   fn plus_comm(m: Nat, n: Nat) -> Equivalent(Nat, plus(m, n), plus(n, m)) = match m
     Z() -> rewrite plus_zero_right(n) in reflexive(n)
     S(k) -> rewrite plus_succ_right(n, k) in rewrite plus_comm(k, n) in reflexive(S(plus(n, k)))
+
+  ## Associativity of addition, `(a + b) + c = a + (b + c)`.
+  fn plus_assoc(a: Nat, b: Nat, c: Nat) -> Equivalent(Nat, plus(plus(a, b), c), plus(a, plus(b, c))) = match a
+    Z() -> reflexive(plus(b, c))
+    S(k) -> rewrite plus_assoc(k, b, c) in reflexive(S(plus(k, plus(b, c))))
+
+  ## Left-commutativity of addition, `a + (b + c) = b + (a + c)`.
+  fn plus_left_comm(a: Nat, b: Nat, c: Nat) -> Equivalent(Nat, plus(a, plus(b, c)), plus(b, plus(a, c))) =
+    rewrite sym(plus_assoc(a, b, c)) in rewrite plus_comm(a, b) in plus_assoc(b, a, c)
+
+  ## Binary congruence for `Nat` addition.
+  fn plus_cong(
+    a1: Nat,
+    a2: Nat,
+    b1: Nat,
+    b2: Nat,
+    p: Equivalent(Nat, a1, a2),
+    q: Equivalent(Nat, b1, b2)
+  ) -> Equivalent(Nat, plus(a1, b1), plus(a2, b2)) = match p
+    reflexive() -> match q
+      reflexive() -> reflexive(plus(a1, b1))

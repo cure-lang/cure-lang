@@ -269,6 +269,20 @@ MODULES=(
   Core/FailureImpossibility
   Core/DeltaPolicy
   Core/TypedEta
+  Proof/TypedEtaStability
+  Core/ClosureContext
+  Core/ClosureContextTyping
+  Core/FuelValueEval
+  Core/ReleaseAdmission
+  Proof/ClosureContextExamples
+  Proof/ReleaseAdmissionExamples
+  Core/ProducerCorrespondence
+  Core/G2Admission
+  Proof/G2CorrespondenceExamples
+  Core/TypedErasure
+  Core/BeamLowering
+  Core/G3Refinement
+  Proof/G3RefinementExamples
   Fixtures/ExecutableResidualCaller
   Proof/ResidualCallerExamples
 )

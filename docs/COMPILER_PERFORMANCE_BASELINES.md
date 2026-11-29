@@ -280,6 +280,31 @@ a machine-independent performance promise. `Std.Regex.Proof` remains the
 dominant cold component and further regex proof work should not be judged from
 the warm path alone.
 
+### 2026-11-27 v0.37.0-dev 82-module DAG-wave baseline
+
+Environment: Linux, 82 stdlib sources (`lib/std` + `lib/std_deps`, including the
+full `Std.Regex.Syntax.*` and `Std.Proof.LinearArithmetic.*` suites), run with:
+
+```sh
+MIX_ENV=test CURE_SKIP_DOC_FENCES=1 mix cure.bench.interfaces --samples 1 --warm-iterations 2 --top 15
+```
+
+| Measurement | Observed |
+|---|---:|
+| all 82 sources, cold total | 178.702 s |
+| cold `Std.Regex.Proof` component | 97.205 s |
+| cold `Std.Regex.Language` component | 12.423 s |
+| cold `Std.Actor` component | 8.468 s |
+| warm total (`rebuilt=0`, pre-`verify_all_in_universe`) | 14.542 s (module check: 10.915 s) |
+
+The single dominant cold declaration is `Std.Regex.Proof#certified_alternate_acceptance_captures`
+(30.830 s in `typed_elaboration`), followed by `thompson_evidence_acceptance_from_encodes_explicit`
+(6.844 s), `empty_acceptance_captures` (4.948 s), and `thompson_alternate_acceptance_captures`
+(4.845 s). Totality closure generation across all 82 modules totaled 6.834 s and
+kernel closure verification 2.763 s. Profiling also identified 82× redundant
+`merge_canonical_environments` + interface re-validations inside `Interface.load_roots/1`
+on the warm path, fixed via `environment_validated/1` and `verify_all_in_universe/2`.
+
 ## Stabilization warning policy
 
 The stabilization gate means **no unexpected compiler warnings**, rather than

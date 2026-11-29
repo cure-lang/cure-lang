@@ -74,7 +74,8 @@ defmodule Mix.Tasks.Cure.Check.Examples do
     "test_showcase" => ":ok",
     "totality" => "120",
     "totality_enforcement" => "142",
-    "traffic_light" => :compile_only
+    "traffic_light" => :compile_only,
+    "verified_tx_coordinator" => :compile_only
   }
 
   @impl Mix.Task

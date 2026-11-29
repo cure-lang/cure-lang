@@ -9,6 +9,8 @@ defmodule Cure.MCP.Server do
   - `compile_cure` -- compile Cure source code, return result or errors
   - `parse_cure` -- parse source and return AST summary
   - `type_check_cure` -- type-check source, return errors/warnings
+  - `get_proof_state` -- inspect open proof goals, targets, and hypotheses at a position or whole buffer
+  - `try_tactic` -- test a candidate tactic at a hole (or on a proof buffer) with kernel checking and `simp?` traces
   - `validate_syntax` -- quick syntax validation (lex + parse only)
   - `get_syntax_help` -- get help on a Cure syntax topic
   - `get_examples` -- list or show example programs
@@ -77,6 +79,37 @@ defmodule Cure.MCP.Server do
         "type" => "object",
         "properties" => %{"module" => %{"type" => "string", "description" => "Module name, e.g. Std.List"}},
         "required" => ["module"]
+      }
+    },
+    %{
+      "name" => "get_proof_state",
+      "description" =>
+        "Inspect kernel-checked open proof goals, targets, and local hypotheses for Cure source code (optionally at a 0-based line/character cursor position).",
+      "inputSchema" => %{
+        "type" => "object",
+        "properties" => %{
+          "source" => %{"type" => "string", "description" => "Cure source code"},
+          "line" => %{"type" => "integer", "description" => "Optional 0-based cursor line"},
+          "character" => %{"type" => "integer", "description" => "Optional 0-based cursor character"}
+        },
+        "required" => ["source"]
+      }
+    },
+    %{
+      "name" => "try_tactic",
+      "description" =>
+        "Substitute a candidate tactic or proof expression at a named hole (e.g. ?goal) and kernel-check the result, returning closure status, remaining goals, diagnostics, and any simp? rule traces.",
+      "inputSchema" => %{
+        "type" => "object",
+        "properties" => %{
+          "source" => %{"type" => "string", "description" => "Cure source code containing a hole (e.g. ?goal)"},
+          "tactic" => %{
+            "type" => "string",
+            "description" => "Candidate tactic or proof expression (e.g. 'by ring', 'by omega', 'simp?')"
+          },
+          "hole" => %{"type" => "string", "description" => "Optional hole token to replace (default: first ?name hole)"}
+        },
+        "required" => ["source", "tactic"]
       }
     }
   ]
@@ -221,6 +254,69 @@ defmodule Cure.MCP.Server do
     text_result(stdlib_docs(module))
   end
 
+  defp call_tool("get_proof_state", %{"source" => source} = args) when is_binary(source) do
+    {_result, context} = Cure.Elab.SourceContext.analyze(source, file: "mcp.cure", emit_events: false)
+
+    goals =
+      case {Map.get(args, "line"), Map.get(args, "character")} do
+        {line, char} when is_integer(line) and is_integer(char) ->
+          Cure.Elab.SourceContext.at(context, %{"line" => line, "character" => char})
+
+        _ ->
+          Cure.Elab.SourceContext.remaining(context)
+      end
+
+    formatted_goals = Enum.map(goals, &format_proof_goal/1)
+
+    payload = %{
+      "status" => Atom.to_string(context.status),
+      "goals" => formatted_goals
+    }
+
+    text =
+      case formatted_goals do
+        [] ->
+          "Status: #{context.status}\nNo open proof goals."
+
+        list ->
+          rendered =
+            list
+            |> Enum.with_index(1)
+            |> Enum.map_join("\n\n", fn {goal, idx} ->
+              header =
+                if goal["function"] != "",
+                  do: "Goal #{idx} — #{goal["function"]}",
+                  else: "Goal #{idx}"
+
+              hyps = Enum.map_join(goal["context"], "\n", &("  " <> &1))
+              if hyps == "", do: "#{header}\n  ⊢ #{goal["goal"]}", else: "#{header}\n#{hyps}\n  ⊢ #{goal["goal"]}"
+            end)
+
+          "Status: #{context.status}\n#{rendered}"
+      end
+
+    %{
+      "content" => [%{"type" => "text", "text" => text}],
+      "structuredContent" => payload,
+      "isError" => false
+    }
+  end
+
+  defp call_tool("try_tactic", %{"source" => source, "tactic" => tactic} = args)
+       when is_binary(source) and is_binary(tactic) do
+    case substitute_hole(source, tactic, Map.get(args, "hole")) do
+      {:ok, candidate_source} ->
+        run_try_tactic(candidate_source)
+
+      {:error, message} ->
+        %{
+          "content" => [%{"type" => "text", "text" => message}],
+          "structuredContent" => %{"closed" => false, "status" => "invalid_hole", "error" => message},
+          "isError" => true
+        }
+    end
+  end
+
   defp call_tool(name, _args) when name in @tool_names do
     diagnostic = Cure.Diagnostic.Operational.usage("Invalid arguments for MCP tool '#{name}'")
     diagnostic_result(diagnostic, nil)
@@ -230,6 +326,99 @@ defmodule Cure.MCP.Server do
     diagnostic = Cure.Diagnostic.Operational.usage("Unknown MCP tool '#{name}'")
     diagnostic_result(diagnostic, nil)
   end
+
+  defp format_proof_goal(goal) do
+    %{
+      "function" => to_string(Map.get(goal, :function, "")),
+      "goal" => to_string(Map.get(goal, :goal, "")),
+      "context" => Enum.map(Map.get(goal, :context, []), &to_string/1)
+    }
+  end
+
+  defp substitute_hole(source, tactic, nil) do
+    case Regex.run(~r/\?[A-Za-z_][A-Za-z0-9_]*/, source) do
+      [hole] -> {:ok, String.replace(source, hole, tactic, global: false)}
+      nil -> {:ok, source}
+    end
+  end
+
+  defp substitute_hole(source, tactic, hole) when is_binary(hole) do
+    token = if String.starts_with?(hole, "?"), do: hole, else: "?" <> hole
+
+    if String.contains?(source, token) do
+      {:ok, String.replace(source, token, tactic, global: false)}
+    else
+      {:error, "Hole '#{token}' not found in source."}
+    end
+  end
+
+  defp run_try_tactic(candidate_source) do
+    file = "mcp_tactic_#{System.unique_integer([:positive])}.cure"
+
+    {result, context, traces} =
+      fn ->
+        Cure.Pipeline.Events.subscribe(:type_checker, :simp_trace)
+        {res, ctx} = Cure.Elab.SourceContext.analyze(candidate_source, file: file, emit_events: true)
+        {res, ctx, drain_simp_traces(file, [])}
+      end
+      |> Task.async()
+      |> Task.await(:infinity)
+
+    remaining = context |> Cure.Elab.SourceContext.remaining() |> Enum.map(&format_proof_goal/1)
+    closed? = context.status == :checked and remaining == []
+
+    diagnostic_text =
+      case result do
+        {:ok, _} ->
+          nil
+
+        {:error, reason} ->
+          {diagnostic, registry} = Cure.Diagnostic.Host.to_diagnostic(reason, file, candidate_source)
+          Sink.new(format: :plain, color: :never, width: 80, registry: registry) |> Sink.render(diagnostic)
+      end
+
+    payload = %{
+      "closed" => closed?,
+      "status" => Atom.to_string(context.status),
+      "remaining_goals" => remaining,
+      "simp_trace" => traces,
+      "diagnostic" => diagnostic_text
+    }
+
+    summary =
+      cond do
+        closed? -> "Tactic closed all goals (kernel checked)."
+        diagnostic_text -> "Tactic failed:\n" <> diagnostic_text
+        true -> "Tactic progressed; #{length(remaining)} goal(s) remaining."
+      end
+
+    %{
+      "content" => [%{"type" => "text", "text" => summary}],
+      "structuredContent" => payload,
+      "isError" => false
+    }
+  end
+
+  defp drain_simp_traces(file, acc) do
+    receive do
+      {Cure.Pipeline.Events, :type_checker, :simp_trace, payload, %{file: ^file} = meta} ->
+        entry = %{
+          "line" => Map.get(meta, :line),
+          "lemmas" => payload |> Map.get(:lemmas, []) |> Enum.map(&format_simp_item/1),
+          "rules" => payload |> Map.get(:rules, []) |> Enum.map(&format_simp_item/1)
+        }
+
+        drain_simp_traces(file, [entry | acc])
+    after
+      0 -> Enum.reverse(acc)
+    end
+  end
+
+  defp format_simp_item(%{name: name}), do: to_string(name)
+  defp format_simp_item(%{id: id}), do: to_string(id)
+  defp format_simp_item({tag, _}) when is_atom(tag), do: Atom.to_string(tag)
+  defp format_simp_item(other) when is_binary(other) or is_atom(other), do: to_string(other)
+  defp format_simp_item(other), do: inspect(other)
 
   defp text_result(text) when is_binary(text) do
     %{"content" => [%{"type" => "text", "text" => text}], "isError" => false}

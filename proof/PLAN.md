@@ -119,9 +119,7 @@ PARTIAL, because a character-faithful `String` round-trip would need the
 
 Only obligation (2) remains, and it is not provable from the payload: "the
 host payload IS the registry" is a fact about Elixir state that no Agda type
-can witness. **Open:** that any Elixir function implements the construction
-or the checks -- `Validated` is a MODEL of them, not a refinement of
-`Cure.Core.ProofSnapshot` -- plus every other item in this section.
+can witness. **G2 producer correspondence update:** `proof/Core/ProducerCorrespondence.agda`, `proof/Core/G2Admission.agda`, and `proof/Proof/G2CorrespondenceExamples.agda` formalise the pure functional semantics of `Cure.Core.ProofSnapshot.capture/1` over arbitrary finite `ElixirEnv` registries, prove universal family/global lookup preservation, constructor-order preservation, `AdapterChecks.Validated` discharge, and fail-closed rejection of builtins/primitives/aliases/unknown owners/dropped certified globals/inconsistent certification, and compose with `Core.ReleaseAdmission` into `G2Receipt`; the syntactic transcription from `lib/cure/core/proof_snapshot.ex` is cross-checked by `test/cure/core/g2_producer_correspondence_test.exs`.
 ## 8. M3 — Closure-valued semantic contexts and defined locals
 **Priority/dependencies:** after the representation contracts are fixed; reuse the syntactic caller theorem rather than weakening fresh comparison.
 **Existing anchors:** `lib/cure/core/context.ex:40`, `lib/cure/core/context.ex:58`, `proof/Core/FlatContext.agda:1`, `proof/Core/FlatContextTyping.agda:1`, `proof/Core/ClosureScope.agda:1` and `proof/Proof/ClosureWeakening.agda:1`.
@@ -132,6 +130,9 @@ or the checks -- `Validated` is a MODEL of them, not a refinement of
 * Establish actual `Context.extend`, `extend_def`, `env` and lookup correspondence through the implementation relationship from M2. Keep arbitrary caller-supplied semantic values outside the theorem unless this relation holds.
 **Acceptance gate:** dependent defined locals containing functions, data and residual cases compose with open checking and coherent closure; later binders preserve original values and the original goal.
 **Controls:** scoped-but-untyped environment images, wrong captured environments, unequal store lengths, changed signatures, escaped levels and replacement of defined slots by neutrals. The existing closing-coincidence rejection remains valid for abstract caller checking.
+
+**M3 progress — closure-valued semantic store & native typing replay DONE.**
+`proof/Core/ClosureContext.agda` generalizes `Core.FlatContext` from flat values to full `Core.ClosureEval.Value` (closures, constructors, canonical data types, and residual `n-case` neutrals). `Admitted depth value term` pairs `Core.ClosureScope.ValueScoped` with `Proof.ClosureEvaluation.Denotes`, so `weaken` reuses `Proof.ClosureWeakening.value` and preserves captured closure/motive/branch syntax across extensions. `Store`, `Built`, `type-view`, `environment-view`, `environment-scoped`, `environment-denotes`, `lookup-view`, and `opaque-identity` generalize directly, and `defined-survives-opaque` proves that defined locals survive subsequent opaque extensions intact rather than being replaced by invented fresh neutrals. `proof/Core/ClosureContextTyping.agda` adds native typing replay (`Typed`, `typed-wf`, `Frame`, `step-opaque`, `step-defined`, per-slot recipe `images`, `Checked`, `transport`, `verify`) mirroring `Core.FlatContextTyping` over full closure-valued stores. `proof/Proof/ClosureContextExamples.agda` verifies positive controls (defined lambda closure, constructor, and residual case surviving opaque extensions) and negative controls (escaped de Bruijn level refusal and `OpaqueOnly` rejection of defined locals). **Open:** M2 host `Context` correspondence.
 ## 9. M4 — Universal positive execution and failure correspondence
 **Priority/dependencies:** M2 representation; M3 for the broader context claim. Start with the already modeled beta/zeta/exact-iota/residual/data slice.
 **Existing anchors:** `lib/cure/core/eval.ex:140`, `lib/cure/core/eval.ex:213`, `lib/cure/core/quote.ex:40`, `proof/Proof/ClosureEvaluation.agda:1` and `proof/Proof/ClosureQuotation.agda:1`.
@@ -157,23 +158,8 @@ native evidence: `applicable-neutral-done` (a neutral application returns
 `eval.ex:151`/`:172` cannot fire) and `neutral-case-strict` (a neutral
 scrutinee takes the stuck arm, not `eval.ex:182`'s catch-all).
 
-**M4b — investigated, planned, ATTEMPTED and REFUTED.** `unbound`
-impossibility is not derivable from the current worker: `run-config`'s
-variable clause is `with lookup-value env k in found`, and `in found` is
-necessary (it supplies `e-var`'s equation premise) but makes the clause
-irreducible at an abstract de Bruijn index. The migration planned in
-`proof/M4B-PLAN.md` -- drop the equation from `e-var`, fix its two
-consumers, prove fuel monotonicity -- was attempted and does not work; §8 of
-that document records the probes. An equation-free `e-var` inhabits
-`Evaluates env (tm-var k) v` for EVERY `v`, so the relation stops
-determining what a variable evaluates to and both consumers fail; and a
-plain `with` cannot BUILD the equation at all (the hole is unsolvable), so
-`in found` is unavoidable while `e-var` carries it. Fuel adequacy for
-`run-config` needs a different worker shape (a fuel-indexed evaluator
-returning values only, related to `Evaluates` by a separate soundness
-theorem) and is scoped as its own milestone, not folded into M4b.
-`UnboundInversion` states exactly what such a change would have to make
-provable, so the boundary is visible at every use site.
+**M4b — resolved via separate value-only evaluator (`Core.FuelValueEval.agda`).**
+The earlier `in found` obstruction on `Core.ClosureEval.run-config` (recorded in `proof/M4B-PLAN.md` §8) is resolved by separating the fuel-indexed value-only worker (`eval-val` / `apply-val` / `spine-val` / `case-val` returning plain `Result Value` with no `in found`) from its soundness theorem (`eval-val-sound` / `apply-val-sound` / `spine-val-sound` / `case-val-sound` relating every `done v` to `Core.ClosureEval.Evaluates env term v`). With `in found` removed from the worker, `eval-val-var-done`, `eval-val-var-not-unbound`, and `eval-val-var-safe` prove that any in-bounds de Bruijn index `k < length env` evaluates directly to `done v` and cannot stop with `unbound`; `eval-val-var-out-of-bounds-unbound` provides the negative control.
 ## 10. M5 — Certified unfolding, stuck cases and typed positive conversion
 ### M5a — Operational delta and normalization policy
 **Dependencies:** M2/M4 and a precise snapshot/certification visibility contract.
@@ -203,7 +189,7 @@ the fuel counter's arithmetic, stuck-case exposure and the builtin-op fold.
 * Prove positive actual conversion soundness for related well-typed inputs. Preserve the current strict and residual common-reduct paths as subcases where applicable.
 **Gate/controls:** typed lambda/neutral eta, open dependent functions, motive/branch capture, wrong grades, distinct universes and raw comparisons without a common expected type. No completeness, rejection soundness or universal decidability follows from this positive theorem.
 
-**M5b progress — positive eta relation DONE; record migration open.**
+**M5b progress — positive eta relation + renaming/substitution stability DONE; record migration open.**
 `proof/Core/TypedEta.agda` defines eta as a SEPARATE relation `_≈η_` layered on
 any `Conversion`, rather than adding a field to the record (which would
 invalidate the common-reduct model and its explicit refutation). It is a
@@ -211,11 +197,12 @@ congruence and `≈-embeds` shows it contains every ordinary conversion. Head
 separation holds BY CONSTRUCTION: `HasTypeHead` classifies type formers only,
 `lam-has-no-head` shows a lambda has none, and the eta rule relates a lambda to
 a NEUTRAL, so it can never be the term whose head is separated. The Pi premise
-on the neutral side is load-bearing (`eta-needs-pi`). **Open:** eta
-completeness, adding eta to the `Conversion` record and migrating its
-consumers, and the rule's renaming/substitution stability (which needs
-commutation laws from `Proof.Substitution`, a module that imports `Core.Typing`
-and cannot be imported back).
+on the neutral side is load-bearing (`eta-needs-pi`). `proof/Proof/TypedEtaStability.agda`
+closes the renaming and substitution stability gap without import cycles,
+proving `has-pi-head-rename`, `has-pi-head-subst`, `≈η-rename`, `≈η-subst`,
+`eta-step-rename`, and `eta-step-subst` via `Core.Syntax.ext-wk-rename` and
+`Proof.Substitution.subst-extSub-wk`. **Open:** eta completeness and migrating
+the `Conversion` record consumers if a joint eta-enabled model is adopted.
 ## 11. M6 — A bounded release-admission theorem, not only replay
 **Priority/dependencies:** M0/M2/M4; include M1/M3/M5 only to the extent advertised by the chosen profile.
 **Anchors:** `lib/cure/core/kernel.ex:654`, `proof/Core/CheckedAdmission.agda:1`, `proof/Core/NativeRecipe.agda:1`, `lib/cure/project/proof.ex:113` and `lib/cure/elab/emit.ex:94`.
@@ -227,6 +214,9 @@ and cannot be imported back).
 * Keep permissive package receipts distinct from these source-bound certificates and from artifact integrity metadata.
 **Acceptance gate G1:** a useful restricted release path with exact coverage and an honest TCB. **Acceptance gate toward G2:** universal actual-acceptance correspondence for that coverage, not merely a driver that happens to emit a finite corpus of passing certificates.
 Stop and fix the underlying theorem or mechanically exclude the branch if the needed evidence cannot be derived. Never insert a checker-success-to-typing callback as the missing bridge.
+
+**M6 progress — G1 bounded release-admission theorem & driver DONE.**
+`proof/Core/ReleaseAdmission.agda` composes `Core.CheckedAdmission` (source/payload/certificate replay), `Core.ClosureContextTyping` (M3b), `Core.FuelValueEval` (M4b), and `Core.FailureImpossibility` (M4a) into a fail-closed `admit-release` driver returning a `ReleaseReceipt` bound to `(source, table, characters, name)`. Every accepted receipt preserves `original-goal`, supplies `native-admitted`, `native-eligible`, `trace-safe`, `budgets-agree`, `eval-sound`, and `in-bounds-var-safe`, and explicitly scopes the claim to G1 (leaving M2 Elixir-producer correspondence and G3 BEAM lowering outside the claim). `empty-globals-select-nothing` provides a fail-closed negative control.
 ## 12. M7 — Expand kernel coverage in independently reviewed slices
 ### M7a — Names, literals and builtin computation
 **Dependencies:** representation contracts, operational refinement and the appropriate native typing/reduction laws.
@@ -277,6 +267,8 @@ Stop and fix the underlying theorem or mechanically exclude the branch if the ne
 * State the `:compile.forms`, loader and OTP VM boundary explicitly. Initially prove to abstract Erlang forms and make the remaining compiler/VM assumption conditional; an unconditional BEAM claim requires a further validated or proved connection.
 * Handle externs, primitive operations, exceptions, effects, concurrency and host resources through explicit contracts or mechanically enforced exclusions. Preserve failure diagnostics without calling all host exceptions kernel stuck states.
 **Gate/controls:** a compositional observation theorem for the selected emitted subset, closed runtime references, correct module/arity routing and no erased-slot leaks. Tampered artifacts, wrong owners, missing dependencies and stale provenance are distinct integrity controls, not semantic proof substitutes.
+
+**G3 (M8/M9/M10) progress — typed erasure simulation & Erlang abstract-form lowering refinement DONE.** `proof/Core/TypedErasure.agda` formalises M8 grade-filtered survivor spines (`Grade.present?`), the erased runtime Core AST/evaluator, `let x = v in x` administrative collapse, hole exclusion (`hole-not-runtime`), and the M9 forward simulation theorem (`erase-simulates`). `proof/Core/BeamLowering.agda` formalises the emitted Erlang abstract-form subset (nullary constructors as bare atoms, n-ary constructors as tagged tuples, closures, application, `let`, and `case` dispatch) and proves universal lowering refinement (`lower-refines`). `proof/Core/G3Refinement.agda` composes M9 and M10 into `core-to-erl-refines` / `closed-core-to-erl-refines`, with `proof/Proof/G3RefinementExamples.agda` and `test/cure/elab/g3_beam_lowering_refinement_test.exs` providing Agda and live-BEAM conformance controls. OTP `:compile.forms/2`, `.beam` loading, and BEAM VM execution remain the explicit external compiler/runtime TCB.
 ## 16. M11 — Semantic positivity and totality certification
 **Dependencies:** stable representation/signature and call/execution semantics. These are independent semantic tracks; do not block existing finite-trace safety on a nonexistent general termination theorem.
 ### Positivity

@@ -27,7 +27,7 @@ defmodule Cure.Project.Proof do
   @magic "CUREPROOF\0"
   @vsn <<0x01>>
 
-  @type kind :: :equality | :smt | :totality
+  @type kind :: :equality | :smt | :totality | :release_receipt
 
   @type certificate :: %{
           module: String.t(),
@@ -100,6 +100,57 @@ defmodule Cure.Project.Proof do
 
   def deserialize(_), do: {:error, :corrupt}
 
+  @doc """
+  Build a release-bound `.cureproof` receipt binding a release's name,
+  version, and every emitted `.beam` artifact under `release_dir/lib/*/ebin/*.beam`
+  to SHA-256 digests and a canonical receipt hash.
+  """
+  @spec build_release_receipt(String.t() | atom(), String.t(), String.t()) :: certificate()
+  def build_release_receipt(release_name, release_vsn, release_dir) when is_binary(release_dir) do
+    name_str = to_string(release_name)
+    vsn_str = to_string(release_vsn)
+
+    beam_digests =
+      release_dir
+      |> Path.join("lib/*/ebin/*.beam")
+      |> Path.wildcard()
+      |> Enum.sort()
+      |> Map.new(fn path ->
+        rel = Path.relative_to(path, release_dir)
+        {rel, sha256_file(path)}
+      end)
+
+    receipt_sha256 = compute_receipt_sha256(name_str, vsn_str, beam_digests)
+
+    %{
+      module: name_str,
+      kind: :release_receipt,
+      statement: %{
+        release: name_str,
+        vsn: vsn_str,
+        beam_digests: beam_digests
+      },
+      witness: %{
+        schema: 1,
+        beam_count: map_size(beam_digests),
+        receipt_sha256: receipt_sha256
+      }
+    }
+  end
+
+  @doc false
+  @spec compute_receipt_sha256(String.t(), String.t(), %{optional(String.t()) => String.t()}) :: String.t()
+  def compute_receipt_sha256(release_name, release_vsn, beam_digests) when is_map(beam_digests) do
+    payload = {release_name, release_vsn, Enum.sort(beam_digests)}
+    :crypto.hash(:sha256, :erlang.term_to_binary(payload)) |> Base.encode16(case: :lower)
+  end
+
+  @doc false
+  @spec sha256_file(String.t()) :: String.t()
+  def sha256_file(path) do
+    :crypto.hash(:sha256, File.read!(path)) |> Base.encode16(case: :lower)
+  end
+
   # -- Verification --------------------------------------------------------------
 
   @doc """
@@ -109,11 +160,11 @@ defmodule Cure.Project.Proof do
   verified, or `{:error, [{module, statement, reason}]}` listing every
   failing certificate.
   """
-  @spec verify([certificate()]) :: {:ok, non_neg_integer()} | {:error, list()}
-  def verify(certificates) when is_list(certificates) do
+  @spec verify([certificate()], keyword()) :: {:ok, non_neg_integer()} | {:error, list()}
+  def verify(certificates, opts \\ []) when is_list(certificates) and is_list(opts) do
     failures =
       Enum.flat_map(certificates, fn cert ->
-        case Cure.Project.Proof.Verifier.verify_one(cert) do
+        case Cure.Project.Proof.Verifier.verify_one(cert, opts) do
           :ok -> []
           {:error, reason} -> [{cert.module, cert.statement, reason}]
         end

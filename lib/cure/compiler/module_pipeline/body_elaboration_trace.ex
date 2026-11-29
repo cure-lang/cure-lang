@@ -48,6 +48,20 @@ defmodule Cure.Compiler.ModulePipeline.BodyElaborationTrace do
     end
   end
 
+  @doc """
+  Append previously collected trace events (for example, from a parallel worker)
+  into the current process's trace, preserving order.
+  """
+  @spec record_events([event()]) :: :ok
+  def record_events([]), do: :ok
+
+  def record_events(new_events) when is_list(new_events) do
+    case Process.get(@key) do
+      nil -> :ok
+      events -> Process.put(@key, Enum.reverse(new_events, events)) && :ok
+    end
+  end
+
   # The parser sets `:cure_loading_prelude` for the whole time the prelude's own
   # sources are being read, which is precisely the window in which a provider
   # body elaboration would mean the prelude is being bootstrapped by compiling

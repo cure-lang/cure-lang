@@ -609,7 +609,8 @@ defmodule Cure.Elab.Declarations do
     with :ok <- validate_extern_typed_head(meta),
          :ok <- validate_total_decorator(meta),
          {:ok, sig} <- function_signature(meta, env),
-         :ok <- Cure.Elab.SimpSet.validate(meta, sig.pi, env) do
+         :ok <- Cure.Elab.SimpSet.validate(meta, sig.pi, env),
+         :ok <- Cure.Elab.Ext.validate(meta, sig.pi, env) do
       env1 =
         env
         |> Env.add_def(sig.name, sig.pi, {:hole, "__pending__"}, sig.quantities, sig.plicities)
@@ -640,32 +641,32 @@ defmodule Cure.Elab.Declarations do
   def elaborate_function_body(decl, env, opts \\ [])
 
   def elaborate_function_body({:function_def, _meta, _body} = decl, env, opts) do
-    {:function_def, meta, body} = desugar_clause_fn(decl)
+    with {:ok, {:function_def, meta, body}} <- decl |> desugar_clause_fn() |> Cure.Elab.WellFounded.desugar(env) do
+      case Keyword.get(meta, :extern) do
+        {mod, fun, arity} when is_atom(mod) and is_atom(fun) and is_integer(arity) ->
+          # Wave-3: a bodyless @extern is a typed FFI postulate — the signature IS
+          # the type; there is no term to elaborate/check. Mark the def with an
+          # extern sentinel (NOT a hole, so emit.reject_holes passes; NOT
+          # builtin_op, which is overloaded). emit lowers it to a remote call;
+          # TotalityClosure skips it. Do NOT call elaborate_body / Kernel.check /
+          # Relevance.check (no term exists).
+          with :ok <- reject_extern_body(meta, body),
+               {:ok, sig} <- function_signature(meta, env),
+               :ok <- check_extern_arity(sig, arity),
+               :ok <- check_extern_not_union(sig, env) do
+            final =
+              env
+              |> Env.add_def(sig.name, sig.pi, {:extern, {mod, fun, arity}}, sig.quantities, sig.plicities)
+              |> Env.put_labels(sig.name, param_label_vector(sig.params))
+              |> register_parameter_spans(sig.name, sig.params)
+              |> maybe_register_unsafe(sig.name, meta)
 
-    case Keyword.get(meta, :extern) do
-      {mod, fun, arity} when is_atom(mod) and is_atom(fun) and is_integer(arity) ->
-        # Wave-3: a bodyless @extern is a typed FFI postulate — the signature IS
-        # the type; there is no term to elaborate/check. Mark the def with an
-        # extern sentinel (NOT a hole, so emit.reject_holes passes; NOT
-        # builtin_op, which is overloaded). emit lowers it to a remote call;
-        # TotalityClosure skips it. Do NOT call elaborate_body / Kernel.check /
-        # Relevance.check (no term exists).
-        with :ok <- reject_extern_body(meta, body),
-             {:ok, sig} <- function_signature(meta, env),
-             :ok <- check_extern_arity(sig, arity),
-             :ok <- check_extern_not_union(sig, env) do
-          final =
-            env
-            |> Env.add_def(sig.name, sig.pi, {:extern, {mod, fun, arity}}, sig.quantities, sig.plicities)
-            |> Env.put_labels(sig.name, param_label_vector(sig.params))
-            |> register_parameter_spans(sig.name, sig.params)
-            |> maybe_register_unsafe(sig.name, meta)
+            {:ok, final}
+          end
 
-          {:ok, final}
-        end
-
-      _ ->
-        elaborate_real_body(meta, body, env, opts)
+        _ ->
+          elaborate_real_body(meta, body, env, opts)
+      end
     end
   end
 
@@ -4888,7 +4889,7 @@ defmodule Cure.Elab.Declarations do
   # {:global, ...} term matches what ordinary elaboration produces for the same
   # call — see Cure.Elab.ProofSearch.
   defp maybe_register_lemma(env, sig, meta) do
-    with true <- Cure.Elab.SimpSet.lemma?(meta),
+    with true <- Cure.Elab.SimpSet.lemma?(meta) or Cure.Elab.Ext.ext_decorator?(meta),
          head when not is_nil(head) <- conclusion_head(sig.pi) do
       entry = %{
         name: Env.owned_name(env, sig.name),
@@ -4897,6 +4898,7 @@ defmodule Cure.Elab.Declarations do
       }
 
       entry = if Cure.Elab.SimpSet.explicit?(meta), do: Map.put(entry, :simp, true), else: entry
+      entry = if Cure.Elab.Ext.ext_decorator?(meta), do: Map.put(entry, :ext, true), else: entry
       Env.put_lemma(env, head, entry)
     else
       _ -> env

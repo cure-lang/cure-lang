@@ -120,13 +120,17 @@ defmodule Cure.Elab.TotalityClosure do
   defp certifiable_names(env, names) do
     names
     |> Enum.filter(fn name ->
-      case Env.get_def(env, name) do
-        %{body: {:hole, _}} -> not Env.total?(env, name)
-        %{body: body} when not is_nil(body) and not is_tuple(body) -> true
-        %{body: {:extern, _}} -> false
-        %{body: nil} -> false
-        %{body: _body} -> true
-        nil -> false
+      if sealed_totality_boundary?(env, name) do
+        false
+      else
+        case Env.get_def(env, name) do
+          %{body: {:hole, _}} -> not Env.total?(env, name)
+          %{body: body} when not is_nil(body) and not is_tuple(body) -> true
+          %{body: {:extern, _}} -> false
+          %{body: nil} -> false
+          %{body: _body} -> true
+          nil -> false
+        end
       end
     end)
     |> Enum.uniq()
@@ -207,6 +211,8 @@ defmodule Cure.Elab.TotalityClosure do
   end
 
   defp sealed_totality_boundary?(env, name) do
+    name = Env.resolve_key(env, env.defs, name)
+
     case Env.get_def(env, name) do
       %{builtin_op: op} when not is_nil(op) -> Env.total?(env, name)
       _definition -> Env.total?(env, name) and is_binary(Map.get(env.totality_component_of, name))
@@ -389,18 +395,22 @@ defmodule Cure.Elab.TotalityClosure do
   defp checked_closure(_env, [], seen), do: {:ok, seen}
 
   defp checked_closure(env, [{name, root, path} | rest], seen) do
-    case Env.get_def(env, name) do
-      nil ->
-        if legitimate_boundary?(env, name) do
-          checked_closure(env, rest, seen)
-        else
-          {:error, {:totality_closure_unresolved, %{definition: name, root: root, closure_path: path}}}
-        end
+    if sealed_totality_boundary?(env, name) do
+      checked_closure(env, rest, seen)
+    else
+      case Env.get_def(env, name) do
+        nil ->
+          if legitimate_boundary?(env, name) do
+            checked_closure(env, rest, seen)
+          else
+            {:error, {:totality_closure_unresolved, %{definition: name, root: root, closure_path: path}}}
+          end
 
-      %{body: body} ->
-        fresh = body |> collect() |> Enum.reject(&MapSet.member?(seen, &1))
-        next = Enum.map(fresh, &{&1, root, path ++ [&1]})
-        checked_closure(env, rest ++ next, Enum.reduce(fresh, seen, &MapSet.put(&2, &1)))
+        %{body: body} ->
+          fresh = body |> collect() |> Enum.reject(&MapSet.member?(seen, &1))
+          next = Enum.map(fresh, &{&1, root, path ++ [&1]})
+          checked_closure(env, rest ++ next, Enum.reduce(fresh, seen, &MapSet.put(&2, &1)))
+      end
     end
   end
 

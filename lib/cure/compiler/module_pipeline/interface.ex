@@ -9,6 +9,51 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
   @artifact_magic "CUREIFACE\0"
   @artifact_version 1
   @extension ".cureinterface"
+  @root_cache_min_artifacts 16
+  @max_cached_roots 4
+  @root_cache_counter_key {__MODULE__, :verified_root_cache_count}
+  @root_cache_bypass_key {__MODULE__, :verified_root_cache_bypass}
+  @session_cache_key {__MODULE__, :session_root_cache}
+
+  @doc false
+  @spec without_root_cache((-> result)) :: result when result: var
+  def without_root_cache(fun) when is_function(fun, 0) do
+    counter = root_cache_bypass_counter()
+    prev_session = Process.put(@session_cache_key, %{})
+    :atomics.add(counter, 1, 1)
+
+    try do
+      fun.()
+    after
+      :atomics.sub(counter, 1, 1)
+
+      if is_nil(prev_session),
+        do: Process.delete(@session_cache_key),
+        else: Process.put(@session_cache_key, prev_session)
+    end
+  end
+
+  @doc false
+  @spec fetch_session_cache(term(), (-> {:ok, term()} | {:error, term()})) :: {:ok, term()} | {:error, term()}
+  def fetch_session_cache(key, loader) when is_function(loader, 0) do
+    case Process.get(@session_cache_key) do
+      %{^key => cached} ->
+        cached
+
+      session when is_map(session) ->
+        case loader.() do
+          {:ok, _} = result ->
+            Process.put(@session_cache_key, Map.put(session, key, result))
+            result
+
+          other ->
+            other
+        end
+
+      nil ->
+        loader.()
+    end
+  end
 
   @spec path(Path.t(), String.t()) :: Path.t()
   def path(root, module_name) when is_binary(root) and is_binary(module_name),
@@ -75,13 +120,165 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
 
   @spec load_roots([Path.t()]) :: {:ok, %{String.t() => ModuleInterface.t()}} | {:error, term()}
   def load_roots(roots) when is_list(roots) do
-    result =
+    grouped =
       roots
-      |> Enum.flat_map(&Path.wildcard(Path.join(&1, "*" <> @extension)))
-      |> Enum.uniq()
-      |> Enum.sort()
-      |> Enum.reduce_while({:ok, %{}}, fn artifact, {:ok, interfaces} ->
-        with {:ok, interface} <- read(artifact),
+      |> Enum.uniq_by(&Path.expand/1)
+      |> Enum.map(fn root ->
+        artifacts =
+          root
+          |> Path.join("*" <> @extension)
+          |> Path.wildcard()
+          |> Enum.uniq()
+          |> Enum.sort()
+
+        {root, artifacts}
+      end)
+      |> Enum.reject(fn {_root, artifacts} -> artifacts == [] end)
+
+    case grouped do
+      [] ->
+        {:ok, %{}}
+
+      [{_root, artifacts}] ->
+        load_single_root(artifacts)
+
+      many ->
+        load_multiple_roots(many)
+    end
+  end
+
+  defp load_single_root(artifacts) do
+    case root_cache_digest(artifacts) do
+      {:ok, digest} ->
+        case lookup_verified_root(digest) do
+          {:ok, cached} ->
+            {:ok, cached.interfaces}
+
+          :miss ->
+            with {:ok, interfaces, base_env} <- load_and_verify_artifacts(artifacts) do
+              maybe_cache_verified_root(digest, interfaces, base_env)
+              {:ok, interfaces}
+            end
+        end
+
+      :uncacheable ->
+        with {:ok, interfaces, _base_env} <- load_and_verify_artifacts(artifacts) do
+          {:ok, interfaces}
+        end
+    end
+  end
+
+  defp load_multiple_roots(grouped) do
+    # Reuse a cached (or newly self-verified) large root's verified `base_env`
+    # so combining a small user root with the immutable stdlib generation avoids
+    # re-decoding, re-merging, and re-verifying all 84 stdlib interfaces.
+    case pick_cached_base_root(grouped) do
+      {:ok, base_root, cached, remaining_artifacts} ->
+        load_against_cached_root(base_root, cached, remaining_artifacts)
+
+      :none ->
+        artifacts =
+          grouped
+          |> Enum.flat_map(fn {_root, list} -> list end)
+          |> Enum.uniq()
+          |> Enum.sort()
+
+        with {:ok, interfaces, _base_env} <- load_and_verify_artifacts(artifacts) do
+          {:ok, interfaces}
+        end
+    end
+  end
+
+  defp pick_cached_base_root(grouped) do
+    candidates =
+      grouped
+      |> Enum.filter(fn {_root, artifacts} -> length(artifacts) >= @root_cache_min_artifacts end)
+      |> Enum.sort_by(fn {_root, artifacts} -> -length(artifacts) end)
+
+    Enum.find_value(candidates, :none, fn {root, artifacts} ->
+      case ensure_cached_root(artifacts) do
+        {:ok, cached} ->
+          base_set = MapSet.new(artifacts)
+
+          remaining =
+            grouped
+            |> Enum.reject(fn {other_root, _} -> other_root == root end)
+            |> Enum.flat_map(fn {_other_root, list} -> list end)
+            |> Enum.uniq()
+            |> Enum.reject(&MapSet.member?(base_set, &1))
+            |> Enum.sort()
+
+          {:ok, root, cached, remaining}
+
+        :miss ->
+          nil
+      end
+    end)
+  end
+
+  defp ensure_cached_root(artifacts) do
+    with {:ok, digest} <- root_cache_digest(artifacts) do
+      case lookup_verified_root(digest) do
+        {:ok, _cached} = hit ->
+          hit
+
+        :miss ->
+          if cache_has_capacity?() do
+            case load_and_verify_artifacts(artifacts) do
+              {:ok, interfaces, base_env} ->
+                entry = %{interfaces: interfaces, base_env: base_env}
+                maybe_cache_verified_root(digest, interfaces, base_env)
+                {:ok, entry}
+
+              {:error, _reason} ->
+                # A large root may depend on another root in the same call; fall
+                # back to combined verification without caching.
+                :miss
+            end
+          else
+            :miss
+          end
+      end
+    else
+      :uncacheable -> :miss
+    end
+  end
+
+  defp load_against_cached_root(_base_root, cached, []), do: {:ok, cached.interfaces}
+
+  defp load_against_cached_root(_base_root, cached, extra_artifacts) do
+    decoded = decode_artifacts(extra_artifacts)
+
+    with {:ok, merged_interfaces, new_interfaces} <- merge_decoded_into_cached(decoded, cached.interfaces),
+         {:ok, extra_env} <- environment_validated(new_interfaces),
+         {:ok, merged_base_env} <- Program.merge_canonical_environments(cached.base_env, extra_env),
+         :ok <- verify_subset_in_base_env(new_interfaces, merged_base_env) do
+      {:ok, merged_interfaces}
+    end
+  end
+
+  defp merge_decoded_into_cached(decoded, base_interfaces) do
+    Enum.reduce_while(decoded, {:ok, base_interfaces, %{}}, fn {artifact, read_result}, {:ok, all, added} ->
+      with {:ok, interface} <- read_result,
+           :ok <- reject_duplicate_provider(all, interface, artifact) do
+        next_added =
+          if Map.has_key?(base_interfaces, interface.module_name),
+            do: added,
+            else: Map.put(added, interface.module_name, interface)
+
+        {:cont, {:ok, Map.put(all, interface.module_name, interface), next_added}}
+      else
+        {:error, reason} -> {:halt, {:error, rejection(artifact, reason)}}
+      end
+    end)
+  end
+
+  defp load_and_verify_artifacts(artifacts) do
+    decoded = decode_artifacts(artifacts)
+
+    result =
+      Enum.reduce_while(decoded, {:ok, %{}}, fn {artifact, read_result}, {:ok, interfaces} ->
+        with {:ok, interface} <- read_result,
              :ok <- reject_duplicate_provider(interfaces, interface, artifact) do
           {:cont, {:ok, Map.put(interfaces, interface.module_name, interface)}}
         else
@@ -90,9 +287,135 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
       end)
 
     with {:ok, interfaces} <- result,
-         {:ok, universe} <- environment(interfaces),
-         :ok <- verify_all(interfaces, universe) do
-      {:ok, interfaces}
+         {:ok, universe} <- environment_validated(interfaces),
+         seeded = Program.canonical_base_environment(),
+         {:ok, base_env} <- Program.merge_canonical_environments(seeded, universe),
+         :ok <- verify_subset_in_base_env(interfaces, base_env) do
+      {:ok, interfaces, base_env}
+    end
+  end
+
+  defp decode_artifacts(artifacts) do
+    if length(artifacts) > 1 do
+      artifacts
+      |> Task.async_stream(fn artifact -> {artifact, read(artifact)} end, ordered: true, timeout: :infinity)
+      |> Enum.map(fn {:ok, item} -> item end)
+    else
+      Enum.map(artifacts, fn artifact -> {artifact, read(artifact)} end)
+    end
+  end
+
+  defp verify_subset_in_base_env(interfaces, %Env{} = base_env) when is_map(interfaces) do
+    interfaces
+    |> Map.values()
+    |> Enum.uniq_by(&{&1.module_name, &1.interface_hash})
+    |> Enum.reduce_while(:ok, fn interface, :ok ->
+      case verify_already_merged(interface, base_env) do
+        :ok ->
+          {:cont, :ok}
+
+        {:error, reason} ->
+          {:halt, {:error, {:invalid_checked_interface, interface.module_name, reason}}}
+      end
+    end)
+  end
+
+  defp root_cache_digest(artifacts) when length(artifacts) < @root_cache_min_artifacts, do: :uncacheable
+
+  defp root_cache_digest(artifacts) do
+    if root_cache_bypassed?() do
+      :uncacheable
+    else
+      do_root_cache_digest(artifacts)
+    end
+  end
+
+  defp do_root_cache_digest(artifacts) do
+    file_hashes =
+      Enum.reduce_while(artifacts, {:ok, []}, fn artifact, {:ok, acc} ->
+        case File.read(artifact) do
+          {:ok, raw} -> {:cont, {:ok, [{artifact, :crypto.hash(:sha256, raw)} | acc]}}
+          {:error, _} -> {:halt, :uncacheable}
+        end
+      end)
+
+    case file_hashes do
+      {:ok, hashed} ->
+        fingerprint =
+          {
+            Enum.reverse(hashed),
+            @artifact_version,
+            ModuleInterface.schema_version(),
+            __MODULE__.module_info(:md5),
+            Kernel.module_info(:md5),
+            Program.module_info(:md5)
+          }
+
+        {:ok, :crypto.hash(:sha256, :erlang.term_to_binary(fingerprint))}
+
+      :uncacheable ->
+        :uncacheable
+    end
+  end
+
+  defp lookup_verified_root(digest) do
+    case :persistent_term.get({__MODULE__, :verified_root, digest}, :miss) do
+      %{interfaces: _, base_env: _} = cached -> {:ok, cached}
+      :miss -> :miss
+    end
+  end
+
+  defp maybe_cache_verified_root(digest, interfaces, base_env) do
+    key = {__MODULE__, :verified_root, digest}
+
+    if :persistent_term.get(key, :miss) == :miss do
+      counter = root_cache_counter()
+      count = :atomics.add_get(counter, 1, 1)
+
+      if count <= @max_cached_roots do
+        :persistent_term.put(key, %{interfaces: interfaces, base_env: base_env})
+      else
+        :atomics.sub(counter, 1, 1)
+      end
+    end
+
+    :ok
+  end
+
+  defp cache_has_capacity? do
+    :atomics.get(root_cache_counter(), 1) < @max_cached_roots
+  end
+
+  defp root_cache_counter do
+    case :persistent_term.get(@root_cache_counter_key, :missing) do
+      :missing ->
+        ref = :atomics.new(1, signed: true)
+        :persistent_term.put(@root_cache_counter_key, ref)
+        ref
+
+      ref ->
+        ref
+    end
+  end
+
+  defp root_cache_bypass_counter do
+    case :persistent_term.get(@root_cache_bypass_key, :missing) do
+      :missing ->
+        ref = :atomics.new(1, signed: true)
+        :persistent_term.put(@root_cache_bypass_key, ref)
+        ref
+
+      ref ->
+        ref
+    end
+  end
+
+  @doc false
+  @spec root_cache_bypassed?() :: boolean()
+  def root_cache_bypassed? do
+    case :persistent_term.get(@root_cache_bypass_key, :missing) do
+      :missing -> false
+      ref -> :atomics.get(ref, 1) > 0
     end
   end
 
@@ -151,11 +474,16 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
     end
   end
 
-  @spec from_checked_env(Env.t(), Cure.Compiler.ModuleManifest.Entry.t(), String.t(), map()) ::
+  @spec from_checked_env(Env.t(), Cure.Compiler.ModuleManifest.Entry.t(), String.t(), map(), map()) ::
           ModuleInterface.t()
-  def from_checked_env(%Env{} = env, entry, package, dependency_hashes \\ %{}) do
+  def from_checked_env(%Env{} = env, entry, package, dependency_hashes \\ %{}, macro_rules \\ %{}) do
     owner = entry.module_name
     payload = canonical_payload(env, owner)
+
+    extensions =
+      payload.extension_payloads
+      |> Map.put(:canonical_identity, {package, owner})
+      |> maybe_put_macro_rules(macro_rules)
 
     ModuleInterface.new(%{
       module_name: owner,
@@ -166,12 +494,22 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
       direct_edges: Enum.map(entry.dependencies, &interface_edge/1),
       canonical_declarations: payload.canonical_declarations,
       canonical_externs: payload.canonical_externs,
-      extension_payloads: Map.put(payload.extension_payloads, :canonical_identity, {package, owner}),
+      extension_payloads: extensions,
       source_metadata: %{package: package, prelude_provider?: entry.prelude_provider?},
       owned_env: nil,
       export_env: nil
     })
   end
+
+  @doc "Macro syntax and tactic grammar rules published in `interface`."
+  @spec macro_rules(ModuleInterface.t()) :: map()
+  def macro_rules(%ModuleInterface{extension_payloads: extensions}) when is_map(extensions),
+    do: Map.get(extensions, :macro_rules, %{})
+
+  defp maybe_put_macro_rules(extensions, macro_rules) when is_map(macro_rules) and map_size(macro_rules) > 0,
+    do: Map.put(extensions, :macro_rules, macro_rules)
+
+  defp maybe_put_macro_rules(extensions, _macro_rules), do: extensions
 
   @doc false
   @spec canonical_payload(Env.t(), String.t()) :: map()
@@ -208,38 +546,44 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
   @spec to_env(ModuleInterface.t()) :: {:ok, Env.t()} | {:error, term()}
   def to_env(%ModuleInterface{} = interface) do
     with :ok <- ModuleInterface.validate(interface) do
-      declarations = interface.canonical_declarations
-      extensions = interface.extension_payloads
-      empty = Env.empty()
-
-      env =
-        %Env{
-          empty
-          | defs: Map.get(declarations, :defs, %{}),
-            direct_call_summaries: Map.get(declarations, :direct_call_summaries, %{}),
-            totality_components: Map.get(declarations, :totality_components, %{}),
-            totality_component_of: Map.get(declarations, :totality_component_of, %{}),
-            families: Map.get(declarations, :families, %{}),
-            ctors: Map.get(declarations, :ctors, %{}),
-            ctor_to_family: Map.get(declarations, :ctor_to_family, %{}),
-            equations: Map.get(declarations, :equations, %{}),
-            interfaces: %{},
-            coherence: Map.get(extensions, :coherence),
-            primitives: Map.get(extensions, :primitives, %{}),
-            builtins: Map.get(extensions, :builtins, %{}),
-            constrained: Map.get(extensions, :constrained, %{}),
-            lemmas: Map.get(extensions, :lemmas, %{}),
-            certified:
-              MapSet.intersection(
-                Map.get(declarations, :delta_certified, MapSet.new()),
-                transparent_definitions(Map.get(declarations, :defs, %{}))
-              ),
-            totality_certified: Map.get(declarations, :totality_certified, MapSet.new()),
-            module_owner: interface.module_name
-        }
-
-      {:ok, Env.with_interfaces(env, Map.get(extensions, :interfaces, %{}))}
+      {:ok, to_env_validated(interface)}
     end
+  end
+
+  @doc false
+  @spec to_env_validated(ModuleInterface.t()) :: Env.t()
+  def to_env_validated(%ModuleInterface{} = interface) do
+    declarations = interface.canonical_declarations
+    extensions = interface.extension_payloads
+    empty = Env.empty()
+
+    env =
+      %Env{
+        empty
+        | defs: Map.get(declarations, :defs, %{}),
+          direct_call_summaries: Map.get(declarations, :direct_call_summaries, %{}),
+          totality_components: Map.get(declarations, :totality_components, %{}),
+          totality_component_of: Map.get(declarations, :totality_component_of, %{}),
+          families: Map.get(declarations, :families, %{}),
+          ctors: Map.get(declarations, :ctors, %{}),
+          ctor_to_family: Map.get(declarations, :ctor_to_family, %{}),
+          equations: Map.get(declarations, :equations, %{}),
+          interfaces: %{},
+          coherence: Map.get(extensions, :coherence),
+          primitives: Map.get(extensions, :primitives, %{}),
+          builtins: Map.get(extensions, :builtins, %{}),
+          constrained: Map.get(extensions, :constrained, %{}),
+          lemmas: Map.get(extensions, :lemmas, %{}),
+          certified:
+            MapSet.intersection(
+              Map.get(declarations, :delta_certified, MapSet.new()),
+              transparent_definitions(Map.get(declarations, :defs, %{}))
+            ),
+          totality_certified: Map.get(declarations, :totality_certified, MapSet.new()),
+          module_owner: interface.module_name
+      }
+
+    Env.with_interfaces(env, Map.get(extensions, :interfaces, %{}))
   end
 
   # δ-unfolding is permitted exactly where a body survived into the interface.
@@ -282,17 +626,68 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
     end)
   end
 
-  @spec verify_all(map(), Env.t()) :: :ok | {:error, term()}
-  def verify_all(interfaces, %Env{} = universe) when is_map(interfaces) do
+  defp environment_validated(interfaces) when is_map(interfaces) do
     interfaces
     |> Map.values()
     |> Enum.uniq_by(&{&1.module_name, &1.interface_hash})
-    |> Enum.reduce_while(:ok, fn interface, :ok ->
-      case verify(interface, universe) do
-        :ok -> {:cont, :ok}
-        {:error, reason} -> {:halt, {:error, {:invalid_checked_interface, interface.module_name, reason}}}
+    |> Enum.reduce_while({:ok, Env.empty()}, fn interface, {:ok, env} ->
+      case Program.merge_canonical_environments(env, to_env_validated(interface)) do
+        {:ok, merged} -> {:cont, {:ok, merged}}
+        {:error, reason} -> {:halt, {:error, reason}}
       end
     end)
+  end
+
+  defp verify_already_merged(%ModuleInterface{} = interface, %Env{} = env) do
+    with :ok <- verify_families(env, interface),
+         :ok <- verify_constructors(env, interface),
+         :ok <- verify_definitions(env, interface) do
+      :ok
+    end
+  end
+
+  @spec verify_all(map(), Env.t()) :: :ok | {:error, term()}
+  def verify_all(interfaces, %Env{} = universe) when is_map(interfaces) do
+    unique =
+      interfaces
+      |> Map.values()
+      |> Enum.uniq_by(&{&1.module_name, &1.interface_hash})
+
+    case unique do
+      [] ->
+        :ok
+
+      [single] ->
+        case verify(single, universe) do
+          :ok -> :ok
+          {:error, reason} -> {:error, {:invalid_checked_interface, single.module_name, reason}}
+        end
+
+      many ->
+        seeded = Program.canonical_base_environment()
+
+        with {:ok, base_env} <- Program.merge_canonical_environments(seeded, universe) do
+          Enum.reduce_while(many, :ok, fn interface, :ok ->
+            case verify_in_seeded_universe(interface, base_env) do
+              :ok ->
+                {:cont, :ok}
+
+              {:error, reason} ->
+                {:halt, {:error, {:invalid_checked_interface, interface.module_name, reason}}}
+            end
+          end)
+        end
+    end
+  end
+
+  defp verify_in_seeded_universe(%ModuleInterface{} = interface, %Env{} = seeded_universe) do
+    with {:ok, interface_env} <- to_env(interface),
+         {:ok, env} <- Program.merge_canonical_environments(seeded_universe, interface_env),
+         :ok <- verify_families(env, interface),
+         :ok <- verify_constructors(env, interface),
+         :ok <- verify_definitions(env, interface) do
+      :ok
+    end
   end
 
   # The interface carries a body exactly where checking a published type requires

@@ -39,7 +39,7 @@ defmodule Cure.Compiler.Parser do
   alias Cure.Compiler.{MacroFamily, MacroRaw, Token}
   alias Cure.Compiler.Parser.{BuiltinFixity, BuiltinMacros, FixityTable, FixityScan, FixityResolver, Precedence}
   alias Cure.Compiler.Parser.Range
-  alias Cure.Diagnostic.{ProvenanceFrame, Span}
+  alias Cure.Diagnostic.ProvenanceFrame
   alias Cure.MetaAST.Metadata
   alias Cure.MetaAST.SourceInfo
   alias Cure.Diagnostic.ProofChainSyntaxProblem
@@ -141,7 +141,7 @@ defmodule Cure.Compiler.Parser do
   # `by` dispatch guard and `solver_name/1` must agree: a solver missing from the
   # guard parses as an ordinary call to a function of that name, and one missing
   # from `solver_name/1` crashes when the node is built.
-  @solver_names ["search", "positivity", "decide", "omega", "assumption"]
+  @solver_names ["search", "positivity", "decide", "omega", "assumption", "ring", "ext"]
 
   # Decorators that describe the *module*, not the declaration that follows.
   # A `@name(...)` in this set NEVER attaches to the next `fn`/`rec`/`type`;
@@ -3656,6 +3656,12 @@ defmodule Cure.Compiler.Parser do
           "rewrite" ->
             parse_rewrite(state, token)
 
+          "conv" ->
+            parse_conv(state, token)
+
+          "obtain" ->
+            parse_obtain(state, token)
+
           "simplify" ->
             parse_simplify(state, token)
 
@@ -4096,6 +4102,64 @@ defmodule Cure.Compiler.Parser do
     end
   end
 
+  # Targeted subterm rewriting on equality goals:
+  #   `conv lhs => rewrite [backwards] using e [all]`
+  #   `conv rhs => rewrite [backwards] using e [all]`
+  # Contextual keyword: if not followed by `lhs`/`rhs` and `=>`, `conv` stays
+  # a normal variable identifier.
+  defp parse_conv(state, token) do
+    case {peek_at(state, 1), peek_at(state, 2)} do
+      {%Token{type: :identifier, value: side}, %Token{type: :fat_arrow}}
+      when side in ["lhs", "rhs"] ->
+        state = state |> advance() |> advance() |> advance() |> skip_newlines()
+
+        case peek(state) do
+          %Token{type: :identifier, value: "rewrite"} = rw_token ->
+            {{:rewrite_command, rw_meta, args}, next_state} = parse_rewrite(state, rw_token)
+            side_atom = String.to_atom(side)
+
+            conv_target =
+              if Keyword.get(rw_meta, :target) == :all,
+                do: {:conv, side_atom, :all},
+                else: {:conv, side_atom}
+
+            meta =
+              rw_meta
+              |> Keyword.put(:target, conv_target)
+              |> Keyword.put(:line, token.line)
+              |> Keyword.put(:col, token.col)
+
+            {{:rewrite_command, meta, args}, next_state}
+
+          _ ->
+            {variable(token), advance(state)}
+        end
+
+      _ ->
+        {variable(token), advance(state)}
+    end
+  end
+
+  # Proof-block existential/constructor destructuring:
+  #   `obtain Pair(x, y) = expr`
+  # Lowers to a pattern-valued `have`/`let` assignment handled by
+  # `ProofGoal` and `Elaborator.elaborate_let_block`.
+  defp parse_obtain(state, token) do
+    probe = advance(state)
+    {pattern, probe} = parse_expr(probe, bp_above(probe, "="))
+
+    case peek(probe) do
+      %Token{type: :assign} ->
+        probe = advance(probe)
+        {rhs, next_state} = parse_expr(probe, 0)
+        meta = [let: true, have: true, obtain: true, line: token.line, col: token.col]
+        {{:assignment, meta, [pattern, rhs]}, next_state}
+
+      _ ->
+        {variable(token), advance(state)}
+    end
+  end
+
   defp parse_legacy_rewrite(state, token) do
     {proof, state} = parse_expr(state, 0)
     # `in` may sit on the next line for a multi-line `rewrite … in …` chain, and the BODY may
@@ -4520,6 +4584,8 @@ defmodule Cure.Compiler.Parser do
   defp solver_name("decide"), do: :decide
   defp solver_name("omega"), do: :omega
   defp solver_name("assumption"), do: :assumption
+  defp solver_name("ring"), do: :ring
+  defp solver_name("ext"), do: :ext
 
   defp parse_solver(state, token, solver) do
     solver_token = peek_at(state, 1)
@@ -4591,6 +4657,7 @@ defmodule Cure.Compiler.Parser do
   defp parse_induction(state, token) do
     state = advance(state)
     {subject, state} = parse_expr(state, 0)
+    {generalizing, state} = parse_induction_generalizing(state)
     state = skip_newlines(state)
 
     case peek(state) do
@@ -4599,6 +4666,7 @@ defmodule Cure.Compiler.Parser do
         {cases, state} = parse_induction_cases(state, [], token)
         state = expect_dedent(state)
         meta = induction_meta(token, subject, cases)
+        meta = if generalizing == [], do: meta, else: Keyword.put(meta, :generalizing, generalizing)
         {{:induction, meta, [subject | cases]}, state}
 
       observed ->
@@ -4620,6 +4688,47 @@ defmodule Cure.Compiler.Parser do
           )
 
         {{:induction, put_token_source_info([line: token.line, col: token.col], token), [subject]}, state}
+    end
+  end
+
+  defp parse_induction_generalizing(state) do
+    case peek(state) do
+      %Token{type: :identifier, value: "generalizing"} ->
+        state = advance(state)
+
+        case peek(state) do
+          %Token{type: :lbracket} ->
+            state = advance(state)
+            parse_generalizing_list(state, [])
+
+          %Token{type: :identifier, value: name} ->
+            {[to_string(name)], advance(state)}
+
+          _ ->
+            {[], state}
+        end
+
+      _ ->
+        {[], state}
+    end
+  end
+
+  defp parse_generalizing_list(state, acc) do
+    case peek(state) do
+      %Token{type: :rbracket} ->
+        {Enum.reverse(acc), advance(state)}
+
+      %Token{type: :identifier, value: name} ->
+        state = advance(state)
+
+        case peek(state) do
+          %Token{type: :comma} -> parse_generalizing_list(advance(state), [to_string(name) | acc])
+          %Token{type: :rbracket} -> {Enum.reverse([to_string(name) | acc]), advance(state)}
+          _ -> {Enum.reverse([to_string(name) | acc]), state}
+        end
+
+      _ ->
+        {Enum.reverse(acc), state}
     end
   end
 
@@ -5135,125 +5244,16 @@ defmodule Cure.Compiler.Parser do
 
   # -- Literals --------------------------------------------------------------
 
-  defp literal(subtype, token) do
-    meta =
-      [subtype: subtype, line: token.line, col: token.col]
-      |> then(fn meta ->
-        cond do
-          subtype == :float and is_binary(token.lexeme) ->
-            Keyword.put(meta, :exact_decimal, token.lexeme)
+  defp literal(subtype, token), do: Cure.Compiler.Parser.Literals.literal(subtype, token)
 
-          subtype == :integer and is_binary(token.lexeme) ->
-            Keyword.put(meta, :exact_integer, token.lexeme)
+  defp maybe_token_literal_macro(state, token),
+    do: Cure.Compiler.Parser.Literals.maybe_token_literal_macro(state, token, &put_expansion_context/2)
 
-          true ->
-            meta
-        end
-      end)
+  defp variable(token), do: Cure.Compiler.Parser.Literals.variable(token)
+  defp type_variable(token), do: Cure.Compiler.Parser.Literals.type_variable(token)
 
-    {:literal, put_token_source_info(meta, token), token.value}
-  end
-
-  # Regex syntax is a compile-time literal macro, not a runtime OTP handle.
-  # Preserve the source pattern and flags for the staged `Std.Regex.literal/2`
-  # expansion entry. It computes an indexed TyRE and must not leave a runtime
-  # pattern parser or `:re` dispatch in generated code.
-  defp regex_literal_macro(%Token{value: {body, flags}, line: line, col: col} = token) do
-    pattern_token = regex_literal_child_token(token, :string, body, "/")
-    flags_token = regex_literal_child_token(token, :string, flags, "/" <> body <> "/")
-
-    {
-      :function_call,
-      [name: "Std.Regex.literal", line: line, col: col],
-      [
-        literal(:string, pattern_token),
-        literal(:string, flags_token)
-      ]
-    }
-  end
-
-  # A source-defined computed `literal regex ...` rule receives the regex token's
-  # opaque body and flags as two ordinary string-literal children. The parser
-  # knows only the token class; grammar, options, result shape, and expansion all
-  # belong to the rule's Cure expander. If no rule is registered, retain the
-  # legacy call-shaped node as a recovery form so parsing remains total.
-  defp maybe_token_literal_macro(state, %Token{type: type, value: {body, flags}} = token) do
-    case Map.get(state.literal_macros, {:token, type}, []) do
-      [rule | _] ->
-        pattern = literal(:string, regex_literal_child_token(token, :string, body, "/"))
-        options = literal(:string, regex_literal_child_token(token, :string, flags, "/" <> body <> "/"))
-        input = {:macro_input, [keyword: Atom.to_string(type)], [pattern, options]}
-
-        meta =
-          [
-            keyword: Atom.to_string(type),
-            syntax_fields: ["pattern", "flags"],
-            syntax_field_types: %{},
-            file: state.file,
-            line: token.line,
-            col: token.col
-          ]
-          |> put_expansion_context(state.expansion_context)
-          |> then(fn meta ->
-            case Map.get(rule, :source_path) do
-              nil -> meta
-              home -> Keyword.put(meta, :home_source, home)
-            end
-          end)
-
-        {{:computed_use, meta, [rule.elab, input]}, state}
-
-      [] ->
-        {regex_literal_macro(token), state}
-    end
-  end
-
-  defp regex_literal_child_token(%Token{span: %Span{} = span} = token, type, value, prefix) do
-    {start_line, start_column} = advance_source_coordinates(span.start_line, span.start_column, prefix)
-    {end_line, end_column} = advance_source_coordinates(start_line, start_column, value)
-
-    child_span = %Span{
-      span
-      | start_byte: span.start_byte + byte_size(prefix),
-        end_byte: span.start_byte + byte_size(prefix) + byte_size(value),
-        start_line: start_line,
-        start_column: start_column,
-        end_line: end_line,
-        end_column: end_column
-    }
-
-    %Token{token | type: type, value: value, lexeme: value, span: child_span, line: start_line, col: start_column}
-  end
-
-  defp regex_literal_child_token(%Token{} = token, type, value, _prefix),
-    do: %Token{token | type: type, value: value, lexeme: value}
-
-  defp advance_source_coordinates(line, column, text) do
-    case String.split(text, "\n") do
-      [single] -> {line, column + String.length(single)}
-      lines -> {line + length(lines) - 1, String.length(List.last(lines)) + 1}
-    end
-  end
-
-  defp variable(token) do
-    meta = [scope: :local, line: token.line, col: token.col]
-    {:variable, put_token_source_info(meta, token, :name), token.value}
-  end
-
-  defp type_variable(token) do
-    meta = [scope: :local, line: token.line, col: token.col]
-    {:variable, put_token_source_info(meta, token, :name), to_string(token.value)}
-  end
-
-  defp put_token_source_info(meta, token, role \\ nil)
-
-  defp put_token_source_info(meta, %Token{span: %Cure.Diagnostic.Span{} = span}, role) do
-    info = %SourceInfo{whole: span}
-    info = if role == :name, do: %{info | name: span}, else: info
-    Keyword.put(meta, :source_info, info)
-  end
-
-  defp put_token_source_info(meta, _token, _role), do: meta
+  defp put_token_source_info(meta, token, role \\ nil),
+    do: Cure.Compiler.Parser.Literals.put_token_source_info(meta, token, role)
 
   defp extend_source_info_whole(meta, %Token{span: %Cure.Diagnostic.Span{} = closing_span}) do
     case Metadata.source_info(meta) do
@@ -5267,9 +5267,7 @@ defmodule Cure.Compiler.Parser do
 
   defp extend_source_info_whole(meta, _token), do: meta
 
-  defp error_node(token) do
-    {:literal, [subtype: :null, line: token.line, col: token.col, error: true], nil}
-  end
+  defp error_node(token), do: Cure.Compiler.Parser.Literals.error_node(token)
 
   # -- String Interpolation --------------------------------------------------
 
@@ -8779,7 +8777,7 @@ defmodule Cure.Compiler.Parser do
         assign_token = peek(state)
         state = advance(state)
         {body, state} = parse_required_function_body(state, assign_token)
-
+        {termination_by, decreasing_by, state} = parse_post_body_termination(state)
         {where_bindings, where_span, state} = parse_post_body_where(state)
 
         meta =
@@ -8800,6 +8798,7 @@ defmodule Cure.Compiler.Parser do
             requirements_span
           )
           |> put_function_body_source_info(body, assign_token, where_span)
+          |> put_termination_meta(termination_by, decreasing_by)
 
         meta = if where_bindings == [], do: meta, else: Keyword.put(meta, :where, where_bindings)
         ast = {:function_def, meta, [body]}
@@ -8816,6 +8815,7 @@ defmodule Cure.Compiler.Parser do
             {body, state} = parse_required_function_body(state, assign_token)
             state = expect_dedent(state)
 
+            {termination_by, decreasing_by, state} = parse_post_body_termination(state)
             {where_bindings, where_span, state} = parse_post_body_where(state)
 
             meta =
@@ -8836,6 +8836,7 @@ defmodule Cure.Compiler.Parser do
                 requirements_span
               )
               |> put_function_body_source_info(body, assign_token, where_span)
+              |> put_termination_meta(termination_by, decreasing_by)
 
             meta = if where_bindings == [], do: meta, else: Keyword.put(meta, :where, where_bindings)
 
@@ -8846,6 +8847,7 @@ defmodule Cure.Compiler.Parser do
             # Could be multi-clause: indented | pattern -> body lines
             {clauses, state} = parse_fn_clauses(state)
             state = expect_dedent(state)
+            {termination_by, decreasing_by, state} = parse_post_body_termination(state)
 
             meta =
               build_fn_meta(
@@ -8864,6 +8866,7 @@ defmodule Cure.Compiler.Parser do
                 guard_span,
                 requirements_span
               )
+              |> put_termination_meta(termination_by, decreasing_by)
 
             meta = Keyword.put(meta, :clauses, clauses)
             meta = put_function_clause_source_info(meta, clauses)
@@ -8959,6 +8962,41 @@ defmodule Cure.Compiler.Parser do
   # A function-local `where` follows the function body at the function's own
   # indentation.  It is kept as metadata and lowered by the dependent
   # elaborator before signatures are registered.
+  # Contextual post-body `termination_by <measure>` and optional
+  # `decreasing_by <proof>` clauses for well-founded recursion over
+  # `Std.Proof.WellFounded`.
+  defp parse_post_body_termination(state) do
+    probe = skip_newlines(state)
+
+    case peek(probe) do
+      %Token{type: :identifier, value: "termination_by"} ->
+        probe = advance(probe)
+        {measure_expr, probe} = parse_expr(probe, 0)
+        probe2 = skip_newlines(probe)
+
+        case peek(probe2) do
+          %Token{type: :identifier, value: "decreasing_by"} ->
+            probe2 = advance(probe2)
+            {decreasing_expr, probe2} = parse_expr(probe2, 0)
+            {measure_expr, decreasing_expr, probe2}
+
+          _ ->
+            {measure_expr, nil, probe}
+        end
+
+      _ ->
+        {nil, nil, state}
+    end
+  end
+
+  defp put_termination_meta(meta, nil, _decreasing_by), do: meta
+
+  defp put_termination_meta(meta, termination_by, nil),
+    do: Keyword.put(meta, :termination_by, termination_by)
+
+  defp put_termination_meta(meta, termination_by, decreasing_by),
+    do: meta |> Keyword.put(:termination_by, termination_by) |> Keyword.put(:decreasing_by, decreasing_by)
+
   defp parse_post_body_where(state) do
     probe = skip_newlines(state)
 
@@ -10168,254 +10206,9 @@ defmodule Cure.Compiler.Parser do
   end
 
   # -- Fixity declarations (Phase 3) -----------------------------------------
-  #
-  # `precedencegroup`/`infix`/`prefix`/`postfix` build inert
-  # `{:precedencegroup, …}` and `{:fixity, …}` AST nodes. This is purely
-  # additive: later Phase-3 tasks feed these into `Cure.Compiler.Parser.FixityTable`
-  # ahead of expression parsing, then flip the Pratt loop onto it. In this task
-  # nothing downstream consumes them, and the static `Precedence` table still
-  # governs how expressions bind.
-
-  # True at the distinctive `<op> : Group` shape a fixity declaration takes.
-  # The missing-colon spelling `<op> Group` is also recognized so it can receive
-  # the declaration-specific repair; `prefix + 1`, `prefix: x`, and a bare
-  # `infix` still remain ordinary identifiers.
-  defp fixity_decl_ahead?(state) do
-    op = peek_at(state, 1)
-    separator_or_group = peek_at(state, 2)
-
-    op != nil and separator_or_group != nil and
-      separator_or_group.type in [:colon, :identifier] and fixity_op_token?(op)
-  end
-
-  # An operator lexeme is any symbolic-operator token or a word/backtick
-  # identifier used as an operator name — anything that is not a delimiter.
-  defp fixity_op_token?(%Token{type: type}),
-    do: type not in [:colon, :newline, :indent, :dedent, :eof, :comma, :assign]
-
-  defp fixity_op_token?(_), do: false
-
-  # `infix|prefix|postfix <op> : Group`. Whether the operator conflicts with an
-  # existing declaration is not decided here — it is decided when the module's
-  # declarations are folded into `fixity(M)`
-  # (`Cure.Compiler.Parser.FixityResolver.assemble/5`): a same-lexeme
-  # different-group (or same-group-name different-body) redeclaration is a
-  # `:conflicting_operator_fixity` / `:conflicting_precedence_group` error; an
-  # identical redeclaration is a no-op.
-  defp parse_fixity(state) do
-    kw = peek(state)
-    fixity = String.to_atom(to_string(kw.value))
-    state = advance(state)
-
-    op_token = peek(state)
-    lexeme = fixity_lexeme(op_token)
-    state = advance(state)
-
-    {colon_token, state} = expect_fixity_colon(state, kw, op_token, fixity, lexeme)
-
-    {group, group_token, state} =
-      case peek(state) do
-        %Token{type: :identifier, value: v} = token -> {String.to_atom(v), token, advance(state)}
-        _ -> {nil, nil, state}
-      end
-
-    meta = [
-      fixity: fixity,
-      operator: lexeme,
-      group: group,
-      line: kw.line,
-      col: kw.col
-    ]
-
-    meta = put_fixity_source_info(meta, kw, op_token, colon_token, group_token)
-
-    {{:fixity, meta, []}, state}
-  end
-
-  defp expect_fixity_colon(state, keyword_token, operator_token, fixity, operator) do
-    case expect_token(state, :colon) do
-      {:ok, colon, next_state} ->
-        {colon, next_state}
-
-      {:error, next_state} ->
-        [_generic | rest] = next_state.errors
-        observed = peek(next_state)
-
-        error =
-          {:declaration_separator_missing,
-           %{
-             kind: :fixity_colon_missing,
-             family: fixity,
-             declaration: operator,
-             expected: :colon,
-             observed: observed.value || observed.type,
-             token_type: observed.type,
-             span: zero_width_start(observed.span),
-             observed_span: observed.span,
-             opener_span: keyword_token.span,
-             previous_span: operator_token.span,
-             line: observed.line,
-             column: observed.col
-           }}
-
-        {nil, %{next_state | errors: [error | rest]}}
-    end
-  end
-
-  defp put_fixity_source_info(meta, %Token{} = first, %Token{} = operator, colon, group) do
-    Metadata.put_source_info(meta, %SourceInfo{
-      whole: through_spans(first.span, (group && group.span) || operator.span) || first.span,
-      opener: first.span,
-      operator: operator.span,
-      name: group && group.span,
-      fields: maybe_put_source_field(%{}, :separator, colon)
-    })
-  end
-
-  defp fixity_lexeme(%Token{value: v}) when is_binary(v), do: v
-  defp fixity_lexeme(%Token{value: v}), do: to_string(v)
-
-  # `precedencegroup Name` with an optional indented body of
-  # `associativity:`/`higher_than:`/`lower_than:` lines.
-  defp parse_precedencegroup(state) do
-    kw = peek(state)
-    state = advance(state)
-
-    name_token = peek(state)
-    name = String.to_atom(to_string(name_token.value))
-    state = advance(state)
-    state = skip_newlines(state)
-
-    {fields, field_spans, source_fields, state} = parse_precedencegroup_body(state, name, name_token)
-    meta = [name: name, line: kw.line, col: kw.col] ++ fields
-
-    meta =
-      Metadata.put_source_info(meta, %SourceInfo{
-        whole: through_spans(kw.span, List.last(field_spans) || name_token.span) || kw.span,
-        opener: kw.span,
-        name: name_token.span,
-        branches: field_spans,
-        fields: source_fields
-      })
-
-    {{:precedencegroup, meta, []}, state}
-  end
-
-  defp parse_precedencegroup_body(state, group, group_token) do
-    case peek(state) do
-      %Token{type: :indent} -> collect_precedencegroup_fields(advance(state), [], [], %{}, group, group_token)
-      _ -> {[], [], %{}, state}
-    end
-  end
-
-  defp collect_precedencegroup_fields(state, acc, span_acc, source_fields, group, group_token) do
-    state = skip_newlines(state)
-
-    case peek(state) do
-      %Token{type: :dedent} ->
-        {Enum.reverse(acc), Enum.reverse(span_acc), source_fields, advance(state)}
-
-      %Token{type: :eof} ->
-        {Enum.reverse(acc), Enum.reverse(span_acc), source_fields, state}
-
-      %Token{type: :identifier, value: field} ->
-        field_token = peek(state)
-        {state, colon_token} = expect_precedencegroup_field_colon(advance(state), field_token, group, group_token)
-        {value, value_span, state} = parse_precedencegroup_value(field, state)
-
-        field_span =
-          through_spans(field_token.span, value_span || (colon_token && colon_token.span) || field_token.span)
-
-        {acc, span_acc, source_fields} =
-          case precedencegroup_field_key(field) do
-            nil ->
-              {acc, [field_span | span_acc], source_fields}
-
-            key ->
-              fields =
-                source_fields
-                |> Map.put({key, :whole}, field_span)
-                |> Map.put({key, :name}, field_token.span)
-                |> maybe_put_source_field({key, :separator}, colon_token)
-                |> maybe_put_source_field({key, :value}, value_span)
-
-              {[{key, value} | acc], [field_span | span_acc], fields}
-          end
-
-        collect_precedencegroup_fields(state, acc, span_acc, source_fields, group, group_token)
-
-      _ ->
-        # Unrecognised line: skip to the block's end rather than loop.
-        {Enum.reverse(acc), Enum.reverse(span_acc), source_fields, skip_to_dedent(state)}
-    end
-  end
-
-  defp expect_precedencegroup_field_colon(state, field_token, group, group_token) do
-    case expect_token(state, :colon) do
-      {:ok, colon, next_state} ->
-        {next_state, colon}
-
-      {:error, next_state} ->
-        [_generic | rest] = next_state.errors
-        observed = peek(next_state)
-
-        error =
-          {:declaration_separator_missing,
-           %{
-             kind: :precedencegroup_field_colon_missing,
-             family: group,
-             declaration: to_string(field_token.value),
-             expected: :colon,
-             observed: observed.value || observed.type,
-             token_type: observed.type,
-             span: zero_width_start(observed.span),
-             observed_span: observed.span,
-             opener_span: group_token.span,
-             previous_span: field_token.span,
-             line: observed.line,
-             column: observed.col
-           }}
-
-        {%{next_state | errors: [error | rest]}, nil}
-    end
-  end
-
-  defp precedencegroup_field_key("associativity"), do: :assoc
-  defp precedencegroup_field_key("higher_than"), do: :higher_than
-  defp precedencegroup_field_key("lower_than"), do: :lower_than
-  defp precedencegroup_field_key(_), do: nil
-
-  defp parse_precedencegroup_value("associativity", state) do
-    case peek(state) do
-      %Token{type: :identifier, value: v} = token -> {String.to_atom(v), token.span, advance(state)}
-      _ -> {nil, nil, state}
-    end
-  end
-
-  defp parse_precedencegroup_value(_field, state), do: collect_group_names(state, [], nil, nil)
-
-  # Collect group-name identifiers on the current line, tolerating `[ ]` and `,`.
-  # Stops at the first non-name, non-delimiter token (newline/dedent/eof).
-  defp collect_group_names(state, acc, first_span, last_span) do
-    case peek(state) do
-      %Token{type: :identifier, value: v} = token ->
-        collect_group_names(advance(state), [String.to_atom(v) | acc], first_span || token.span, token.span)
-
-      %Token{type: t} = token when t in [:comma, :lbracket, :rbracket] ->
-        collect_group_names(advance(state), acc, first_span || token.span, token.span)
-
-      _ ->
-        {Enum.reverse(acc), through_spans(first_span, last_span) || first_span || last_span, state}
-    end
-  end
-
-  defp skip_to_dedent(state) do
-    case peek(state) do
-      %Token{type: :dedent} -> advance(state)
-      %Token{type: :eof} -> state
-      _ -> skip_to_dedent(advance(state))
-    end
-  end
+  defp fixity_decl_ahead?(state), do: Cure.Compiler.Parser.Fixity.fixity_decl_ahead?(state)
+  defp parse_fixity(state), do: Cure.Compiler.Parser.Fixity.parse_fixity(state)
+  defp parse_precedencegroup(state), do: Cure.Compiler.Parser.Fixity.parse_precedencegroup(state)
 
   # -- Record  rec Name [(TypeParams)] ---------------------------------------
 

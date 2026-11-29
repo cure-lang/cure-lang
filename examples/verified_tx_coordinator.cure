@@ -1,0 +1,48 @@
+# Unified Verified Concurrency Showcase (P3.1):
+# Combines four pillars in one kernel-checked, BEAM-executable module:
+#   1. Compile-time-verified FSM (`fsm TxCoordinator`) with reachability and
+#      deadlock-freedom checked during expansion.
+#   2. QTT linear resource tracking (`:linear CommitLease`) ensuring every
+#      transaction lease is consumed exactly once (no leak, no double-commit).
+#   3. Kernel-checked CRDT semilattice convergence (`Std.CRDT.Proof`) proving
+#      replicated transaction counters converge regardless of delivery order.
+#   4. Real BEAM compilation & runtime execution.
+
+mod VerifiedTxCoordinator
+  use Std.Nat
+  use Std.Equivalent
+  use Std.Fsm
+  use Std.Otp
+  use Std.CRDT
+  use Std.CRDT.Proof
+
+  ## 1. Verified 2-Phase Commit FSM (graph reachability & no dead-ends checked at compile time)
+  fsm TxCoordinator with Nat
+    Idle      --Prepare-->  Preparing
+    Preparing --VoteYes-->  Prepared
+    Preparing --VoteNo-->   Aborted
+    Prepared  --Commit-->   Committed
+    Committed --Reset-->    Idle
+    Aborted   --Reset-->    Idle
+    *         --Abort-->    Aborted
+
+  ## 2. QTT linear transaction commit lease (must be consumed exactly once)
+  type CommitLease = Lease(Nat)
+
+  @total true
+  fn redeem_lease(@linear lease: CommitLease) -> Nat = match lease
+    Lease(tx_id) -> tx_id
+
+  ## 3. Replicated commit-counter merge + Core-checked convergence theorem
+  @total true
+  fn replica_converge(a: GCounter2, b: GCounter2) -> Equivalent(GCounter2, gcounter2_merge(a, b), gcounter2_merge(b, a)) =
+    gcounter2_merge_comm(a, b)
+
+  @total true
+  fn replica_replay_safe(a: GCounter2) -> Equivalent(GCounter2, gcounter2_merge(a, a), a) =
+    gcounter2_merge_idempotent(a)
+
+  @total true
+  fn record_commit(replica: GCounter2, @linear lease: CommitLease) -> GCounter2 = match lease
+    Lease(tx_id) -> gcounter2_merge(replica, GCounter2(tx_id, Z()))
+end

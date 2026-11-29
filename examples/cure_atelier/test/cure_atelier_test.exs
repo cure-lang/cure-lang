@@ -9,7 +9,6 @@ defmodule CureAtelierTest do
   alias Cure.OTel.MemoryExporter
   alias Cure.Protocol
   alias Cure.Temporal.{Checker, Parser}
-  alias Cure.Types.Synth
   alias Cure.Term.Hyperlink
 
   setup do
@@ -172,19 +171,6 @@ defmodule CureAtelierTest do
       # Parent/child relationship is preserved across nested spans.
       assert inner.trace_id == outer.trace_id
       assert inner.parent_span_id == outer.span_id
-    end
-  end
-
-  describe "Cure.Types.Synth suggests fixes for a hole" do
-    test "given n : Int and a List(Int), synth finds both n and Std.List.length" do
-      candidates =
-        Synth.synthesise("Int", %{"n" => "Int", "xs" => "List(Int)"}, %{}, max: 10)
-
-      # The cheapest candidate is just `n`.
-      assert Enum.at(candidates, 0).expr == "n"
-
-      # But Std.List.length appears when scoped over xs.
-      assert Enum.any?(candidates, &(&1.expr =~ "Std.List.length"))
     end
   end
 

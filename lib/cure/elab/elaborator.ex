@@ -64,113 +64,11 @@ defmodule Cure.Elab.Elaborator do
 
   def elaborate(other, _env), do: {:error, {:unsupported_expression, other}}
 
-  # Desugar record construction `Point{x: .., y: ..}` (a `record: true` call whose
-  # arguments are `field: value` pairs) into the positional constructor application
-  # `Point(.., ..)`, ordering the values by the record constructor's field telescope
-  # (the constructor's argument names ARE the field names). Missing or extra fields
-  # are rejected.
-  defp desugar_record_construction(meta, field_pairs, env) do
-    name = Keyword.fetch!(meta, :name)
-    atom = String.to_atom(name)
+  defp desugar_record_construction(meta, field_pairs, env),
+    do: Cure.Elab.Record.desugar_construction(meta, field_pairs, env)
 
-    case Inductive.get_ctor(env, atom) do
-      nil ->
-        {:error, {:unknown_record, atom}}
-
-      ctor ->
-        with :ok <- reject_duplicate_record_fields(field_pairs, atom, :construction) do
-          order = Enum.map(ctor.args, fn {n, _t} -> n end)
-          defaults = Map.get(ctor, :field_defaults, %{})
-          provided = Map.new(field_pairs, fn {:pair, _m, [{:literal, _s, f}, val]} -> {f, val} end)
-
-          cond do
-            # A named field is not a field of this record.
-            not Enum.all?(Map.keys(provided), &(&1 in order)) ->
-              {:error, record_field_mismatch(atom, order, defaults, Map.keys(provided))}
-
-            # Every field must be supplied by the caller or carry a declared default
-            # (`name: String = "Anonymous"`); an omitted field with no default is a
-            # genuine mismatch.
-            not Enum.all?(order, &(Map.has_key?(provided, &1) or Map.has_key?(defaults, &1))) ->
-              {:error, record_field_mismatch(atom, order, defaults, Map.keys(provided))}
-
-            true ->
-              values =
-                Enum.map(order, fn f ->
-                  case Map.fetch(provided, f) do
-                    {:ok, val} -> val
-                    :error -> Map.fetch!(defaults, f)
-                  end
-                end)
-
-              {:ok, {:function_call, [name: name], values}}
-          end
-        end
-    end
-  end
-
-  # Desugar record update `Point{base | x: .., …}` into the positional constructor
-  # `Point(.., ..)`: each overridden field takes its new value, every other field is
-  # projected from the base (`base.field`), reusing construction and projection. An
-  # override that names a non-field is rejected.
-  defp desugar_record_update(meta, [base | field_pairs], env) do
-    name = Keyword.fetch!(meta, :name)
-    atom = String.to_atom(name)
-
-    case Inductive.get_ctor(env, atom) do
-      nil ->
-        {:error, {:unknown_record, atom}}
-
-      ctor ->
-        with :ok <- reject_duplicate_record_fields(field_pairs, atom, :update) do
-          order = Enum.map(ctor.args, fn {n, _t} -> n end)
-          overrides = Map.new(field_pairs, fn {:pair, _m, [{:literal, _s, f}, val]} -> {f, val} end)
-
-          if Enum.all?(Map.keys(overrides), &(&1 in order)) do
-            values =
-              Enum.map(order, fn f ->
-                case Map.fetch(overrides, f) do
-                  {:ok, val} -> val
-                  :error -> {:attribute_access, [attribute: Atom.to_string(f)], [base]}
-                end
-              end)
-
-            {:ok, {:function_call, [name: name], values}}
-          else
-            {:error, record_field_mismatch(atom, order, Map.new(order, &{&1, :from_base}), Map.keys(overrides))}
-          end
-        end
-    end
-  end
-
-  defp record_field_mismatch(record, declared, defaults, provided) do
-    %{
-      record: record,
-      declared: declared,
-      provided: provided,
-      unknown: Enum.reject(provided, &(&1 in declared)),
-      missing: Enum.reject(declared, &(Enum.member?(provided, &1) or Map.has_key?(defaults, &1)))
-    }
-    |> then(&{:record_field_mismatch, &1})
-  end
-
-  defp reject_duplicate_record_fields(field_pairs, record, operation) do
-    occurrences =
-      Enum.map(field_pairs, fn {:pair, meta, [{:literal, _symbol_meta, field}, _value]} ->
-        source_info = Cure.MetaAST.Metadata.source_info(meta)
-        {field, source_info && source_info.name}
-      end)
-
-    case Enum.find(occurrences, fn {field, _span} -> Enum.count(occurrences, &(elem(&1, 0) == field)) > 1 end) do
-      nil ->
-        :ok
-
-      {duplicate, _span} ->
-        spans = for {^duplicate, %Cure.Diagnostic.Span{} = span} <- occurrences, do: span
-
-        {:error, {:duplicate_field, %{name: duplicate, record: record, operation: operation, spans: spans}}}
-    end
-  end
+  defp desugar_record_update(meta, children, env),
+    do: Cure.Elab.Record.desugar_update(meta, children, env)
 
   defp validate_record_update_base(meta, [base | _fields], names, ctx, env) do
     record = meta |> Keyword.fetch!(:name) |> String.to_atom()
@@ -192,12 +90,7 @@ defmodule Cure.Elab.Elaborator do
     end
   end
 
-  defp available_record_names(%Env{} = env) do
-    env.ctors
-    |> Map.keys()
-    |> Enum.filter(&(Map.get(env.ctor_to_family, &1) == &1))
-    |> Enum.sort_by(&Atom.to_string/1)
-  end
+  defp available_record_names(%Env{} = env), do: Cure.Elab.Record.available_names(env)
 
   # Normalize a constructor atom to a registry key via the resolution layer:
   # a flattened dotted path (`:"Std.Nat.Z"`) via qualified resolution; a bare atom
@@ -2238,171 +2131,11 @@ defmodule Cure.Elab.Elaborator do
 
   defp occurs_below?(_other, _arity, _depth), do: false
 
-  # Authored operator names to the builtin-op key the type-directed dispatch
-  # maps onto a monomorphic global
-  # (K2). Only the ops with registered globals are mapped; `<>` (string
-  # concat), `..`, and the like are left unsupported here.
-  defp prim_op(:+), do: {:ok, :add}
-  defp prim_op(:-), do: {:ok, :sub}
-  defp prim_op(:*), do: {:ok, :mul}
-  defp prim_op(:/), do: {:ok, :div}
-  defp prim_op(:rem), do: {:ok, :rem}
-  defp prim_op(:<), do: {:ok, :lt}
-  defp prim_op(:>), do: {:ok, :gt}
-  defp prim_op(:<=), do: {:ok, :le}
-  defp prim_op(:>=), do: {:ok, :ge}
-  # Int-only bitwise (no float twin — an @float_binop_globals miss rejects).
-  defp prim_op(:band), do: {:ok, :band}
-  defp prim_op(:bor), do: {:ok, :bor}
-  defp prim_op(:bxor), do: {:ok, :bxor}
-  defp prim_op(:bsl), do: {:ok, :bsl}
-  defp prim_op(:bsr), do: {:ok, :bsr}
-  defp prim_op(_), do: :error
+  defp build_binop(op_sym, l, r, l_type, ctx),
+    do: Cure.Elab.Binop.build(op_sym, l, r, l_type, ctx, &primitive_scrut_kind/2, &builtin_op_global/1)
 
-  # Assemble the Core term for a surface binary operator (K2 phase 2 + A1).
-  # The connectives and Bool-operand equality become applications of the
-  # Std.Bool prelude defs; arithmetic/comparisons become type-directed
-  # builtin-op global spines (int_*/float_*); non-primitive-typed `==`/`!=`
-  # becomes the polymorphic structural `struct_eq`/`struct_ne` global applied
-  # to the quoted operand type. Maps are explicit literals (no dynamic atom
-  # construction). The float map has NO `rem` entry — `rem` on Float is
-  # `{:error, {:unsupported_operand_type, :rem}}` (enumerated R5 churn; today
-  # it dies as kernel `{:prim_type, :rem}`).
-  @int_binop_globals %{
-    add: :int_add,
-    sub: :int_sub,
-    mul: :int_mul,
-    div: :int_div,
-    rem: :int_rem,
-    lt: :int_lt,
-    le: :int_le,
-    gt: :int_gt,
-    ge: :int_ge,
-    band: :int_band,
-    bor: :int_bor,
-    bxor: :int_bxor,
-    bsl: :int_bsl,
-    bsr: :int_bsr
-  }
-  @float_binop_globals %{
-    add: :float_add,
-    sub: :float_sub,
-    mul: :float_mul,
-    div: :float_div,
-    lt: :float_lt,
-    le: :float_le,
-    gt: :float_gt,
-    ge: :float_ge
-  }
-
-  defp build_binop(:and, l, r, _l_type, _ctx),
-    do: {:ok, app2(Cure.Elab.Name.qualify("Std.Bool", :and), l, r)}
-
-  defp build_binop(:or, l, r, _l_type, _ctx),
-    do: {:ok, app2(Cure.Elab.Name.qualify("Std.Bool", :or), l, r)}
-
-  defp build_binop(op_sym, l, r, l_type, ctx) when op_sym in [:==, :!=] do
-    case primitive_scrut_kind(l_type, Context.signature(ctx)) do
-      {:ok, :bool} ->
-        name = if(op_sym == :==, do: :eq, else: :ne)
-        {:ok, app2(Cure.Elab.Name.qualify("Std.Bool", name), l, r)}
-
-      {:ok, :int} ->
-        {:ok, app2(builtin_op_global(if(op_sym == :==, do: :int_eq, else: :int_ne)), l, r)}
-
-      {:ok, :float} ->
-        {:ok, app2(builtin_op_global(if(op_sym == :==, do: :float_eq, else: :float_ne)), l, r)}
-
-      # An indexed family (Bounded — Char) erases to a native int but is not a
-      # monomorphic twin, so it takes the polymorphic struct_eq path directly. This
-      # is a concrete-type primitive fast path (Bounded erases to a BEAM int, so
-      # struct_eq IS its native equality), lowering to the identical spine
-      # the `Equatable for Char` (keyed `:Bounded`) instance would — kept as an
-      # optimisation of the single route. It is NOT routed to the method because
-      # that instance is index-specialised to Char's `Bounded(1114112)` and would
-      # reject a differently-indexed `Bounded(n)`.
-      {:ok, :bounded} ->
-        struct_eq_binop(op_sym, l, r, l_type, ctx)
-
-      # `Atom` is a sealed Int-tier primitive base type (`{:vatom_type}`): a BEAM
-      # atom is its own canonical value, so `:ok == :ok` is native primitive
-      # equality, no more a typeclass obligation than `1 == 1`. This concrete fast
-      # path lowers to the identical `struct_eq(Atom, ·, ·)` spine the
-      # `Equatable for Atom` instance emits — an optimisation of the single route,
-      # never reached for an abstract/rigid/ADT operand (those fall to `:error`).
-      # It is required for the bootstrap-closure OTP/syntax modules, which compare
-      # atoms yet elaborate with no ambient `Equatable` dictionary.
-      {:ok, :atom} ->
-        struct_eq_binop(op_sym, l, r, l_type, ctx)
-
-      # Any OTHER operand type — String, an ADT, a neutral, or an abstract/rigid
-      # type variable — has no primitive equality. The SOLE route is the
-      # `Equatable` method desugar: report "no primitive operand" so the
-      # `{:binary_op, …}` caller re-elaborates `` `==`(l, r) ``/`` `!=`(l, r) ``.
-      # A concrete type reaches its (hand-written or auto-derived) instance; a
-      # rigid variable with no in-scope dictionary rejects with
-      # `{:no_instance, :Equatable, {:rigid, _}}`. The universal constraint-free
-      # `struct_eq` last-resort for abstract types is retired here.
-      :error ->
-        {:error, {:unsupported_operand_type, op_sym}}
-    end
-  end
-
-  defp build_binop(op_sym, l, r, l_type, ctx) do
-    case prim_op(op_sym) do
-      {:ok, op} ->
-        case primitive_scrut_kind(l_type, Context.signature(ctx)) do
-          {:ok, :int} ->
-            case Map.fetch(@int_binop_globals, op) do
-              {:ok, g} -> {:ok, app2(builtin_op_global(g), l, r)}
-              :error -> {:error, {:unsupported_operand_type, op_sym}}
-            end
-
-          {:ok, :float} ->
-            case Map.fetch(@float_binop_globals, op) do
-              {:ok, g} -> {:ok, app2(builtin_op_global(g), l, r)}
-              :error -> {:error, {:unsupported_operand_type, op_sym}}
-            end
-
-          # No Bool arithmetic; non-numeric operand types reject here
-          # (enumerated R5 churn — today these die as kernel {:prim_type, op}).
-          _ ->
-            {:error, {:unsupported_operand_type, op_sym}}
-        end
-
-      :error ->
-        :unsupported_op
-    end
-  end
-
-  # A1 §1-A: structural equality — struct_eq/struct_ne applied to the readback of
-  # the operand type. The readback is signature-aware: an applied INDEXED family
-  # (e.g. `Bounded(n)`, Char's underlying type) must keep its param/index split,
-  # because this `ty` flows into `Kernel.infer` (the caller), which arity-checks
-  # params and indices separately — a sig-less readback flattens the index into
-  # the param slot and the kernel rejects it with `:arg_arity`. A meta-containing
-  # readback must never reach the kernel (R8b): reject defensively (corpus
-  # predicts none).
-  defp struct_eq_binop(op_sym, l, r, l_type, ctx) do
-    ty = Quote.reify(l_type, Context.length(ctx), Context.signature(ctx))
-
-    if Unify.has_meta?(ty) do
-      {:error, {:unsupported_operand_type, op_sym}}
-    else
-      g = builtin_op_global(if op_sym == :==, do: :struct_eq, else: :struct_ne)
-      {:ok, {:app, app2(g, ty, l), r}}
-    end
-  end
-
-  # Pick the type-directed negation builtin from the operand's primitive kind,
-  # mirroring `build_binop`'s Int→int_*/Float→float_* dispatch for unary `-x`.
-  defp neg_global(o_type, ctx) do
-    case primitive_scrut_kind(o_type, Context.signature(ctx)) do
-      {:ok, :int} -> {:ok, :int_neg}
-      {:ok, :float} -> {:ok, :float_neg}
-      _ -> {:error, {:unsupported_operand_type, :-}}
-    end
-  end
+  defp neg_global(o_type, ctx),
+    do: Cure.Elab.Binop.neg_global(o_type, ctx, &primitive_scrut_kind/2)
 
   # A saturated `f(a)(b)` application of a global by name, most-recently-applied
   # argument outermost — the shape the kernel + emit expect for a curried def.
@@ -4125,12 +3858,7 @@ defmodule Cure.Elab.Elaborator do
     |> Map.merge(record_delimiter_context(meta))
   end
 
-  defp record_field_spans(meta) do
-    case Cure.MetaAST.Metadata.source_info(meta) do
-      %Cure.MetaAST.SourceInfo{fields: fields} when is_map(fields) -> fields
-      _ -> %{}
-    end
-  end
+  defp record_field_spans(meta), do: Cure.Elab.Record.field_spans(meta)
 
   defp attach_record_update_context({:error, {:source_context, reason, context}}, meta, children, env)
        when is_map(context) do
@@ -4161,15 +3889,7 @@ defmodule Cure.Elab.Elaborator do
     |> Map.put(:base_span, children |> List.first() |> surface_expression_span())
   end
 
-  defp record_delimiter_context(meta) do
-    case Cure.MetaAST.Metadata.source_info(meta) do
-      %Cure.MetaAST.SourceInfo{} = info ->
-        %{record_name_span: info.name, opener_span: info.opener, closer_span: info.closer}
-
-      _ ->
-        %{}
-    end
-  end
+  defp record_delimiter_context(meta), do: Cure.Elab.Record.delimiter_context(meta)
 
   defp attach_record_field_reason({:source_context, reason, context}, meta, field_pairs, env)
        when is_map(context) do
@@ -4186,44 +3906,8 @@ defmodule Cure.Elab.Elaborator do
     end
   end
 
-  defp record_field_context(meta, field_pairs, context, env) do
-    index = Map.get(context, :argument_index) || singleton_record_field_index(field_pairs)
-    name = Keyword.get(meta, :name)
-    ctor = name && Inductive.get_ctor(env, String.to_atom(name))
-
-    with index when is_integer(index) <- index,
-         %{args: fields} <- ctor,
-         {field, _type} <- Enum.at(fields, index),
-         {:ok, value} <- fetch_record_field_value(field_pairs, field),
-         %Cure.Diagnostic.Span{} = span <- surface_expression_span(value) do
-      %{
-        line: span.start_line,
-        column: span.start_column,
-        length: max(1, span.end_byte - span.start_byte),
-        span: span,
-        expectation_span: span,
-        checking: field,
-        expectation_origin: :record_field,
-        argument_index: index
-      }
-    else
-      _ -> nil
-    end
-  end
-
-  defp fetch_record_field_value(field_pairs, field) do
-    Enum.find_value(field_pairs, :error, fn
-      {:pair, _meta, [{:literal, _label_meta, value_field}, value]}
-      when value_field == field ->
-        {:ok, value}
-
-      _ ->
-        false
-    end)
-  end
-
-  defp singleton_record_field_index([{:pair, _meta, [_label, _value]}]), do: 0
-  defp singleton_record_field_index(_field_pairs), do: nil
+  defp record_field_context(meta, field_pairs, context, env),
+    do: Cure.Elab.Record.field_context(meta, field_pairs, context, env, &surface_expression_span/1)
 
   # The saturated (or non-function-goal) checking-mode path for a non-constructor
   # call: try the goal-first pre-pass when the goal can inform implicit solving,

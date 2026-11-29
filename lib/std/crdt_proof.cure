@@ -1,0 +1,135 @@
+@group(:core)
+mod Std.CRDT.Proof
+  ## Kernel-checked join-semilattice proofs for Cure's CRDT merge semantics.
+  ##
+  ## A state-based CRDT converges under arbitrary message reordering,
+  ## duplication, and network partitions if and only if its `merge` operation
+  ## forms a join-semilattice:
+  ##
+  ##   1. Idempotent:  `merge(a, a) == a`
+  ##   2. Commutative: `merge(a, b) == merge(b, a)`
+  ##   3. Associative: `merge(merge(a, b), c) == merge(a, merge(b, c))`
+  ##
+  ## Every law below is an ordinary `Std.Equivalent` proof checked by the
+  ## dependent kernel and certified total with zero TCB changes.
+
+  use Std.Bool
+  use Std.Equivalent
+  use Std.Nat
+
+  ## Boolean join (`bool_or`) underlying grow-only flags and set membership.
+  @reducible
+  fn bool_or(left: Bool, right: Bool) -> Bool = match left
+    True() -> True()
+    False() -> right
+
+  ## Idempotence: `bool_or(b, b) == b`.
+  @total true
+  fn bool_or_idempotent(b: Bool) -> Equivalent(Bool, bool_or(b, b), b) = match b
+    True() -> reflexive(True())
+    False() -> reflexive(False())
+
+  ## Commutativity: `bool_or(a, b) == bool_or(b, a)`.
+  @total true
+  fn bool_or_comm(a: Bool, b: Bool) -> Equivalent(Bool, bool_or(a, b), bool_or(b, a)) = match a
+    True() -> match b
+      True() -> reflexive(True())
+      False() -> reflexive(True())
+    False() -> match b
+      True() -> reflexive(True())
+      False() -> reflexive(False())
+
+  ## Associativity: `bool_or(bool_or(a, b), c) == bool_or(a, bool_or(b, c))`.
+  @total true
+  fn bool_or_assoc(a: Bool, b: Bool, c: Bool) -> Equivalent(Bool, bool_or(bool_or(a, b), c), bool_or(a, bool_or(b, c))) = match a
+    True() -> reflexive(True())
+    False() -> reflexive(bool_or(b, c))
+
+  ## Structural maximum on `Nat`, the per-replica join behind `GCounter`.
+  @reducible
+  fn nat_max(left: Nat, right: Nat) -> Nat = match left
+    Z() -> right
+    S(l) -> match right
+      Z() -> S(l)
+      S(r) -> S(nat_max(l, r))
+
+  ## Congruence for `S` over `Equivalent(Nat, ...)`.
+  fn succ_cong({a: Nat}, {b: Nat}, p: Equivalent(Nat, a, b)) -> Equivalent(Nat, S(a), S(b)) = match p
+    reflexive() -> reflexive(S(a))
+
+  ## Idempotence: `nat_max(a, a) == a`.
+  @total true
+  fn nat_max_idempotent(a: Nat) -> Equivalent(Nat, nat_max(a, a), a) = match a
+    Z() -> reflexive(Z())
+    S(k) -> succ_cong(nat_max_idempotent(k))
+
+  ## Commutativity: `nat_max(a, b) == nat_max(b, a)`.
+  @total true
+  fn nat_max_comm(a: Nat, b: Nat) -> Equivalent(Nat, nat_max(a, b), nat_max(b, a)) = match a
+    Z() -> match b
+      Z() -> reflexive(Z())
+      S(r) -> reflexive(S(r))
+    S(l) -> match b
+      Z() -> reflexive(S(l))
+      S(r) -> succ_cong(nat_max_comm(l, r))
+
+  ## Associativity: `nat_max(nat_max(a, b), c) == nat_max(a, nat_max(b, c))`.
+  @total true
+  fn nat_max_assoc(
+    a: Nat,
+    b: Nat,
+    c: Nat
+  ) -> Equivalent(Nat, nat_max(nat_max(a, b), c), nat_max(a, nat_max(b, c))) = match a
+    Z() -> reflexive(nat_max(b, c))
+    S(l) -> match b
+      Z() -> reflexive(nat_max(S(l), c))
+      S(m) -> match c
+        Z() -> reflexive(S(nat_max(l, m)))
+        S(n) -> succ_cong(nat_max_assoc(l, m, n))
+
+  ## Two-replica grow-only counter state, merged component-wise via `nat_max`.
+  type GCounter2 = GCounter2(Nat, Nat)
+
+  ## Component-wise join for two-replica grow-only counters.
+  @reducible
+  fn gcounter2_merge(left: GCounter2, right: GCounter2) -> GCounter2 = match left
+    GCounter2(l1, l2) -> match right
+      GCounter2(r1, r2) -> GCounter2(nat_max(l1, r1), nat_max(l2, r2))
+
+  ## Binary congruence for `GCounter2`.
+  fn gcounter2_cong(
+    {a1: Nat},
+    {a2: Nat},
+    {b1: Nat},
+    {b2: Nat},
+    p: Equivalent(Nat, a1, a2),
+    q: Equivalent(Nat, b1, b2)
+  ) -> Equivalent(GCounter2, GCounter2(a1, b1), GCounter2(a2, b2)) = match p
+    reflexive() -> match q
+      reflexive() -> reflexive(GCounter2(a1, b1))
+
+  ## `GCounter2` merge is idempotent: `merge(c, c) == c`.
+  @total true
+  fn gcounter2_merge_idempotent(c: GCounter2) -> Equivalent(GCounter2, gcounter2_merge(c, c), c) = match c
+    GCounter2(x, y) -> gcounter2_cong(nat_max_idempotent(x), nat_max_idempotent(y))
+
+  ## `GCounter2` merge is commutative: `merge(a, b) == merge(b, a)`.
+  @total true
+  fn gcounter2_merge_comm(
+    a: GCounter2,
+    b: GCounter2
+  ) -> Equivalent(GCounter2, gcounter2_merge(a, b), gcounter2_merge(b, a)) = match a
+    GCounter2(a1, a2) -> match b
+      GCounter2(b1, b2) -> gcounter2_cong(nat_max_comm(a1, b1), nat_max_comm(a2, b2))
+
+  ## `GCounter2` merge is associative: `merge(merge(a, b), c) == merge(a, merge(b, c))`.
+  @total true
+  fn gcounter2_merge_assoc(
+    a: GCounter2,
+    b: GCounter2,
+    c: GCounter2
+  ) -> Equivalent(GCounter2, gcounter2_merge(gcounter2_merge(a, b), c), gcounter2_merge(a, gcounter2_merge(b, c))) = match a
+    GCounter2(a1, a2) -> match b
+      GCounter2(b1, b2) -> match c
+        GCounter2(c1, c2) -> gcounter2_cong(nat_max_assoc(a1, b1, c1), nat_max_assoc(a2, b2, c2))
+end
