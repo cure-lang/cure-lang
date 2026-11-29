@@ -4,6 +4,83 @@ All notable changes to Cure are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.37.0] -- Proof Automation, Well-Founded Recursion, Proof-Carrying Releases & Agda G2/G3 -- 2026-11-29
+
+### Added
+
+#### Proof Automation, Tactics & Well-Founded Recursion
+
+- **Kernel-checked `by ring` tactic (`Cure.Elab.Ring`, `Std.Tactic.ring/1`)**:
+  - Normalizes `Equivalent(Nat, lhs, rhs)` goals to canonical sorted sum-of-products polynomials and reconstructs ordinary `Std.Equivalent` Core proof terms re-checked by `Cure.Core.Kernel` (zero TCB changes).
+  - Added `@total true` structural induction semiring lemmas to `Std.Proof` (`plus_assoc`, `plus_left_comm`, `plus_cong`) and `Std.Proof.Math` (`multiply_zero_right`, `multiply_succ_right`, `multiply_one_right`, `multiply_comm`, `multiply_plus_right`, `multiply_plus_left`, `multiply_assoc`, `multiply_left_comm`, `multiply_cong`).
+- **`by omega` Nat order support & kernel-checked Farkas soundness (`Cure.Elab.Omega.NatProof`, `Std.Proof.LinearArithmetic.Semantics`)**:
+  - Extended `by omega` to `Std.Proof.Math` natural-number inequalities (`IsLessThanOrEqual`, `IsLessThan`), handling zero, reflexivity, concrete `Nat` comparisons, successor peeling, transitivity, and addition monotonicity.
+  - Proved general Farkas unsatisfiability and classical refutation-to-proof soundness theorems (`farkas_contradiction_is_empty`, `farkas_fold_unsat`, `not_le_int_implies_gt`, `not_lt_int_implies_ge`, `farkas_refute_to_le`, `farkas_refute_to_lt`, `is_less_than_to_le_pred`, `le_int_antisymmetric`, `farkas_refute_to_eq`), all `@total true` and kernel-checked.
+- **Targeted subterm rewriting (`conv lhs` / `conv rhs`)**:
+  - Added contextual `conv lhs => rewrite [backwards] using e [all]` and `conv rhs => rewrite [backwards] using e [all]` in `Cure.Compiler.Parser`, `Cure.Elab.Rewrite` (`conv_directed_plan`), `Cure.Elab.ProofGoal`, and `Cure.Elab.Tactic.Step`, failing closed on non-equality goals.
+- **Well-founded recursion & `termination_by` / `decreasing_by` (`Std.Proof.WellFounded`, `Cure.Elab.WellFounded`)**:
+  - Added `lib/std/proof_well_founded.cure` (`Std.Proof.WellFounded`) with strictly-positive `Acc(a, rel, x)`, `@reducible nat_lt` and `measure_lt`, and `@total true` `nat_lt_wf`, `measure_wf`, `wf_rec`, `nat_wf_rec`, and `measure_wf_rec` — certified total by Cure's existing size-change and guarded-lambda checker with zero TCB changes.
+  - Added contextual post-body `termination_by <measure>` and optional `decreasing_by <proof>` (defaulting to `by omega`) surface sugar desugaring directly to `nat_wf_rec` / `measure_wf_rec`.
+- **Proof ergonomics (`induction ... generalizing`, `obtain`, `@ext` / `by ext`)**:
+  - Added `induction x generalizing [y, z]` (and single-variable `induction x generalizing y`) lowered via private universally-quantified helper declarations (`Cure.Elab.Induction`).
+  - Added `obtain <pattern> = <expr>` proof-block destructuring via exhaustiveness-checked Core `case` elimination (`Cure.Elab.ProofGoal`).
+  - Added `@ext` decorator and `by ext` extensionality / nested constructor-congruence tactic (`Cure.Elab.Ext`, `Std.Tactic.ext/1`) supporting cross-module `@ext` lemmas without changing `ModuleInterface` schema v9.
+- **Tabled interface/typeclass resolution (`Cure.Elab.Resolve`, `Cure.Elab.Coherence`)**:
+  - Added cycle-safe tabled dictionary resolution (`resolve_dict_tabled/6`) sharing diamond subgoal dictionaries in O(1) and failing closed on cyclic dependencies (`{:cyclic_instance, iface, head}`).
+  - Added diamond coherence detection (`diamond_conflicts/2`, `merge_checked/2`) and functional-dependency `outParam` lookup (`out_param_lookup/3`).
+
+#### Verified Concurrency, Proof-Carrying BEAM Releases & MCP Proof Synthesis
+
+- **Core-checked CRDT semilattice laws (`Std.CRDT.Proof`)**:
+  - Added `lib/std/crdt_proof.cure` (84th canonical stdlib module) proving `@total true` idempotence, commutativity, and associativity of `nat_max`, `gcounter2_merge`, and `bool_or` directly in Core.
+- **Unified verified concurrency showcase (`examples/verified_tx_coordinator.cure`)**:
+  - Combines a compile-time-verified 2-phase commit `fsm TxCoordinator`, a QTT `:linear CommitLease` resource handle, and `@total true` Core-checked `Std.CRDT.Proof` replica convergence theorems in a single BEAM-executable module, with positive runtime and negative QTT leak/duplication tests.
+- **Proof-carrying BEAM release receipts (`Cure.Project.Proof`, `Cure.Project.Proof.Verifier`, `mix cure.release --with-proof`, `mix cure.verify --strict`)**:
+  - Added `Cure.Project.Proof.build_release_receipt/3` binding a release's name, version, and every emitted `.beam` under `lib/*/ebin/*.beam` to SHA-256 digests and a canonical `receipt_sha256`.
+  - Wired `--with-proof` in `mix cure.release` (`emit_proof_receipt: true` in `Cure.Release.build/2`) to emit `releases/<vsn>/<name>.cureproof` alongside `start.boot`, `sys.config`, and `vm.args`.
+  - Hardened `mix cure.verify --strict` to re-hash every `.beam` on disk (failing closed on tampering, missing beams, or injected beams) and refuse permissive legacy SMT/totality stubs.
+- **LLM-native verified proof synthesis over MCP (`Cure.MCP.Server`)**:
+  - Added `get_proof_state` MCP tool backed by `Cure.Elab.SourceContext` + `Cure.Elab.ProofState` returning structured open goals, targets, and local hypotheses (whole-buffer or cursor-scoped), even on refused proof attempts.
+  - Added `try_tactic` MCP tool substituting candidate tactics at named holes (or first `?hole`), kernel-checking in an isolated process subscribed to `:simp_trace`, and returning closure status, remaining goals, diagnostics, and captured `simp?` rule traces.
+
+#### Mechanised Agda Metatheory (238 → 252 Modules, Zero New Postulates)
+
+- **M3 closure-valued semantic store & native typing replay** (`proof/Core/ClosureContext.agda`, `proof/Core/ClosureContextTyping.agda`, `proof/Proof/ClosureContextExamples.agda`): generalized `Core.FlatContext` to full `Core.ClosureEval.Value` with defined-local preservation and per-slot native typing replay.
+- **M4b fuel-indexed value-only evaluator** (`proof/Core/FuelValueEval.agda`): separated value-only evaluation from its soundness proof (`eval-val-sound`) and discharged `eval-val-var-not-unbound` / `eval-val-var-safe` for all in-bounds variables.
+- **M5b typed `η` stability** (`proof/Proof/TypedEtaStability.agda`): proved renaming and substitution stability (`≈η-rename`, `≈η-subst`, `eta-step-rename`, `eta-step-subst`) for `Core.TypedEta._≈η_`.
+- **M6 / G1 bounded release-admission theorem & driver** (`proof/Core/ReleaseAdmission.agda`, `proof/Proof/ReleaseAdmissionExamples.agda`): composed `CheckedAdmission`, `ClosureContextTyping`, `FuelValueEval`, and `FailureImpossibility` into a fail-closed `admit-release` driver emitting a `ReleaseReceipt`.
+- **G2 universal Elixir-producer correspondence** (`proof/Core/ProducerCorrespondence.agda`, `proof/Core/G2Admission.agda`, `proof/Proof/G2CorrespondenceExamples.agda`): formalised the pure functional semantics of `Cure.Core.ProofSnapshot.capture/1` over arbitrary finite `ElixirEnv` registries, discharging lookup/constructor-order preservation and `AdapterChecks.Validated` with Elixir conformance tests (`test/cure/core/g2_producer_correspondence_test.exs`).
+- **G3 typed erasure simulation & BEAM lowering refinement** (`proof/Core/TypedErasure.agda`, `proof/Core/BeamLowering.agda`, `proof/Core/G3Refinement.agda`, `proof/Proof/G3RefinementExamples.agda`): proved grade-filtered forward simulation (`erase-simulates`) and universal Erlang Abstract-Form lowering refinement (`lower-refines`, `core-to-erl-refines`), cross-checked live on the BEAM (`test/cure/elab/g3_beam_lowering_refinement_test.exs`).
+
+#### Editors, Interfaces & Documentation
+
+- **Neovim live proof-goal view (`neovim-cure/lua/cure/goals.lua`)**: added `:CureGoals [toggle|open|close|refresh]` and `<leader>cg` querying LSP `cure/proofState` with offset-encoding, URI/version, and cancellation support.
+- **Interface-only macro grammar publication**: persisted harvested `syntax` and `tactic` macro rules in `ModuleInterface.extension_payloads[:macro_rules]` (authenticated by `interface_hash`, preserving schema version 9) and seeded `Expansion.parse_units/2` from compiled `.cureinterface` files so downstream consumers compile without provider `.cure` sources on disk.
+- Added `docs/PLAN_0.37.0.md` and recorded 82-module cold/warm elaboration baselines in `docs/COMPILER_PERFORMANCE_BASELINES.md`.
+
+### Changed
+
+- **DAG wave parallelism & warm-path speedups (`Cure.Compiler.ModulePipeline`, `Interface`, `Cache`, `Stdlib.Paths`, `Lexer`)**:
+  - Partitioned topologically ordered SCC components into dependency waves (`component_waves/2`) and checked independent stale waves concurrently via ordered `Task.async_stream`, preserving `MacroExpand.execution_policy()`, deterministic diagnostics/timings, and lossless `BodyElaborationTrace` folding.
+  - Eliminated 82× redundant `merge_canonical_environments` and SHA-256 re-validations in `Interface.load_roots/1` via `environment_validated/1` and `verify_all_in_universe/2`, and added a bounded `:persistent_term` verified-root cache (cutting stdlib `load_roots/1` from `11,224 ms` to `665.6 ms` cold / `41.3 ms` warm) with `without_root_cache/1` session-cache support for coverage runs.
+  - Threaded `published_hashes` incrementally in `check_modules/8`, skipped unchanged cache rewrites in `Cache.store/3`, cached `:code.priv_dir(:cure)` and `Stdlib.Paths.all_source_dirs/0`, added ETS caches `:cure_fixity_harvest_cache` and `:cure_public_reexport_cache` in `Cure.Application`, and added an ASCII fast path to `Cure.Compiler.Lexer` token span attachment.
+- **Monolith decomposition**:
+  - Extracted `Cure.Elab.Record` (`lib/cure/elab/record.ex`) and `Cure.Elab.Binop` (`lib/cure/elab/binop.ex`) from `lib/cure/elab/elaborator.ex` (-326 LOC).
+  - Extracted `Cure.Compiler.Parser.Fixity` (`lib/cure/compiler/parser/fixity.ex`) and `Cure.Compiler.Parser.Literals` (`lib/cure/compiler/parser/literals.ex`) from `lib/cure/compiler/parser.ex` (-363 LOC).
+- **Documentation consolidation & sync**:
+  - Consolidated the Lean 4 parity roadmap/status documents into `docs/LEAN4_PARITY.md`.
+  - Updated `docs/SOUNDNESS.md` and `docs/KERNEL.md` for unbounded Phase 5 universe polymorphism (`Cure.Core.UniverseLevel` / `Sort`) and current TCB layout, and clarified `Cure.SMT.Process`'s guard-lint-only role in `README.md`.
+
+### Fixed
+
+- **Interface verification heap-copy storm & parallel load contention**: replaced per-interface `Task.async_stream` in `Interface.verify_all/2` and `load_roots/1` with sequential verification sharing the ~63 MB merged `base_env` in place (avoiding ~5.3 GB of cross-process heap copies per call), sliced `check_wave_parallel/8` results to the active component, and created the cache directory once in `Cache.store/3` before parallel writes.
+- **Totality closure & isolated module lifting**: respected `sealed_totality_boundary?/2` (with resolved keys) in `Cure.Elab.TotalityClosure`, and filtered inherited enclosing declarations in `LiftModule.inherit_scope/2` under `inherit_imports: false` to the transitive closure referenced by the lifted module.
+- **Rewrite delta exposure & printer/formatter precedence**: fixed delta-unfolded rewrite occurrence exposure (`Cure.Elab.Rewrite`) and operator precedence formatting/printing (`Cure.Compiler.Printer`, `Cure.Compiler.AlgebraFormatter`).
+
+### Removed
+
+- Removed dead legacy `Cure.Types.Holes` (`lib/cure/types/holes.ex`), `Cure.Types.Synth` (`lib/cure/types/synth.ex`), and `test/cure/types/synth_test.exs` (superseded by `Cure.Elab.ProofState` and `Cure.Elab.SourceContext`).
+
 ## [0.36.0] -- Universe Polymorphism, Interactive Tactics & Mechanised Verification -- 2026-11-26
 
 ### Added
