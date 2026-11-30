@@ -128,7 +128,7 @@ representation-status source with I.check source
 ... | yes metadata = Snapshot.decision (Payloads.Replay.check source metadata)
 bad-kind : I.Input
 bad-kind = I.input []
-  (I.global-input "Bad#kind" (tm-type l2) (just (tm-atom_lit "payload"))
+  (I.global-input "Bad#kind" (tm-atom_lit "not-a-type") (just (tm-atom_lit "payload"))
     nothing nothing false false ∷ []) []
 module BadKind = Attempt bad-kind scalar-recipes refl
 ill-kinded-representation-passes : representation-status bad-kind ≡ true

@@ -1539,7 +1539,6 @@ defmodule Cure.Diagnostic.Adapter do
              :not_a_type_value,
              :index_mismatch,
              :universe_level,
-             :universe_ceiling,
              :hole_in_inference_position,
              :ctor_requires_checking_mode,
              :bounded_bound_not_concrete

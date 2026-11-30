@@ -19,7 +19,8 @@ open import Data.String using (String)
 open import Relation.Nullary using (yes; no)
 open import Relation.Binary.PropositionalEquality
   using (_≡_; _≢_; refl; cong; sym; trans)
-open import Core.Syntax using (Name; Term; tm-atom_lit; tm-absurd; tm-hole)
+open import Core.Universe using (finite; omega)
+open import Core.Syntax using (Name; Term; tm-type; tm-atom_lit; tm-absurd; tm-hole)
 open import Core.Wire
 
 decision : ∀ {A : Set} → Maybe A → Bool
@@ -234,8 +235,11 @@ atom-type-node = code-node 18 0 []
 
 unknown-tag-rejected : wire-to-term cross-table (code-node 25 0 []) ≡ nothing
 unknown-tag-rejected = refl
-universe-overflow-rejected : wire-to-term cross-table (code-node 0 3 []) ≡ nothing
-universe-overflow-rejected = refl
+high-universe-accepted : wire-to-term cross-table (code-node 0 3 []) ≡ just (tm-type (finite 3))
+high-universe-accepted = refl
+omega-universe-accepted :
+  wire-to-term cross-table (code-node 20 5 (code-node 0 0 [] ∷ [])) ≡ just (tm-type (omega 0))
+omega-universe-accepted = refl
 invalid-grade-rejected : wire-to-term cross-table
   (code-node 2 4 (atom-type-node ∷ atom-type-node ∷ [])) ≡ nothing
 invalid-grade-rejected = refl

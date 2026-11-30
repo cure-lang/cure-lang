@@ -134,8 +134,8 @@ goal-kind-before-exact = refl
 not-a-type : R.verify 64 (record Residual.query { goal = tm-atom_lit "payload" ; goal-kind-recipe = r-leaf })
   ≡ N.rejected N.goal-kind-failed
 not-a-type = refl
-universe-ceiling : N.present (R.verify 64 (record Residual.query { goal = tm-type l2 ; goal-kind-recipe = r-leaf })) ≡ false
-universe-ceiling = refl
+type2-wrong-goal : N.present (R.verify 64 (record Residual.query { goal = tm-type l2 ; goal-kind-recipe = r-leaf })) ≡ false
+type2-wrong-goal = refl
 escaped-subject : R.verify 64 (record Residual.query { subject = tm-var 0 }) ≡ N.rejected N.unsupported-subject
 escaped-subject = refl
 forged-inference : R.verify 64 (record Residual.query { subject-recipe = r-leaf }) ≡ N.rejected N.inference-failed

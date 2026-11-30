@@ -205,14 +205,13 @@ wrong-parameter-order-rejected (as∷ bad rest) =
   atom-at-float (M.P.check-infer (λ name ()) bad) (M.eq-refl {tm-float_type})
 
 -- These argument checks really exist, but their declaration cannot be
--- admitted: Type2 has no kind. The new theorem cannot bypass that gate.
+-- admitted: an unknown family has no kind. The new theorem cannot bypass that gate.
 ill-kinded-arguments :
-  Arguments ⟨⟩ [] (tm-type l1 ∷ []) (("x" , tm-type l2) ∷ [])
-ill-kinded-arguments = as∷
-  (⇐-infer (⇒-type refl) (M.eq-refl {tm-type l2})) as[]
+  Arguments ⟨⟩ [] (tm-hole "h" ∷ []) (("x" , tm-data "Unknown" [] []) ∷ [])
+ill-kinded-arguments = as∷ ⇐-hole as[]
 ill-kinded-declaration-rejected : ∀ {d} {Δ : Ctx d}
-  → Declared ⟨⟩ (("x" , tm-type l2) ∷ []) Δ → ⊥
-ill-kinded-declaration-rejected (dt∷ scoped kind rest) = Earlier.ceiling-not-inferable kind
+  → Declared ⟨⟩ (("x" , tm-data "Unknown" [] []) ∷ []) Δ → ⊥
+ill-kinded-declaration-rejected (dt∷ scoped kind rest) = Earlier.unknown-not-inferable kind
 forward-reference-rejected : ∀ {d} {Δ : Ctx d}
   → Declared ⟨⟩ (("x" , tm-var 0) ∷ []) Δ → ⊥
 forward-reference-rejected (dt∷ (sc-var ()) kind rest)

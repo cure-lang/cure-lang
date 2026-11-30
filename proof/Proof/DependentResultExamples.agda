@@ -14,7 +14,7 @@ open import Data.Product using (_,_)
 open import Data.Unit using (tt)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Core.Grade using (unrestricted)
-open import Core.Universe using (l0; l1; l≤-refl; l0≤l1)
+open import Core.Universe using (l0; l1; l≤-refl; l0≤l1; fin≤fin)
 open import Core.Syntax
 open import Core.Signature
   using (Family; Ctor; fam-indices; ctor-indices; ctor-params)
@@ -180,7 +180,7 @@ surplus-indices-rejected checked with R.result-arities checked
 -- A universe budget is a REAL premise of this specific declaration
 -- witness: the Type0 field has sort Type1 and cannot fit in family Type0.
 too-small-field-budget : R.LevelsBelow l0 fields-declared → ⊥
-too-small-field-budget (first , () , rest)
+too-small-field-budget (first , fin≤fin () , rest)
 
 -- Both result parameters are well-typed, but swapping them is NON-uniform.
 dual-family : Family

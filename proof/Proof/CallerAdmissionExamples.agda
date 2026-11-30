@@ -129,7 +129,7 @@ escaped-declaration : present
   (R.verify (record dependent { bindings = ("A" , tm-var 0) ∷ ("x" , tm-var 0) ∷ [] })) ≡ false
 escaped-declaration = refl
 ill-kinded-declaration : present
-  (R.verify (record dependent { bindings = ("A" , tm-type l2) ∷ ("x" , tm-var 0) ∷ [] })) ≡ false
+  (R.verify (record dependent { bindings = ("A" , tm-atom_lit "not-a-type") ∷ ("x" , tm-var 0) ∷ [] })) ≡ false
 ill-kinded-declaration = refl
 wrong-goal : present (R.verify (record dependent { goal = tm-float_type })) ≡ false
 wrong-goal = refl

@@ -126,7 +126,7 @@ bad-inferred-kind : present (R.verify 0 Argument.exact-only
   (record exact-query { argument-kind-recipes = r-lam r-leaf r-leaf ∷ r-leaf ∷ [] })) ≡ false
 bad-inferred-kind = refl
 bad-expected-kind : present (R.verify 4 Argument.residual-guided
-  (replace (record call { bindings = ("A" , tm-type l2) ∷ ("x" , tm-var 0) ∷ [] }))) ≡ false
+  (replace (record call { bindings = ("A" , tm-atom_lit "not-a-type") ∷ ("x" , tm-var 0) ∷ [] }))) ≡ false
 bad-expected-kind = refl
 missing-recipe : present (R.verify 4 Argument.residual-guided
   (replace (record call { argument-recipes = r-leaf ∷ [] }))) ≡ false

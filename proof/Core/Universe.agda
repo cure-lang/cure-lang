@@ -1,72 +1,101 @@
 ------------------------------------------------------------------------
--- The fixed, small, predicative universe hierarchy Type 0 : Type 1 : Type 2
--- with cumulativity (Type i <: Type i+1).
+-- Unbounded predicative universe hierarchy with limit sorts, matching
+-- `Cure.Core.Sort` (lib/cure/core/sort.ex) and `Cure.Core.Universe`
+-- (lib/cure/core/universe.ex):
 --
--- Faithful to `Cure.Core.Universe` (lib/cure/core/universe.ex): the ceiling
--- is 2, `succ` fails past the ceiling, and `le?` is cumulative inclusion.
+--   * finite closed levels `finite n` (`Type n`) for arbitrary `n : ℕ`,
+--     with `Type n : Type (suc n)` (total, no fixed ceiling);
+--   * limit sorts `omega n` (`TypeLimit n`) for arbitrary `n : ℕ`,
+--     with `TypeLimit n : TypeLimit (suc n)` (predicative, no `TypeLimit : TypeLimit`);
+--   * cumulative ordering `_≤ˡ_` matching `Cure.Core.Sort.leq?/2`:
+--       finite a ≤ˡ finite b   iff a ≤ b
+--       finite a ≤ˡ omega n    always
+--       omega m  ≤ˡ omega n    iff m ≤ n
+--       omega m  ≤ˡ finite b   never
+--   * join `_⊔ˡ_` matching `Cure.Core.Sort.join/2`:
+--       finite a ⊔ˡ finite b   = finite (a ⊔ b)
+--       finite _ ⊔ˡ omega n    = omega n
+--       omega n  ⊔ˡ finite _   = omega n
+--       omega m  ⊔ˡ omega n    = omega (m ⊔ n)
 ------------------------------------------------------------------------
 module Core.Universe where
 
 open import Data.Bool using (Bool; true; false)
 open import Data.Maybe using (Maybe; just; nothing)
-open import Data.Unit using (⊤; tt)
-open import Data.Nat using (ℕ; zero; suc; _≤_; z≤n; s≤s; _≤ᵇ_)
-open import Data.Nat.Properties using (≤-refl; ≤-trans)
+open import Data.Nat using (ℕ; zero; suc; _≤_; z≤n; s≤s; _≤ᵇ_; _≤?_)
+open import Data.Nat.Properties
+  using (≤-refl; ≤-trans; ≤-antisym; <⇒≢; ≤-reflexive)
 open import Data.Empty using (⊥; ⊥-elim)
+open import Relation.Nullary using (Dec; yes; no; ¬_)
 open import Relation.Binary.PropositionalEquality
   using (_≡_; refl; sym; trans; cong; subst)
 
--- Universe levels: exactly three. The kernel's `Term.term?/1` rejects any
--- `{:type, level}` with `level > 2`, so a well-formed Core term cannot carry
--- an out-of-range level. Encoding the invariant in the type makes the
--- ceiling a theorem rather than a side condition.
+------------------------------------------------------------------------
+-- Closed sort indices: finite universes and limit sorts.
+--
+-- Mirrors `Cure.Core.Sort` (`{:finite, level}` for closed `level = n`
+-- and `{:omega, n}` for `TypeLimit(n)`). Pattern synonyms `l0`, `l1`,
+-- `l2` retain convenient names for the first three finite levels.
+------------------------------------------------------------------------
+
 data Level : Set where
-  l0 : Level
-  l1 : Level
-  l2 : Level
+  finite : ℕ → Level
+  omega  : ℕ → Level
 
--- The numeric view of a level.
+-- Synonym matching `Cure.Core.Sort`.
+Sort : Set
+Sort = Level
+
+pattern l0 = finite 0
+pattern l1 = finite 1
+pattern l2 = finite 2
+
+-- Extract the numeric index of a sort (for finite `n` or `omega n`).
 toNat : Level → ℕ
-toNat l0 = 0
-toNat l1 = 1
-toNat l2 = 2
-
--- Every level is in range (the ceiling is now a theorem, not a predicate).
-InRange : Level → Set
-InRange _ = ⊤
-
--- The ceiling predicate retained for compatibility with the kernel's
--- `Universe.ceiling`; every level satisfies it.
-in-range : (l : Level) → InRange l
-in-range _ = tt
-
--- In-range levels have numeric value ≤ 2.
-toNat≤2 : ∀ (l : Level) → toNat l ≤ 2
-toNat≤2 l0 = z≤n
-toNat≤2 l1 = s≤s z≤n
-toNat≤2 l2 = s≤s (s≤s z≤n)
-
-ceiling : ℕ
-ceiling = 2
+toNat (finite n) = n
+toNat (omega n)  = n
 
 ------------------------------------------------------------------------
--- The universe that `Type level` itself inhabits: `Type level : Type (level+1)`.
--- Fails when the successor would exceed the ceiling.
+-- Total predicative successor:
+--   Type(n)      : Type(n + 1)
+--   TypeLimit(n) : TypeLimit(n + 1)
+--
+-- Mirrors `Cure.Core.Sort.successor/1` and `Cure.Core.Universe.succ/1`.
+-- Total (no ceiling) and strictly predicative (never returns its input).
 ------------------------------------------------------------------------
 
-succLevel : (l : Level) → Maybe Level
-succLevel l0 = just l1
-succLevel l1 = just l2
-succLevel l2 = nothing
+succLevel : Level → Level
+succLevel (finite n) = finite (suc n)
+succLevel (omega n)  = omega (suc n)
+
+private
+  suc-neq : ∀ n → suc n ≡ n → ⊥
+  suc-neq zero ()
+  suc-neq (suc n) eq = suc-neq n (cong pred eq)
+    where
+      pred : ℕ → ℕ
+      pred zero    = zero
+      pred (suc k) = k
+
+  finite-inj : ∀ {a b} → finite a ≡ finite b → a ≡ b
+  finite-inj refl = refl
+
+  omega-inj : ∀ {a b} → omega a ≡ omega b → a ≡ b
+  omega-inj refl = refl
+
+-- Predicativity: no sort inhabits itself (`Type(n) ≠ Type(n+1)`,
+-- `TypeLimit(n) ≠ TypeLimit(n+1)`).
+succLevel-neq : ∀ l → succLevel l ≡ l → ⊥
+succLevel-neq (finite n) eq = suc-neq n (finite-inj eq)
+succLevel-neq (omega n)  eq = suc-neq n (omega-inj eq)
 
 ------------------------------------------------------------------------
--- Cumulativity: `l1 ≤ l2` on the numeric encoding.
+-- Natural-number cumulativity and max helpers (for closed numeric levels).
 ------------------------------------------------------------------------
 
 le : ℕ → ℕ → Bool
 le = _≤ᵇ_
 
--- The semantic statement of cumulativity, on the inductive `_≤_`.
 Cumulative : ℕ → ℕ → Set
 Cumulative = _≤_
 
@@ -79,11 +108,6 @@ cumul-suc (s≤s p) = s≤s (cumul-suc p)
 
 cumul-trans : ∀ {a b c} → Cumulative a b → Cumulative b c → Cumulative a c
 cumul-trans = ≤-trans
-
-------------------------------------------------------------------------
--- The max operation used by Π/Σ formation: the universe of a type former
--- over domains at l1 and l2 is max(l1, l2).
-------------------------------------------------------------------------
 
 _⊔_ : ℕ → ℕ → ℕ
 zero ⊔ n = n
@@ -103,61 +127,105 @@ max-right zero n = ≤-refl
 max-right (suc m) zero = z≤n
 max-right (suc m) (suc n) = s≤s (max-right m n)
 
+max-lub : ∀ {a b c} → a ≤ c → b ≤ c → max a b ≤ c
+max-lub z≤n bc = bc
+max-lub (s≤s ac) z≤n = s≤s ac
+max-lub (s≤s ac) (s≤s bc) = s≤s (max-lub ac bc)
+
 max-comm : ∀ m n → max m n ≡ max n m
 max-comm zero zero = refl
 max-comm zero (suc n) = refl
 max-comm (suc m) zero = refl
 max-comm (suc m) (suc n) = cong suc (max-comm m n)
 
+max-idem : ∀ m → max m m ≡ m
+max-idem zero = refl
+max-idem (suc m) = cong suc (max-idem m)
+
 ------------------------------------------------------------------------
--- Cumulativity and max on the three-element `Level` type.
---
--- These are the operations the typing judgment uses directly: Π formation
--- takes the max of the domain and codomain levels, and the cumulative
--- checking rule needs `l1 ≤ l2` on levels.
+-- Cumulativity and join on `Level` (`Cure.Core.Sort` §8.3 & §8.5).
 ------------------------------------------------------------------------
 
 infix 4 _≤ˡ_
 
 data _≤ˡ_ : Level → Level → Set where
-  l≤-refl : ∀ {l} → l ≤ˡ l
-  l0≤l1 : l0 ≤ˡ l1
-  l0≤l2 : l0 ≤ˡ l2
-  l1≤l2 : l1 ≤ˡ l2
+  fin≤fin : ∀ {a b} → a ≤ b → finite a ≤ˡ finite b
+  fin≤ω   : ∀ {a n} → finite a ≤ˡ omega n
+  ω≤ω     : ∀ {m n} → m ≤ n → omega m ≤ˡ omega n
+
+l≤-refl : ∀ {l} → l ≤ˡ l
+l≤-refl {finite _} = fin≤fin ≤-refl
+l≤-refl {omega _}  = ω≤ω ≤-refl
+
+l0≤l1 : l0 ≤ˡ l1
+l0≤l1 = fin≤fin z≤n
+
+l0≤l2 : l0 ≤ˡ l2
+l0≤l2 = fin≤fin z≤n
+
+l1≤l2 : l1 ≤ˡ l2
+l1≤l2 = fin≤fin (s≤s z≤n)
 
 ≤ˡ-trans : ∀ {a b c} → a ≤ˡ b → b ≤ˡ c → a ≤ˡ c
-≤ˡ-trans l≤-refl q = q
-≤ˡ-trans l0≤l1 l≤-refl = l0≤l1
-≤ˡ-trans l0≤l1 l1≤l2 = l0≤l2
-≤ˡ-trans l0≤l2 l≤-refl = l0≤l2
-≤ˡ-trans l1≤l2 l≤-refl = l1≤l2
+≤ˡ-trans (fin≤fin p) (fin≤fin q) = fin≤fin (≤-trans p q)
+≤ˡ-trans (fin≤fin _) fin≤ω       = fin≤ω
+≤ˡ-trans fin≤ω       (ω≤ω _)     = fin≤ω
+≤ˡ-trans (ω≤ω p)     (ω≤ω q)     = ω≤ω (≤-trans p q)
 
--- The universe of a Π over levels l1 and l2 is their max.
+≤ˡ-antisym : ∀ {a b} → a ≤ˡ b → b ≤ˡ a → a ≡ b
+≤ˡ-antisym (fin≤fin p) (fin≤fin q) = cong finite (≤-antisym p q)
+≤ˡ-antisym (ω≤ω p)     (ω≤ω q)     = cong omega (≤-antisym p q)
+
+¬ω≤fin : ∀ {m b} → omega m ≤ˡ finite b → ⊥
+¬ω≤fin ()
+
+≤ˡ-dec : ∀ (a b : Level) → Dec (a ≤ˡ b)
+≤ˡ-dec (finite a) (finite b) with a ≤? b
+... | yes p = yes (fin≤fin p)
+... | no ¬p = no λ { (fin≤fin p) → ¬p p }
+≤ˡ-dec (finite _) (omega _)  = yes fin≤ω
+≤ˡ-dec (omega _)  (finite _) = no ¬ω≤fin
+≤ˡ-dec (omega m)  (omega n) with m ≤? n
+... | yes p = yes (ω≤ω p)
+... | no ¬p = no λ { (ω≤ω p) → ¬p p }
+
+level-le? : (a b : Level) → Maybe (a ≤ˡ b)
+level-le? a b with ≤ˡ-dec a b
+... | yes p = just p
+... | no _  = nothing
+
+-- The universe of a Π over sorts `a` and `b` is their join (`Cure.Core.Sort.join/2`).
 _⊔ˡ_ : Level → Level → Level
-l0 ⊔ˡ l = l
-l1 ⊔ˡ l0 = l1
-l1 ⊔ˡ l1 = l1
-l1 ⊔ˡ l2 = l2
-l2 ⊔ˡ _ = l2
+finite a ⊔ˡ finite b = finite (a ⊔ b)
+finite _ ⊔ˡ omega n  = omega n
+omega n  ⊔ˡ finite _ = omega n
+omega m  ⊔ˡ omega n  = omega (m ⊔ n)
 
 ⊔ˡ-left : ∀ a b → a ≤ˡ (a ⊔ˡ b)
-⊔ˡ-left l0 l0 = l≤-refl
-⊔ˡ-left l0 l1 = l0≤l1
-⊔ˡ-left l0 l2 = l0≤l2
-⊔ˡ-left l1 l0 = l≤-refl
-⊔ˡ-left l1 l1 = l≤-refl
-⊔ˡ-left l1 l2 = l1≤l2
-⊔ˡ-left l2 l0 = l≤-refl
-⊔ˡ-left l2 l1 = l≤-refl
-⊔ˡ-left l2 l2 = l≤-refl
+⊔ˡ-left (finite a) (finite b) = fin≤fin (max-left a b)
+⊔ˡ-left (finite _) (omega _)  = fin≤ω
+⊔ˡ-left (omega _)  (finite _) = l≤-refl
+⊔ˡ-left (omega m)  (omega n)  = ω≤ω (max-left m n)
 
 ⊔ˡ-right : ∀ a b → b ≤ˡ (a ⊔ˡ b)
-⊔ˡ-right l0 l0 = l≤-refl
-⊔ˡ-right l0 l1 = l≤-refl
-⊔ˡ-right l0 l2 = l≤-refl
-⊔ˡ-right l1 l0 = l0≤l1
-⊔ˡ-right l1 l1 = l≤-refl
-⊔ˡ-right l1 l2 = l≤-refl
-⊔ˡ-right l2 l0 = l0≤l2
-⊔ˡ-right l2 l1 = l1≤l2
-⊔ˡ-right l2 l2 = l≤-refl
+⊔ˡ-right (finite a) (finite b) = fin≤fin (max-right a b)
+⊔ˡ-right (finite _) (omega _)  = l≤-refl
+⊔ˡ-right (omega _)  (finite _) = fin≤ω
+⊔ˡ-right (omega m)  (omega n)  = ω≤ω (max-right m n)
+
+⊔ˡ-lub : ∀ {a b c} → a ≤ˡ c → b ≤ˡ c → (a ⊔ˡ b) ≤ˡ c
+⊔ˡ-lub (fin≤fin p) (fin≤fin q) = fin≤fin (max-lub p q)
+⊔ˡ-lub fin≤ω       fin≤ω       = fin≤ω
+⊔ˡ-lub fin≤ω       (ω≤ω q)     = ω≤ω q
+⊔ˡ-lub (ω≤ω p)     fin≤ω       = ω≤ω p
+⊔ˡ-lub (ω≤ω p)     (ω≤ω q)     = ω≤ω (max-lub p q)
+
+⊔ˡ-comm : ∀ a b → (a ⊔ˡ b) ≡ (b ⊔ˡ a)
+⊔ˡ-comm (finite a) (finite b) = cong finite (max-comm a b)
+⊔ˡ-comm (finite _) (omega _)  = refl
+⊔ˡ-comm (omega _)  (finite _) = refl
+⊔ˡ-comm (omega m)  (omega n)  = cong omega (max-comm m n)
+
+⊔ˡ-idem : ∀ a → (a ⊔ˡ a) ≡ a
+⊔ˡ-idem (finite a) = cong finite (max-idem a)
+⊔ˡ-idem (omega n)  = cong omega (max-idem n)

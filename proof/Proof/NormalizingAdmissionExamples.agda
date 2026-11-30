@@ -111,8 +111,8 @@ wrong-inferred-kind = refl
 non-kind-goal : R.verify 64 (record query { goal = tm-atom_lit "payload" ; goal-kind-recipe = r-leaf })
   ≡ N.rejected N.goal-kind-failed
 non-kind-goal = refl
-universe-ceiling : N.present (R.verify 64 (record query { goal = tm-type l2 ; goal-kind-recipe = r-leaf })) ≡ false
-universe-ceiling = refl
+type2-wrong-goal : N.present (R.verify 64 (record query { goal = tm-type l2 ; goal-kind-recipe = r-leaf })) ≡ false
+type2-wrong-goal = refl
 wrong-grade : N.present (R.verify 64 (record lambda-query
   { goal = tm-pi linear tm-atom_type tm-atom_type ; goal-kind-recipe = r-pi r-leaf r-leaf })) ≡ false
 wrong-grade = refl

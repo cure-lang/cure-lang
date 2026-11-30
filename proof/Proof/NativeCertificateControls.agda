@@ -17,7 +17,7 @@ open import Core.Coverage
 open import Core.TypeHeads
 open import Core.Reduction using (Signature)
 open import Core.Typing using (Ctx; ⟨⟩; Conversion)
-open import Core.Universe using (l0; l2)
+open import Core.Universe using (l0; l2; fin≤fin)
 import Core.DependentTyping as Native
 import Core.ExecutableSnapshot as Input
 import Core.ExecutableReplay as Replay
@@ -33,14 +33,14 @@ module Refute (ind : IndEnv) (sig : Signature) (conv : Conversion) where
   module N = Native.Typing ind sig conv
   module I = Inversion.Laws ind sig conv
   abstract
-    type2-no-inference : ∀ {n} {Γ : Ctx n} {T} → N._⊢_⇒_ Γ (tm-type l2) T → ⊥
-    type2-no-inference (N.⇒-type ())
-    type2-no-inference (N.⇒-conv typed equal) = type2-no-inference typed
-    type2-no-inference (N.⇒-cumul typed le) = type2-no-inference typed
+    atom-not-sort : ∀ {name l} → N._⊢_⇒_ ⟨⟩ (tm-atom_lit name) (tm-type l) → ⊥
+    atom-not-sort typed with Conversion.≈-heads conv
+      {t = tm-atom_type} {u = tm-type _} ty-atom ty-universe (I.atom-inference typed)
+    ... | ()
 
     bad-declaration : ∀ {m} {Δ : Ctx m}
-      → N.Declared ⟨⟩ (("bad" , tm-type l2) ∷ []) Δ → ⊥
-    bad-declaration (N.dt∷ scope kind rest) = type2-no-inference kind
+      → N.Declared ⟨⟩ (("bad" , tm-atom_lit "not-a-type") ∷ []) Δ → ⊥
+    bad-declaration (N.dt∷ scope kind rest) = atom-not-sort kind
 
     atom-not-float : ∀ {name} → N._⊢_⇒_ ⟨⟩ (tm-atom_lit name) tm-float_type → ⊥
     atom-not-float typed with Conversion.≈-heads conv
@@ -50,7 +50,7 @@ module Refute (ind : IndEnv) (sig : Signature) (conv : Conversion) where
 -- This whole input passes metadata and complete syntax replay, yet no
 -- finite native evidence can supply its published type's kind.
 bad-kind-entry : Input.GlobalInput
-bad-kind-entry = record FixtureEvidence.raw-answer { type = tm-type l2 }
+bad-kind-entry = record FixtureEvidence.raw-answer { type = tm-atom_lit "not-a-type" }
 bad-kind-source : Input.Input
 bad-kind-source = record Fixture.source { globals = bad-kind-entry ∷ [] }
 bad-kind-metadata : Input.Accepted bad-kind-source
@@ -65,7 +65,7 @@ module KindCertificate = Certificate.Certificates bad-kind-source bad-kind-metad
 module K = Refute (S.Snapshot.ind KindReplay.snapshot) (S.Snapshot.sig KindReplay.snapshot)
   KindConversion.conversion
 bad-kind-certificate : KindCertificate.Evidence → ⊥
-bad-kind-certificate evidence = K.type2-no-inference
+bad-kind-certificate evidence = K.atom-not-sort
   (KindCertificate.GlobalEvidence.kind (All.lookup (KindCertificate.Evidence.definitions evidence) (here refl)))
 
 -- The bad body is HIDDEN. Native evidence is required for raw definitions,
@@ -105,7 +105,7 @@ abstract
   ... | body , ()
 
   too-small-field-budget : N.LevelsBelow l0 E.fields-declared → ⊥
-  too-small-field-budget (() , rest)
+  too-small-field-budget (fin≤fin () , rest)
 
 -- Finite evidence must include the actual second constructor, even though
 -- only the first one is selected by the exported ordinary-case fixture.

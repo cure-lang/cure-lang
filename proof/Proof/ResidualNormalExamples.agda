@@ -162,9 +162,9 @@ unscoped-form-can-pass : present (N.check C.W.sig (tm-var 3)) ≡ true
 unscoped-form-can-pass = refl
 scope-still-rejects : present (scope? 0 (tm-var 3)) ≡ false
 scope-still-rejects = refl
-unkindable-form-can-pass : present (N.check C.W.sig (tm-type l2)) ≡ true
+unkindable-form-can-pass : present (N.check C.W.sig (tm-atom_lit "not-a-type")) ≡ true
 unkindable-form-can-pass = refl
-kind-still-rejects : present (Previous.CallerReplay.C.W.G.D.kind ⟨⟩ (tm-type l2) r-leaf) ≡ false
+kind-still-rejects : present (Previous.CallerReplay.C.W.G.D.kind ⟨⟩ (tm-atom_lit "not-a-type") r-leaf) ≡ false
 kind-still-rejects = refl
 ill-typed-data-normal : present (N.check C.W.sig Observed.data-quoted) ≡ true
 ill-typed-data-normal = refl

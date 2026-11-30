@@ -74,7 +74,7 @@ module Typing (ind : IndEnv) (sig : Signature) (conv : Conversion) where
   data Branches {n} (Γ : Ctx n) : Family → List Term → Term → List Branch → Set
 
   data _⊢_⇒_ where
-    ⇒-type : ∀ {n} {Γ : Ctx n} {l l′} → succLevel l ≡ just l′
+    ⇒-type : ∀ {n} {Γ : Ctx n} {l l′} → succLevel l ≡ l′
       → Γ ⊢ tm-type l ⇒ tm-type l′
     ⇒-var : ∀ {n} {Γ : Ctx n} (i : Fin n)
       → Γ ⊢ tm-var (toℕ i) ⇒ lookup Γ i

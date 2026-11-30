@@ -140,7 +140,7 @@ checked-context-accepted = refl
 raw-variable-still-infers : present (D.infer (extend ⟨⟩ tm-atom_type) (tm-var 0) r-leaf) ≡ true
 raw-variable-still-infers = refl
 bad-domain-kind : present (R.verify (record lambda
-  { subject = tm-lam unrestricted (tm-type l2) (case-program lambda-scrutinee) })) ≡ false
+  { subject = tm-lam unrestricted (tm-atom_lit "not-a-type") (case-program lambda-scrutinee) })) ≡ false
 bad-domain-kind = refl
 escaped-domain : present (R.verify (record lambda
   { subject = tm-lam unrestricted (tm-var 0) (case-program lambda-scrutinee) })) ≡ false

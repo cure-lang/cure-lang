@@ -53,7 +53,6 @@ defmodule Cure.Diagnostic.Adapter.Kernel do
              :not_a_type_value,
              :index_mismatch,
              :universe_level,
-             :universe_ceiling,
              :hole_in_inference_position,
              :ctor_requires_checking_mode,
              :bounded_bound_not_concrete
@@ -211,10 +210,6 @@ defmodule Cure.Diagnostic.Adapter.Kernel do
         :universe_level ->
           {"Universe level mismatch", "This type lives above the universe level allowed here.",
            "lower the universe level or widen the surrounding type"}
-
-        :universe_ceiling ->
-          {"Universe level is too high", "This type would exceed Cure's supported universe ceiling.",
-           "reduce the universe level"}
 
         :hole_in_inference_position ->
           {"Hole needs an expected type", "This hole appears where the kernel cannot infer its type.",

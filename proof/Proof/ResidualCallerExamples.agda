@@ -255,9 +255,9 @@ surplus-binding = refl
 escaped-declaration : present (R.verify 64 (with-call Dependent.query
   (record dependent-call { bindings = ("A" , tm-var 0) ∷ ("x" , tm-var 0) ∷ [] }))) ≡ false
 escaped-declaration = refl
-universe-declaration : present (R.verify 64 (with-call Dependent.query
-  (record dependent-call { bindings = ("A" , tm-type l2) ∷ ("x" , tm-var 0) ∷ [] }))) ≡ false
-universe-declaration = refl
+ill-kinded-declaration : present (R.verify 64 (with-call Dependent.query
+  (record dependent-call { bindings = ("A" , tm-atom_lit "not-a-type") ∷ ("x" , tm-var 0) ∷ [] }))) ≡ false
+ill-kinded-declaration = refl
 missing-argument : present (R.verify 64 (with-call Dependent.query
   (record dependent-call { arguments = tm-atom_type ∷ [] }))) ≡ false
 missing-argument = refl

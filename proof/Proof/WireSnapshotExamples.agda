@@ -14,7 +14,7 @@ open import Data.String.Base using (toList)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; trans; cong)
 open import Core.Syntax
 open import Core.Grade using (erased; linear; affine; unrestricted)
-open import Core.Universe using (l0; l2)
+open import Core.Universe using (l0; l2; finite; omega)
 open import Core.Reduction using (Signature; ι; ⇝*-step; ⇝*-refl)
 import Core.ExecutableSnapshot as I
 import Core.CheckedAdmission as P
@@ -133,7 +133,11 @@ invalid-bool : read S.bool (n-atom 2) ≡ nothing
 invalid-bool = refl
 invalid-grade : read S.grade (n-atom 4) ≡ nothing
 invalid-grade = refl
-invalid-level : read S.level (n-atom 3) ≡ nothing
+high-level-accepted : read S.level (n-atom 3) ≡ just (finite 3)
+high-level-accepted = refl
+omega-level-accepted : read S.level (n-list (n-atom 0 ∷ n-atom 2 ∷ [])) ≡ just (omega 2)
+omega-level-accepted = refl
+invalid-level : read S.level (n-list (n-atom 1 ∷ n-atom 0 ∷ [])) ≡ nothing
 invalid-level = refl
 short-product : read (K.both S.bool S.bool) (n-list (n-atom 0 ∷ [])) ≡ nothing
 short-product = refl

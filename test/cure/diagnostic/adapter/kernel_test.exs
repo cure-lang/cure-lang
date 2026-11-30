@@ -100,8 +100,7 @@ defmodule Cure.Diagnostic.Adapter.KernelTest do
       :bad_motive,
       :not_a_type,
       :not_a_type_value,
-      :universe_level,
-      :universe_ceiling
+      :universe_level
     ]
 
     for error <- errors do

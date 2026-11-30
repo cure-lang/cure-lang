@@ -13,7 +13,7 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; cong)
 open import Core.Syntax
 open import Core.TypeHeads
 open import Core.Grade using (unrestricted)
-open import Core.Universe using (Level; l0; l2)
+open import Core.Universe using (Level; l0; l2; finite; fin≤fin)
 open import Core.Signature
 open import Core.Coverage
 open import Core.Typing using (Ctx; ⟨⟩; extend; Conversion)
@@ -36,16 +36,14 @@ abstract
   unknown-ctor (⇒-conv der equal) = unknown-ctor der
   unknown-ctor (⇒-cumul der le) = unknown-ctor der
 
-  type2-not-inferred : ∀ {n} {Γ : Ctx n} {A} → Γ ⊢ tm-type l2 ⇒ A → ⊥
-  type2-not-inferred (⇒-type ())
-  type2-not-inferred (⇒-conv der equal) = type2-not-inferred der
-  type2-not-inferred (⇒-cumul der le) = type2-not-inferred der
-  bad-declaration : ∀ {m} {Δ : Ctx m} → Declared ⟨⟩ (("bad" , tm-type l2) ∷ []) Δ → ⊥
-  bad-declaration (dt∷ scope kind rest) = type2-not-inferred kind
+  type2-infers-type3 : ∀ {n} {Γ : Ctx n} → Γ ⊢ tm-type l2 ⇒ tm-type (finite 3)
+  type2-infers-type3 = ⇒-type refl
+  bad-declaration : ∀ {m} {Δ : Ctx m} → Declared ⟨⟩ (("bad" , tm-data "Unknown" [] []) ∷ []) Δ → ⊥
+  bad-declaration (dt∷ scope kind rest) = unknown-family kind
   forward-reference : ∀ {m} {Δ : Ctx m} → Declared ⟨⟩ (("bad" , tm-var 0) ∷ []) Δ → ⊥
   forward-reference (dt∷ (sc-var ()) kind rest)
   too-small-field-budget : LevelsBelow l0 E.indices-declared → ⊥
-  too-small-field-budget (first , () , rest)
+  too-small-field-budget (first , fin≤fin () , rest)
 
   bad-parameter : Spine ⟨⟩ [] (tm-atom_lit "not-a-type" ∷ []) E.parameters → ⊥
   bad-parameter (sp∷ checked rest) = atom-not-sort (atom-checking checked)

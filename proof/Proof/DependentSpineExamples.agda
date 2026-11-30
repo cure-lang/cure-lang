@@ -12,7 +12,7 @@ open import Data.List using (List; []; _∷_)
 open import Data.Product using (_,_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Core.Grade using (unrestricted)
-open import Core.Universe using (l0; l1; l2)
+open import Core.Universe using (l0; l1; l2; finite)
 open import Core.Syntax
 open import Core.Signature using (Telescope; Ctor)
 open import Core.Typing using (Ctx; Conversion; ⟨⟩; extend; lookup-extend; _∈Tele_; ∈-here; ∈-there)
@@ -57,20 +57,22 @@ bad-dependent-value-rejected :
 bad-dependent-value-rejected (ds∷ scoped kind arg (ds∷ scoped′ kind′ bad rest)) =
   float-at-atom (M.P.check-infer (λ name ()) bad) (M.eq-refl {tm-atom_type})
 
-ceiling-not-inferable : ∀ {n} {Γ : Ctx n} {T} → Γ ⊢ tm-type l2 ⇒ T → ⊥
-ceiling-not-inferable (⇒-type ())
-ceiling-not-inferable (⇒-conv der eq) = ceiling-not-inferable der
-ceiling-not-inferable (⇒-cumul der le) = ceiling-not-inferable der
+type2-infers-type3 : ∀ {n} {Γ : Ctx n} → Γ ⊢ tm-type l2 ⇒ tm-type (finite 3)
+type2-infers-type3 = ⇒-type refl
+
+unknown-not-inferable : ∀ {n} {Γ : Ctx n} {T} → Γ ⊢ tm-data "Unknown" [] [] ⇒ T → ⊥
+unknown-not-inferable (⇒-data () ps is)
+unknown-not-inferable (⇒-conv der eq) = unknown-not-inferable der
+unknown-not-inferable (⇒-cumul der le) = unknown-not-inferable der
 
 bad-entry-kind-rejected :
-  Checked ⟨⟩ [] (tm-type l1 ∷ []) (("x" , tm-type l2) ∷ []) → ⊥
-bad-entry-kind-rejected (ds∷ scoped kind arg rest) = ceiling-not-inferable kind
+  Checked ⟨⟩ [] (tm-hole "h" ∷ []) (("x" , tm-data "Unknown" [] []) ∷ []) → ⊥
+bad-entry-kind-rejected (ds∷ scoped kind arg rest) = unknown-not-inferable kind
 
--- An argument can check at Type2 although Type2 has no kind in the fixed
--- hierarchy. Entry scoping alone is therefore not declaration validity.
-flat-rule-has-no-kind-premise : ⟨⟩ ⊢* (tm-type l1 ∷ []) ⇐* (("x" , tm-type l2) ∷ [])
-flat-rule-has-no-kind-premise = ⊢*∷
-  (⇐-infer (⇒-type refl) (M.eq-refl {tm-type l2})) ⊢*[]
+-- An argument (e.g. a hole) can check at an ill-kinded entry type although
+-- that entry has no kind. Entry scoping alone is therefore not declaration validity.
+flat-rule-has-no-kind-premise : ⟨⟩ ⊢* (tm-hole "h" ∷ []) ⇐* (("x" , tm-data "Unknown" [] []) ∷ [])
+flat-rule-has-no-kind-premise = ⊢*∷ ⇐-hole ⊢*[]
 
 second-expected-type : F.instantiatePrefix (tm-atom_type ∷ []) (tm-var 0) ≡ tm-atom_type
 second-expected-type = refl

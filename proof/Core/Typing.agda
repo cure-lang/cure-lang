@@ -38,8 +38,8 @@ open import Relation.Binary.PropositionalEquality
 open import Relation.Nullary using (Dec; yes; no)
 
 open import Core.Grade using (Grade; erased; linear; affine; unrestricted)
-open import Core.Universe using (Level; l0; l1; l2; InRange; in-range;
-                                  toNat; ceiling; succLevel;
+open import Core.Universe using (Level; l0; l1; l2;
+                                  toNat; succLevel;
                                   _≤ˡ_; l≤-refl; l0≤l1; l0≤l2; l1≤l2; ≤ˡ-trans;
                                   _⊔ˡ_; ⊔ˡ-left; ⊔ˡ-right)
 open import Core.Syntax
@@ -331,8 +331,8 @@ module Typing (ind : IndEnv) (sig : Signature) (conv : Conversion) where
 
   data _⊢_⇒_ where
 
-    -- Type l : Type (l+1), when the successor is in range.
-    ⇒-type : ∀ {n} {Γ : Ctx n} {l l′} → succLevel l ≡ just l′
+    -- Type l : Type (succLevel l) (unbounded predicative hierarchy).
+    ⇒-type : ∀ {n} {Γ : Ctx n} {l l′} → succLevel l ≡ l′
            → Γ ⊢ tm-type l ⇒ tm-type l′
 
     -- Variables: the type is the context's entry at the variable's index.

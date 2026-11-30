@@ -33,7 +33,7 @@ open import Relation.Binary.PropositionalEquality
 open import Core.Syntax
 open import Core.Grade using (Grade)
 open import Core.Universe
-  using (Level; l0; l1; l2; succLevel; _⊔ˡ_; _≤ˡ_; l≤-refl; l0≤l1; l0≤l2; l1≤l2)
+  using (Level; l0; succLevel; _⊔ˡ_; _≤ˡ_; level-le?)
 open import Core.Signature
 open import Core.Coverage using (CaseCoverage; HasBranch; lookup-ctor-members)
 open import Core.Reduction using (Signature; _⇝_; β; ζ; δ; findBranch)
@@ -274,13 +274,7 @@ index (suc n) (suc k) with index n k
 ... | just (i , equal) = just (Fin.suc i , cong suc equal)
 
 level-le : (i j : Level) → Maybe (i ≤ˡ j)
-level-le l0 l0 = just l≤-refl
-level-le l0 l1 = just l0≤l1
-level-le l0 l2 = just l0≤l2
-level-le l1 l1 = just l≤-refl
-level-le l1 l2 = just l1≤l2
-level-le l2 l2 = just l≤-refl
-level-le _ _ = nothing
+level-le = level-le?
 
 ------------------------------------------------------------------------
 -- SCOPE DECISION. Declarations, motives and branch bodies must be checked
@@ -494,9 +488,7 @@ module Derive (ind : IndEnv) (sig : Signature) (conv : Conversion)
   ----------------------------------------------------------------------
 
   leaf : ∀ {n} (Γ : Ctx n) (t : Term) → Maybe (Result Γ t)
-  leaf Γ (tm-type l) with succLevel l in found
-  ... | nothing = nothing
-  ... | just level = just (tm-type level , N.⇒-type found)
+  leaf Γ (tm-type l) = just (tm-type (succLevel l) , N.⇒-type refl)
   leaf {n} Γ (tm-var k) with index n k
   ... | nothing = nothing
   ... | just (i , equal) = just (lookup Γ i ,

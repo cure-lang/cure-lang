@@ -15,7 +15,7 @@ open import Relation.Nullary using (Dec; yes; no)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong; cong₂)
 open import Core.Syntax
 open import Core.Grade using (Grade; erased; linear; affine; unrestricted)
-open import Core.Universe using (Level; l0; l1; l2; toNat)
+open import Core.Universe using (Level; finite; omega)
 
 data Code : Set where
   node : ℕ → Name → ℕ → List Code → Code
@@ -35,18 +35,10 @@ grade-roundtrip erased = refl
 grade-roundtrip linear = refl
 grade-roundtrip affine = refl
 grade-roundtrip unrestricted = refl
-number-level : ℕ → Level
-number-level 0 = l0
-number-level 1 = l1
-number-level _ = l2
-level-roundtrip : ∀ l → number-level (toNat l) ≡ l
-level-roundtrip l0 = refl
-level-roundtrip l1 = refl
-level-roundtrip l2 = refl
-
 mutual
   encode : Term → Code
-  encode (tm-type l) = node 0 "" (toNat l) []
+  encode (tm-type (finite n)) = node 0 "" n []
+  encode (tm-type (omega n)) = node 20 "" 5 (node 0 "" n [] ∷ [])
   encode (tm-var k) = node 1 "" k []
   encode (tm-pi g d c) = node 2 "" (grade-number g) (encode d ∷ encode c ∷ [])
   encode (tm-lam g d b) = node 3 "" (grade-number g) (encode d ∷ encode b ∷ [])
@@ -85,7 +77,7 @@ mutual
 
 mutual
   decode : Code → Term
-  decode (node 0 name level children) = tm-type (number-level level)
+  decode (node 0 name level children) = tm-type (finite level)
   decode (node 1 name index children) = tm-var index
   decode (node 2 name grade (d ∷ c ∷ [])) = tm-pi (number-grade grade) (decode d) (decode c)
   decode (node 3 name grade (d ∷ b ∷ [])) = tm-lam (number-grade grade) (decode d) (decode b)
@@ -113,6 +105,7 @@ mutual
   decode (node 20 name 2 (e ∷ k ∷ [])) = tm-effect_bind (decode e) (decode k)
   decode (node 20 name 3 children) = tm-hole name
   decode (node 20 name 4 children) = tm-absurd
+  decode (node 20 name 5 (node _ _ level _ ∷ [])) = tm-type (omega level)
   decode _ = tm-absurd
 
   decodeTerms : List Code → List Term
@@ -128,7 +121,8 @@ mutual
 
 mutual
   roundtrip : ∀ t → decode (encode t) ≡ t
-  roundtrip (tm-type l) = cong tm-type (level-roundtrip l)
+  roundtrip (tm-type (finite n)) = refl
+  roundtrip (tm-type (omega n)) = refl
   roundtrip (tm-var k) = refl
   roundtrip (tm-pi g d c) rewrite grade-roundtrip g = cong₂ (tm-pi g) (roundtrip d) (roundtrip c)
   roundtrip (tm-lam g d b) rewrite grade-roundtrip g = cong₂ (tm-lam g) (roundtrip d) (roundtrip b)

@@ -18,7 +18,7 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Core.Syntax
 open import Core.Signature using (Ctor; Family; IndEnv)
 open import Core.Grade using (linear; unrestricted)
-open import Core.Universe using (l0; l1; l2)
+open import Core.Universe using (l0; l1; l2; omega)
 open import Core.Typing using (Ctx; ⟨⟩; extend; Conversion)
 open import Core.Reduction
 open import Core.NativeRecipe
@@ -87,8 +87,12 @@ upward-cumulativity : present (D.at ⟨⟩ (tm-type l0) (tm-type l2) (r-cumul l2
 upward-cumulativity = refl
 downward-cumulativity : present (D.infer ⟨⟩ (tm-type l1) (r-cumul l1 r-leaf)) ≡ false
 downward-cumulativity = refl
-ceiling-not-inferred : present (D.infer ⟨⟩ (tm-type l2) r-leaf) ≡ false
-ceiling-not-inferred = refl
+type2-inferred : present (D.infer ⟨⟩ (tm-type l2) r-leaf) ≡ true
+type2-inferred = refl
+type-limit-inferred : present (D.infer ⟨⟩ (tm-type (omega 0)) r-leaf) ≡ true
+type-limit-inferred = refl
+omega-downward-cumulativity : present (D.infer ⟨⟩ (tm-type (omega 0)) (r-cumul l2 r-leaf)) ≡ false
+omega-downward-cumulativity = refl
 literal-not-a-kind : present (D.kind ⟨⟩ (tm-atom_lit "v") r-leaf) ≡ false
 literal-not-a-kind = refl
 holes-not-inferred : present (D.infer ⟨⟩ (tm-hole "h") (r-claim tm-atom_type r-leaf)) ≡ false

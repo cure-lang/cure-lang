@@ -10,7 +10,7 @@ open import Data.Maybe using (Maybe; just; nothing)
 open import Data.Product using (_,_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Core.Syntax
-open import Core.Universe using (l0; l1; l2)
+open import Core.Universe using (l0; l1; l2; finite; omega)
 open import Core.NativeRecipe
 import Core.Wire as W
 import Core.WireRecipe as R
@@ -91,7 +91,7 @@ malformed-term-vector : R.from-node table
   (C.tagged 6 (n-list (n-atom 0 ∷ []) ∷ n-list [] ∷ n-list [] ∷ [])) ≡ nothing
 malformed-term-vector = refl
 invalid-term-payload : R.from-node table
-  (C.tagged 7 (n-list (n-atom 0 ∷ n-atom 0 ∷ n-atom 3 ∷ []) ∷ leaf ∷ [])) ≡ nothing
+  (C.tagged 7 (n-list (n-atom 25 ∷ n-atom 0 ∷ n-atom 0 ∷ []) ∷ leaf ∷ [])) ≡ nothing
 invalid-term-payload = refl
 invalid-conversion-payload : R.from-node table
   (C.tagged 9 (n-list (n-atom 18 ∷ n-atom 0 ∷ n-atom 0 ∷ []) ∷ C.tagged 17 [] ∷ leaf ∷ [])) ≡ nothing
@@ -103,14 +103,16 @@ missing-vector-name = refl
 out-of-range-name : R.from-node table
   (C.tagged 7 (n-list (n-atom 19 ∷ n-atom 2 ∷ n-atom 0 ∷ []) ∷ leaf ∷ [])) ≡ nothing
 out-of-range-name = refl
-invalid-cumulative-level : R.from-node table (C.tagged 8 (n-atom 3 ∷ leaf ∷ [])) ≡ nothing
+high-cumulative-level : R.from-node table (C.tagged 8 (n-atom 3 ∷ leaf ∷ [])) ≡ just (r-cumul (finite 3) r-leaf)
+high-cumulative-level = refl
+invalid-cumulative-level : R.from-node table (C.tagged 8 (n-list (n-atom 1 ∷ n-atom 0 ∷ []) ∷ leaf ∷ [])) ≡ nothing
 invalid-cumulative-level = refl
 non-atomic-level : R.from-node table (C.tagged 8 (n-list [] ∷ leaf ∷ [])) ≡ nothing
 non-atomic-level = refl
 bad-case : Node → Node → Node
 bad-case level branches = C.tagged 10
   (leaf ∷ n-list [] ∷ n-list [] ∷ level ∷ leaf ∷ leaf ∷ branches ∷ [])
-invalid-case-level : R.from-node table (bad-case (n-atom 3) (n-list [])) ≡ nothing
+invalid-case-level : R.from-node table (bad-case (n-list (n-atom 1 ∷ n-atom 0 ∷ [])) (n-list [])) ≡ nothing
 invalid-case-level = refl
 missing-case-field : R.from-node table
   (C.tagged 10 (leaf ∷ n-list [] ∷ n-list [] ∷ n-atom 0 ∷ leaf ∷ leaf ∷ [])) ≡ nothing

@@ -12,7 +12,7 @@ open import Data.Maybe using (Maybe; just; nothing)
 open import Data.Product using (_,_; proj₁; proj₂)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym)
 open import Core.Grade using (unrestricted; erased)
-open import Core.Universe using (l0; l1; _≤ˡ_; l0≤l1)
+open import Core.Universe using (l0; l1; l2; omega; _≤ˡ_; l0≤l1; fin≤fin; fin≤ω)
 open import Core.Syntax
 open import Core.TypeHeads
 open import Core.Signature using (fam-name; IndEnv)
@@ -112,7 +112,13 @@ upward-checking : ⟨⟩ ⊢ tm-int_type ⇐ tm-type l1
 upward-checking = ⇐-cumul ⇒-int_type l0≤l1
 
 no-downward-inclusion : l1 ≤ˡ l0 → ⊥
-no-downward-inclusion ()
+no-downward-inclusion (fin≤fin ())
+
+finite-below-omega : l2 ≤ˡ omega 0
+finite-below-omega = fin≤ω
+
+no-omega-below-finite : omega 0 ≤ˡ l2 → ⊥
+no-omega-below-finite ()
 
 grades-not-equal : tm-pi erased tm-int_type tm-int_type ≃ pi-type → ⊥
 grades-not-equal ()

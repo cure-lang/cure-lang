@@ -13,7 +13,7 @@ open import Data.Product using (_×_; _,_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Core.Syntax using (Name; Term)
 open import Core.Signature using (nothing≠just; just-inj)
-open import Core.Universe using (Level; l0; l1; l2; toNat)
+open import Core.Universe using (Level; finite; omega)
 open import Core.NativeRecipe using (Recipe; r-leaf; r-pi; r-lam; r-app; r-let; r-data;
   r-ctor; r-claim; r-cumul; r-convert; r-case)
 import Core.Wire as W
@@ -28,16 +28,15 @@ fields : ℕ → List (Maybe Node) → Maybe Node
 fields tag values = C.map (C.tagged tag) (collect values)
 
 level-node : Level → Node
-level-node level = n-atom (toNat level)
+level-node (finite n) = n-atom n
+level-node (omega n)  = n-list (n-atom 0 ∷ n-atom n ∷ [])
 node-level : Node → Maybe Level
-node-level (n-atom 0) = just l0
-node-level (n-atom 1) = just l1
-node-level (n-atom 2) = just l2
+node-level (n-atom n) = just (finite n)
+node-level (n-list (n-atom 0 ∷ n-atom n ∷ [])) = just (omega n)
 node-level other = nothing
 level-fidelity : ∀ level → node-level (level-node level) ≡ just level
-level-fidelity l0 = refl
-level-fidelity l1 = refl
-level-fidelity l2 = refl
+level-fidelity (finite n) = refl
+level-fidelity (omega n)  = refl
 
 to-terms : List Name → List Term → Maybe (List Node)
 to-terms table [] = just []

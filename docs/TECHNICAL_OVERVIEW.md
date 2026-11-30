@@ -142,8 +142,10 @@ no names and no capture bugs. The grammar is textbook dependent type theory:
 | `{:effect_type, t}` / `{:effect_pure, a}` / `{:effect_bind, e, k}` | inert effect terms |
 | `{:hole, name}` | a typed gap: checks against anything, blocks codegen |
 
-The universe ceiling is hard (`Cure.Core.Universe`, `@ceiling 2`); `Type 3` is
-not even well-formed. Note that `Bool` and `Nat` are **not** primitives — they
+Universe levels have no fixed ceiling: `Cure.Core.UniverseLevel` and
+`Cure.Core.Sort` represent arbitrary canonical maximum-plus levels (`Type0`,
+`TypeN`, `Type(l)`, and limit sorts `TypeLimit` / `TypeLimitN`) with cumulative
+ordering and grade-0 erasure. Note that `Bool` and `Nat` are **not** primitives — they
 are genuine inductive families seeded through the builtin-inductive registry
 (`Cure.Core.Builtins.seed`), eliminated by the same `{:case, ...}` machinery as
 any user datatype, and erased to native BEAM booleans/ints at emit time.

@@ -4,7 +4,8 @@
 -- Faithful to `Cure.Core.Term` (lib/cure/core/term.ex) and the node
 -- taxonomy in docs/KERNEL.md "Core Terms" / docs/SOUNDNESS.md §1.1:
 --
---   * a fixed predicative universe hierarchy Type 0 : Type 1 : Type 2;
+--   * an unbounded predicative universe hierarchy (`finite n` / `Type n`
+--     and limit sorts `omega n` / `TypeLimit n`, matching `Cure.Core.Sort`);
 --   * graded dependent functions {:pi,g,dom,cod} / {:lam,g,dom,body} /
 --     {:app,f,a} with g in the four-element QTT carrier;
 --   * graded let {:let,g,ty,val,body}, ζ-transparent;

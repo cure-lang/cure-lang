@@ -115,7 +115,7 @@ escaped-level : F.reify 1 (F.neutral 1) ≡ nothing
 escaped-level = refl
 zero-depth-level : F.reify 0 (F.neutral 0) ≡ nothing
 zero-depth-level = refl
-bad-kind : present (R.verify (Typed.bind-opaque (F.sort l2) unrestricted ∷ [])) ≡ false
+bad-kind : present (R.verify (Typed.bind-opaque (F.atom "not-a-type") unrestricted ∷ [])) ≡ false
 bad-kind = refl
 bad-definition : present (R.verify (Typed.bind-defined F.atom-type (F.sort l0) ∷ [])) ≡ false
 bad-definition = refl
