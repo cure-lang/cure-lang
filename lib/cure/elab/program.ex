@@ -346,6 +346,7 @@ defmodule Cure.Elab.Program do
         Process.put(@loader_state_key, %{
           modules: %{},
           paths: %{},
+          prelude_interface_hashes: %{},
           prelude_bootstrap: nil,
           canonical_published_set: :unset,
           stdlib_source_dirs: nil
@@ -1522,19 +1523,23 @@ defmodule Cure.Elab.Program do
       key = {__MODULE__, :default_prelude_slice_env, dir}
 
       case :persistent_term.get(key, :miss) do
-        {^digest, ^identity, %Env{} = env} ->
+        {^digest, ^identity, %Env{} = env, hashes} ->
+          record_prelude_interface_hashes(hashes)
           {:ok, env}
 
         _miss_or_stale ->
           :global.trans({key, self()}, fn ->
             case :persistent_term.get(key, :miss) do
-              {^digest, ^identity, %Env{} = env} ->
+              {^digest, ^identity, %Env{} = env, hashes} ->
+                record_prelude_interface_hashes(hashes)
                 {:ok, env}
 
               _ ->
                 case compute_prelude_slice_env(entries, nil, MapSet.new()) do
                   {:ok, %Env{} = env} ->
-                    :persistent_term.put(key, {digest, identity, env})
+                    hashes = loaded_dependency_interface_hashes(Enum.map(entries, & &1.source))
+                    :persistent_term.put(key, {digest, identity, env, hashes})
+                    record_prelude_interface_hashes(hashes)
                     {:ok, env}
 
                   {:error, _} ->
@@ -1545,6 +1550,17 @@ defmodule Cure.Elab.Program do
       end
     else
       _ -> :uncached
+    end
+  end
+
+  defp record_prelude_interface_hashes(hashes) when is_map(hashes) do
+    case Process.get(@loader_state_key) do
+      %{} = state ->
+        merged = Map.merge(Map.get(state, :prelude_interface_hashes, %{}), hashes)
+        put_loader_state(Map.put(state, :prelude_interface_hashes, merged))
+
+      _ ->
+        :ok
     end
   end
 
@@ -3728,12 +3744,13 @@ defmodule Cure.Elab.Program do
 
   defp loaded_dependency_interface_hashes(dependency_names) do
     state = Process.get(@loader_state_key)
+    prelude_hashes = Map.get(state, :prelude_interface_hashes, %{})
 
     Map.new(dependency_names, fn name ->
       hash =
         case state.modules[name] do
           {:loaded, %ModuleInterface{interface_hash: interface_hash}} -> interface_hash
-          _ -> nil
+          _ -> Map.get(prelude_hashes, name)
         end
 
       {name, hash}
