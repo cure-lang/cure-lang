@@ -492,12 +492,23 @@ defmodule Cure.Doc.HTMLGenerator do
             body -> ~s(<div class="cure-doc-type-doc">#{Markdown.to_html(body)}</div>)
           end
 
-        variants =
-          cond do
-            Map.has_key?(t, :variants) and is_list(t.variants) and t.variants != [] ->
-              " = " <> Enum.join(t.variants, " | ")
+        # `signature` is the full rendered declaration (`type Shape(l, t)
+        # indices ()`), which is more faithful than the old `name = variants`
+        # reconstruction. Constructors render as their own list so an ADT shows
+        # `Circle : t -> Shape(l, t)` rather than a bare name.
+        heading = Map.get(t, :signature) || "type #{t.name}"
 
-            true ->
+        ctors =
+          case Map.get(t, :constructors) do
+            list when is_list(list) and list != [] ->
+              rows =
+                Enum.map_join(list, "\n", fn c ->
+                  "<li><code>#{esc(Map.get(c, :signature) || Map.get(c, :name, "?"))}</code></li>"
+                end)
+
+              ~s(<ul class="cure-doc-constructors">#{rows}</ul>)
+
+            _ ->
               ""
           end
 
@@ -505,9 +516,10 @@ defmodule Cure.Doc.HTMLGenerator do
         <article class="cure-doc-type-entry" id="type-#{esc(t.name)}">
           <h3>
             <a href="#type-#{esc(t.name)}" class="cure-doc-anchor" aria-label="Link to this type">#</a>
-            <code>type #{esc(t.name)}#{esc(variants)}</code>
+            <code>#{esc(heading)}</code>
           </h3>
           #{doc_html}
+          #{ctors}
         </article>
         """
       end)
@@ -525,7 +537,10 @@ defmodule Cure.Doc.HTMLGenerator do
   defp render_protocols(protocols) do
     items =
       Enum.map_join(protocols, "\n", fn p ->
-        tp = if p.type_params != [], do: "(#{Enum.join(p.type_params, ", ")})", else: ""
+        # `signature` is the rendered declaration (`interface Show(t)`), so the
+        # template no longer has to rebuild it from a parameter list. The
+        # extractor emits `type_params` as a rendered string, not a list.
+        heading = Map.get(p, :signature) || "interface #{p.name}"
 
         methods =
           Enum.map_join(p.methods || [], ", ", fn m ->
@@ -544,7 +559,7 @@ defmodule Cure.Doc.HTMLGenerator do
         <article class="cure-doc-proto-entry" id="interface-#{esc(p.name)}">
           <h3>
             <a href="#interface-#{esc(p.name)}" class="cure-doc-anchor" aria-label="Link to this interface">#</a>
-            <code>interface #{esc(p.name)}#{esc(tp)}</code>
+            <code>#{esc(heading)}</code>
           </h3>
           <p class="cure-doc-muted">Methods: #{methods}</p>
           #{doc_html}

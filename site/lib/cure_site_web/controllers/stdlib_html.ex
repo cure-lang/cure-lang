@@ -66,14 +66,30 @@ defmodule CureSiteWeb.StdlibHTML do
     |> String.trim()
   end
 
-  @doc "Textual suffix for a type declaration (variants or refinement marker)."
-  def variants_suffix(%{variants: v}) when is_list(v) and v != [],
-    do: " = " <> Enum.join(v, " | ")
+  @doc """
+  Full rendered type declaration.
 
-  def variants_suffix(%{refinement: true}), do: " (refinement)"
-  def variants_suffix(_), do: ""
+  `Cure.Doc.Extractor` now emits a `:signature` carrying the declaration as
+  written (`type Shape(l, t) indices ()`), so the template no longer has to
+  reconstruct it from a name plus a variant list.
+  """
+  def type_signature(%{signature: sig}) when is_binary(sig) and sig != "", do: sig
+  def type_signature(%{name: name}), do: "type #{name}"
+  def type_signature(_), do: "type"
 
-  @doc "Textual suffix for a protocol declaration (its type parameters)."
+  @doc "Constructor entries for a type declaration (empty for plain aliases)."
+  def constructors(%{constructors: list}) when is_list(list), do: list
+  def constructors(_), do: []
+
+  @doc """
+  Textual suffix for an interface declaration.
+
+  `type_params` is now a rendered string (`"t"`, `"t, e"`) rather than a
+  list, so it is spliced directly.
+  """
+  def proto_params_suffix(%{type_params: params}) when is_binary(params) and params != "",
+    do: "(" <> params <> ")"
+
   def proto_params_suffix(%{type_params: [_ | _] = params}),
     do: "(" <> Enum.join(params, ", ") <> ")"
 

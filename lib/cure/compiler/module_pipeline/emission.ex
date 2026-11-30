@@ -153,9 +153,21 @@ defmodule Cure.Compiler.ModulePipeline.Emission do
     module = Program.module_atom(ast)
 
     case Emit.compile_forms(env, module, Program.local_defs(ast, env), %{}, artifact_provenance: provenance) do
-      {:ok, forms} -> assemble(module, forms)
+      {:ok, forms} -> assemble(module, forms, docs_for(ast))
       {:error, reason} -> {:error, reason}
     end
+  end
+
+  # Documentation is a projection of the module AST, exactly like the forms.
+  # Extracting it here rather than threading it through the manifest keeps the
+  # manifest's semantic hash (which feeds `producer_snapshot` and therefore
+  # artifact reuse) free of documentation concerns: a docstring edit must not
+  # invalidate a beam that is otherwise byte-identical. The walk is cheap
+  # relative to elaboration, which has already happened by this point.
+  defp docs_for(ast) do
+    Cure.Doc.Extractor.extract(ast)
+  rescue
+    _ -> nil
   end
 
   defp producer_snapshot(manifest, interfaces) do
@@ -180,8 +192,8 @@ defmodule Cure.Compiler.ModulePipeline.Emission do
   # `:compile.forms/2` derives the module name from the forms themselves. It
   # agreeing with the identity the manifest assigned is what makes a published
   # beam addressable by module atom, so it is checked rather than assumed.
-  defp assemble(module, forms) do
-    case BeamWriter.compile_forms(forms) do
+  defp assemble(module, forms, docs) do
+    case BeamWriter.compile_forms(forms, docs: docs) do
       {:ok, ^module, binary, _warnings} -> {:ok, module, binary}
       {:ok, other, _binary, _warnings} -> {:error, {:beam_module_mismatch, module, other}}
       {:error, errors, warnings} -> {:error, {:beam_compilation_failed, errors, warnings}}
