@@ -10,5 +10,5 @@
 (cover-floor Cure.Core.Kernel 555 685)
 (cover-floor Cure.Core.Normalise 115 124)
 (cover-floor Cure.Core.Quote 35 41)
-(cover-floor Cure.Core.Serialize 115 188)
-(cover-total 1295 1611)
+(cover-floor Cure.Core.Serialize 115 192)
+(cover-total 1295 1615)

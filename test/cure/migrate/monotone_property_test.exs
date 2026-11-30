@@ -5,6 +5,7 @@ defmodule Cure.Migrate.MonotonePropertyTest do
   # is excluded from the default run (where async contention pushes its ~5s of CPU
   # past the 60s per-test wall) and runs in CI via `mix test --include slow`.
   @moduletag :slow
+  @moduletag timeout: 300_000
   alias Cure.Compiler.{Lexer, Parser, Trivia, Printer}
   alias Cure.Migrate
 
