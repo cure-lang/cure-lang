@@ -36,12 +36,14 @@ class HygieneTest(unittest.TestCase):
         self.assertEqual(HYGIENE.inspect_source("Proof/Example.agda", source), [])
 
     def test_holes_inline_postulates_and_primitives_are_rejected(self):
-        for source in ("x = {!!}", "x = ?", "postulate hidden : Set", "primitive hidden : Set"):
+        for source in ("x = {!!}", "x = ?", "f (?)", "f {?}", "postulate hidden : Set", "primitive hidden : Set"):
             with self.subTest(source=source):
                 self.assertTrue(HYGIENE.inspect_source("Proof/Example.agda", source))
 
-    def test_predicate_question_mark_is_not_a_meta(self):
-        self.assertEqual(HYGIENE.inspect_source("Proof/Example.agda", "present? : Set"), [])
+    def test_predicate_and_operator_question_marks_are_not_metas(self):
+        for source in ("present? : Set", "x = a ≤? b", "open import Data.Nat using (_≤?_)"):
+            with self.subTest(source=source):
+                self.assertEqual(HYGIENE.inspect_source("Proof/Example.agda", source), [])
 
     def test_multiline_options_cannot_disable_checks(self):
         source = "{-# OPTIONS\n --allow-unsolved-metas --no-termination-check #-}"

@@ -93,7 +93,7 @@ def inspect_source(path, source):
     errors = []
     overrides = Counter()
     code, pragmas = code_and_pragmas(source)
-    if "{!" in code or "!}" in code or re.search(r"(?<![\w?])\?(?![\w?])", code):
+    if "{!" in code or "!}" in code or re.search(r'(?<![^\s(){};.@"])\?(?![^\s(){};.@"])', code):
         errors.append(f"{path}: interactive hole or unsolved question-mark meta")
     blocks = len(re.findall(r"\bpostulate\b", code))
     if blocks != POSTULATE_BLOCKS.get(path, 0):

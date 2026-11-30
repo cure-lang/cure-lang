@@ -217,39 +217,53 @@ defmodule Cure.Core.Serialize do
   defp import_legacy(token, :legacy), do: {:ok, token}
 
   # A byte-size cap alone does not bound recursive parser stack depth.
-  # Count syntax before allocating the token/AST lists; quoted data is inert.
-  defp input_budget(string), do: scan_budget(string, 0, 0, false, false, 0)
+  # Count syntax nodes/tokens before allocating the token/AST lists; quoted data is inert.
+  defp input_budget(string), do: scan_budget(string, 0, 0, :space, 0)
 
-  defp scan_budget(_rest, depth, nodes, _quoted, _escaped, digits)
+  defp scan_budget(_rest, depth, nodes, _state, digits)
        when depth > @max_depth or nodes > @max_nodes or digits > @max_digits,
        do: {:error, :core_input_budget_exceeded}
 
-  defp scan_budget(<<>>, _depth, _nodes, _quoted, _escaped, _digits), do: :ok
+  defp scan_budget(<<>>, _depth, _nodes, _state, _digits), do: :ok
 
-  defp scan_budget(<<_byte, rest::binary>>, depth, nodes, true, true, _digits),
-    do: scan_budget(rest, depth, nodes, true, false, 0)
+  defp scan_budget(<<_byte, rest::binary>>, depth, nodes, :escape, _digits),
+    do: scan_budget(rest, depth, nodes, :quote, 0)
 
-  defp scan_budget(<<?\\, rest::binary>>, depth, nodes, true, false, _digits),
-    do: scan_budget(rest, depth, nodes, true, true, 0)
+  defp scan_budget(<<?\\, rest::binary>>, depth, nodes, :quote, _digits),
+    do: scan_budget(rest, depth, nodes, :escape, 0)
 
-  defp scan_budget(<<?", rest::binary>>, depth, nodes, quoted, false, _digits),
-    do: scan_budget(rest, depth, nodes + 1, not quoted, false, 0)
+  defp scan_budget(<<?", rest::binary>>, depth, nodes, :quote, _digits),
+    do: scan_budget(rest, depth, nodes, :space, 0)
 
-  defp scan_budget(<<_byte, rest::binary>>, depth, nodes, true, false, _digits),
-    do: scan_budget(rest, depth, nodes, true, false, 0)
+  defp scan_budget(<<_byte, rest::binary>>, depth, nodes, :quote, _digits),
+    do: scan_budget(rest, depth, nodes, :quote, 0)
 
-  defp scan_budget(<<?(, rest::binary>>, depth, nodes, false, false, _digits),
-    do: scan_budget(rest, depth + 1, nodes + 1, false, false, 0)
+  defp scan_budget(<<?", rest::binary>>, depth, nodes, _state, _digits),
+    do: scan_budget(rest, depth, nodes + 1, :quote, 0)
 
-  defp scan_budget(<<?), rest::binary>>, depth, nodes, false, false, _digits),
-    do: scan_budget(rest, depth - 1, nodes + 1, false, false, 0)
+  defp scan_budget(<<?(, rest::binary>>, depth, nodes, _state, _digits),
+    do: scan_budget(rest, depth + 1, nodes + 1, :space, 0)
 
-  defp scan_budget(<<byte, rest::binary>>, depth, nodes, false, false, digits)
+  defp scan_budget(<<?), rest::binary>>, depth, nodes, _state, _digits),
+    do: scan_budget(rest, depth - 1, nodes, :space, 0)
+
+  defp scan_budget(<<c, rest::binary>>, depth, nodes, _state, _digits)
+       when c in [?\s, ?\t, ?\n, ?\r],
+       do: scan_budget(rest, depth, nodes, :space, 0)
+
+  defp scan_budget(<<byte, rest::binary>>, depth, nodes, :space, _digits)
        when byte in ?0..?9,
-       do: scan_budget(rest, depth, nodes + 1, false, false, digits + 1)
+       do: scan_budget(rest, depth, nodes + 1, :token, 1)
 
-  defp scan_budget(<<_byte, rest::binary>>, depth, nodes, false, false, _digits),
-    do: scan_budget(rest, depth, nodes + 1, false, false, 0)
+  defp scan_budget(<<byte, rest::binary>>, depth, nodes, :token, digits)
+       when byte in ?0..?9,
+       do: scan_budget(rest, depth, nodes, :token, digits + 1)
+
+  defp scan_budget(<<_byte, rest::binary>>, depth, nodes, :space, _digits),
+    do: scan_budget(rest, depth, nodes + 1, :token, 0)
+
+  defp scan_budget(<<_byte, rest::binary>>, depth, nodes, :token, _digits),
+    do: scan_budget(rest, depth, nodes, :token, 0)
 
   defp well_formed(term) do
     if Cure.Core.Term.term?(term), do: :ok, else: {:error, {:ill_formed_term, term}}

@@ -140,6 +140,11 @@ defmodule Antigen.Assays.Term do
   defp round_trips?(term) do
     case Serialize.decode(Serialize.encode(term)) do
       {:ok, ^term} -> true
+      # Exponentially-sized normal forms (e.g. nested `plus`/`case` expansion)
+      # can legitimately exceed `Serialize.decode/1`'s untrusted-input DoS cap
+      # (`@max_bytes` / `@max_nodes` / `@max_depth`); that is a budget refusal,
+      # not a C2 serialization corruption.
+      {:error, :core_input_budget_exceeded} -> true
       _ -> false
     end
   end

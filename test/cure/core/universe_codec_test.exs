@@ -131,6 +131,17 @@ defmodule Cure.Core.UniverseCodecTest do
 
     assert {:error, _} = Serialize.decode(String.duplicate(" ", UniverseCodec.max_bytes() + 1))
 
+    assert {:error, :core_input_budget_exceeded} =
+             Serialize.decode(String.duplicate("a ", UniverseCodec.max_nodes() + 1))
+
+    # A valid term whose serialized byte length exceeds `@max_nodes` (100 KB)
+    # but has far fewer than `@max_nodes` syntax tokens and depth <= `@max_depth`
+    # must still round-trip cleanly.
+    wide = {:ctor, :Pair, List.duplicate({:global, :very_long_global_identifier_name}, 3_000)}
+    encoded_wide = Serialize.encode(wide)
+    assert byte_size(encoded_wide) > UniverseCodec.max_nodes()
+    assert {:ok, ^wide} = Serialize.decode(encoded_wide)
+
     assert {:error, _} =
              UniverseCodec.internal_nf({:level_nf, 0, List.duplicate({{:var, 0}, 0}, 10_001)})
 
