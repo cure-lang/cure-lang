@@ -225,6 +225,9 @@ type_check   = false
 optimize     = false
 # stdlib_path = "/path/to/cure/_build/cure/ebin"
 
+[entry]                        # what `cure run` runs with no file argument
+file = "lib/main.cure"         # or: module = "Main" (declare one, not both)
+
 [doc]
 title = "cure_calc"
 main  = "Calc"
@@ -538,6 +541,15 @@ A file with no `main/0` is reported rather than silently doing nothing:
 
 ```text
 Module Cure.Calc compiled (no main/0 function)
+```
+
+With an `[entry]` table in `Cure.toml` (`file = "lib/main.cure"`, or
+`module = "Main"` to select the file declaring that module), `cure run` needs no
+argument and runs the declared entry point. An explicit `cure run <file>` always
+overrides it:
+
+```bash
+cure run
 ```
 
 Outside a project (no `Cure.toml` anywhere above the file), `cure run` is a

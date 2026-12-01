@@ -37,12 +37,15 @@ Options:
 
 Compilation cannot bypass the dependent checker or trusted Core validation.
 
-**`cure run <file>`** -- Compile and execute a `.cure` file. Calls `main/0` if
-it exists. It uses the same checked dependent pipeline as `compile`.
+**`cure run [<file>]`** -- Compile and execute a `.cure` file. Calls `main/0` if
+it exists. It uses the same checked dependent pipeline as `compile`. With no
+file, it runs the entry point declared in `Cure.toml`'s `[entry]` table
+(`file = "lib/main.cure"` or `module = "Main"`).
 
 ```bash
 cure run examples/hello.cure
 cure run examples/recursion.cure
+cure run                          # runs [entry] from Cure.toml
 ```
 
 **`cure check <file>`** -- Type-check without compiling. Runs lexer, parser,

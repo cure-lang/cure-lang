@@ -107,6 +107,9 @@ defmodule Cure.CLI do
         ["compile" | paths] ->
           cmd_compile(paths, opts)
 
+        ["run"] ->
+          cmd_run_entry(opts)
+
         ["run" | [path]] ->
           cmd_run(path, opts)
 
@@ -114,7 +117,7 @@ defmodule Cure.CLI do
         # unknown command — without this fallback it fell through to the generic
         # catch-all and misblamed `run` (a valid command) as unknown.
         ["run" | _] ->
-          usage_error("Usage: cure run <file>")
+          usage_error("Usage: cure run [<file>]")
 
         ["check" | [path]] ->
           cmd_check(path, opts)
@@ -532,6 +535,37 @@ defmodule Cure.CLI do
   end
 
   # -- run ---------------------------------------------------------------------
+
+  # `cure run` with no file: run the `[entry]` declared in the project's
+  # Cure.toml. An explicit file argument never reaches here.
+  defp cmd_run_entry(opts) do
+    entry =
+      case Cure.Project.load() do
+        {:ok, project} ->
+          Cure.Project.entry_path(project)
+
+        {:error, :no_project_file} ->
+          {:error, :no_entry}
+
+        {:error, reason} ->
+          error_diagnostic(Cure.Diagnostic.Operational.file_read("Cure.toml", reason))
+          exit({:shutdown, 1})
+      end
+
+    case entry do
+      {:ok, path} ->
+        cmd_run(path, opts)
+
+      {:error, :no_entry} ->
+        usage_error("Usage: cure run <file> (or declare an `[entry]` file/module in Cure.toml)")
+
+      {:error, :entry_ambiguous} ->
+        usage_error("Cure.toml [entry] declares both `file` and `module`; declare only one")
+
+      {:error, {:entry_module_not_found, module}} ->
+        usage_error("Cure.toml [entry] module `#{module}` was not found in the project source paths")
+    end
+  end
 
   @dialyzer {:nowarn_function, cmd_run: 2}
   defp cmd_run(path, _opts) do
