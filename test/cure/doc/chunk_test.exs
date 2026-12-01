@@ -160,10 +160,39 @@ defmodule Cure.Doc.ChunkTest do
       docs = extract!(@source)
       tuple = Chunk.docs_tuple(docs)
 
-      assert {~c"docs_v1", _anno, :cure, ~c"text/markdown", module_doc, %{}, entries} = tuple
+      assert {:docs_v1, _anno, :cure, ~c"text/markdown", module_doc, %{}, entries} = tuple
       assert module_doc =~ "A demo module"
       assert is_list(entries)
       assert entries != []
+    end
+
+    # `Code.fetch_docs/1` is *more permissive* than the consumers that read the
+    # raw chunk. It normalises a charlist `docs_v1` tag and tolerates `:none`
+    # for `Anno`, so both mistakes round-tripped through every earlier test
+    # while `ExDoc.Retriever` crashed on them:
+    #
+    #   * `ExDoc.Refs.fetch_entries/2` matches on the atom `:docs_v1`
+    #     (CaseClauseError on a charlist).
+    #   * `ExDoc.Retriever.anno_file/2` calls `:erl_anno.file/1`, which raises
+    #     ArgumentError on `:none`.
+    #
+    # These assertions therefore check the raw term, not the normalised one.
+    #
+    # `Anno` is an integer in modern OTP -- Elixir's own chunks carry e.g. `254`
+    # -- so the contract is not "is a tuple" but "answers the `:erl_anno`
+    # accessors", which is exactly what `ex_doc` calls.
+    test "the raw chunk uses the atom tag and a real erl_anno" do
+      docs = extract!(@source)
+      {tag, anno, _lang, _fmt, _doc, _meta, _entries} = Chunk.docs_tuple(docs)
+
+      assert tag == :docs_v1,
+             "the docs_v1 tag must be the atom, not a charlist"
+
+      assert is_integer(:erl_anno.line(anno)),
+             "Anno must answer :erl_anno.line/1"
+
+      assert :erl_anno.file(anno) in [:undefined] or is_list(:erl_anno.file(anno)),
+             ":erl_anno.file/1 must not raise -- it does on :none"
     end
 
     test "encodes to a binary and returns nil for an unknown module" do
@@ -192,7 +221,7 @@ defmodule Cure.Doc.ChunkTest do
       assert {:ok, {_mod, [{~c"Docs", payload}]}} =
                :beam_lib.chunks(String.to_charlist(path), [~c"Docs"])
 
-      assert {~c"docs_v1", _, :cure, _, _, _, _} = :erlang.binary_to_term(payload)
+      assert {:docs_v1, _, :cure, _, _, _, _} = :erlang.binary_to_term(payload)
     end
 
     test "Code.fetch_docs/1 returns the documentation" do
@@ -209,7 +238,7 @@ defmodule Cure.Doc.ChunkTest do
 
       assert {:module, ^module} = :code.load_file(module)
 
-      assert {~c"docs_v1", _anno, :cure, _format, module_doc, _meta, entries} =
+      assert {:docs_v1, _anno, :cure, _format, module_doc, _meta, entries} =
                Code.fetch_docs(module)
 
       assert module_doc =~ "A demo module"

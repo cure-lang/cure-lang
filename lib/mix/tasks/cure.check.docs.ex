@@ -36,6 +36,19 @@ defmodule Mix.Tasks.Cure.Check.Docs do
   The declaration-only support surface in `priv/doc_snippets/support.cure` is
   appended to synthetic modules. It is intentionally small: documentation
   should use real standard-library imports for public APIs.
+
+  ## Docstring coverage
+
+  The task also enforces prose coverage over `lib/std/*.cure`:
+
+    1. every module has a module-level `##` block;
+    2. every module has a `## Examples` section;
+    3. every public `fn` has a `##` block.
+
+  Modules still being backfilled are listed in `.cure-doc-allowlist`. The list
+  is a ratchet: it may only shrink. An entry that no longer offends fails the
+  check as "stale", so it cannot rot into a permanent exemption list. See
+  `Cure.Doc.Coverage`.
   """
 
   use Mix.Task
@@ -84,8 +97,48 @@ defmodule Mix.Tasks.Cure.Check.Docs do
 
     IO.puts("\ndoc snippets: #{passed} passed, #{failed} failed")
 
-    if failed > 0 do
+    coverage_failed? = check_coverage(root, verbose?)
+
+    if failed > 0 or coverage_failed? do
       exit({:shutdown, 1})
+    end
+  end
+
+  # Docstring coverage: every stdlib module needs a module doc and a
+  # `## Examples` section, and every public `fn` needs a `##` block. Modules
+  # still being backfilled are listed in `.cure-doc-allowlist`, which may only
+  # shrink -- a stale entry (one that no longer offends) fails the check.
+  defp check_coverage(root, verbose?) do
+    modules = Cure.Doc.Coverage.stdlib_modules(root)
+
+    if modules == [] do
+      IO.puts("\ndoc coverage: no stdlib modules found under #{root}")
+      false
+    else
+      allowlist = Cure.Doc.Coverage.read_allowlist(Path.join(root, ".cure-doc-allowlist"))
+      result = Cure.Doc.Coverage.check(modules, allowlist: allowlist)
+
+      Enum.each(result.offenders, fn v ->
+        IO.puts("  FAIL #{v.module} (#{v.detail})")
+      end)
+
+      Enum.each(result.stale, fn module ->
+        IO.puts(
+          "  FAIL #{module} is allowlisted but no longer offends; " <>
+            "remove it from .cure-doc-allowlist"
+        )
+      end)
+
+      IO.puts(
+        "\ndoc coverage: #{result.clean}/#{length(modules)} modules clean, " <>
+          "#{length(result.offenders)} violation(s), #{length(result.stale)} stale entry(ies)"
+      )
+
+      if verbose? and result.offenders == [] do
+        IO.puts("  (allowlisted: #{MapSet.size(allowlist)})")
+      end
+
+      result.offenders != [] or result.stale != []
     end
   end
 

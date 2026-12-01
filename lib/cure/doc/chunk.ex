@@ -88,7 +88,20 @@ defmodule Cure.Doc.Chunk do
   """
   @spec docs_tuple(map()) :: tuple()
   def docs_tuple(%{module: module} = doc_map) when is_binary(module) do
-    {chunk_literal(), :none, @language, @format, module_doc(doc_map), %{}, entries(doc_map)}
+    {chunk_literal(), module_anno(doc_map), @language, @format, module_doc(doc_map), %{}, entries(doc_map)}
+  end
+
+  # The `Anno` slot must be a real `:erl_anno`, not `:none`.
+  # `ExDoc.Retriever.anno_file/2` calls `:erl_anno.file/1`, which raises
+  # `ArgumentError` on `:none`:
+  #
+  #     (stdlib) erl_anno.erl: :erl_anno.anno_info(:none, :file)
+  #
+  # `Code.fetch_docs/1` tolerates `:none`, so this only surfaces through a
+  # consumer that reads the raw chunk.
+  defp module_anno(doc_map) do
+    line = Map.get(doc_map, :module_line) || 1
+    :erl_anno.set_line(:erl_anno.new(0), line)
   end
 
   @doc """
@@ -224,7 +237,11 @@ defmodule Cure.Doc.Chunk do
 
   defp anno(_), do: :none
 
-  # `docs_v1` is spelled as a charlist in the tuple, matching what the OTP
-  # compiler and `Code.fetch_docs/1` emit.
-  defp chunk_literal, do: ~c"docs_v1"
+  # EEP-48 spells the tag as the *atom* `:docs_v1`. Emitting a charlist here is
+  # silently tolerated by `Code.fetch_docs/1`, which normalises it, but
+  # `ExDoc.Retriever` passes the raw chunk term straight to
+  # `ExDoc.Refs.fetch_entries/2`, whose `case` matches on the atom and raises
+  # `CaseClauseError` otherwise. The format field, by contrast, really is a
+  # charlist.
+  defp chunk_literal, do: :docs_v1
 end

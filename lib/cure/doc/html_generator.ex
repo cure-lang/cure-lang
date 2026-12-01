@@ -492,11 +492,7 @@ defmodule Cure.Doc.HTMLGenerator do
             body -> ~s(<div class="cure-doc-type-doc">#{Markdown.to_html(body)}</div>)
           end
 
-        # `signature` is the full rendered declaration (`type Shape(l, t)
-        # indices ()`), which is more faithful than the old `name = variants`
-        # reconstruction. Constructors render as their own list so an ADT shows
-        # `Circle : t -> Shape(l, t)` rather than a bare name.
-        heading = Map.get(t, :signature) || "type #{t.name}"
+        heading = type_heading(t)
 
         ctors =
           case Map.get(t, :constructors) do
@@ -532,15 +528,38 @@ defmodule Cure.Doc.HTMLGenerator do
     """
   end
 
+  # Prefer the extractor's rendered `:signature` (`type Shape(l, t) indices ()`),
+  # which is more faithful than a `name = variants` reconstruction. Fall back to
+  # rebuilding from `type_params` for callers that supply the older shape.
+  defp type_heading(%{signature: sig}) when is_binary(sig) and sig != "", do: sig
+
+  defp type_heading(%{name: name, type_params: params}) when is_binary(params) and params != "",
+    do: "type #{name}(#{params})"
+
+  defp type_heading(%{name: name, type_params: [_ | _] = params}),
+    do: "type #{name}(#{Enum.join(params, ", ")})"
+
+  defp type_heading(%{name: name}), do: "type #{name}"
+
+  # Prefer the extractor's rendered `:signature` (`interface Show(t)`). Fall
+  # back to rebuilding the declaration from `type_params`, which older callers
+  # (and hand-built fixture maps) supply as a list rather than a string.
+  defp interface_heading(%{signature: sig}) when is_binary(sig) and sig != "", do: sig
+
+  defp interface_heading(%{name: name, type_params: params}) when is_binary(params) and params != "",
+    do: "interface #{name}(#{params})"
+
+  defp interface_heading(%{name: name, type_params: [_ | _] = params}),
+    do: "interface #{name}(#{Enum.join(params, ", ")})"
+
+  defp interface_heading(%{name: name}), do: "interface #{name}"
+
   defp render_protocols([]), do: ""
 
   defp render_protocols(protocols) do
     items =
       Enum.map_join(protocols, "\n", fn p ->
-        # `signature` is the rendered declaration (`interface Show(t)`), so the
-        # template no longer has to rebuild it from a parameter list. The
-        # extractor emits `type_params` as a rendered string, not a list.
-        heading = Map.get(p, :signature) || "interface #{p.name}"
+        heading = interface_heading(p)
 
         methods =
           Enum.map_join(p.methods || [], ", ", fn m ->

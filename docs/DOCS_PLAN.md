@@ -305,22 +305,134 @@ in the beam, with its type parameters and empty index list intact.
      and `map_ok/2` so `ex_doc`'s autolinker builds cross-references.
 
 2. **Register the language.** `ExDoc.Language.get/2` is `@moduledoc false`
-   internal API with no extension point. Options, in order of preference:
-   - **(a)** Upstream a one-line clause to `ex_doc`:
-     `def get(:cure, _), do: {:ok, ExDoc.Language.Cure}`. Cleanest; needs a PR.
-   - **(b)** Vendor a patched `ex_doc` via a `path:`/`github:` dep. Works today,
-     costs an upgrade burden.
-   - **(c)** Bypass `ExDoc.Language.get/2` by generating the `ExDoc.Retriever`
-     node list ourselves and calling `ExDoc.generate_docs/3` directly with
-     pre-built nodes. No fork, but couples us to `ExDoc.DocNode` struct shape.
-   - **DECIDED: (c).** Build `ExDoc.DocNode` structs ourselves and call
-     `ExDoc.generate_docs/3` directly. No fork, works today.
+   internal API with no extension point, and it only knows `:elixir` and
+   `:erlang` — a `:cure` chunk alone produces a silently empty site.
 
-     **Accepted cost:** we depend on `ExDoc.DocNode`'s struct shape, which is
-     not a public contract. Mitigation: pin `ex_doc` to an exact minor version
-     and add a compile-time assertion that the struct has the fields we rely
-     on, so an `ex_doc` upgrade fails loudly rather than silently emitting a
-     broken site.
+   **DECIDED: vendor `ex_doc` with a single `:cure` clause.**
+
+   `vendor/ex_doc` is stock `ex_doc` 0.40.4 with exactly one local change:
+
+   ```elixir
+   def get(:cure, _module), do: {:ok, Cure.Doc.ExDoc.Language}
+   ```
+
+   `mix.exs` points the dependency at it:
+
+   ```elixir
+   {:ex_doc, path: "vendor/ex_doc", only: [:dev, :test], runtime: false}
+   ```
+
+   With that clause in place, `ExDoc.Retriever` resolves Cure modules through
+   the normal path, so **no custom retriever is needed** — the one written
+   earlier in this phase was deleted.
+
+   **Re-vendoring** means re-applying that single clause. The patch is marked
+   with a `VENDORED PATCH -- Cure` comment in
+   `vendor/ex_doc/lib/ex_doc/language.ex` so it is findable by diffing against
+   upstream.
+
+   **Upstreaming is pending.** The intended change is the one-line clause; see
+   the `ExDoc.Language` behaviour, which is already complete and stable.
+
+   ### Why this superseded the custom retriever
+
+   The custom `:retriever` approach was implemented first and *worked* — it
+   produced all 84 `Cure.Std.*` pages. But it cost nine successive discoveries
+   of `@moduledoc false` internal contracts (bugs 9–15, 17–19), each learnable
+   only by hitting it at runtime. The vendored clause replaces all of that with
+   one line, and lets `ExDoc.Retriever` do the work it was written to do.
+
+   The retriever's one genuinely useful finding survives independently:
+   `mix docs` passes `[Mix.Project.compile_path()]`, which contains **no**
+   `Cure.Std.*` beams. That still has to be solved — see below.
+
+   **Accepted cost:** we depend on the `ExDoc.ModuleNode` / `ExDoc.DocNode`
+   struct shapes (`deps/ex_doc/lib/ex_doc/nodes.ex`), which are `@moduledoc
+   false` internals. Mitigation: pin `ex_doc` to an exact minor version and add
+   a compile-time assertion on the fields we rely on, so an upgrade fails
+   loudly rather than silently emitting a broken site.
+
+   Fields we populate:
+
+   - `ExDoc.ModuleNode`: `id`, `title`, `module`, `type`, `doc`,
+     `source_format`, `moduledoc_line`, `moduledoc_file`, `source_url`,
+     `language`, `docs_groups`, `typespecs`, `annotations`, `metadata`.
+   - `ExDoc.DocNode`: `id`, `name`, `arity`, `type`, `signature`, `doc`,
+     `doc_line`, `doc_file`, `source_url`, `group`, `annotations`.
+
+   **Placement.** The retriever lives in `dev/cure_doc/retriever.ex`, not
+   `lib/`. `ex_doc` is a `only: [:dev, :test], runtime: false` dependency, and
+   the package ships all of `lib` (`files: ~w(lib priv ...)`), so a module
+   there would hand consumers a compile-time dependency they do not have.
+   `mix.exs` adds `dev/` to `elixirc_paths` for `:dev` and `:test` only.
+
+   **Chunk reading.** The retriever reads `Docs` with
+   `:beam_lib.chunks/2` rather than `Code.fetch_docs/1`. The latter requires
+   the module to be *loaded*, and the beams handed to a retriever sit in an
+   arbitrary output directory that is not on the code path; loading them just
+   to read docs would also leave them loaded.
+
+   **Chunk ids are charlists, and the atom-table id is not stable.**
+   `:beam_lib.chunks/2` takes charlist ids; an atom returns
+   `{:error, :beam_lib, {:unknown_chunk, _}}` rather than raising, so a wrong
+   id degrades silently to "no docs". Worse, OTP renamed the atom-table chunk
+   from `~c"Atom"` to `~c"AtU8"`, so hardcoding either spelling is fragile.
+   The module name is therefore read from `:beam_lib.info/1`, which reports it
+   directly and does not depend on chunk naming.
+
+   **`source_url_pattern` is a function.** `ExDoc.Config` normalises the
+   `:source_url_pattern` option into a two-arity function `(path, line) ->
+   url | nil`, so the retriever calls it rather than doing `%{path}`
+   substitution itself.
+
+   **`mix docs` does not hand over the stdlib beams.** `ExDoc.MixTasks.Docs`
+   passes `[Mix.Project.compile_path()]` for a non-umbrella project. For Cure
+   that is `_build/dev/lib/cure/ebin`, which holds the Elixir modules of the
+   `:cure` application but **zero** `Cure.Std.*` beams -- those are compiled by
+   `mix cure.compile_stdlib` into a content-addressed generation under
+   `_build/cure/ebin/.cure_generations/<sha>/`.
+
+   The retriever therefore resolves the stdlib generation itself, via
+   `ebin/current`, and appends it to `dirs`. Without this, `mix docs` succeeds
+   and emits a site with all the extras and no API pages at all.
+
+   **`language` must be an `ExDoc.Language`, not the retriever.** Setting
+   `ModuleNode.language` to the retriever module makes `ex_doc` call
+   `Retriever.autolink_doc/2`, which does not exist:
+
+   ```
+   (UndefinedFunctionError) function Cure.Doc.ExDoc.Retriever.autolink_doc/2 is undefined
+   ```
+
+   `ExDoc.Formatter.autolink_and_highlight/4` calls
+   `language.autolink_doc/2` and `DocAST.highlight(language, ...)`, and the
+   latter calls `language.highlight_info/0`. Cure therefore needs a real
+   `ExDoc.Language` implementation -- `Cure.Doc.ExDoc.Language` -- which the
+   retriever references. That is the whole registration story: no fork, no
+   patched dependency.
+
+   `Cure.Doc.ExDoc.Language` implements all twelve callbacks. The ones that
+   matter:
+
+   - `highlight_info/0` -> `Makeup.Lexers.CureLexer` (from `makeup_cure`).
+   - `autolink_doc/2` -> identity. `ex_doc`'s autolinker is built around
+     Elixir/Erlang reference syntax; Cure cross-references are resolved earlier
+     by `Cure.Doc.Refs`, which rewrites inline-code spans into real Markdown
+     links before `ex_doc` sees them.
+   - The spec/type callbacks return neutral values, because Cure's `Docs` chunk
+     carries a rendered signature string rather than a typespec AST.
+
+   **`DocNode.signature` is a binary, not a list.** The HTML templates pass it
+   straight to `h/1` (`ExDoc.Utils.h/1`), which calls `String.replace/4` and
+   raises on a list:
+
+   ```
+   (FunctionClauseError) no function clause matching in String.replace/4
+       String.replace(["byte_at(b: Binary, index: Int) -> Int"], ...)
+   ```
+
+   Cure's `Docs` chunk already carries the rendered signature as a single
+   string, so it is used verbatim, with `name/arity` as the fallback.
 
 3. **`mix.exs` `docs:` config** — replace the current 40-entry `extras` list
    with `groups_for_extras` mirroring the categories already present in
@@ -333,18 +445,120 @@ in the beam, with its type parameters and empty index list intact.
 **Exit criteria:** `mix docs` emits searchable, cross-linked HTML for the full
 stdlib and all `docs/*.md` extras, with `cure` fenced blocks syntax-highlighted.
 
+### Phase 1 status
+
+| Item | Status |
+| --- | --- |
+| `Cure.Doc.ExDoc.Language` (`lib/cure/doc/ex_doc/language.ex`) | **done** |
+| Vendored `ex_doc` with `get(:cure, _)` clause | **done** |
+| `mix cure.docs.stage_stdlib` | **done** |
+| `mix.exs` `docs:` config (`groups_for_extras`) | **done** |
+| Custom retriever | **deleted** — superseded by the vendored clause |
+| `html_generator.ex` retirement | todo |
+
+**Exit criteria met:** `mix docs` exits 0 and emits **560 pages, 84 of them
+`Cure.Std.*`**, with `Cure.Std.Option.html` containing
+`type Option(l, t) indices ()` — the ADT that was invisible before Phase 0.
+
 ## Phase 2 — Content quality (hard gate)
 
-1. **`Cure.Doc.Refs`** — scan docstrings for `` `Std.Core.map_ok` `` and
-   `` `map_ok/2` ``, rewrite to anchors. Highest value per line of code.
-2. **Coverage gate in `mix cure.check.docs`** — hard-fail when:
-   - a public `fn` in `lib/std/` has no `##` block;
-   - a module has no module-level `##` block;
-   - a module has no `## Examples` section.
-   The existing checker already compiles fenced examples; this extends it.
-3. **Backfill.** Expect a large initial failure count. Land the gate with an
-   explicit allowlist file (`.cure-doc-allowlist`) that shrinks monotonically,
-   so the build goes green immediately and cannot regress.
+Goal: make the docs *good*, not merely present. Tooling cannot fix thin
+docstrings, and the highest-value change is navigability.
+
+### 2.1 `Cure.Doc.Refs` — cross-reference resolution
+
+Scan docstrings for `` `Std.Core.map_ok` `` and `` `map_ok/2` `` and rewrite
+them to anchors. Highest value per line of code: today `Std.Option`'s docstring
+mentions `` `Std.Core` `` as a literal backtick string that goes nowhere.
+
+- New module `lib/cure/doc/refs.ex`.
+- `resolve(markdown, module_index) :: markdown` — rewrites inline-code spans
+  that name a known module or `Module.function/arity` into Markdown links.
+- Must be idempotent: running it twice produces the same output.
+- Must not rewrite spans inside fenced code blocks.
+- Ambiguous bare names (`map_ok/2` with several candidates) are left alone
+  rather than guessed.
+
+### 2.2 Coverage gate in `mix cure.check.docs`
+
+Hard-fail when:
+
+- a public `fn` in `lib/std/` has no `##` block;
+- a module has no module-level `##` block;
+- a module has no `## Examples` section.
+
+The existing checker already compiles fenced examples; this extends it. It
+already has the parsed AST and the `Cure.Doc.Extractor` output, so the gate is a
+pure function over data it already holds.
+
+### 2.3 Backfill with a shrinking allowlist
+
+A hard gate over 73 stdlib modules fails loudly on day one. Land it with an
+explicit allowlist file (`.cure-doc-allowlist`) listing current offenders:
+
+- the build goes green immediately;
+- the allowlist can only shrink — adding an entry is a review failure;
+- **a stale entry fails the build**, so the list cannot rot into a permanent
+  exemption list;
+- `mix cure.check.docs --report` prints the remaining count so progress is
+  visible.
+
+This mirrors the existing `minimum_coverage: 78` ratchet in `mix.exs`: a floor
+that may be raised, never lowered.
+
+#### Measured baseline (2026-12-01)
+
+| Metric | Count |
+| --- | --- |
+| stdlib modules | 73 |
+| clean | 20 |
+| allowlisted | 53 |
+| public functions without a docstring | **565** |
+| modules without `## Examples` | **47** |
+| modules without a module doc | **0** |
+
+Two things worth noting from that table:
+
+- **No module lacks a module-level doc.** That part of the stdlib is already
+  healthy; the gap is per-function prose and `## Examples`.
+- **565 undocumented functions** is the real backlog. At a realistic ~10 per
+  review cycle this is a long-running effort, which is exactly why the gate
+  ships with a ratchet rather than an empty allowlist.
+
+Backfill order: the modules a reader meets first (`Std.Core`, `Std.List`,
+`Std.Option`, `Std.Result` are already clean), then the `Std.Proof.*` family,
+which is the largest contiguous block.
+
+### Exit criteria
+
+- `mix cure.check.docs` fails on a public stdlib `fn` with no docstring, and
+  passes on the committed tree.
+- `.cure-doc-allowlist` exists and is non-increasing.
+- `Cure.Doc.Refs.resolve/2` links `` `Std.Core` `` in `Std.Option`'s module doc
+  to the `Std.Core` page.
+
+### Phase 2 status
+
+| Item | Status |
+| --- | --- |
+| `Cure.Doc.Refs` (`lib/cure/doc/refs.ex`) | **done** — 13 tests, 0 failures |
+| `Cure.Doc.Coverage` (`lib/cure/doc/coverage.ex`) | **done** — 12 tests, 0 failures |
+| `.cure-doc-allowlist` (53 entries) | **done** |
+| Gate wired into `mix cure.check.docs` | **done** |
+| Backfill of the 565 functions | ongoing |
+
+#### The gate was proven to gate
+
+A check that never fails is worthless, so each behaviour was exercised
+directly rather than inferred from a green run:
+
+| Scenario | Expected | Observed |
+| --- | --- | --- |
+| Real allowlist | clean | 0 offenders, 0 stale, 20 clean |
+| Empty allowlist | many offenders | **612 offenders** |
+| Stale entry (`Std.Core`) | flagged stale | `stale=["Std.Core"]` |
+| Module removed from allowlist | becomes an offender | **49 offenders** |
+| New undocumented module | 3 violations | 3 (doc, examples, fn) |
 
 ## Phase 3 — `site/` `/stdlib` and docs hygiene
 
@@ -363,11 +577,74 @@ stdlib and all `docs/*.md` extras, with `cure` fenced blocks syntax-highlighted.
 
 | Risk | Mitigation |
 | --- | --- |
-| `ex_doc` cannot be extended to a third language without a fork | Phase 1 option (c) bypasses `Language.get/2` entirely; prove it before committing to (a). |
+| `ex_doc` cannot be extended to a third language without a fork | Phase 1's custom `:retriever` bypasses `Language.get/2` entirely; verified working. |
 | Extractor shape change breaks `CureSite.Stdlib` and tests | Land Phase 0.2 and the call-site updates atomically; the extractor has few consumers. |
 | Hard coverage gate blocks all work on day one | Land with a shrinking allowlist, not an immediate hard fail. |
 | `ex_doc`'s sidebar/`@moduledoc` assumptions leak Cure-unfriendly UX | Validate against `ExDoc.Language.Erlang`, which has the same constraint. |
 | Docs chunk inflates beam size | Measure `priv/ebin/` before/after; `Docs` chunks compress well. |
+| Retriever couples us to `ex_doc` internals | Compile-time struct assertions + pinned `ex_doc` minor version. |
+
+## Bug log
+
+Every defect found while executing this plan, and where it lived. Bugs 1–8
+shipped with Phase 0; 9–15 were found while writing the Phase 1 retriever;
+16 surfaced when the existing `HTMLGenerator` tests ran against the new shape.
+
+| # | Bug | Where |
+| --- | --- | --- |
+| 1 | `:indexed_type` / `:interface` / `:struct` silently dropped | `Extractor` |
+| 2 | `length(type_params)` on a now-string value | `Chunk.callback_entry/1` |
+| 3 | `t.variants` no longer exists | `HTMLGenerator.render_types/1` |
+| 4 | `Enum.join(p.type_params, ...)` on a string | `HTMLGenerator.render_protocols/1` |
+| 5 | `variants_suffix/1` read `:variants` | `stdlib_html.ex` |
+| 6 | `@format` was a binary; EEP-48 wants a charlist | `Chunk` |
+| 7 | index entries are `:param` nodes, not type nodes | `Extractor.render_indices/1` |
+| 8 | no top-level `:named_dom` / `:implicit_dom` clause | `Cure.Compiler.Printer` |
+| 9 | `field in Struct.__struct__()` — structs are not `Enumerable` | `Retriever` |
+| 10 | functions have no `ModuleNode` field (belong in `docs_groups`) | `Retriever` |
+| 11 | `source_url_pattern` is a two-arity function, not a template | `Retriever` |
+| 12 | `Code.fetch_docs/1` requires the module to be loaded | `Retriever` |
+| 13 | `:beam_lib.chunks/2` needs charlist ids, not atoms | `Retriever` |
+| 14 | atom-table chunk is `~c"AtU8"`, not `~c"Atom"` — neither should be hardcoded | `Retriever` |
+| 15 | `DocAST.parse!/3` requires `:markdown_processor` | `Retriever` |
+| 16 | heading fallback dropped type parameters | `HTMLGenerator` |
+| 17 | `mix docs` never receives the stdlib beams | build wiring |
+| 18 | `language` must be an `ExDoc.Language`, not the retriever | `Retriever` |
+| 19 | `DocNode.signature` must be a binary, not a list | `Retriever` |
+| 20 | **`docs_v1` tag is the atom, not a charlist** | `Chunk` |
+| 21 | **`module_data/3` returning `false` silently skips the module** | `Language` |
+| 22 | **`source_file` must be a path, not `nil`** | `Language` |
+| 23 | **`Anno` must be an `:erl_anno`, not `:none`** | `Chunk` |
+| 24 | **`doc_data.signature` is a list; `DocNode.signature` is a binary** | `Language` |
+
+Bug 20 is the most instructive of the set. `Code.fetch_docs/1` *normalises* the
+chunk tag, so a charlist `~c"docs_v1"` round-tripped perfectly through every
+Phase 0 test. Only `ExDoc.Retriever` -- which hands the raw chunk term to
+`ExDoc.Refs.fetch_entries/2`, whose `case` matches on the atom -- exposed it as
+`CaseClauseError`. The lesson: a consumer that normalises your output is not a
+validator of it.
+
+Bug 21 is the same lesson one level up. `Cure.Doc.ExDoc.Language.module_data/3`
+returned `false` as a placeholder, which is *legal* per the behaviour -- it is
+how a language module says "skip this module". `mix docs` therefore exited 0
+with a site containing 299 Elixir module pages and 6 stdlib pages, the latter
+reached through `ExDoc.Refs`' `:error` fallback rather than through the language
+module at all. Nothing failed; the output was simply wrong. A placeholder that
+satisfies a contract can still be semantically false.
+
+### Lessons
+
+- **Bug 8 was pre-existing.** `Cure.Compiler.Printer` had no top-level clause
+  for dependent binders; doc tooling merely exposed it. Any consumer printing a
+  binder in isolation would have crashed.
+- **`:beam_lib` degrades silently.** Wrong chunk ids return error tuples rather
+  than raising, so mistakes surface as "no docs" instead of a failure.
+- **Clause grouping is a build error here.** `--warnings-as-errors` rejects a
+  helper inserted between two clauses of the same function. This bit twice
+  (`Printer`, `HTMLGenerator`); place helpers after the full clause group.
+- **The stdlib corpus is the real test.** Hand-written fixtures used `indices ()`
+  (empty) and missed the `:param` index bug entirely; only the 73-module walk
+  found it.
 
 ## Sequencing
 
