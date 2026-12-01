@@ -333,6 +333,22 @@ defmodule Cure.CLITest do
     end
 
     @tag :tmp_dir
+    test "a Cure.toml that fails to load reports the load error, not a missing [entry]", %{tmp_dir: tmp} do
+      File.write!(
+        Path.join(tmp, "Cure.toml"),
+        ~s([project]\nname = "demo"\nedition = "1999"\n[entry]\nfile = "lib/main.cure"\n)
+      )
+
+      output =
+        capture_io(:stderr, fn ->
+          in_dir(tmp, fn -> assert catch_exit(Cure.CLI.main(["run"])) == {:shutdown, 1} end)
+        end)
+
+      assert output =~ "Cure.toml"
+      refute output =~ "Usage: cure run"
+    end
+
+    @tag :tmp_dir
     test "with no file it runs the [entry] file declared in Cure.toml", %{tmp_dir: tmp} do
       File.mkdir_p!(Path.join(tmp, "lib"))
 

@@ -539,13 +539,18 @@ defmodule Cure.CLI do
   # `cure run` with no file: run the `[entry]` declared in the project's
   # Cure.toml. An explicit file argument never reaches here.
   defp cmd_run_entry(opts) do
-    project =
+    entry =
       case Cure.Project.load() do
-        {:ok, p} -> p
-        _ -> nil
-      end
+        {:ok, project} ->
+          Cure.Project.entry_path(project)
 
-    entry = if project, do: Cure.Project.entry_path(project), else: {:error, :no_entry}
+        {:error, :no_project_file} ->
+          {:error, :no_entry}
+
+        {:error, reason} ->
+          error_diagnostic(Cure.Diagnostic.Operational.file_read("Cure.toml", reason))
+          exit({:shutdown, 1})
+      end
 
     case entry do
       {:ok, path} ->

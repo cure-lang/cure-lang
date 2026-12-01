@@ -68,6 +68,16 @@ defmodule Cure.Project.EntryTest do
     end
 
     @tag :tmp_dir
+    test "a standard library module is not a project entry", %{tmp_dir: tmp} do
+      project =
+        write_project(tmp, ~s([entry]\nmodule = "Std.List"\n), [
+          {"lib/a.cure", "mod EntryDemo.A\n  fn main() -> Int = 1\n"}
+        ])
+
+      assert Cure.Project.entry_path(project) == {:error, {:entry_module_not_found, "Std.List"}}
+    end
+
+    @tag :tmp_dir
     test "declaring both file and module is rejected", %{tmp_dir: tmp} do
       project = write_project(tmp, ~s([entry]\nfile = "lib/a.cure"\nmodule = "A"\n))
       assert Cure.Project.entry_path(project) == {:error, :entry_ambiguous}
