@@ -89,7 +89,7 @@
             <%= for p <- @module.protocols do %>
               <li class="card bg-base-100 border border-base-300">
                 <div class="card-body p-4" id={"proto-" <> p.name}>
-                  <code class="text-sm">proto {p.name}{proto_params_suffix(p)}</code>
+                  <code class="text-sm">{proto_signature(p)}</code>
                   <%= if p.doc && p.doc != "" do %>
                     <div class="text-sm text-base-content/80 mt-1">
                       {render_doc(p.doc)}

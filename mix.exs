@@ -149,6 +149,7 @@ defmodule Cure.MixProject do
       # `cure.docs.stage_stdlib` links the active generation into the compile
       # path so `ex_doc` finds it; `docs` then runs the normal task.
       docs: ["cure.compile_stdlib", "cure.docs.stage_stdlib", "docs"],
+      "docs.stdlib": ["cure.compile_stdlib", "cure.docs.stdlib"],
       # Warnings during `mix test` are failures — keeps the suite output clean
       # and stops new compile warnings from slipping in. Covers lib AND test
       # files (unlike elixirc_options, which misses test compilation). The

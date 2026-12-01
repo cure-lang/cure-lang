@@ -21,6 +21,8 @@
 #   2026-12-01  first batch -- Std.App, Std.Binary, Std.Bool, Std.ExitReason,
 #               Std.Gen, Std.Nat, Std.System documented (7 modules, 46 left,
 #               27/73 clean).
+#   2026-12-01  second batch -- Std.Dynamic, Std.Io documented (2 modules,
+#               44 left, 29/73 clean).
 #
 # Backfill order: start with the modules a reader meets first (`Std.Core`,
 # `Std.List`, `Std.Option`, `Std.Result` are already clean). Then the
@@ -37,12 +39,10 @@ Std.Char
 Std.Comparable
 Std.Data.Suffix
 Std.Decimal
-Std.Dynamic
 Std.Equatable
 Std.Float
 Std.Fsm
 Std.Int
-Std.Io
 Std.Json
 Std.Literal
 Std.Measurements

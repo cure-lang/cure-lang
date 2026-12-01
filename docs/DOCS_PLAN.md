@@ -554,11 +554,11 @@ which is the largest contiguous block.
 
 | Item | Status |
 | --- | --- |
-| `Cure.Doc.Refs` (`lib/cure/doc/refs.ex`) | **done** — 13 tests, 0 failures |
+| `Cure.Doc.Refs` (`lib/cure/doc/refs.ex`) | **done** — wired into `HTMLGenerator`; `autolink_doc/2` wired into `Cure.Doc.ExDoc.Language` |
 | `Cure.Doc.Coverage` (`lib/cure/doc/coverage.ex`) | **done** — 12 tests, 0 failures |
-| `.cure-doc-allowlist` (53 entries) | **done** |
-| Gate wired into `mix cure.check.docs` | **done** |
-| Backfill of the 565 functions | ongoing |
+| `.cure-doc-allowlist` (44 entries, down from 53) | **done** — 29/73 modules clean |
+| Gate + `--report` wired into `mix cure.check.docs` | **done** |
+| Backfill of remaining functions | ongoing (ratchet enforced) |
 
 #### The gate was proven to gate
 
@@ -575,16 +575,29 @@ directly rather than inferred from a green run:
 
 ## Phase 3 — `site/` `/stdlib` and docs hygiene
 
-1. **`/stdlib` stays live** but stops re-parsing `.cure` sources: it reads the
-   `Docs` chunks from `priv/ebin/` via `Code.fetch_docs/1` instead of the
+1. **`/stdlib` stays live** and reads EEP-48 `Docs` chunks from `priv/ebin/`
+   via `Cure.Doc.Chunk.from_beam/1` (`:beam_lib.chunks/2`) instead of the
    compile-time `CureSite.Stdlib` filesystem walk + `Application.ensure_all_started(:cure)`.
-2. **Unify the Markdown engine** — the site switches from `MDEx` to `:md`
-   (`Cure.Doc.Markdown`) so both surfaces emit identical HTML.
-3. **Delete `zed-cure/grammars/cure/docs/`** — a full vendored copy of `docs/`.
-   Replace with a link to the canonical site.
-4. **Versioned docs** — `ex_doc --canonical` plus `/docs/latest` and
-   `/docs/<version>` on the site.
-5. **Extend `LlmsController`** so `llms.txt` points at the new API reference.
+2. **Unify the Markdown engine for stdlib docs** — `CureSite.Stdlib.markdown_to_html/1`
+   delegates to `Cure.Doc.Markdown.to_html/1` (`:md`, matching `cure doc`).
+   `CureSite.MarkdownConverter` retains `MDEx` for blog/pages that use KaTeX
+   TeX math extensions.
+3. **Delete `zed-cure/grammars/cure/docs/`** — removed local stale copy (note:
+   `zed-cure/grammars/` is gitignored by `zed-cure/.gitignore`).
+4. **Versioned docs** — `mix.exs` sets `canonical: "https://hexdocs.pm/cure"`,
+   and `site/` serves `/docs/latest` and `/docs/:version` redirects to HexDocs.
+5. **Extend `LlmsController`** so `llms.txt` points at `/docs/latest` and
+   `https://hexdocs.pm/cure/api-reference.html`.
+
+### Phase 3 status
+
+| Item | Status |
+| --- | --- |
+| `Cure.Doc.Chunk.from_beam/1` + `CureSite.Stdlib` chunk reader | **done** |
+| `CureSite.Stdlib.markdown_to_html/1` unified on `Cure.Doc.Markdown` (`:md`) | **done** |
+| `zed-cure/grammars/cure/docs/` removed | **done** (gitignored build artifact) |
+| `/docs/latest` and `/docs/:version` routes + `canonical:` in `mix.exs` | **done** |
+| `LlmsController` updated with API reference links | **done** |
 
 ## Risks
 
@@ -629,6 +642,10 @@ shipped with Phase 0; 9–15 were found while writing the Phase 1 retriever;
 | 22 | **`source_file` must be a path, not `nil`** | `Language` |
 | 23 | **`Anno` must be an `:erl_anno`, not `:none`** | `Chunk` |
 | 24 | **`doc_data.signature` is a list; `DocNode.signature` is a binary** | `Language` |
+| 25 | **`ModuleDoc` and entry `Doc` must be `%{"en" => text}` maps, not bare binaries** (silently dropped all prose in `ex_doc`) | `Chunk` |
+| 26 | **`Format` must be binary `"text/markdown"`, not charlist `~c"text/markdown"`** (`ExDoc.DocAST.parse!/3` raises on charlist) | `Chunk` |
+| 27 | **`id_key` is a prefix (`""`, `"t:"`, `"c:"`), not the full id** (otherwise anchors duplicated as `#function-filter-2filter/2`) | `Language` |
+| 28 | **`Refs.resolve/2` joined fence/prose regions with `Enum.join/1` instead of `"\n"`** (dropped newline before code fences) | `Refs` |
 
 Bug 20 is the most instructive of the set. `Code.fetch_docs/1` *normalises* the
 chunk tag, so a charlist `~c"docs_v1"` round-tripped perfectly through every

@@ -85,6 +85,8 @@ defmodule CureSiteWeb.LlmsController do
     """
     ## Overview
     - [Home](#{base}/): Project landing page with the current release blurb and quick example.
+    - [API Reference (latest)](#{base}/docs/latest): Full ExDoc API reference with search and cross-links (canonical: https://hexdocs.pm/cure/api-reference.html).
+    - [Standard Library](#{base}/stdlib): Browseable standard library index rendered from EEP-48 Docs chunks.
     - [Sitemap](#{base}/sitemap.xml): Comprehensive XML sitemap of every indexable URL.
     - [Robots](#{base}/robots.txt): Crawler policy and sitemap discovery.\
     """

@@ -10,22 +10,28 @@ defmodule CureSiteWeb.StdlibHTML do
 
   embed_templates("stdlib_html/*")
 
+  @cure_kw_regex ~r/\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/
+
   @doc "Render a module's public function signature as inline HTML."
+  def render_signature(%{signature: sig}) when is_binary(sig) and sig != "" do
+    highlight_cure_keywords(sig)
+  end
+
   def render_signature(f) do
     params =
-      f.params
+      Map.get(f, :params, [])
       |> Enum.map_join(", ", fn {name, type} ->
         ~s|#{escape(name)}: <span class="text-emerald-600 dark:text-emerald-400">#{escape(type)}</span>|
       end)
 
     ret =
-      if f.return_type,
+      if Map.get(f, :return_type),
         do:
           ~s| -&gt; <span class="text-emerald-600 dark:text-emerald-400">#{escape(f.return_type)}</span>|,
         else: ""
 
     effects =
-      case f.effects do
+      case Map.get(f, :effects, []) do
         [] -> ""
         effs -> ~s| <span class="text-rose-500">! #{escape(Enum.join(effs, ", "))}</span>|
       end
@@ -51,7 +57,7 @@ defmodule CureSiteWeb.StdlibHTML do
   def public_functions(module) do
     (module.functions || [])
     |> Enum.filter(&(&1.visibility == :public))
-    |> Enum.sort_by(&{&1.name, length(&1.params)})
+    |> Enum.sort_by(&{&1.name, Map.get(&1, :arity) || length(Map.get(&1, :params, []))})
   end
 
   @doc "Short first-paragraph preview for use in the stdlib index cards."
@@ -73,13 +79,35 @@ defmodule CureSiteWeb.StdlibHTML do
   written (`type Shape(l, t) indices ()`), so the template no longer has to
   reconstruct it from a name plus a variant list.
   """
-  def type_signature(%{signature: sig}) when is_binary(sig) and sig != "", do: sig
-  def type_signature(%{name: name}), do: "type #{name}"
-  def type_signature(_), do: "type"
+  def type_signature(%{signature: sig}) when is_binary(sig) and sig != "",
+    do: highlight_cure_keywords(sig)
+
+  def type_signature(%{name: name}), do: highlight_cure_keywords("type #{name}")
+  def type_signature(_), do: highlight_cure_keywords("type")
 
   @doc "Constructor entries for a type declaration (empty for plain aliases)."
   def constructors(%{constructors: list}) when is_list(list), do: list
   def constructors(_), do: []
+
+  @doc "Full rendered interface/protocol declaration."
+  def proto_signature(%{signature: sig}) when is_binary(sig) and sig != "",
+    do: highlight_cure_keywords(sig)
+
+  def proto_signature(%{name: name} = p),
+    do: highlight_cure_keywords("interface #{name}#{proto_params_suffix(p)}")
+
+  def proto_signature(_), do: highlight_cure_keywords("interface")
+
+  defp highlight_cure_keywords(text) when is_binary(text) do
+    html =
+      text
+      |> escape()
+      |> String.replace(@cure_kw_regex, fn kw ->
+        ~s|<span class="text-orange-600 dark:text-orange-400 font-semibold">#{kw}</span>|
+      end)
+
+    Phoenix.HTML.raw(html)
+  end
 
   @doc """
   Textual suffix for an interface declaration.

@@ -160,7 +160,7 @@ defmodule Cure.Doc.ChunkTest do
       docs = extract!(@source)
       tuple = Chunk.docs_tuple(docs)
 
-      assert {:docs_v1, _anno, :cure, ~c"text/markdown", module_doc, %{}, entries} = tuple
+      assert {:docs_v1, _anno, :cure, "text/markdown", %{"en" => module_doc}, %{}, entries} = tuple
       assert module_doc =~ "A demo module"
       assert is_list(entries)
       assert entries != []
@@ -238,7 +238,7 @@ defmodule Cure.Doc.ChunkTest do
 
       assert {:module, ^module} = :code.load_file(module)
 
-      assert {:docs_v1, _anno, :cure, _format, module_doc, _meta, entries} =
+      assert {:docs_v1, _anno, :cure, "text/markdown", %{"en" => module_doc}, _meta, entries} =
                Code.fetch_docs(module)
 
       assert module_doc =~ "A demo module"
@@ -248,6 +248,21 @@ defmodule Cure.Doc.ChunkTest do
 
       types = for {{:type, name, _arity}, _, sig, _doc, _meta} <- entries, do: {name, sig}
       assert Enum.any?(types, fn {name, _sig} -> name == :Shape end)
+    end
+
+    test "Chunk.from_beam/1 reconstructs the structured doc map from a beam file" do
+      {:ok, module, binary, _docs} = compile_with_docs!(@source)
+
+      path = Path.join(System.tmp_dir!(), "cure_doc_from_beam_#{System.unique_integer([:positive])}.beam")
+      File.write!(path, binary)
+      on_exit(fn -> File.rm(path) end)
+
+      assert {:ok, doc_map} = Chunk.from_beam(path)
+      assert doc_map.module == Atom.to_string(module)
+      assert doc_map.module_doc =~ "A demo module"
+      assert Enum.any?(doc_map.functions, &(&1.name == "double" and &1.signature == "double(n: Int) -> Int"))
+      assert Enum.any?(doc_map.types, &(&1.name == "Shape" and length(&1.constructors) == 2))
+      assert Enum.any?(doc_map.protocols, &(&1.name == "Show" and length(&1.methods) == 1))
     end
 
     test "a beam compiled without docs reports chunk_not_found" do

@@ -19,4 +19,17 @@ defmodule CureSiteWeb.StdlibControllerTest do
     conn = get(conn, ~p"/stdlib/Std.UnknownModule")
     assert html_response(conn, 404) =~ "Page not found"
   end
+
+  test "GET /docs/latest redirects to canonical HexDocs", %{conn: conn} do
+    conn = get(conn, ~p"/docs/latest")
+    assert redirected_to(conn, 302) == "https://hexdocs.pm/cure/"
+  end
+
+  test "GET /docs/:version redirects to versioned HexDocs", %{conn: conn} do
+    conn = get(conn, ~p"/docs/0.37.1")
+    assert redirected_to(conn, 302) == "https://hexdocs.pm/cure/0.37.1/"
+
+    conn = get(conn, ~p"/docs/v0.37.1")
+    assert redirected_to(conn, 302) == "https://hexdocs.pm/cure/0.37.1/"
+  end
 end

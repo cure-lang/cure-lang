@@ -45,20 +45,21 @@ defmodule Cure.Doc.Refs do
   `modules` is the list of extracted module doc maps. Returns `markdown`
   unchanged when it contains no resolvable references.
   """
-  @spec resolve(String.t() | nil, [map()]) :: String.t()
+  @spec resolve(String.t() | nil, [map()] | map()) :: String.t()
   def resolve(nil, _modules), do: ""
   def resolve("", _modules), do: ""
 
-  def resolve(markdown, modules) when is_binary(markdown) and is_list(modules) do
-    index = build_index(modules)
-
+  def resolve(markdown, %{symbols: _} = index) when is_binary(markdown) do
     markdown
     |> split_fences()
-    |> Enum.map(fn
+    |> Enum.map_join("\n", fn
       {:fence, text} -> text
       {:prose, text} -> rewrite_spans(text, index)
     end)
-    |> Enum.join()
+  end
+
+  def resolve(markdown, modules) when is_binary(markdown) and is_list(modules) do
+    resolve(markdown, build_index(modules))
   end
 
   @doc """

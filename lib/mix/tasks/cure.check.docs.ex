@@ -61,12 +61,21 @@ defmodule Mix.Tasks.Cure.Check.Docs do
 
   @impl Mix.Task
   def run(args) do
-    verbose? = parse_args!(args)
+    opts = parse_args!(args)
 
     Application.ensure_all_started(:cure)
+    root = File.cwd!()
+
+    if opts.report? do
+      print_coverage_report(root)
+    else
+      run_full_check(root, opts.verbose?)
+    end
+  end
+
+  defp run_full_check(root, verbose?) do
     support = File.read!(@support_path)
 
-    root = File.cwd!()
     # Compile snippets in the same environment as a project build.  The
     # resolver consults CURE_LIB for `use Std.*` modules; without it every
     # standard-library docstring is reported as a missing module even when the
@@ -102,6 +111,26 @@ defmodule Mix.Tasks.Cure.Check.Docs do
     if failed > 0 or coverage_failed? do
       exit({:shutdown, 1})
     end
+  end
+
+  defp print_coverage_report(root) do
+    modules = Cure.Doc.Coverage.stdlib_modules(root)
+    allowlist = Cure.Doc.Coverage.read_allowlist(Path.join(root, ".cure-doc-allowlist"))
+    all_violations = Enum.flat_map(modules, &Cure.Doc.Coverage.violations_for/1)
+    result = Cure.Doc.Coverage.check(modules, allowlist: allowlist)
+
+    missing_docs = Enum.count(all_violations, &(&1.rule == :missing_module_doc))
+    missing_examples = Enum.count(all_violations, &(&1.rule == :missing_examples))
+    missing_fns = Enum.count(all_violations, &(&1.rule == :missing_function_doc))
+
+    IO.puts("doc coverage report (#{length(modules)} stdlib modules):")
+    IO.puts("  clean:                  #{result.clean}/#{length(modules)}")
+    IO.puts("  allowlisted:            #{MapSet.size(allowlist)}")
+    IO.puts("  missing module doc:     #{missing_docs}")
+    IO.puts("  missing ## Examples:    #{missing_examples}")
+    IO.puts("  undocumented functions: #{missing_fns}")
+    IO.puts("  unallowlisted failures: #{length(result.offenders)}")
+    IO.puts("  stale allowlist entries: #{length(result.stale)}")
   end
 
   # Docstring coverage: every stdlib module needs a module doc and a
@@ -280,9 +309,10 @@ defmodule Mix.Tasks.Cure.Check.Docs do
     :fail
   end
 
-  defp parse_args!([]), do: false
-  defp parse_args!(["--verbose"]), do: true
-  defp parse_args!(_), do: usage_error("Usage: mix cure.check.docs [--verbose]")
+  defp parse_args!([]), do: %{verbose?: false, report?: false}
+  defp parse_args!(["--verbose"]), do: %{verbose?: true, report?: false}
+  defp parse_args!(["--report"]), do: %{verbose?: false, report?: true}
+  defp parse_args!(_), do: usage_error("Usage: mix cure.check.docs [--verbose | --report]")
 
   defp relative_label(snippet) do
     path = Path.relative_to_cwd(snippet.path)

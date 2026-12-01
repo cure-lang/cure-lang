@@ -52,16 +52,15 @@ defmodule Cure.Doc.Chunk do
   """
 
   @language :cure
-  # EEP-48 spells both the `docs_v1` tag and the format as charlists, and
-  # `Code.fetch_docs/1` returns them verbatim. Emitting a binary here would
-  # make the chunk disagree with every other producer.
-  @format ~c"text/markdown"
+  # EEP-48 specifies `Format :: binary()` (e.g. `<<"text/markdown">>`), and
+  # `ExDoc.DocAST.parse!/3` matches strictly on `"text/markdown"`.
+  @format "text/markdown"
   @chunk_id "Docs"
 
   @typedoc "A `docs_v1` entry as defined by EEP-48."
   @type entry ::
-          {{:function | :type | :callback, atom(), non_neg_integer()}, term(), binary() | :none,
-           binary() | :none | :hidden, map()}
+          {{:function | :type | :callback, atom(), non_neg_integer()}, term(), [binary()],
+           %{optional(String.t()) => binary()} | :none | :hidden, map()}
 
   @doc """
   Encode an extracted doc map as a `Docs` chunk payload.
@@ -126,7 +125,7 @@ defmodule Cure.Doc.Chunk do
 
   defp module_doc(doc_map) do
     case Map.get(doc_map, :module_doc) do
-      doc when is_binary(doc) and doc != "" -> doc
+      doc when is_binary(doc) and doc != "" -> %{"en" => doc}
       _ -> :none
     end
   end
@@ -195,14 +194,14 @@ defmodule Cure.Doc.Chunk do
 
   defp signature(doc_map) do
     case Map.get(doc_map, :signature) do
-      sig when is_binary(sig) and sig != "" -> sig
-      _ -> :none
+      sig when is_binary(sig) and sig != "" -> [sig]
+      _ -> []
     end
   end
 
   defp doc(doc_map) do
     case Map.get(doc_map, :doc) do
-      doc when is_binary(doc) and doc != "" -> doc
+      doc when is_binary(doc) and doc != "" -> %{"en" => doc}
       _ -> :none
     end
   end
@@ -213,6 +212,8 @@ defmodule Cure.Doc.Chunk do
     |> maybe_put(:effects, Map.get(doc_map, :effects))
     |> maybe_put(:visibility, Map.get(doc_map, :visibility))
     |> maybe_put(:constructors, constructor_signatures(doc_map))
+    |> maybe_put(:extern, if(Map.get(doc_map, :extern), do: true, else: nil))
+    |> maybe_put(:clauses, if((Map.get(doc_map, :clauses) || 1) > 1, do: Map.get(doc_map, :clauses), else: nil))
   end
 
   defp constructor_signatures(%{constructors: ctors}) when is_list(ctors) and ctors != [] do
@@ -235,13 +236,143 @@ defmodule Cure.Doc.Chunk do
   defp anno(%{source_line: line}) when is_integer(line) and line > 0,
     do: :erl_anno.set_line(:erl_anno.new(0), line)
 
-  defp anno(_), do: :none
+  defp anno(_), do: :erl_anno.new(0)
 
   # EEP-48 spells the tag as the *atom* `:docs_v1`. Emitting a charlist here is
   # silently tolerated by `Code.fetch_docs/1`, which normalises it, but
   # `ExDoc.Retriever` passes the raw chunk term straight to
   # `ExDoc.Refs.fetch_entries/2`, whose `case` matches on the atom and raises
-  # `CaseClauseError` otherwise. The format field, by contrast, really is a
-  # charlist.
+  # `CaseClauseError` otherwise.
   defp chunk_literal, do: :docs_v1
+
+  # -- Reading back from a BEAM -----------------------------------------------
+
+  @doc """
+  Read the EEP-48 `Docs` chunk from a compiled `.beam` file and reconstruct
+  the structured module doc map consumed by `CureSite.Stdlib` and other tools.
+
+  Uses `:beam_lib.chunks/2` directly, so the module does not need to be loaded
+  and `:cure` does not need to be started.
+
+  Returns `{:ok, doc_map}` or `{:error, reason}`.
+  """
+  @spec from_beam(Path.t()) :: {:ok, map()} | {:error, term()}
+  def from_beam(beam_path) when is_binary(beam_path) do
+    case :beam_lib.chunks(String.to_charlist(beam_path), [~c"Docs"]) do
+      {:ok, {mod_atom, [{~c"Docs", bin}]}} when is_binary(bin) ->
+        tuple = :erlang.binary_to_term(bin)
+        decode_tuple(mod_atom, tuple)
+
+      {:error, :beam_lib, reason} ->
+        {:error, reason}
+
+      other ->
+        {:error, other}
+    end
+  end
+
+  @doc """
+  Decode a `docs_v1` tuple for `mod_atom` into the structured doc map shape.
+  """
+  @spec decode_tuple(atom(), tuple()) :: {:ok, map()} | {:error, term()}
+  def decode_tuple(mod_atom, {:docs_v1, _anno, :cure, _format, module_doc, _meta, entries}) do
+    module_name =
+      mod_atom
+      |> Atom.to_string()
+      |> String.replace_prefix("Cure.", "")
+
+    interface_methods =
+      entries
+      |> Enum.filter(fn
+        {{:function, _, _}, _, _, _, meta} -> is_binary(Map.get(meta, :interface))
+        _ -> false
+      end)
+      |> Enum.group_by(fn {_, _, _, _, meta} -> Map.get(meta, :interface) end, &decode_function/1)
+
+    types =
+      for {{:type, _name, _arity}, _anno, _sig, _doc, _meta} = entry <- entries do
+        decode_type(entry)
+      end
+
+    protocols =
+      for {{:callback, name, _arity}, _anno, _sig, _doc, _meta} = entry <- entries do
+        proto_name = Atom.to_string(name)
+        decode_callback(entry, Map.get(interface_methods, proto_name, []))
+      end
+
+    functions =
+      for {{:function, _name, _arity}, _anno, _sig, _doc, meta} = entry <- entries,
+          not Map.has_key?(meta, :interface) do
+        decode_function(entry)
+      end
+
+    {:ok,
+     %{
+       module: module_name,
+       module_doc: unwrap_doc(module_doc),
+       types: types,
+       protocols: protocols,
+       functions: functions,
+       __source_file: source_basename_for(module_name)
+     }}
+  end
+
+  def decode_tuple(_mod_atom, other), do: {:error, {:unsupported_chunk, other}}
+
+  defp decode_type({{:type, name, arity}, _anno, sig, doc, meta}) do
+    ctors =
+      meta
+      |> Map.get(:constructors, [])
+      |> Enum.map(fn ctor_sig -> %{signature: ctor_sig} end)
+
+    %{
+      name: Atom.to_string(name),
+      arity: arity,
+      signature: unwrap_signature(sig),
+      doc: unwrap_doc(doc),
+      source_line: Map.get(meta, :source_line),
+      constructors: ctors
+    }
+  end
+
+  defp decode_callback({{:callback, name, arity}, _anno, sig, doc, meta}, methods) do
+    %{
+      name: Atom.to_string(name),
+      arity: arity,
+      signature: unwrap_signature(sig),
+      doc: unwrap_doc(doc),
+      source_line: Map.get(meta, :source_line),
+      methods: methods
+    }
+  end
+
+  defp decode_function({{:function, name, arity}, _anno, sig, doc, meta}) do
+    %{
+      name: Atom.to_string(name),
+      arity: arity,
+      signature: unwrap_signature(sig),
+      doc: unwrap_doc(doc),
+      source_line: Map.get(meta, :source_line),
+      effects: Map.get(meta, :effects, []),
+      visibility: Map.get(meta, :visibility, :public),
+      extern: Map.get(meta, :extern, false),
+      clauses: Map.get(meta, :clauses, 1)
+    }
+  end
+
+  defp unwrap_doc(%{"en" => text}) when is_binary(text), do: text
+  defp unwrap_doc(text) when is_binary(text), do: text
+  defp unwrap_doc(_), do: nil
+
+  defp unwrap_signature([sig | _]) when is_binary(sig), do: sig
+  defp unwrap_signature(sig) when is_binary(sig), do: sig
+  defp unwrap_signature(_), do: nil
+
+  defp source_basename_for(module_name) do
+    module_name
+    |> String.replace_prefix("Std.", "")
+    |> String.split(".")
+    |> Enum.map_join("_", &Macro.underscore/1)
+    |> Kernel.<>(".cure")
+  end
 end
