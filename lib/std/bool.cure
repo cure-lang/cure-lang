@@ -8,6 +8,18 @@ mod Std.Bool
   ## results and the general `:case` recursor eliminates (retiring the bespoke
   ## `bool_elim` primitive). Erasure lowers its constructors to native BEAM
   ## atoms `false`/`true`.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.Bool
+  ##
+  ## `not`(True())                  # => False()
+  ## `and`(True(), False())         # => False()
+  ## `or`(False(), True())          # => True()
+  ## `eq`(True(), True())           # => True()
+  ## `ne`(True(), False())          # => True()
+  ## ```
 
   @builtin(:bool)
   type Bool = False | True
@@ -17,26 +29,33 @@ mod Std.Bool
   ## reduce definitionally (e.g. `and`(True(), b) ≡ b); a *saturated*
   ## application still lowers to the native BEAM boolean op at codegen.
 
+  ## Logical negation: `True()` becomes `False()` and vice versa.
   fn `not`(a: Bool) -> Bool =
     match a
       True() -> False()
       False() -> True()
 
+  ## Short-circuiting conjunction. `and`(False(), b) is `False()` without
+  ## evaluating `b`; `and`(True(), b) is `b`.
   fn `and`(a: Bool, b: Bool) -> Bool =
     match a
       True() -> b
       False() -> False()
 
+  ## Short-circuiting disjunction. `or`(True(), b) is `True()` without
+  ## evaluating `b`; `or`(False(), b) is `b`.
   fn `or`(a: Bool, b: Bool) -> Bool =
     match a
       True() -> True()
       False() -> b
 
+  ## Boolean equality: `True()` when both operands agree.
   fn `eq`(a: Bool, b: Bool) -> Bool =
     match a
       True() -> b
       False() -> `not`(b)
 
+  ## Boolean inequality: `True()` when the operands differ.
   fn `ne`(a: Bool, b: Bool) -> Bool =
     match a
       True() -> `not`(b)

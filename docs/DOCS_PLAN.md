@@ -439,8 +439,21 @@ in the beam, with its type parameters and empty index list intact.
    `docs/README.md` (Learning / Type System / Language Features / Tooling /
    Packages / Design Notes).
 
-4. **Retire `lib/cure/doc/html_generator.ex`.** `cure doc` becomes a thin
-   wrapper that shells into `ex_doc` with the Cure config.
+4. **`lib/cure/doc/html_generator.ex` is retained, not retired.**
+
+   The original plan said `cure doc` should become a thin wrapper over
+   `ex_doc`. That is not possible: `ex_doc` is `only: [:dev, :test]`, so it is
+   **absent from the shipped escript**, and `cure doc` would break for every
+   user.
+
+   **DECIDED: keep `HTMLGenerator` as the escript path.** `mix docs` (ex_doc)
+   is the canonical API reference; `cure doc` remains a self-contained static
+   generator that works offline and without Mix. Neither is dead code:
+
+   | Surface | Renderer | Available |
+   | --- | --- | --- |
+   | `mix docs` | ex_doc (+ vendored clause) | dev/test, Mix project |
+   | `cure doc` | `HTMLGenerator` | anywhere, including the escript |
 
 **Exit criteria:** `mix docs` emits searchable, cross-linked HTML for the full
 stdlib and all `docs/*.md` extras, with `cure` fenced blocks syntax-highlighted.
@@ -454,7 +467,7 @@ stdlib and all `docs/*.md` extras, with `cure` fenced blocks syntax-highlighted.
 | `mix cure.docs.stage_stdlib` | **done** |
 | `mix.exs` `docs:` config (`groups_for_extras`) | **done** |
 | Custom retriever | **deleted** — superseded by the vendored clause |
-| `html_generator.ex` retirement | todo |
+| `html_generator.ex` retirement | **retained by decision** — see below |
 
 **Exit criteria met:** `mix docs` exits 0 and emits **560 pages, 84 of them
 `Cure.Std.*`**, with `Cure.Std.Option.html` containing

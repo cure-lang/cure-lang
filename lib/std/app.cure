@@ -1,7 +1,22 @@
-## The structured application surface is source-defined.
+## OTP application declarations.
+##
+## The `app` macro lifts an `ApplicationDefinition` into the generated
+## application module: the supervision tree, start/stop callbacks, and the
+## `Cure.toml` `[application]` / `[release]` wiring described in
+## `docs/APP.md`.
+##
+## ## Examples
+##
+## ```cure
+## use Std.App
+##
+## app Demo
+##   root Root
+## ```
 
 @group(:system)
 mod Std.App
+
   use Std.Syntax
   use Std.ActorBehavior
   use Std.Beam
@@ -14,6 +29,12 @@ mod Std.App
     accepts ApplicationDefinition
     expands with derive_application_family
 
+  ## Expand an `app` declaration into its generated family.
+  ##
+  ## The `expands with` target of the `app` macro: takes the declared module
+  ## name and the `ApplicationDefinition` body, and produces the syntax for the
+  ## application module -- defaulting to `Cure.Generated.Application` when the
+  ## name is not a literal atom.
   fn derive_application_family(name: ModuleNameSyntax, definition: ApplicationDefinitionSyntax) -> Syntax =
     let name_syntax: Syntax = name
     let module_name: SynLit = match name_syntax

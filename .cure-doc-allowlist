@@ -17,18 +17,20 @@
 #   47 modules without a `## Examples` section.
 #   No module lacked a module-level doc -- that part of the stdlib is healthy.
 #
+# Backfill progress:
+#   2026-12-01  first batch -- Std.App, Std.Binary, Std.Bool, Std.ExitReason,
+#               Std.Gen, Std.Nat, Std.System documented (7 modules, 46 left,
+#               27/73 clean).
+#
 # Backfill order: start with the modules a reader meets first (`Std.Core`,
 # `Std.List`, `Std.Option`, `Std.Result` are already clean). Then the
 # `Std.Proof.*` family, which is the largest block below.
 
 Std.Actor
 Std.ActorBehavior
-Std.App
 Std.Arithmetic
 Std.Atom
 Std.Beam
-Std.Binary
-Std.Bool
 Std.Bounded
 Std.CRDT.Proof
 Std.Char
@@ -37,16 +39,13 @@ Std.Data.Suffix
 Std.Decimal
 Std.Dynamic
 Std.Equatable
-Std.ExitReason
 Std.Float
 Std.Fsm
-Std.Gen
 Std.Int
 Std.Io
 Std.Json
 Std.Literal
 Std.Measurements
-Std.Nat
 Std.Operators
 Std.Optic
 Std.Otp
@@ -68,7 +67,6 @@ Std.String
 Std.Supervisor
 Std.Syntax
 Std.Syntax.Raw
-Std.System
 Std.Tactic
 Std.Telescope
 Std.Tuple

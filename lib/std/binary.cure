@@ -72,6 +72,11 @@ mod Std.Binary
   fn to_bytes(b: Binary) -> List(Int) =
     to_bytes_from(b, 0, nat_of_int(byte_size(b)))
 
+  ## Byte view starting at `index`, taking `remaining` more bytes.
+  ##
+  ## The fuel-carrying worker behind `to_bytes/1`: each step conses one byte and
+  ## decrements the `Nat` fuel, so the recursion is structurally decreasing and
+  ## needs no `Std.List` dependency.
   fn to_bytes_from(b: Binary, index: Int, remaining: Nat) -> List(Int) =
     match remaining
       Z() -> []

@@ -46,6 +46,11 @@ mod Std.Gen
   @extern(:rand, :seed, 2)
   local fn raw_seed(_alg: Atom, _seed: Tuple) -> Tuple
 
+  ## Seed the PRNG with `algorithm` and `seed_value`, typed.
+  ##
+  ## The typed counterpart of the raw extern above: converts the
+  ## `RandomAlgorithm` constructor to its BEAM atom and delegates. Returns the
+  ## new state tuple.
   fn seed(algorithm: RandomAlgorithm, seed_value: Tuple) -> Tuple =
     raw_seed(random_algorithm_atom(algorithm), seed_value)
 
