@@ -307,7 +307,7 @@ defmodule Cure.CLITest do
     test "a wrong argument count is a usage error, not 'Unknown command'" do
       # `["run" | [path]]` matches exactly one arg; 0 or 2+ used to fall through
       # to the generic catch-all and get misblamed as an unknown command.
-      for args <- [["run"], ["run", "a.cure", "b.cure"]] do
+      for args <- [["run", "a.cure", "b.cure"]] do
         output =
           capture_io(:stderr, fn ->
             assert catch_exit(Cure.CLI.main(args)) == {:shutdown, 1}
@@ -315,6 +315,84 @@ defmodule Cure.CLITest do
 
         assert output =~ "Usage: cure run"
         refute output =~ "Unknown command"
+      end
+    end
+
+    @tag :tmp_dir
+    test "with no file and no [entry] it is a usage error", %{tmp_dir: tmp} do
+      File.write!(Path.join(tmp, "Cure.toml"), ~s([project]\nname = "demo"\nedition = "2026"\n))
+
+      output =
+        capture_io(:stderr, fn ->
+          in_dir(tmp, fn -> assert catch_exit(Cure.CLI.main(["run"])) == {:shutdown, 1} end)
+        end)
+
+      assert output =~ "Usage: cure run"
+      assert output =~ "[entry]"
+      refute output =~ "Unknown command"
+    end
+
+    @tag :tmp_dir
+    test "with no file it runs the [entry] file declared in Cure.toml", %{tmp_dir: tmp} do
+      File.mkdir_p!(Path.join(tmp, "lib"))
+
+      File.write!(
+        Path.join(tmp, "Cure.toml"),
+        ~s([project]\nname = "demo"\nedition = "2026"\n[entry]\nfile = "lib/launcher.cure"\n)
+      )
+
+      File.write!(Path.join(tmp, "lib/other.cure"), "mod EntryCliOther\n  fn main() -> Int = 1\n")
+      File.write!(Path.join(tmp, "lib/launcher.cure"), "mod EntryCliFile\n  fn main() -> Int = 4242\n")
+
+      output = capture_io(fn -> in_dir(tmp, fn -> Cure.CLI.main(["run"]) end) end)
+      assert output =~ "4242"
+    after
+      for m <- [:"Cure.EntryCliFile", :"Cure.EntryCliOther"] do
+        :code.purge(m)
+        :code.delete(m)
+      end
+    end
+
+    @tag :tmp_dir
+    test "with no file it runs the [entry] module declared in Cure.toml", %{tmp_dir: tmp} do
+      File.mkdir_p!(Path.join(tmp, "lib"))
+
+      File.write!(
+        Path.join(tmp, "Cure.toml"),
+        ~s([project]\nname = "demo"\nedition = "2026"\n[entry]\nmodule = "EntryCliMod"\n)
+      )
+
+      File.write!(Path.join(tmp, "lib/other.cure"), "mod EntryCliModOther\n  fn main() -> Int = 1\n")
+      File.write!(Path.join(tmp, "lib/launcher.cure"), "mod EntryCliMod\n  fn main() -> Int = 5151\n")
+
+      output = capture_io(fn -> in_dir(tmp, fn -> Cure.CLI.main(["run"]) end) end)
+      assert output =~ "5151"
+    after
+      for m <- [:"Cure.EntryCliMod", :"Cure.EntryCliModOther"] do
+        :code.purge(m)
+        :code.delete(m)
+      end
+    end
+
+    @tag :tmp_dir
+    test "an explicit file wins over the declared [entry]", %{tmp_dir: tmp} do
+      File.mkdir_p!(Path.join(tmp, "lib"))
+
+      File.write!(
+        Path.join(tmp, "Cure.toml"),
+        ~s([project]\nname = "demo"\nedition = "2026"\n[entry]\nfile = "lib/a.cure"\n)
+      )
+
+      File.write!(Path.join(tmp, "lib/a.cure"), "mod EntryCliA\n  fn main() -> Int = 1111\n")
+      File.write!(Path.join(tmp, "lib/b.cure"), "mod EntryCliB\n  fn main() -> Int = 2222\n")
+
+      output = capture_io(fn -> in_dir(tmp, fn -> Cure.CLI.main(["run", "lib/b.cure"]) end) end)
+      assert output =~ "2222"
+      refute output =~ "1111"
+    after
+      for m <- [:"Cure.EntryCliA", :"Cure.EntryCliB"] do
+        :code.purge(m)
+        :code.delete(m)
       end
     end
 

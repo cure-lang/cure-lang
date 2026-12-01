@@ -4,6 +4,12 @@ All notable changes to Cure are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- **`[entry]` table in `Cure.toml`**: declare the project entry point with `file = "lib/main.cure"` or `module = "Main"`, and run it with a bare `cure run`. An explicit `cure run <file>` still takes precedence; declaring both `file` and `module` is a usage error.
+
 ## [0.37.0] -- Proof Automation, Well-Founded Recursion, Proof-Carrying Releases & Agda G2/G3 -- 2026-11-29
 
 ### Added

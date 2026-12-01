@@ -39,6 +39,17 @@ defmodule Cure.Project do
       vm_args      = "rel/vm.args"
       sys_config   = "rel/sys.config"
 
+  ## Entry point
+
+  `cure run` with no file argument runs the project's declared entry point:
+
+      [entry]
+      file   = "lib/main.cure"   # path relative to Cure.toml
+      # module = "Main"          # or: a module name found under source_paths
+
+  Declare either `file` or `module`, not both. An explicit `cure run <file>`
+  always wins over the declared entry point.
+
   The parser accepts a minimal TOML subset: scalar string/bool/int
   values, string arrays, and nested tables (`[application.env]`).
   """
@@ -57,7 +68,8 @@ defmodule Cure.Project do
     release: nil,
     doc: nil,
     publish: nil,
-    exports: %{modules: []}
+    exports: %{modules: []},
+    entry: nil
   ]
 
   @type dep :: %{name: String.t(), path: String.t()} | %{name: String.t(), git: String.t(), tag: String.t()}
@@ -102,6 +114,43 @@ defmodule Cure.Project do
 
       true ->
         find_root_from_dir(parent)
+    end
+  end
+
+  @doc """
+  Resolve the entry-point source file declared by the `[entry]` table.
+
+  `file` is taken relative to the project root. `module` is looked up by its
+  declared name under the project's source roots and must match exactly one
+  file. Returns `{:error, :no_entry}` when nothing usable is declared.
+  """
+  @spec entry_path(t()) ::
+          {:ok, Path.t()}
+          | {:error, :no_entry | :entry_ambiguous | {:entry_module_not_found, String.t()}}
+  def entry_path(%__MODULE__{entry: %{file: file, module: module}}) when is_binary(file) and is_binary(module),
+    do: {:error, :entry_ambiguous}
+
+  def entry_path(%__MODULE__{entry: %{file: file}, root: root}) when is_binary(file), do: {:ok, Path.join(root, file)}
+
+  def entry_path(%__MODULE__{entry: %{module: module}} = project) when is_binary(module) do
+    case resolve_entry_module(module, source_roots(project)) do
+      {:ok, _} = ok -> ok
+      :not_found -> {:error, {:entry_module_not_found, module}}
+    end
+  end
+
+  def entry_path(%__MODULE__{}), do: {:error, :no_entry}
+
+  defp resolve_entry_module(module, roots) do
+    previous = Process.get(:cure_source_roots)
+    Process.put(:cure_source_roots, roots)
+
+    try do
+      Cure.Compiler.SourceResolver.with_fresh_user_paths(fn ->
+        Cure.Compiler.SourceResolver.module_path(module)
+      end)
+    after
+      if previous, do: Process.put(:cure_source_roots, previous), else: Process.delete(:cure_source_roots)
     end
   end
 
@@ -1204,7 +1253,8 @@ defmodule Cure.Project do
       doc: %{},
       doc_groups: %{},
       publish: %{},
-      exports: %{}
+      exports: %{},
+      entry: %{}
     }
 
     parsed = parse_lines(lines, nil, acc)
@@ -1214,6 +1264,7 @@ defmodule Cure.Project do
     doc_map = normalize_doc(parsed.doc, parsed.doc_groups)
     publish_map = normalize_publish(parsed.publish)
     exports_map = normalize_exports(parsed.exports)
+    entry_map = normalize_entry(parsed.entry)
 
     source_paths =
       case Map.get(parsed.project, "source_paths") do
@@ -1232,7 +1283,8 @@ defmodule Cure.Project do
       release: release_map,
       doc: doc_map,
       publish: publish_map,
-      exports: exports_map
+      exports: exports_map,
+      entry: entry_map
     }
   end
 
@@ -1374,6 +1426,13 @@ defmodule Cure.Project do
 
       _ ->
         acc
+    end
+  end
+
+  defp apply_kv({:table, "entry"}, line, acc) do
+    case parse_kv(line) do
+      {"", _} -> acc
+      {key, val} -> %{acc | entry: Map.put(acc.entry, key, parse_scalar(val))}
     end
   end
 
@@ -1547,6 +1606,15 @@ defmodule Cure.Project do
   defp normalize_exports(map) do
     %{modules: list_of_strings(Map.get(map, "modules", []))}
   end
+
+  defp normalize_entry(map) when map == %{}, do: nil
+
+  defp normalize_entry(map) do
+    %{file: entry_string(Map.get(map, "file")), module: entry_string(Map.get(map, "module"))}
+  end
+
+  defp entry_string(val) when is_binary(val) and val != "", do: val
+  defp entry_string(_), do: nil
 
   defp list_of_strings(list) when is_list(list), do: Enum.map(list, &to_string/1)
   defp list_of_strings(str) when is_binary(str), do: [str]

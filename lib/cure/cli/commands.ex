@@ -22,7 +22,7 @@ defmodule Cure.CLI.Commands do
 
   @commands [
     {"compile", "<file|dir>", "Compile .cure files to BEAM bytecode"},
-    {"run", "<file>", "Compile and execute a .cure file"},
+    {"run", "[file]", "Compile and execute a .cure file (default: [entry] in Cure.toml)"},
     {"check", "<file>", "Type-check without compiling"},
     {"lsp", "", "Start the Language Server Protocol server"},
     {"mcp", "", "Start the Model Context Protocol server"},
