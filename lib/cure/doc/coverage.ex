@@ -181,13 +181,13 @@ defmodule Cure.Doc.Coverage do
   end
 
   @doc """
-  Extract doc maps for every `lib/std/*.cure` module under `root`.
+  Extract doc maps for every stdlib `.cure` module under `root`
+  (`lib/std/*.cure` and `lib/std_deps/regex/*.cure`).
   """
   @spec stdlib_modules(Path.t()) :: [map()]
   def stdlib_modules(root \\ File.cwd!()) do
-    root
-    |> Path.join("lib/std/*.cure")
-    |> Path.wildcard()
+    (Path.wildcard(Path.join(root, "lib/std/*.cure")) ++
+       Path.wildcard(Path.join(root, "lib/std_deps/regex/*.cure")))
     |> Enum.sort()
     |> Enum.flat_map(fn file ->
       with {:ok, source} <- File.read(file),

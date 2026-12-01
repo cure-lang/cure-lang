@@ -12,6 +12,16 @@ mod Std.Syntax
   ## (`SList`), a nested AST (`SSyntax`), and a lookup table (`SMap`), each
   ## losslessly. Source positions are not represented (the expansion is
   ## re-elaborated, K3 firewall).
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.Syntax
+  ##
+  ## let expr = call("add", [int_literal(1), variable("x")])
+  ## tag(expr)                                # => :function_call
+  ## has_tag(expr, :function_call)            # => true
+  ## ```
 
   use Std.String
   use Std.Char
@@ -107,12 +117,15 @@ mod Std.Syntax
     Quoted(_) -> :quoted
     Failure(name, _) -> name
 
+  ## Return `true` when `syntax` has the given tag `expected`.
   fn has_tag(syntax: Syntax, expected: Atom) -> Bool = tag(syntax) == expected
 
+  ## Return `true` when `syntax` is a `:variable` node whose `:variable_name` attribute equals `expected`.
   fn is_variable_named(syntax: Syntax, expected: Atom) -> Bool = match tag(syntax) == :variable
     true -> attr_atom_is(attrs(syntax), :variable_name, expected)
     false -> false
 
+  ## Return the attribute list of `syntax` (unwrapping `Quoted`, or `[]` for `Raw` and `Failure`).
   fn attrs(syntax: Syntax) -> List(Attr) = match syntax
     Node(_, values, _) -> values
     Leaf(_, values, _) -> values
@@ -120,6 +133,7 @@ mod Std.Syntax
     Quoted(inner) -> attrs(inner)
     Failure(_, _) -> []
 
+  ## Return the child syntax nodes of `syntax` (empty for `Leaf` and `Raw`, `[inner]` for `Quoted`).
   fn children(syntax: Syntax) -> List(Syntax) = match syntax
     Node(_, _, values) -> values
     Leaf(_, _, _) -> []
@@ -127,10 +141,12 @@ mod Std.Syntax
     Quoted(inner) -> [inner]
     Failure(_, values) -> values
 
+  ## Return the scalar `SynLit` payload of a `Leaf`, or `SOpaque` for any other node kind.
   fn leaf_value(syntax: Syntax) -> SynLit = match syntax
     Leaf(_, _, value) -> value
     _ -> SOpaque
 
+  ## Look up attribute `key` in `values`, returning `Found(value)` or `Missing`.
   fn attr(values: List(Attr), key: Atom) -> AttrResult = match values
     [] -> Missing
     [KV(name, value) | rest] ->
@@ -138,6 +154,7 @@ mod Std.Syntax
         true -> Found(value)
         false -> attr(rest, key)
 
+  ## Return `true` when attribute `key` in `values` is `SAtom(expected)`.
   fn attr_atom_is(values: List(Attr), key: Atom, expected: Atom) -> Bool = match attr(values, key)
     Found(value) -> match value
       SAtom(actual) -> actual == expected
@@ -156,19 +173,24 @@ mod Std.Syntax
   fn context_attr(syntax: Syntax, key: Atom) -> AttrResult =
     attr(attrs(expansion_context(syntax)), key)
 
+  ## Construct a `Node` with tag `name`, attributes `values`, and children `terms`.
   fn node(name: Atom, values: List(Attr), terms: List(Syntax)) -> Syntax =
     Node(name, values, terms)
 
+  ## Construct a `Leaf` with tag `name`, attributes `values`, and scalar `value`.
   @reducible
   fn leaf(name: Atom, values: List(Attr), value: SynLit) -> Syntax =
     Leaf(name, values, value)
 
+  ## Wrap a syntax tree as a successful `Expanded` `MacroResult`.
   @reducible
   fn expand(value: Syntax) -> MacroResult = Expanded(value)
 
+  ## Reject macro expansion with a single `Diagnostic`.
   @reducible
   fn reject(diagnostic: Diagnostic) -> MacroResult = Rejected([diagnostic])
 
+  ## Reject macro expansion with a list of `Diagnostic` values.
   @reducible
   fn reject_all(diagnostics: List(Diagnostic)) -> MacroResult = Rejected(diagnostics)
 
@@ -195,15 +217,20 @@ mod Std.Syntax
       [primary]
     )
 
+  ## Construct a key-value `Attr` entry.
   @reducible
   fn attr_value(name: Atom, value: SynLit) -> Attr = KV(name, value)
 
+  ## Lift an `Atom` into a `SynLit` (`SAtom`).
   @reducible
   fn syntax_atom(value: Atom) -> SynLit = SAtom(value)
+  ## Lift a `String` into a `SynLit` (`SStr`).
   @reducible
   fn syntax_string(value: String) -> SynLit = SStr(value)
+  ## Lift a `Bool` into a `SynLit` (`SBool`).
   @reducible
   fn syntax_bool(value: Bool) -> SynLit = SBool(value)
+  ## Lift an `Int` into a `SynLit` (`SInt`).
   fn syntax_int(value: Int) -> SynLit = SInt(value)
 
   ## Lift ordinary primitive values into literal syntax. These constructors are
@@ -211,18 +238,23 @@ mod Std.Syntax
   @reducible
   fn int_literal(value: Int) -> Syntax = integer(value)
 
+  ## Construct a float literal syntax leaf.
   fn float_literal(value: Float) -> Syntax =
     Leaf(:literal, [KV(:subtype, SAtom(:float))], SFloat(value))
 
+  ## Construct a boolean literal syntax leaf.
   fn bool_literal(value: Bool) -> Syntax =
     Leaf(:literal, [KV(:subtype, SAtom(:boolean))], SBool(value))
 
+  ## Construct a string literal syntax leaf.
   fn string_literal(value: String) -> Syntax =
     Leaf(:literal, [KV(:subtype, SAtom(:string))], SStr(value))
 
+  ## Construct a character literal syntax leaf.
   fn char_literal(value: Char) -> Syntax =
     Leaf(:literal, [KV(:subtype, SAtom(:char))], SChar(value))
 
+  ## Encode a list of `Syntax` nodes as an `SList` of `SSyntax` literals.
   fn syntax_list(items: List(Syntax)) -> SynLit = match items
     [] -> SList([])
     [head | rest] ->
@@ -230,6 +262,7 @@ mod Std.Syntax
         SList(values) -> SList([SSyntax(head) | values])
         _ -> SList([])
 
+  ## Construct a locally scoped variable reference syntax leaf.
   @reducible
   fn variable(name: String) -> Syntax =
     Leaf(:variable, [KV(:scope, SAtom(:local))], SStr(name))
@@ -240,8 +273,10 @@ mod Std.Syntax
   fn caller_identifier(name: String) -> Syntax =
     Leaf(:variable, [KV(:scope, SAtom(:caller))], SStr(name))
 
+  ## Construct a hygienically freshened private identifier syntax leaf.
   fn private_identifier(name: String) -> Syntax = fresh(name)
 
+  ## Construct an exported-scope identifier syntax leaf.
   fn exported_identifier(name: String) -> Syntax =
     Leaf(:variable, [KV(:scope, SAtom(:exported))], SStr(name))
 
@@ -254,6 +289,7 @@ mod Std.Syntax
   fn fresh(name: String) -> Syntax =
     Leaf(:fresh_name, [], SStr(name))
 
+  ## Construct an atom (symbol) literal syntax leaf.
   @reducible
   fn atom_literal(value: Atom) -> Syntax =
     Leaf(:literal, [KV(:subtype, SAtom(:symbol))], SAtom(value))
@@ -271,17 +307,22 @@ mod Std.Syntax
   fn call(name: String, args: List(Syntax)) -> Syntax =
     Node(:function_call, [KV(:name, SStr(name))], args)
 
+  ## Construct a `use <name>` module import syntax node.
   fn use_module(name: String) -> Syntax =
     Node(:import, [KV(:source, SStr(name)), KV(:import_type, SAtom(:use))], [])
 
+  ## Construct a tuple expression syntax node from `items`.
   @reducible
   fn tuple(items: List(Syntax)) -> Syntax = Node(:tuple, [], items)
 
+  ## Construct a list literal syntax node from `items`.
   fn list(items: List(Syntax)) -> Syntax = Node(:list, [], items)
 
+  ## Construct a tuple type syntax node with anonymous binders for `items`.
   fn tuple_type(items: List(Syntax)) -> Syntax =
     Node(:tuple_type, [KV(:binders, parameter_names(items))], items)
 
+  ## Build a `SynLit` list of wildcard (`"_"`) binder names with the same length as `items`.
   fn parameter_names(items: List(Syntax)) -> SynLit =
     match items
       [] -> SList([])
@@ -289,12 +330,15 @@ mod Std.Syntax
         SList(names) -> SList([SStr("_") | names])
         _ -> SList([])
 
+  ## Construct a function parameter syntax node with `name` and type `kind`.
   fn parameter(name: String, kind: Syntax) -> Syntax =
     Node(:param, [KV(:name, SStr(name)), KV(:type, SSyntax(kind))], [])
 
+  ## Construct a typed pattern syntax node binding `name` at type `kind`.
   fn typed_pattern(name: String, kind: Syntax) -> Syntax =
     Node(:typed_pattern, [], [variable(name), kind])
 
+  ## Extract the parameter name from a reflected `:param` syntax node, if present.
   fn captured_parameter_name(value: Syntax) -> Option(String) = match value
     Leaf(_, _, SStr(name)) -> match tag(value) == :param
       true -> Some(name)
@@ -306,10 +350,12 @@ mod Std.Syntax
       false -> None()
     _ -> None()
 
+  ## Extract the `:type` syntax attribute from a reflected parameter node, if present.
   fn captured_parameter_type(value: Syntax) -> Option(Syntax) = match attr(attrs(value), :type)
     Found(SSyntax(kind)) -> Some(kind)
     _ -> None()
 
+  ## Convert a reflected parameter node into a `typed_pattern`, when both name and type are available.
   fn captured_parameter_pattern(value: Syntax) -> Option(Syntax) = match captured_parameter_name(value)
     None() -> None()
     Some(name) -> match captured_parameter_type(value)
@@ -326,30 +372,37 @@ mod Std.Syntax
       _ -> None()
     _ -> None()
 
-
+  ## Construct a linearly graded function parameter syntax node with `name` and type `kind`.
   fn parameter_linear(name: String, kind: Syntax) -> Syntax =
     Node(:param, [KV(:name, SStr(name)), KV(:type, SSyntax(kind)), KV(:grade, SAtom(:linear))], [])
 
+  ## Construct a non-linear `ParameterSpec` with `name` and type `kind`.
   fn parameter_spec(name: String, kind: Syntax) -> ParameterSpec =
     ParameterSpec{name: name, kind: kind, linear: false}
 
+  ## Construct a linear `ParameterSpec` with `name` and type `kind`.
   fn linear_parameter_spec(name: String, kind: Syntax) -> ParameterSpec =
     ParameterSpec{name: name, kind: kind, linear: true}
 
+  ## Lower a `ParameterSpec` record into a `:param` syntax node.
   fn parameter_from(spec: ParameterSpec) -> Syntax = match spec.linear
     true -> parameter_linear(spec.name, spec.kind)
     false -> parameter(spec.name, spec.kind)
 
+  ## Lower a list of `ParameterSpec` records into `:param` syntax nodes.
   fn parameters_from(specs: List(ParameterSpec)) -> List(Syntax) = match specs
     [] -> []
     [head | rest] -> [parameter_from(head) | parameters_from(rest)]
 
+  ## Construct an untyped `let` assignment syntax node binding `name` to `value`.
   fn let_binding(name: String, value: Syntax) -> Syntax =
     Node(:assignment, [KV(:let, SBool(true))], [variable(name), value])
 
+  ## Construct a type-annotated `let` assignment syntax node binding `name : kind = value`.
   fn typed_let_binding(name: String, kind: Syntax, value: Syntax) -> Syntax =
     Node(:assignment, [KV(:let, SBool(true)), KV(:type_annotation, SSyntax(kind))], [variable(name), value])
 
+  ## Encode a list of parameter syntax nodes as an `SList` of `SSyntax` literals.
   @reducible
   fn parameter_literals(params: List(Syntax)) -> SynLit =
     match params
@@ -358,6 +411,7 @@ mod Std.Syntax
         SList(values) -> SList([SSyntax(head) | values])
         _ -> SList([])
 
+  ## Construct a `:function_def` syntax node with `name`, `params`, `return_type`, and `body`.
   @reducible
   fn function(name: String, params: List(Syntax), return_type: Syntax, body: Syntax) -> Syntax =
     Node(:function_def, [
@@ -377,24 +431,31 @@ mod Std.Syntax
       KV(:return_type, SSyntax(return_type))
     ], [body])
 
+  ## Lower a `FunctionSpec` record into a `:function_def` syntax node.
   fn function_from(spec: FunctionSpec) -> Syntax =
     function(spec.name, parameters_from(spec.parameters), spec.returns, spec.body)
 
+  ## Lower a `ModuleSpec` record into a `:lift_module` syntax node.
   fn module_from(spec: ModuleSpec) -> Syntax =
     lift_module(SStr(spec.name), spec.behaviour, spec.declarations)
 
+  ## Lower an `AliasSpec` record into a `typealias` syntax node.
   fn alias_from(spec: AliasSpec) -> Syntax =
     alias_node(spec.name, spec.value)
 
+  ## Construct an `AliasSpec` record with `name` and right-hand side `value`.
   fn alias_spec(name: String, value: Syntax) -> AliasSpec =
     AliasSpec{name: name, value: value}
 
+  ## Construct an unguarded `:match_arm` syntax node for `pattern -> body`.
   fn match_arm(pattern: Syntax, body: Syntax) -> Syntax =
     Node(:match_arm, [KV(:pattern, SSyntax(pattern))], [body])
 
+  ## Construct a guarded `:match_arm` syntax node for `pattern when guard -> body`.
   fn guarded_match_arm(pattern: Syntax, guard: Syntax, body: Syntax) -> Syntax =
     Node(:match_arm, [KV(:pattern, SSyntax(pattern)), KV(:guard, SSyntax(guard))], [body])
 
+  ## Construct an integer literal syntax leaf.
   fn integer(value: Int) -> Syntax =
     Leaf(:literal, [KV(:subtype, SAtom(:integer))], SInt(value))
 
@@ -407,12 +468,14 @@ mod Std.Syntax
   fn alias_node(name: String, rhs: Syntax) -> Syntax =
     Node(:type_annotation, [KV(:name, SStr(name)), KV(:typealias, SBool(true))], [rhs])
 
+  ## Construct an enum container syntax node named `name` with `variants`.
   fn enum_type(name: String, variants: List(Syntax)) -> Syntax =
     Node(:container, [
       KV(:container_type, SAtom(:enum)),
       KV(:name, SStr(name))
     ], variants)
 
+  ## Construct a nullary enum variant syntax leaf named `name`.
   fn enum_variant(name: String) -> Syntax =
     Leaf(:variable, [KV(:variant, SBool(true))], SStr(name))
 
@@ -448,6 +511,7 @@ mod Std.Syntax
       false -> InvalidHead(:unsupported_pattern)
     _ -> InvalidHead(:unsupported_pattern)
 
+  ## Extract the constructor head from a single unguarded `:match_arm` syntax node.
   fn handler_head(arm: Syntax) -> PatternHead = match arm
     Node(_, values, _) -> match attr(values, :guard)
       Found(_) -> InvalidHead(:guarded_handler)
@@ -456,6 +520,7 @@ mod Std.Syntax
         _ -> InvalidHead(:missing_pattern)
     _ -> InvalidHead(:unsupported_handler)
 
+  ## Collect deduplicated constructor heads from `arms`, preserving order and failing on invalid arms.
   fn collect_pattern_heads(arms: List(Syntax), seen: List(Syntax), keys: List(Atom)) -> PatternHeads =
     match arms
       [] -> match reverse_heads(seen)
@@ -468,26 +533,31 @@ mod Std.Syntax
             has_key(keys, key) -> collect_pattern_heads(rest, seen, keys)
             else -> collect_pattern_heads(rest, [value | seen], [key | keys])
 
+  ## Reverse a list of collected pattern-head syntax nodes.
   fn reverse_heads(items: List(Syntax)) -> List(Syntax) =
     reverse_heads_acc(items, [])
 
+  ## Tail-recursive accumulator helper for `reverse_heads/1`.
   fn reverse_heads_acc(items: List(Syntax), acc: List(Syntax)) -> List(Syntax) =
     match items
       [] -> acc
       [head | rest] -> reverse_heads_acc(rest, [head | acc])
 
+  ## Return `true` when `key` appears in `keys`.
   fn has_key(keys: List(Atom), key: Atom) -> Bool = match keys
     [] -> false
     [head | rest] -> pickup
       head == key -> true
       else -> has_key(rest, key)
 
+  ## Extract the `:constructor_key` atom from `values`, or `:invalid_constructor` if missing.
   fn constructor_key(values: List(Attr)) -> Atom = match attr(values, :constructor_key)
     Found(value) -> match value
       SAtom(key) -> key
       _ -> :invalid_constructor
     Missing -> :invalid_constructor
 
+  ## Extract derivable payload type expressions from a constructor pattern's argument list.
   fn payload_types(args: List(Syntax)) -> PayloadTypes = match args
     [] -> Payloads([])
     [head | rest] -> match head
@@ -502,25 +572,31 @@ mod Std.Syntax
         false -> InvalidPayload(:payload_type_not_derivable)
       _ -> InvalidPayload(:payload_type_not_derivable)
 
+  ## Return `true` when `payload` is a derivable type expression (not an opaque `Raw` node).
   fn valid_payload_type(payload: Syntax) -> Bool = match payload
     Raw(_) -> false
     _ -> true
 
+  ## Derive deduplicated constructor heads from the match arms of a reflected handler `body`.
   fn derive_pattern_heads(body: Syntax) -> PatternHeads = match handler_children(body)
     [_scrutinee | arms] -> collect_pattern_heads(arms, [], [])
     _ -> InvalidHeads(:invalid_handler_body)
 
+  ## Return the child nodes of a reflected handler body.
   fn handler_children(body: Syntax) -> List(Syntax) = children(body)
 
+  ## Return `true` when `values` carries `:pascal_case` set to `true`.
   fn constructor_name(values: List(Attr)) -> Bool = match attr(values, :pascal_case)
     Found(value) -> match value
       SBool(result) -> result
       _ -> false
     Missing -> false
 
+  ## Construct a `:block` syntax node containing `items`.
   @reducible
   fn block(items: List(Syntax)) -> Syntax = Node(:block, [], items)
 
+  ## Construct a `:lift_module` syntax node for `module` with `behaviour` and `declarations`.
   @reducible
   fn lift_module(module: SynLit, behaviour: Atom, declarations: List(Syntax)) -> Syntax =
     Node(:lift_module, [

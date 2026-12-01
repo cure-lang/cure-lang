@@ -18,6 +18,16 @@ mod Std.Optic
   ## once, kind-polymorphically, and stay total at each kind. (The extraction
   ## functions are wrapped in per-kind newtypes because an arrow type does not parse
   ## directly in a GADT `indices`-form constructor field, only in an inline one.)
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.Optic
+  ##
+  ## view(first_lens(), %[10, 20])            # => 10
+  ## set(first_lens(), 99, %[10, 20])         # => %[99, 20]
+  ## preview(ix(1), [10, 20, 30])             # => Some(20)
+  ## ```
 
   use Std.Nat
   use Std.Vector
@@ -381,58 +391,89 @@ mod Std.Optic
   ## body of the lambda `affine` stores; the setters are constant re-injections
   ## (they ignore the old, already-narrowed structure) and inline cleanly.
 
+  ## Partial getter extracting an `Atom` from a `Dynamic`, or `None` if another shape.
   fn dyn_atom_pre(d: Dynamic) -> Option(Atom) = match d
     Atom(a) -> Some(a)
     other -> None()
+
+  ## Affine focusing the `Atom` payload of a `Dynamic`.
   fn dyn_atom() -> Optic(Dynamic, Atom, AffineKind) =
     affine(dyn_atom_pre, fn(v) -> fn(x) -> Atom(v))
 
+  ## Partial getter extracting an `Int` from a `Dynamic`, or `None` if another shape.
   fn dyn_int_pre(d: Dynamic) -> Option(Int) = match d
     Int(n) -> Some(n)
     other -> None()
+
+  ## Affine focusing the `Int` payload of a `Dynamic`.
   fn dyn_int() -> Optic(Dynamic, Int, AffineKind) =
     affine(dyn_int_pre, fn(v) -> fn(x) -> Int(v))
 
+  ## Partial getter extracting a `Float` from a `Dynamic`, or `None` if another shape.
   fn dyn_float_pre(d: Dynamic) -> Option(Float) = match d
     Float(x) -> Some(x)
     other -> None()
+
+  ## Affine focusing the `Float` payload of a `Dynamic`.
   fn dyn_float() -> Optic(Dynamic, Float, AffineKind) =
     affine(dyn_float_pre, fn(v) -> fn(x) -> Float(v))
 
+  ## Partial getter extracting a `String` from a `Dynamic`, or `None` if another shape.
   fn dyn_str_pre(d: Dynamic) -> Option(String) = match d
     Str(s) -> Some(s)
     other -> None()
+
+  ## Affine focusing the `String` payload of a `Dynamic`.
   fn dyn_str() -> Optic(Dynamic, String, AffineKind) =
     affine(dyn_str_pre, fn(v) -> fn(x) -> Str(v))
 
+  ## Partial getter extracting a `List(Dynamic)` from a `Dynamic`, or `None` if another shape.
   fn dyn_list_pre(d: Dynamic) -> Option(List(Dynamic)) = match d
     List(xs) -> Some(xs)
     other -> None()
+
+  ## Affine focusing the `List(Dynamic)` payload of a `Dynamic`.
   fn dyn_list() -> Optic(Dynamic, List(Dynamic), AffineKind) =
     affine(dyn_list_pre, fn(v) -> fn(x) -> List(v))
 
+  ## Partial getter extracting a tuple's `List(Dynamic)` elements from a `Dynamic`, or `None` if another shape.
   fn dyn_tuple_pre(d: Dynamic) -> Option(List(Dynamic)) = match d
     Tuple(xs) -> Some(xs)
     other -> None()
+
+  ## Affine focusing the `Tuple` element list of a `Dynamic`.
   fn dyn_tuple() -> Optic(Dynamic, List(Dynamic), AffineKind) =
     affine(dyn_tuple_pre, fn(v) -> fn(x) -> Tuple(v))
 
+  ## Partial getter extracting a map's `List(DynamicEntry)` entries from a `Dynamic`, or `None` if another shape.
   fn dyn_map_pre(d: Dynamic) -> Option(List(DynamicEntry)) = match d
     Map(es) -> Some(es)
     other -> None()
+
+  ## Affine focusing the `Map` entries of a `Dynamic`.
   fn dyn_map() -> Optic(Dynamic, List(DynamicEntry), AffineKind) =
     affine(dyn_map_pre, fn(v) -> fn(x) -> Map(v))
 
   ## Common tuple lenses exposed through the `lens` syntax macro. The macro is
   ## only surface sugar; these are ordinary typed Std.Optic functions.
+
+  ## Read the first element of an `Int` pair.
   fn first_get_int(x: Tuple(Int, Int)) -> Int = x.1
+
+  ## Replace the first element of an `Int` pair.
   fn first_put_int(y: Int) -> (Tuple(Int, Int)) -> Tuple(Int, Int) = fn(x) -> %[y, x.2]
+
+  ## Read the second element of an `Int` pair.
   fn second_get_int(x: Tuple(Int, Int)) -> Int = x.2
+
+  ## Replace the second element of an `Int` pair.
   fn second_put_int(y: Int) -> (Tuple(Int, Int)) -> Tuple(Int, Int) = fn(x) -> %[x.1, y]
 
+  ## Lens focusing the first element of a `Tuple(Int, Int)`.
   fn first_lens() -> Optic(Tuple(Int, Int), Int, LensKind) =
     lens(first_get_int, first_put_int)
 
+  ## Lens focusing the second element of a `Tuple(Int, Int)`.
   fn second_lens() -> Optic(Tuple(Int, Int), Int, LensKind) =
     lens(second_get_int, second_put_int)
 

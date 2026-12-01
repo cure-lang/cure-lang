@@ -232,7 +232,9 @@ defmodule Cure.Doc.ExDoc.Language do
     end
 
     defp visible_ref?(ref) do
-      ExDoc.Refs.get_visibility(ref) in [:public, :limited]
+      # ExDoc returns :limited for modules without docs, but its typespec
+      # calls that state :partial. Both mean the reference can be linked.
+      ExDoc.Refs.get_visibility(ref) not in [:hidden, :undefined]
     rescue
       _ -> false
     end

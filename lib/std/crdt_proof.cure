@@ -12,6 +12,17 @@ mod Std.CRDT.Proof
   ##
   ## Every law below is an ordinary `Std.Equivalent` proof checked by the
   ## dependent kernel and certified total with zero TCB changes.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.CRDT.Proof
+  ## use Std.Nat
+  ##
+  ## let a = GCounter2(S(Z()), Z())
+  ## let b = GCounter2(Z(), S(S(Z())))
+  ## gcounter2_merge(a, b)                    # => GCounter2(S(Z()), S(S(Z())))
+  ## ```
 
   use Std.Bool
   use Std.Equivalent

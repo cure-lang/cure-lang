@@ -24,7 +24,7 @@ mod Std.Tactic
   ## asks for the wrong thing gets a diagnostic, not a proof. `reject_goal`
   ## exists so an expander can refuse in its own words.
   ##
-  ## ## Example
+  ## ## Examples
   ##
   ## ```cure
   ## mod MyTactics
@@ -220,18 +220,22 @@ mod Std.Tactic
 
   ## -- Small helpers --------------------------------------------------------
 
+  ## Count the elements of a list as a `Nat`.
   fn count(values: List(a)) -> Nat = match values
     [] -> Z()
     [_ | rest] -> S(count(rest))
 
+  ## Structural equality on `Atom` values.
   fn atom_eq(left: Atom, right: Atom) -> Bool = Std.Builtin.struct_eq(Atom, left, right)
 
+  ## Check whether a list of hypotheses contains one with the given `name`.
   fn has_hypothesis_in(hypotheses: List(Hypothesis), name: String) -> Bool = match hypotheses
     [] -> False()
     [h | rest] -> match string_eq(hypothesis_name(h), name)
       True() -> True()
       False() -> has_hypothesis_in(rest, name)
 
+  ## Find the type of the first hypothesis in `hypotheses` matching `name`.
   fn lookup_hypothesis(hypotheses: List(Hypothesis), name: String) -> Option(Syntax) =
     match hypotheses
       [] -> None()
@@ -246,6 +250,7 @@ mod Std.Tactic
   fn string_eq(left: String, right: String) -> Bool =
     characters_eq(characters(left), characters(right))
 
+  ## Structural elementwise equality on two character lists.
   fn characters_eq(left: List(Char), right: List(Char)) -> Bool = match left
     [] -> match right
       [] -> True()
@@ -256,6 +261,7 @@ mod Std.Tactic
         True() -> characters_eq(xs, ys)
         False() -> False()
 
+  ## Unwrap the underlying character list from a `String`.
   fn characters(value: String) -> List(Char) = match value
     String(chars) -> chars
 end

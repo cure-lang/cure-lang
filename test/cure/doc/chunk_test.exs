@@ -202,6 +202,40 @@ defmodule Cure.Doc.ChunkTest do
       assert Chunk.encode(%{}) == nil
     end
 
+    test "preserves module and declaration source lines in annotations" do
+      docs = %{
+        module: "Demo.Lines",
+        module_line: 7,
+        types: [%{name: "Shape", source_line: 11}],
+        protocols: [
+          %{name: "Show", source_line: 17, methods: [%{name: "show", source_line: 19}]}
+        ],
+        functions: [%{name: "double", source_line: 23}]
+      }
+
+      assert {:docs_v1, module_anno, :cure, _, _, _, entries} = Chunk.docs_tuple(docs)
+      assert :erl_anno.line(module_anno) == 7
+
+      assert Enum.map(entries, fn {key, anno, _, _, _} -> {key, :erl_anno.line(anno)} end) == [
+               {{:type, :Shape, 0}, 11},
+               {{:callback, :Show, 0}, 17},
+               {{:function, :show, 0}, 19},
+               {{:function, :double, 0}, 23}
+             ]
+    end
+
+    test "uses default annotations when source lines are absent" do
+      for extra <- [%{}, %{module_line: nil}] do
+        docs = Map.merge(%{module: "Demo.Lines", functions: [%{name: "unknown"}]}, extra)
+
+        assert {:docs_v1, module_anno, :cure, _, _, _, [{_, entry_anno, _, _, _}]} =
+                 Chunk.docs_tuple(docs)
+
+        assert :erl_anno.line(module_anno) == 1
+        assert :erl_anno.line(entry_anno) == 0
+      end
+    end
+
     test "the chunk id is a 4-byte binary" do
       # `beam_asm:chunk/2` guards on `byte_size(Id) =:= 4`; a charlist or atom
       # crashes the compiler with `:function_clause` instead of erroring.

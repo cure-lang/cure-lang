@@ -1,17 +1,31 @@
 ## Compile-time emitter for regex syntax trees. It turns parsed patterns into
 ## the matcher representation consumed by `Std.Regex`.
+##
+## ## Examples
+##
+## ```cure
+## use Std.Regex.Syntax.Model
+## use Std.Regex.Syntax.Emitter
+##
+## let pattern = LiteralSequence(LiteralExact('a'), LiteralDigit(false))
+## literal_shape(pattern)
+## emit_staged_literal_with_options(pattern, literal_default_options())
+## ```
 @group(:text)
 mod Std.Regex.Syntax.Emitter
   use Std.Regex.Syntax.Model
   use Std.String
   use Std.Syntax
 
+  ## Emits a call expression targeting a function in `Std.Regex.Runtime`.
   fn runtime_call(name: String, args: List(Syntax)) -> Syntax =
     call(concat("Std.Regex.Runtime.", name), args)
 
+  ## Emits a call expression targeting a constructor or function in `Std.Regex.Core`.
   fn core_call(name: String, args: List(Syntax)) -> Syntax =
     call(concat("Std.Regex.Core.", name), args)
 
+  ## Computes the compile-time result shape code for a parsed literal pattern.
   fn literal_shape(pattern: LiteralPattern) -> LiteralShapeCode = match pattern
     LiteralEmpty -> UnitC
     LiteralExact(_) -> UnitC
@@ -49,6 +63,7 @@ mod Std.Regex.Syntax.Emitter
     LiteralConfigured(_, inner) -> literal_shape(inner)
     LiteralScopedOptions(_, _, inner) -> literal_shape(inner)
 
+  ## Emits the `Std.Regex.Core` shape-code syntax for a `LiteralShapeCode`.
   fn emit_shape(shape: LiteralShapeCode) -> Syntax = match shape
     UnitC -> core_call("UnitC", [])
     CharC -> core_call("CharC", [])
@@ -61,14 +76,17 @@ mod Std.Regex.Syntax.Emitter
     OptionC(inner) -> core_call("OptionC", [emit_shape(inner)])
     ListC(inner) -> core_call("ListC", [emit_shape(inner)])
 
+  ## Emits the start-anchor boundary constraint for the active multiline and newline options.
   fn emit_staged_start_constraint(options: LiteralRegexOptions) -> Syntax = match has_modifier(options, MultilineModifier)
     true -> runtime_call("line_start_constraint_with_policy", [emit_newline_policy(options)])
     false -> runtime_call("subject_start_constraint_with_policy", [emit_newline_policy(options)])
 
+  ## Emits the end-anchor boundary constraint for the active multiline and newline options.
   fn emit_staged_end_constraint(options: LiteralRegexOptions) -> Syntax = match has_modifier(options, MultilineModifier)
     true -> runtime_call("line_end_constraint_with_policy", [emit_newline_policy(options)])
     false -> runtime_call("subject_end_constraint_with_policy", [emit_newline_policy(options)])
 
+  ## Emits a word-boundary constraint respecting negation and Unicode mode.
   fn emit_staged_word_constraint(negated: Bool, options: LiteralRegexOptions) -> Syntax = match has_modifier(options, UnicodeModifier)
     true -> runtime_call("unicode_word_constraint", [bool_literal(not negated)])
     false -> runtime_call("ascii_word_constraint", [bool_literal(not negated)])
@@ -114,28 +132,34 @@ mod Std.Regex.Syntax.Emitter
     LiteralConfigured(_, inner) -> emit_atomic_runtime_pattern(inner, options)
     LiteralScopedOptions(enabled, disabled, inner) -> emit_atomic_runtime_pattern(inner, apply_literal_scoped_options(enabled, disabled, options))
 
+  ## Emits an optional atomic runtime pattern, falling back to an empty leaf on `None()`.
   fn emit_atomic_runtime_pattern_or_empty(pattern: Option(LiteralPattern), options: LiteralRegexOptions) -> Syntax = match pattern
     None() -> runtime_call("AtomicRuntimeLeaf", [core_call("PatternEmpty", [])])
     Some(inner) -> emit_atomic_runtime_pattern(inner, options)
 
+  ## Emits an exact bounded repetition in the atomic runtime representation.
   fn emit_atomic_bounded_exact(inner: LiteralPattern, count: Nat, options: LiteralRegexOptions) -> Syntax = match count
     Z() -> runtime_call("AtomicRuntimeLeaf", [core_call("PatternEmpty", [])])
     S(rest) -> runtime_call("AtomicRuntimeConcat", [emit_atomic_runtime_pattern(inner, options), emit_atomic_bounded_exact(inner, rest, options)])
 
+  ## Emits a lower-bounded repetition (`{count,}`) in the atomic runtime representation.
   fn emit_atomic_bounded_at_least(inner: LiteralPattern, count: Nat, lazy: Bool, options: LiteralRegexOptions) -> Syntax = match count
     Z() -> runtime_call("AtomicRuntimeRepeat", [emit_atomic_runtime_pattern(inner, options), bool_literal(lazy)])
     S(rest) -> runtime_call("AtomicRuntimeConcat", [emit_atomic_runtime_pattern(inner, options), emit_atomic_bounded_at_least(inner, rest, lazy, options)])
 
+  ## Emits a bounded range repetition (`{minimum,maximum}`) in the atomic runtime representation.
   fn emit_atomic_bounded_between(inner: LiteralPattern, minimum: Nat, maximum: Nat, lazy: Bool, options: LiteralRegexOptions) -> Syntax = match minimum
     Z() -> emit_atomic_bounded_up_to(inner, maximum, lazy, options)
     S(rest) -> match maximum
       Z() -> emit_atomic_bounded_exact(inner, S(rest), options)
       S(maximum_rest) -> runtime_call("AtomicRuntimeConcat", [emit_atomic_runtime_pattern(inner, options), emit_atomic_bounded_between(inner, rest, maximum_rest, lazy, options)])
 
+  ## Emits an upper-bounded optional repetition (`{0,maximum}`) in the atomic runtime representation.
   fn emit_atomic_bounded_up_to(inner: LiteralPattern, maximum: Nat, lazy: Bool, options: LiteralRegexOptions) -> Syntax = match maximum
     Z() -> runtime_call("AtomicRuntimeLeaf", [core_call("PatternEmpty", [])])
     S(rest) -> runtime_call("AtomicRuntimeConcat", [runtime_call("AtomicRuntimeAlternate", [emit_atomic_runtime_pattern(inner, options), runtime_call("AtomicRuntimeLeaf", [core_call("PatternEmpty", [])]), bool_literal(lazy)]), emit_atomic_bounded_up_to(inner, rest, lazy, options)])
 
+  ## Emits a complete `StagedRegex` value for `pattern` under `options`.
   fn emit_staged_literal_with_options(pattern: LiteralPattern, options: LiteralRegexOptions) -> Syntax =
     runtime_call("StagedRegex", [
       emit_compilation_shape(pattern),
@@ -145,6 +169,7 @@ mod Std.Regex.Syntax.Emitter
       emit_staged_conversion(pattern)
     ])
 
+  ## Emits a `StagedRegex` value using conditional-aware result conversion.
   fn emit_staged_literal_with_options_conditional(pattern: LiteralPattern, options: LiteralRegexOptions) -> Syntax =
     runtime_call("StagedRegex", [
       emit_compilation_shape(pattern),
@@ -154,15 +179,18 @@ mod Std.Regex.Syntax.Emitter
       emit_staged_conversion_conditional(pattern)
     ])
 
+  ## Emits the staged execution hint selecting lookaround, atomic, or Thompson machine evaluation.
   fn emit_staged_hint(pattern: LiteralPattern, options: LiteralRegexOptions) -> Syntax = pickup
     literal_pattern_has_lookaround(pattern) -> runtime_call("StagedLookaroundValue", [emit_staged_pattern(pattern, options), emit_lookaround_staged_compilation(pattern, options), emit_newline_policy(options)])
     literal_pattern_has_atomic(pattern) -> runtime_call("StagedAtomicPatternValue", [emit_atomic_runtime_pattern(pattern, options)])
     else -> runtime_call("StagedMachineValue", [emit_staged_compilation(pattern, options)])
 
+  ## Emits a boolean literal for positive (`true`) or negative (`false`) lookaround polarity.
   fn emit_lookaround_polarity(polarity: LiteralAssertionPolarity) -> Syntax = match polarity
     LiteralAssertionPositive -> bool_literal(true)
     LiteralAssertionNegative -> bool_literal(false)
 
+  ## Emits the lookaround-capable staged compilation tree for `pattern` under `options`.
   fn emit_lookaround_staged_compilation(pattern: LiteralPattern, options: LiteralRegexOptions) -> Syntax = match pattern
     LiteralEmpty -> runtime_call("LookaroundEmpty", [])
     LiteralExact(char) -> runtime_call("LookaroundPredicate", [runtime_call("option_exact_test", [char_literal(char), bool_literal(has_modifier(options, CaselessModifier)), bool_literal(has_modifier(options, UnicodeModifier))])])
@@ -200,32 +228,39 @@ mod Std.Regex.Syntax.Emitter
     LiteralConfigured(_, inner) -> emit_lookaround_staged_compilation(inner, options)
     LiteralScopedOptions(enabled, disabled, inner) -> emit_lookaround_staged_compilation(inner, apply_literal_scoped_options(enabled, disabled, options))
 
+  ## Emits an optional lookaround compilation tree, falling back to `LookaroundEmpty` on `None()`.
   fn emit_lookaround_staged_compilation_or_empty(pattern: Option(LiteralPattern), options: LiteralRegexOptions) -> Syntax = match pattern
     None() -> runtime_call("LookaroundEmpty", [])
     Some(inner) -> emit_lookaround_staged_compilation(inner, options)
 
+  ## Emits a conditional branch in the lookaround compilation tree, guarded by capture slot when indexed.
   fn emit_lookaround_conditional(reference: LiteralCaptureReference, yes: LiteralPattern, no: Option(LiteralPattern), options: LiteralRegexOptions) -> Syntax = match reference
     LiteralCaptureSlotReference(slot) -> runtime_call("LookaroundAlternate", [runtime_call("LookaroundGuard", [emit_nat(slot), bool_literal(true), emit_lookaround_staged_compilation(yes, options)]), runtime_call("LookaroundGuard", [emit_nat(slot), bool_literal(false), emit_lookaround_staged_compilation_or_empty(no, options)]), bool_literal(false)])
     LiteralCaptureNameReference(_) -> runtime_call("LookaroundAlternate", [emit_lookaround_staged_compilation(yes, options), emit_lookaround_staged_compilation_or_empty(no, options), bool_literal(false)])
 
+  ## Emits an exact bounded repetition in the lookaround compilation tree.
   fn emit_lookaround_bounded_exact(inner: LiteralPattern, count: Nat, options: LiteralRegexOptions) -> Syntax = match count
     Z() -> runtime_call("LookaroundEmpty", [])
     S(rest) -> runtime_call("LookaroundConcat", [emit_lookaround_staged_compilation(inner, options), emit_lookaround_bounded_exact(inner, rest, options)])
 
+  ## Emits a lower-bounded repetition (`{count,}`) in the lookaround compilation tree.
   fn emit_lookaround_bounded_at_least(inner: LiteralPattern, count: Nat, lazy: Bool, options: LiteralRegexOptions) -> Syntax = match count
     Z() -> runtime_call("LookaroundRepeat", [emit_lookaround_staged_compilation(inner, options), bool_literal(lazy)])
     S(rest) -> runtime_call("LookaroundConcat", [emit_lookaround_staged_compilation(inner, options), emit_lookaround_bounded_at_least(inner, rest, lazy, options)])
 
+  ## Emits a bounded range repetition (`{minimum,maximum}`) in the lookaround compilation tree.
   fn emit_lookaround_bounded_between(inner: LiteralPattern, minimum: Nat, maximum: Nat, lazy: Bool, options: LiteralRegexOptions) -> Syntax = match minimum
     Z() -> emit_lookaround_bounded_up_to(inner, maximum, lazy, options)
     S(rest) -> match maximum
       Z() -> emit_lookaround_bounded_exact(inner, S(rest), options)
       S(maximum_rest) -> runtime_call("LookaroundConcat", [emit_lookaround_staged_compilation(inner, options), emit_lookaround_bounded_between(inner, rest, maximum_rest, lazy, options)])
 
+  ## Emits an upper-bounded optional repetition (`{0,maximum}`) in the lookaround compilation tree.
   fn emit_lookaround_bounded_up_to(inner: LiteralPattern, maximum: Nat, lazy: Bool, options: LiteralRegexOptions) -> Syntax = match maximum
     Z() -> runtime_call("LookaroundEmpty", [])
     S(rest) -> runtime_call("LookaroundConcat", [runtime_call("LookaroundAlternate", [emit_lookaround_staged_compilation(inner, options), runtime_call("LookaroundEmpty", []), bool_literal(lazy)]), emit_lookaround_bounded_up_to(inner, rest, lazy, options)])
 
+  ## Emits the staged result conversion for a pattern, using unit identity for omitted conditional branches.
   fn emit_staged_conversion_conditional(pattern: LiteralPattern) -> Syntax = match pattern
     LiteralEmpty -> runtime_call("unit_identity_conversion", [])
     LiteralOptional(inner, _) -> runtime_call("OptionalConversion", [emit_staged_conversion_conditional(inner)])
@@ -263,28 +298,34 @@ mod Std.Regex.Syntax.Emitter
     LiteralScopedOptions(_, _, inner) -> emit_staged_conversion_conditional(inner)
     LiteralBranchReset(arms) -> emit_staged_conversion_conditional(literal_branch_reset_alternate(arms))
 
+  ## Emits an optional conditional staged conversion, defaulting to `unit_identity_conversion`.
   fn emit_staged_conversion_conditional_or_unit(pattern: Option(LiteralPattern)) -> Syntax = match pattern
     None() -> runtime_call("unit_identity_conversion", [])
     Some(inner) -> emit_staged_conversion_conditional(inner)
 
+  ## Emits the conditional-mode result conversion for an exact bounded repetition.
   fn emit_bounded_exact_conversion_conditional(inner: LiteralPattern, count: Nat) -> Syntax = match count
     Z() -> runtime_call("empty_list_conversion_for", [emit_shape(literal_shape(inner))])
     S(rest) -> runtime_call("ComposedConversion", [runtime_call("PairConversion", [emit_staged_conversion_conditional(inner), emit_bounded_exact_conversion_conditional(inner, rest)]), runtime_call("prepend_repetition_conversion_for", [emit_shape(literal_shape(inner))])])
 
+  ## Emits the conditional-mode result conversion for a lower-bounded repetition (`{count,}`).
   fn emit_bounded_at_least_conversion_conditional(inner: LiteralPattern, count: Nat) -> Syntax = match count
     Z() -> runtime_call("ListConversion", [emit_staged_conversion_conditional(inner)])
     S(rest) -> runtime_call("ComposedConversion", [runtime_call("PairConversion", [emit_staged_conversion_conditional(inner), emit_bounded_at_least_conversion_conditional(inner, rest)]), runtime_call("prepend_repetition_conversion_for", [emit_shape(literal_shape(inner))])])
 
+  ## Emits the conditional-mode result conversion for a range repetition (`{minimum,maximum}`).
   fn emit_bounded_between_conversion_conditional(inner: LiteralPattern, minimum: Nat, maximum: Nat) -> Syntax = match minimum
     Z() -> emit_bounded_up_to_conversion_conditional(inner, maximum)
     S(rest) -> match maximum
       Z() -> emit_bounded_exact_conversion_conditional(inner, S(rest))
       S(maximum_rest) -> runtime_call("ComposedConversion", [runtime_call("PairConversion", [emit_staged_conversion_conditional(inner), emit_bounded_between_conversion_conditional(inner, rest, maximum_rest)]), runtime_call("prepend_repetition_conversion_for", [emit_shape(literal_shape(inner))])])
 
+  ## Emits the conditional-mode result conversion for an upper-bounded repetition (`{0,maximum}`).
   fn emit_bounded_up_to_conversion_conditional(inner: LiteralPattern, maximum: Nat) -> Syntax = match maximum
     Z() -> runtime_call("empty_list_conversion_for", [emit_shape(literal_shape(inner))])
     S(rest) -> runtime_call("ComposedConversion", [runtime_call("PairConversion", [runtime_call("ChoiceConversion", [emit_staged_conversion_conditional(inner), runtime_call("unit_identity_conversion", [])]), emit_bounded_up_to_conversion_conditional(inner, rest)]), runtime_call("prepend_optional_repetition_conversion_for", [emit_shape(literal_shape(inner))])])
 
+  ## Emits the raw `Std.Regex.Core` compilation shape code for `pattern` before conversion.
   fn emit_compilation_shape(pattern: LiteralPattern) -> Syntax = match pattern
     LiteralEmpty -> core_call("UnitC", [])
     LiteralExact(_) -> core_call("CharC", [])
@@ -322,6 +363,7 @@ mod Std.Regex.Syntax.Emitter
     LiteralConfigured(_, inner) -> emit_compilation_shape(inner)
     LiteralScopedOptions(_, _, inner) -> emit_compilation_shape(inner)
 
+  ## Emits the core `Std.Regex.Core.Pattern` AST for `pattern` under `options`.
   fn emit_staged_pattern(pattern: LiteralPattern, options: LiteralRegexOptions) -> Syntax = match pattern
     LiteralEmpty -> core_call("PatternEmpty", [])
     LiteralExact(char) -> core_call("PatternPredicate", [runtime_call("option_exact_test", [char_literal(char), bool_literal(has_modifier(options, CaselessModifier)), bool_literal(has_modifier(options, UnicodeModifier))])])
@@ -359,24 +401,29 @@ mod Std.Regex.Syntax.Emitter
     LiteralConfigured(_, inner) -> emit_staged_pattern(inner, options)
     LiteralScopedOptions(enabled, disabled, inner) -> emit_staged_pattern(inner, apply_literal_scoped_options(enabled, disabled, options))
 
+  ## Emits an exact bounded repetition as nested `PatternConcat` nodes.
   fn emit_bounded_exact_pattern(inner: LiteralPattern, count: Nat, options: LiteralRegexOptions) -> Syntax = match count
     Z() -> core_call("PatternEmpty", [])
     S(rest) -> core_call("PatternConcat", [emit_staged_pattern(inner, options), emit_bounded_exact_pattern(inner, rest, options)])
 
+  ## Emits a lower-bounded repetition (`{count,}`) as `PatternConcat` followed by `PatternRepeatMode`.
   fn emit_bounded_at_least_pattern(inner: LiteralPattern, count: Nat, lazy: Bool, options: LiteralRegexOptions) -> Syntax = match count
     Z() -> core_call("PatternRepeatMode", [emit_staged_pattern(inner, options), bool_literal(lazy)])
     S(rest) -> core_call("PatternConcat", [emit_staged_pattern(inner, options), emit_bounded_at_least_pattern(inner, rest, lazy, options)])
 
+  ## Emits a bounded range repetition (`{minimum,maximum}`) in the core `Pattern` representation.
   fn emit_bounded_between_pattern(inner: LiteralPattern, minimum: Nat, maximum: Nat, lazy: Bool, options: LiteralRegexOptions) -> Syntax = match minimum
     Z() -> emit_bounded_up_to_pattern(inner, maximum, lazy, options)
     S(rest) -> match maximum
       Z() -> emit_bounded_exact_pattern(inner, S(rest), options)
       S(maximum_rest) -> core_call("PatternConcat", [emit_staged_pattern(inner, options), emit_bounded_between_pattern(inner, rest, maximum_rest, lazy, options)])
 
+  ## Emits an upper-bounded optional repetition (`{0,maximum}`) in the core `Pattern` representation.
   fn emit_bounded_up_to_pattern(inner: LiteralPattern, maximum: Nat, lazy: Bool, options: LiteralRegexOptions) -> Syntax = match maximum
     Z() -> core_call("PatternEmpty", [])
     S(rest) -> core_call("PatternConcat", [core_call("PatternAlternateMode", [emit_staged_pattern(inner, options), core_call("PatternEmpty", []), bool_literal(lazy)]), emit_bounded_up_to_pattern(inner, rest, lazy, options)])
 
+  ## Emits the constructor-preserving `ThompsonCompilation` tree for `pattern` under `options`.
   fn emit_staged_compilation(pattern: LiteralPattern, options: LiteralRegexOptions) -> Syntax = match pattern
     LiteralEmpty -> runtime_call("ThompsonEmpty", [])
     LiteralExact(char) -> runtime_call("ThompsonPredicate", [runtime_call("option_exact_test", [char_literal(char), bool_literal(has_modifier(options, CaselessModifier)), bool_literal(has_modifier(options, UnicodeModifier))])])
@@ -454,24 +501,29 @@ mod Std.Regex.Syntax.Emitter
     LiteralConfigured(_, inner) -> emit_named_staged_compilation(inner, options)
     LiteralScopedOptions(enabled, disabled, inner) -> emit_named_staged_compilation(inner, apply_literal_scoped_options(enabled, disabled, options))
 
+  ## Emits an exact bounded repetition in the named-capture Thompson representation.
   fn emit_named_bounded_exact_compilation(inner: LiteralPattern, count: Nat, options: LiteralRegexOptions) -> Syntax = match count
     Z() -> runtime_call("NamedThompsonEmpty", [])
     S(rest) -> runtime_call("NamedThompsonConcat", [emit_named_staged_compilation(inner, options), emit_named_bounded_exact_compilation(inner, rest, options)])
 
+  ## Emits a lower-bounded repetition (`{count,}`) in the named-capture Thompson representation.
   fn emit_named_bounded_at_least_compilation(inner: LiteralPattern, count: Nat, lazy: Bool, options: LiteralRegexOptions) -> Syntax = match count
     Z() -> runtime_call("NamedThompsonRepeat", [emit_named_staged_compilation(inner, options), bool_literal(lazy)])
     S(rest) -> runtime_call("NamedThompsonConcat", [emit_named_staged_compilation(inner, options), emit_named_bounded_at_least_compilation(inner, rest, lazy, options)])
 
+  ## Emits a bounded range repetition (`{minimum,maximum}`) in the named-capture Thompson representation.
   fn emit_named_bounded_between_compilation(inner: LiteralPattern, minimum: Nat, maximum: Nat, lazy: Bool, options: LiteralRegexOptions) -> Syntax = match minimum
     Z() -> emit_named_bounded_up_to_compilation(inner, maximum, lazy, options)
     S(rest) -> match maximum
       Z() -> emit_named_bounded_exact_compilation(inner, S(rest), options)
       S(maximum_rest) -> runtime_call("NamedThompsonConcat", [emit_named_staged_compilation(inner, options), emit_named_bounded_between_compilation(inner, rest, maximum_rest, lazy, options)])
 
+  ## Emits an upper-bounded optional repetition (`{0,maximum}`) in the named-capture Thompson representation.
   fn emit_named_bounded_up_to_compilation(inner: LiteralPattern, maximum: Nat, lazy: Bool, options: LiteralRegexOptions) -> Syntax = match maximum
     Z() -> runtime_call("NamedThompsonEmpty", [])
     S(rest) -> runtime_call("NamedThompsonConcat", [runtime_call("NamedThompsonAlternate", [emit_named_staged_compilation(inner, options), runtime_call("NamedThompsonEmpty", []), bool_literal(lazy)]), emit_named_bounded_up_to_compilation(inner, rest, lazy, options)])
 
+  ## Emits the named-capture Thompson tree for `\R` according to the active newline policy.
   fn emit_named_line_break_compilation(options: LiteralRegexOptions) -> Syntax = match literal_newline_policy(options)
     LiteralLFPolicy -> emit_named_char_compilation('\n')
     LiteralCRPolicy -> emit_named_char_compilation('\r')
@@ -479,55 +531,70 @@ mod Std.Regex.Syntax.Emitter
     LiteralAnyCRLFPolicy -> emit_named_alt_compilation(emit_named_line_break_compilation(LiteralRegexOptions([], LiteralCRLFPolicy)), emit_named_alt_compilation(emit_named_char_compilation('\n'), emit_named_char_compilation('\r')))
     LiteralAnyUnicodePolicy -> emit_named_alt_compilation(emit_named_line_break_compilation(LiteralRegexOptions([], LiteralAnyCRLFPolicy)), emit_named_alt_compilation(emit_named_char_compilation('\v'), emit_named_alt_compilation(emit_named_char_compilation('\f'), emit_named_alt_compilation(emit_named_char_compilation(0x85), emit_named_alt_compilation(emit_named_char_compilation(0x2028), emit_named_char_compilation(0x2029))))))
 
+  ## Emits a single-character `NamedThompsonPredicate` node.
   fn emit_named_char_compilation(char: Char) -> Syntax = runtime_call("NamedThompsonPredicate", [runtime_call("option_exact_test", [char_literal(char), bool_literal(false), bool_literal(false)])])
 
+  ## Emits a `NamedThompsonConcat` node joining `left` and `right`.
   fn emit_named_concat_compilation(left: Syntax, right: Syntax) -> Syntax = runtime_call("NamedThompsonConcat", [left, right])
 
+  ## Emits a left-biased `NamedThompsonAlternate` node between `left` and `right`.
   fn emit_named_alt_compilation(left: Syntax, right: Syntax) -> Syntax = runtime_call("NamedThompsonAlternate", [left, right, bool_literal(false)])
 
+  ## Emits a runtime `CaptureLayout` describing all capture slots in a pattern.
   fn emit_capture_layout(layout: LiteralCaptureLayout) -> Syntax = match layout
     LiteralCaptureLayout(slots) -> runtime_call("CaptureLayout", [emit_capture_slots(slots)])
 
+  ## Emits a list of runtime `CaptureSlot` entries.
   fn emit_capture_slots(slots: List(LiteralCaptureSlotInfo)) -> Syntax = match slots
     [] -> list([])
     [LiteralCaptureSlotInfo(slot, name) | rest] -> prepend_syntax(runtime_call("CaptureSlot", [emit_nat(slot), emit_capture_name(name)]), emit_capture_slots(rest))
 
+  ## Emits an optional capture group name as `Std.Option.None` or `Std.Option.Some`.
   fn emit_capture_name(name: Option(String)) -> Syntax = match name
     None() -> call("Std.Option.None", [])
     Some(value) -> call("Std.Option.Some", [string_literal(value)])
 
+  ## Computes the literal shape of an optional pattern, defaulting to `UnitC` on `None()`.
   fn literal_shape_or_unit(pattern: Option(LiteralPattern)) -> LiteralShapeCode = match pattern
     None() -> UnitC
     Some(inner) -> literal_shape(inner)
 
+  ## Emits the compilation shape of an optional pattern, defaulting to `UnitC` on `None()`.
   fn emit_compilation_shape_or_unit(pattern: Option(LiteralPattern)) -> Syntax = match pattern
     None() -> core_call("UnitC", [])
     Some(inner) -> emit_compilation_shape(inner)
 
+  ## Emits the staged core pattern of an optional pattern, defaulting to `PatternEmpty`.
   fn emit_staged_pattern_or_empty(pattern: Option(LiteralPattern), options: LiteralRegexOptions) -> Syntax = match pattern
     None() -> core_call("PatternEmpty", [])
     Some(inner) -> emit_staged_pattern(inner, options)
 
+  ## Emits the staged Thompson compilation of an optional pattern, defaulting to `ThompsonEmpty`.
   fn emit_staged_compilation_or_empty(pattern: Option(LiteralPattern), options: LiteralRegexOptions) -> Syntax = match pattern
     None() -> runtime_call("ThompsonEmpty", [])
     Some(inner) -> emit_staged_compilation(inner, options)
 
+  ## Emits the named Thompson compilation of an optional pattern, defaulting to `NamedThompsonEmpty`.
   fn emit_named_staged_compilation_or_empty(pattern: Option(LiteralPattern), options: LiteralRegexOptions) -> Syntax = match pattern
     None() -> runtime_call("NamedThompsonEmpty", [])
     Some(inner) -> emit_named_staged_compilation(inner, options)
 
+  ## Emits a conditional branch in the named-capture Thompson tree, guarded by slot when indexed.
   fn emit_named_conditional(reference: LiteralCaptureReference, yes: LiteralPattern, no: Option(LiteralPattern), options: LiteralRegexOptions) -> Syntax = match reference
     LiteralCaptureSlotReference(slot) -> runtime_call("NamedThompsonAlternate", [runtime_call("NamedThompsonGuard", [emit_nat(slot), bool_literal(true), emit_named_staged_compilation(yes, options)]), runtime_call("NamedThompsonGuard", [emit_nat(slot), bool_literal(false), emit_named_staged_compilation_or_empty(no, options)]), bool_literal(false)])
     LiteralCaptureNameReference(_) -> runtime_call("NamedThompsonAlternate", [emit_named_staged_compilation(yes, options), emit_named_staged_compilation_or_empty(no, options), bool_literal(false)])
 
+  ## Emits the staged conversion of an optional pattern, defaulting to `unit_identity_conversion`.
   fn emit_staged_conversion_or_unit(pattern: Option(LiteralPattern)) -> Syntax = match pattern
     None() -> runtime_call("unit_identity_conversion", [])
     Some(inner) -> emit_staged_conversion(inner)
 
+  ## Emits a surface runtime regex for an optional pattern, defaulting to `empty()`.
   fn emit_literal_or_empty(pattern: Option(LiteralPattern)) -> Syntax = match pattern
     None() -> runtime_call("empty", [])
     Some(inner) -> emit_literal(inner)
 
+  ## Emits an option-configured surface runtime regex for an optional pattern, defaulting to `empty()`.
   fn emit_literal_with_options_or_empty(pattern: Option(LiteralPattern), options: LiteralRegexOptions) -> Syntax = match pattern
     None() -> runtime_call("empty", [])
     Some(inner) -> emit_literal_with_options(inner, options)
@@ -539,42 +606,51 @@ mod Std.Regex.Syntax.Emitter
     runtime_call("staged_machine_from_compilation", [emit_staged_compilation(pattern, options)])
 
 
+  ## Emits an exact bounded repetition in the `ThompsonCompilation` representation.
   fn emit_bounded_exact_compilation(inner: LiteralPattern, count: Nat, options: LiteralRegexOptions) -> Syntax = match count
     Z() -> runtime_call("ThompsonEmpty", [])
     S(rest) -> runtime_call("ThompsonConcat", [emit_staged_compilation(inner, options), emit_bounded_exact_compilation(inner, rest, options)])
 
+  ## Emits a lower-bounded repetition (`{count,}`) in the `ThompsonCompilation` representation.
   fn emit_bounded_at_least_compilation(inner: LiteralPattern, count: Nat, lazy: Bool, options: LiteralRegexOptions) -> Syntax = match count
     Z() -> runtime_call("ThompsonRepeat", [emit_staged_compilation(inner, options), bool_literal(lazy)])
     S(rest) -> runtime_call("ThompsonConcat", [emit_staged_compilation(inner, options), emit_bounded_at_least_compilation(inner, rest, lazy, options)])
 
+  ## Emits a bounded range repetition (`{minimum,maximum}`) in the `ThompsonCompilation` representation.
   fn emit_bounded_between_compilation(inner: LiteralPattern, minimum: Nat, maximum: Nat, lazy: Bool, options: LiteralRegexOptions) -> Syntax = match minimum
     Z() -> emit_bounded_up_to_compilation(inner, maximum, lazy, options)
     S(rest) -> match maximum
       Z() -> emit_bounded_exact_compilation(inner, S(rest), options)
       S(maximum_rest) -> runtime_call("ThompsonConcat", [emit_staged_compilation(inner, options), emit_bounded_between_compilation(inner, rest, maximum_rest, lazy, options)])
 
+  ## Emits an upper-bounded optional repetition (`{0,maximum}`) in the `ThompsonCompilation` representation.
   fn emit_bounded_up_to_compilation(inner: LiteralPattern, maximum: Nat, lazy: Bool, options: LiteralRegexOptions) -> Syntax = match maximum
     Z() -> runtime_call("ThompsonEmpty", [])
     S(rest) -> runtime_call("ThompsonConcat", [runtime_call("ThompsonAlternate", [emit_staged_compilation(inner, options), runtime_call("ThompsonEmpty", []), bool_literal(lazy)]), emit_bounded_up_to_compilation(inner, rest, lazy, options)])
 
+  ## Emits the nested pair compilation shape for an exact bounded repetition.
   fn emit_bounded_exact_shape(inner: LiteralPattern, count: Nat) -> Syntax = match count
     Z() -> core_call("UnitC", [])
     S(rest) -> core_call("PairC", [emit_compilation_shape(inner), emit_bounded_exact_shape(inner, rest)])
 
+  ## Emits the compilation shape for a lower-bounded repetition (`{count,}`).
   fn emit_bounded_at_least_shape(inner: LiteralPattern, count: Nat) -> Syntax = match count
     Z() -> core_call("ListC", [emit_compilation_shape(inner)])
     S(rest) -> core_call("PairC", [emit_compilation_shape(inner), emit_bounded_at_least_shape(inner, rest)])
 
+  ## Emits the compilation shape for a bounded range repetition (`{minimum,maximum}`).
   fn emit_bounded_between_shape(inner: LiteralPattern, minimum: Nat, maximum: Nat) -> Syntax = match minimum
     Z() -> emit_bounded_up_to_shape(inner, maximum)
     S(rest) -> match maximum
       Z() -> emit_bounded_exact_shape(inner, S(rest))
       S(maximum_rest) -> core_call("PairC", [emit_compilation_shape(inner), emit_bounded_between_shape(inner, rest, maximum_rest)])
 
+  ## Emits the compilation shape for an upper-bounded optional repetition (`{0,maximum}`).
   fn emit_bounded_up_to_shape(inner: LiteralPattern, maximum: Nat) -> Syntax = match maximum
     Z() -> core_call("UnitC", [])
     S(rest) -> core_call("PairC", [core_call("ChoiceC", [emit_compilation_shape(inner), core_call("UnitC", [])]), emit_bounded_up_to_shape(inner, rest)])
 
+  ## Emits the runtime conversion mapping raw match evidence to the pattern's surface result type.
   fn emit_staged_conversion(pattern: LiteralPattern) -> Syntax = match pattern
     LiteralEmpty -> runtime_call("unit_identity_conversion", [])
     LiteralExact(_) -> runtime_call("discard_char_conversion", [])
@@ -612,24 +688,29 @@ mod Std.Regex.Syntax.Emitter
     LiteralConfigured(_, inner) -> emit_staged_conversion(inner)
     LiteralScopedOptions(_, _, inner) -> emit_staged_conversion(inner)
 
+  ## Emits the staged result conversion for an exact bounded repetition.
   fn emit_bounded_exact_conversion(inner: LiteralPattern, count: Nat) -> Syntax = match count
     Z() -> runtime_call("empty_list_conversion_for", [emit_shape(literal_shape(inner))])
     S(rest) -> runtime_call("ComposedConversion", [runtime_call("PairConversion", [emit_staged_conversion(inner), emit_bounded_exact_conversion(inner, rest)]), runtime_call("prepend_repetition_conversion_for", [emit_shape(literal_shape(inner))])])
 
+  ## Emits the staged result conversion for a lower-bounded repetition (`{count,}`).
   fn emit_bounded_at_least_conversion(inner: LiteralPattern, count: Nat) -> Syntax = match count
     Z() -> runtime_call("ListConversion", [emit_staged_conversion(inner)])
     S(rest) -> runtime_call("ComposedConversion", [runtime_call("PairConversion", [emit_staged_conversion(inner), emit_bounded_at_least_conversion(inner, rest)]), runtime_call("prepend_repetition_conversion_for", [emit_shape(literal_shape(inner))])])
 
+  ## Emits the staged result conversion for a bounded range repetition (`{minimum,maximum}`).
   fn emit_bounded_between_conversion(inner: LiteralPattern, minimum: Nat, maximum: Nat) -> Syntax = match minimum
     Z() -> emit_bounded_up_to_conversion(inner, maximum)
     S(rest) -> match maximum
       Z() -> emit_bounded_exact_conversion(inner, S(rest))
       S(maximum_rest) -> runtime_call("ComposedConversion", [runtime_call("PairConversion", [emit_staged_conversion(inner), emit_bounded_between_conversion(inner, rest, maximum_rest)]), runtime_call("prepend_repetition_conversion_for", [emit_shape(literal_shape(inner))])])
 
+  ## Emits the staged result conversion for an upper-bounded optional repetition (`{0,maximum}`).
   fn emit_bounded_up_to_conversion(inner: LiteralPattern, maximum: Nat) -> Syntax = match maximum
     Z() -> runtime_call("empty_list_conversion_for", [emit_shape(literal_shape(inner))])
     S(rest) -> runtime_call("ComposedConversion", [runtime_call("PairConversion", [runtime_call("ChoiceConversion", [emit_staged_conversion(inner), runtime_call("IdentityConversion", [])]), emit_bounded_up_to_conversion(inner, rest)]), runtime_call("prepend_optional_repetition_conversion_for", [emit_shape(literal_shape(inner))])])
 
+  ## Emits surface `Std.Regex.Runtime` combinator syntax for `pattern` with default options.
   fn emit_literal(pattern: LiteralPattern) -> Syntax = match pattern
     LiteralEmpty -> runtime_call("empty", [])
     LiteralExact(char) -> runtime_call("exactly", [char_literal(char)])
@@ -668,6 +749,7 @@ mod Std.Regex.Syntax.Emitter
     LiteralConfigured(_, inner) -> emit_literal(inner)
     LiteralScopedOptions(_, _, inner) -> emit_literal(inner)
 
+  ## Emits surface `Std.Regex.Runtime` combinator syntax for `pattern` honoring `options`.
   fn emit_literal_with_options(pattern: LiteralPattern, options: LiteralRegexOptions) -> Syntax =
     let caseless = has_modifier(options, CaselessModifier)
     let multiline = has_modifier(options, MultilineModifier)
@@ -712,19 +794,23 @@ mod Std.Regex.Syntax.Emitter
       LiteralConfigured(_, inner) -> emit_literal_with_options(inner, options)
       LiteralScopedOptions(enabled, disabled, inner) -> emit_literal_with_options(inner, apply_literal_scoped_options(enabled, disabled, options))
 
+  ## Emits a syntax list of character literals.
   fn emit_chars(chars: List(Char)) -> Syntax = match chars
     [] -> list([])
     [head | rest] -> prepend_syntax(char_literal(head), emit_chars(rest))
 
+  ## Emits Peano natural number syntax (`Std.Nat.Z` / `Std.Nat.S`) for `value`.
   fn emit_nat(value: Nat) -> Syntax = match value
     Z() -> call("Std.Nat.Z", [])
     S(rest) -> call("Std.Nat.S", [emit_nat(rest)])
 
+  ## Emits a syntax list of runtime `CharacterRange` values.
   fn emit_ranges(ranges: List(LiteralCharacterRange)) -> Syntax = match ranges
     [] -> list([])
     [LiteralCharacterRange(first, last) | rest] ->
       prepend_syntax(runtime_call("CharacterRange", [char_literal(first), char_literal(last)]), emit_ranges(rest))
 
+  ## Emits a runtime `ClassKinds` struct encoding shorthand character-class memberships.
   fn emit_class_kinds(kinds: LiteralClassKinds) -> Syntax =
     runtime_call("ClassKinds", [
       bool_literal(has_class_kind(kinds, DigitKind)),
@@ -739,6 +825,7 @@ mod Std.Regex.Syntax.Emitter
       bool_literal(has_class_kind(kinds, NotVerticalKind))
     ])
 
+  ## Emits the runtime Unicode General Category constructor for `property`.
   fn emit_unicode_property(property: LiteralUnicodeProperty) -> Syntax = match property
     PropertyAny -> runtime_call("PropertyAny", [])
     PropertyLetter -> runtime_call("PropertyLetter", [])
@@ -779,11 +866,13 @@ mod Std.Regex.Syntax.Emitter
     PropertyPrivateUse -> runtime_call("PropertyPrivateUse", [])
     PropertySurrogate -> runtime_call("PropertySurrogate", [])
 
+  ## Emits a syntax list of runtime `UnicodePropertyMatch` entries.
   fn emit_unicode_property_matches(values: List(LiteralUnicodePropertyMatch)) -> Syntax = match values
     [] -> list([])
     [LiteralUnicodePropertyMatch(property, negated) | rest] ->
       prepend_syntax(runtime_call("UnicodePropertyMatch", [emit_unicode_property(property), bool_literal(negated)]), emit_unicode_property_matches(rest))
 
+  ## Emits the runtime POSIX character-class constructor for `posix_class`.
   fn emit_posix_class(posix_class: LiteralPosixClass) -> Syntax = match posix_class
     PosixAlnum -> runtime_call("PosixAlnum", [])
     PosixAlpha -> runtime_call("PosixAlpha", [])
@@ -800,17 +889,20 @@ mod Std.Regex.Syntax.Emitter
     PosixWord -> runtime_call("PosixWord", [])
     PosixXdigit -> runtime_call("PosixXdigit", [])
 
+  ## Emits a syntax list of runtime `PosixClassMatch` entries.
   fn emit_posix_class_matches(values: List(LiteralPosixClassMatch)) -> Syntax = match values
     [] -> list([])
     [LiteralPosixClassMatch(posix_class, negated) | rest] ->
       prepend_syntax(runtime_call("PosixClassMatch", [emit_posix_class(posix_class), bool_literal(negated)]), emit_posix_class_matches(rest))
 
+  ## Emits the core `Pattern` for a `\R` line-break sequence under `options`.
   fn emit_line_break_pattern(options: LiteralRegexOptions) -> Syntax =
     core_call("PatternAlternate", [
       core_call("PatternConcat", [emit_line_break_pair_char_pattern('\r', options), emit_line_break_pair_char_pattern('\n', options)]),
       emit_line_break_scalar_pattern(options)
     ])
 
+  ## Emits the core `Pattern` matching any single scalar line-break character allowed by `options`.
   fn emit_line_break_scalar_pattern(options: LiteralRegexOptions) -> Syntax =
     core_call("PatternAlternate", [
       emit_line_break_scalar_char_pattern('\n', options),
@@ -829,12 +921,15 @@ mod Std.Regex.Syntax.Emitter
       ])
     ])
 
+  ## Emits a `PatternPredicate` matching one character of a CRLF line-break pair under `options`.
   fn emit_line_break_pair_char_pattern(_char: Char, options: LiteralRegexOptions) -> Syntax =
     core_call("PatternPredicate", [runtime_call("line_break_pair_test", [emit_newline_policy(options), char_literal(_char)])])
 
+  ## Emits a `PatternPredicate` matching a single scalar line-break character under `options`.
   fn emit_line_break_scalar_char_pattern(_char: Char, options: LiteralRegexOptions) -> Syntax =
     core_call("PatternPredicate", [runtime_call("line_break_scalar_test", [emit_newline_policy(options), char_literal(_char)])])
 
+  ## Emits the `ThompsonCompilation` tree for a `\R` line-break sequence under `options`.
   fn emit_line_break_compilation(options: LiteralRegexOptions) -> Syntax =
     runtime_call("ThompsonAlternate", [
       runtime_call("ThompsonConcat", [emit_line_break_pair_char_compilation('\r', options), emit_line_break_pair_char_compilation('\n', options)]),
@@ -842,6 +937,7 @@ mod Std.Regex.Syntax.Emitter
       bool_literal(false)
     ])
 
+  ## Emits the `ThompsonCompilation` alternation over scalar line-break characters under `options`.
   fn emit_line_break_scalar_compilation(options: LiteralRegexOptions) -> Syntax =
     runtime_call("ThompsonAlternate", [
       emit_line_break_scalar_char_compilation('\n', options),
@@ -865,12 +961,15 @@ mod Std.Regex.Syntax.Emitter
       bool_literal(false)
     ])
 
+  ## Emits a `ThompsonPredicate` matching one character of a CRLF line-break pair under `options`.
   fn emit_line_break_pair_char_compilation(_char: Char, options: LiteralRegexOptions) -> Syntax =
     runtime_call("ThompsonPredicate", [runtime_call("line_break_pair_test", [emit_newline_policy(options), char_literal(_char)])])
 
+  ## Emits a `ThompsonPredicate` matching a single scalar line-break character under `options`.
   fn emit_line_break_scalar_char_compilation(_char: Char, options: LiteralRegexOptions) -> Syntax =
     runtime_call("ThompsonPredicate", [runtime_call("line_break_scalar_test", [emit_newline_policy(options), char_literal(_char)])])
 
+  ## Emits the lookaround compilation tree for `\R` according to the active newline policy.
   fn emit_lookaround_line_break_compilation(options: LiteralRegexOptions) -> Syntax = match literal_newline_policy(options)
     LiteralLFPolicy -> emit_lookaround_char_compilation('\n')
     LiteralCRPolicy -> emit_lookaround_char_compilation('\r')
@@ -878,12 +977,16 @@ mod Std.Regex.Syntax.Emitter
     LiteralAnyCRLFPolicy -> emit_lookaround_alt_compilation(emit_lookaround_line_break_compilation(LiteralRegexOptions([], LiteralCRLFPolicy)), emit_lookaround_alt_compilation(emit_lookaround_char_compilation('\n'), emit_lookaround_char_compilation('\r')))
     LiteralAnyUnicodePolicy -> emit_lookaround_alt_compilation(emit_lookaround_line_break_compilation(LiteralRegexOptions([], LiteralAnyCRLFPolicy)), emit_lookaround_alt_compilation(emit_lookaround_char_compilation('\v'), emit_lookaround_alt_compilation(emit_lookaround_char_compilation('\f'), emit_lookaround_alt_compilation(emit_lookaround_char_compilation(0x85), emit_lookaround_alt_compilation(emit_lookaround_char_compilation(0x2028), emit_lookaround_char_compilation(0x2029))))))
 
+  ## Emits a single-character `LookaroundPredicate` node.
   fn emit_lookaround_char_compilation(char: Char) -> Syntax = runtime_call("LookaroundPredicate", [runtime_call("option_exact_test", [char_literal(char), bool_literal(false), bool_literal(false)])])
 
+  ## Emits a `LookaroundConcat` node joining `left` and `right`.
   fn emit_lookaround_concat_compilation(left: Syntax, right: Syntax) -> Syntax = runtime_call("LookaroundConcat", [left, right])
 
+  ## Emits a left-biased `LookaroundAlternate` node between `left` and `right`.
   fn emit_lookaround_alt_compilation(left: Syntax, right: Syntax) -> Syntax = runtime_call("LookaroundAlternate", [left, right, bool_literal(false)])
 
+  ## Emits a runtime `RegexOptions` struct from compile-time `LiteralRegexOptions`.
   fn emit_options(options: LiteralRegexOptions) -> Syntax =
     runtime_call("RegexOptions", [
       bool_literal(has_modifier(options, CaselessModifier)),
@@ -897,6 +1000,7 @@ mod Std.Regex.Syntax.Emitter
       emit_newline_policy(options)
     ])
 
+  ## Emits the core `NewlinePolicy` constructor selected by `options`.
   fn emit_newline_policy(options: LiteralRegexOptions) -> Syntax = match literal_newline_policy(options)
     LiteralLFPolicy -> core_call("LFNewline", [])
     LiteralCRPolicy -> core_call("CRNewline", [])
@@ -904,6 +1008,7 @@ mod Std.Regex.Syntax.Emitter
     LiteralAnyCRLFPolicy -> core_call("AnyCRLFNewline", [])
     LiteralAnyUnicodePolicy -> core_call("AnyUnicodeNewline", [])
 
+  ## Prepends `head` to a `:list` syntax node, or wraps `head` in a singleton list if `tail` is not a list node.
   fn prepend_syntax(head: Syntax, tail: Syntax) -> Syntax = match tail
     Node(tag, attrs, children) -> pickup
       tag == :list -> Node(tag, attrs, [head | children])

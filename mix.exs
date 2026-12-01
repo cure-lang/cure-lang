@@ -33,8 +33,19 @@ defmodule Cure.MixProject do
       dialyzer: [
         plt_file: {:no_warn, ".dialyzer/dialyzer.plt"},
         plt_add_deps: :app_tree,
-        plt_add_apps: [:mix, :ex_unit],
+        # ExDoc is runtime: false, but the optional language adapter implements
+        # its behaviour and calls ExDoc.Refs, so analysis needs its BEAMs.
+        plt_add_apps: [:mix, :ex_unit, :ex_doc],
+        # The project is analysed below, not cached as a dependency. Its .app
+        # can include staged Cure BEAMs without the debug info a PLT requires.
+        plt_ignore_apps: [:cure],
         plt_core_path: ".dialyzer",
+        # Cure-compiled BEAMs (e.g. `Cure.Std.*.beam` staged into `ebin/` by
+        # `mix cure.docs.stage_stdlib`) are emitted directly to BEAM without
+        # Core Erlang debug_info chunks, which makes Dialyzer fail to scan them.
+        # Elixir modules live under `Elixir.Cure.*.beam`, so matching `/Cure\.`
+        # excludes only Cure-compiled artifacts.
+        exclude_files: ["/Cure\\..*\\.beam"],
         # 1.18 and 1.20 → until map type check is fully landed
         list_unused_filters: false,
         ignore_warnings: ".dialyzer/ignore.exs"

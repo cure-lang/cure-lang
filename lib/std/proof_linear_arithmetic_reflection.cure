@@ -7,6 +7,22 @@
 ## The omega tactic currently reconstructs a bounded fragment with ordinary
 ## checked IntOrder lemmas. A general theorem relating successful certificate
 ## checking, holding hypotheses, and the goal's semantics remains separate work.
+##
+## ## Examples
+##
+## ```cure
+## use Std.Bool
+## use Std.Int
+## use Std.Proof.IntMath
+## use Std.Proof.IntOrder
+## use Std.Proof.LinearArithmetic.Reflection
+##
+## fn wrap_le(a: Int, b: Int, ev: IsTrue(le_int(a, b))) -> IsLessThanOrEqual(a, b) =
+##   close_less_than_or_equal(ev)
+##
+## fn wrap_lt(a: Int, b: Int, ev: IsTrue(lt_int(a, b))) -> IsLessThan(a, b) =
+##   close_less_than(ev)
+## ```
 @group(:core)
 mod Std.Proof.LinearArithmetic.Reflection
   use Std.Bool
@@ -37,6 +53,7 @@ mod Std.Proof.LinearArithmetic.Reflection
     evidence: IsTrue(le_int(left, right))
   ) -> IsLessThanOrEqual(left, right) = AtMost(evidence)
 
+  ## Wrap Boolean evidence of `lt_int(left, right)` as an `IsLessThan` proof.
   fn close_less_than(
     {left: Int}, {right: Int},
     evidence: IsTrue(lt_int(left, right))

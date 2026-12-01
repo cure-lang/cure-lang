@@ -166,9 +166,26 @@ defmodule ExDoc.Language do
   # every Cure module falls through to the `:error` branch below and is skipped
   # with a warning -- producing a site with all the extras and no API pages.
   #
+  # Resolved dynamically via `Module.concat/1` because `ex_doc` compiles as a
+  # dependency before `:cure` (where `Cure.Doc.ExDoc.Language` lives), which
+  # would otherwise trigger an undefined-module warning in `ExDoc.Retriever`.
+  #
   # This file is the only local change in `vendor/ex_doc`. Intended for
-  # upstreaming as a one-line addition; see docs/DOCS_PLAN.md.
-  def get(:cure, _module), do: {:ok, Cure.Doc.ExDoc.Language}
+  # upstreaming; see docs/DOCS_PLAN.md.
+  def get(:cure, module) do
+    lang = Module.concat([Cure, Doc, ExDoc, Language])
+
+    if Code.ensure_loaded?(lang) do
+      {:ok, lang}
+    else
+      ExDoc.warn(
+        "skipping module #{module}, reason: unsupported language (cure)",
+        []
+      )
+
+      :error
+    end
+  end
 
   def get(language, module) when is_atom(language) and is_atom(module) do
     ExDoc.warn(

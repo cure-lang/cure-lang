@@ -110,6 +110,17 @@ mod Std.Proof.IntOrder
   ##   from_nat_le_evidence(l: Nat, r: Nat, ev: IsTrue(le_nat(l, r))) -> IsTrue(le_int(FromNat(l), FromNat(r)))
   ##   scaling_by_nonneg_preserves_less_than_or_equal(scalar: Nat, left: Nat, right: Nat, proof)
   ##     -> IsLessThanOrEqual(FromNat(multiply(scalar, left)), FromNat(multiply(scalar, right)))
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.Int
+  ## use Std.Nat
+  ## use Std.Proof.IntOrder
+  ##
+  ## le_int(int_negative_one(), int_zero())
+  ## decide_is_less_than_or_equal(int_zero(), int_one())
+  ## ```
 
   use Std.Bool
   use Std.Nat
@@ -207,10 +218,11 @@ mod Std.Proof.IntOrder
       FromNat(m) -> add_nat_succ(m, x)
       NegativeSuccessor(k) -> add_nat_pred(S(k), x)
 
-  ## Canonical integer constants used by the reflective LIA checker. Functions,
-  ## rather than a second data representation, keep every caller on Std.Int.Int.
+  ## Canonical integer zero (`0`).
   fn int_zero() -> Int = FromNat(Z())
+  ## Canonical integer one (`1`).
   fn int_one() -> Int = FromNat(S(Z()))
+  ## Canonical integer minus one (`-1`).
   fn int_negative_one() -> Int = NegativeSuccessor(Z())
 
   ## Scale an arbitrary signed integer by a nonnegative natural. This is repeated
@@ -229,10 +241,12 @@ mod Std.Proof.IntOrder
       FromNat(n) -> scale_nat_int(n, value)
       NegativeSuccessor(n) -> negate(scale_nat_int(S(n), value))
 
+  ## Defining equation: `multiply_int(FromNat(n), value) == scale_nat_int(n, value)`.
   fn multiply_int_from_nat(n: Nat, value: Int) -> Equivalent(Int,
     multiply_int(FromNat(n), value), scale_nat_int(n, value)) =
     reflexive(scale_nat_int(n, value))
 
+  ## Defining equation: `multiply_int(NegativeSuccessor(n), value) == negate(scale_nat_int(S(n), value))`.
   fn multiply_int_negative_successor(n: Nat, value: Int) -> Equivalent(Int,
     multiply_int(NegativeSuccessor(n), value), negate(scale_nat_int(S(n), value))) =
     reflexive(negate(scale_nat_int(S(n), value)))
@@ -245,6 +259,7 @@ mod Std.Proof.IntOrder
         S(k) -> reflexive(FromNat(S(k)))
       NegativeSuccessor(k) -> reflexive(NegativeSuccessor(k))
 
+  ## Predecessor is a left inverse of successor: `pred_int(succ_int(value)) == value`.
   fn pred_succ_int(value: Int) -> Equivalent(Int, pred_int(succ_int(value)), value) =
     match value
       FromNat(n) -> reflexive(FromNat(n))
@@ -261,6 +276,7 @@ mod Std.Proof.IntOrder
       S(k) -> rewrite add_nat_succ_right_succ(k, value) in
         reflexive(succ_int(succ_int(add_nat_succ(k, value))))
 
+  ## Iterated predecessor commutes with a single successor on its argument.
   fn add_nat_pred_right_succ(count: Nat, value: Int) -> Equivalent(Int,
     add_nat_pred(count, succ_int(value)),
     succ_int(add_nat_pred(count, value))) =
@@ -271,6 +287,7 @@ mod Std.Proof.IntOrder
         rewrite succ_pred_int(add_nat_pred(k, value)) in
         reflexive(add_nat_pred(k, value))
 
+  ## Iterated successor commutes with a single predecessor on its argument.
   fn add_nat_succ_right_pred(count: Nat, value: Int) -> Equivalent(Int,
     add_nat_succ(count, pred_int(value)),
     pred_int(add_nat_succ(count, value))) =
@@ -281,6 +298,7 @@ mod Std.Proof.IntOrder
         rewrite pred_succ_int(add_nat_succ(k, value)) in
         reflexive(add_nat_succ(k, value))
 
+  ## Iterated predecessor commutes with a single predecessor on its argument.
   fn add_nat_pred_right_pred(count: Nat, value: Int) -> Equivalent(Int,
     add_nat_pred(count, pred_int(value)),
     pred_int(add_nat_pred(count, value))) =
@@ -289,6 +307,7 @@ mod Std.Proof.IntOrder
       S(k) -> rewrite add_nat_pred_right_pred(k, value) in
         reflexive(pred_int(pred_int(add_nat_pred(k, value))))
 
+  ## `add_int(addend, succ_int(value)) == succ_int(add_int(addend, value))`.
   fn add_int_right_succ(addend: Int, value: Int) -> Equivalent(Int,
     add_int(addend, succ_int(value)),
     succ_int(add_int(addend, value))) =
@@ -296,6 +315,7 @@ mod Std.Proof.IntOrder
       FromNat(n) -> add_nat_succ_right_succ(n, value)
       NegativeSuccessor(k) -> add_nat_pred_right_succ(S(k), value)
 
+  ## `add_int(addend, pred_int(value)) == pred_int(add_int(addend, value))`.
   fn add_int_right_pred(addend: Int, value: Int) -> Equivalent(Int,
     add_int(addend, pred_int(value)),
     pred_int(add_int(addend, value))) =
@@ -303,30 +323,36 @@ mod Std.Proof.IntOrder
       FromNat(n) -> add_nat_succ_right_pred(n, value)
       NegativeSuccessor(k) -> add_nat_pred_right_pred(S(k), value)
 
+  ## Advancing zero `count` times yields `FromNat(count)`.
   fn add_nat_succ_zero(count: Nat) -> Equivalent(Int,
     add_nat_succ(count, int_zero()), FromNat(count)) =
     match count
       Z() -> reflexive(FromNat(Z()))
       S(k) -> rewrite add_nat_succ_zero(k) in reflexive(FromNat(S(k)))
 
+  ## Retreating zero `S(count)` times yields `NegativeSuccessor(count)`.
   fn add_nat_pred_zero_successor(count: Nat) -> Equivalent(Int,
     add_nat_pred(S(count), int_zero()), NegativeSuccessor(count)) =
     match count
       Z() -> reflexive(NegativeSuccessor(Z()))
       S(k) -> rewrite add_nat_pred_zero_successor(k) in reflexive(NegativeSuccessor(S(k)))
 
+  ## Right identity for integer addition: `add_int(value, 0) == value`.
   fn add_int_zero_right(value: Int) -> Equivalent(Int, add_int(value, int_zero()), value) =
     match value
       FromNat(n) -> add_nat_succ_zero(n)
       NegativeSuccessor(k) -> add_nat_pred_zero_successor(k)
 
+  ## Left identity for integer addition: `add_int(0, value) == value`.
   fn add_int_zero_left(value: Int) -> Equivalent(Int, add_int(int_zero(), value), value) =
     reflexive(value)
 
+  ## Scaling any integer by `Z()` yields zero.
   fn scale_nat_int_zero(value: Int) -> Equivalent(Int,
     scale_nat_int(Z(), value), int_zero()) =
     reflexive(int_zero())
 
+  ## Scaling zero by any natural `scalar` yields zero.
   fn scale_nat_int_value_zero(scalar: Nat) -> Equivalent(Int,
     scale_nat_int(scalar, int_zero()), int_zero()) =
     match scalar
@@ -337,6 +363,7 @@ mod Std.Proof.IntOrder
           scale_nat_int_value_zero(k)),
         reflexive(int_zero()))
 
+  ## Defining equation: `scale_nat_int(S(scalar), value) == add_int(value, scale_nat_int(scalar, value))`.
   fn scale_nat_int_successor(scalar: Nat, value: Int) -> Equivalent(Int,
     scale_nat_int(S(scalar), value), add_int(value, scale_nat_int(scalar, value))) =
     reflexive(add_int(value, scale_nat_int(scalar, value)))
@@ -362,12 +389,14 @@ mod Std.Proof.IntOrder
         rewrite add_int_right_pred(right, NegativeSuccessor(k)) in
         reflexive(pred_int(add_int(right, NegativeSuccessor(k))))
 
+  ## Commutativity of integer addition: `add_int(left, right) == add_int(right, left)`.
   fn add_int_commutative(left: Int, right: Int) -> Equivalent(Int,
     add_int(left, right), add_int(right, left)) =
     match left
       FromNat(n) -> add_int_commutative_from_nat(n, right)
       NegativeSuccessor(k) -> add_int_commutative_negative_successor(k, right)
 
+  ## `add_int(succ_int(left), right) == succ_int(add_int(left, right))`.
   fn add_int_left_succ(left: Int, right: Int) -> Equivalent(Int,
     add_int(succ_int(left), right), succ_int(add_int(left, right))) =
     trans(
@@ -376,6 +405,7 @@ mod Std.Proof.IntOrder
         add_int_right_succ(right, left),
         cong(fn(x) -> succ_int(x), add_int_commutative(right, left))))
 
+  ## `add_int(pred_int(left), right) == pred_int(add_int(left, right))`.
   fn add_int_left_pred(left: Int, right: Int) -> Equivalent(Int,
     add_int(pred_int(left), right), pred_int(add_int(left, right))) =
     trans(
@@ -402,17 +432,20 @@ mod Std.Proof.IntOrder
         cong(fn(x) -> pred_int(x), add_int_associative_negative_successor(k, b, c)),
         sym(add_int_left_pred(add_int(NegativeSuccessor(k), b), c)))
 
+  ## Associativity of integer addition: `a + (b + c) == (a + b) + c`.
   fn add_int_associative(a: Int, b: Int, c: Int) -> Equivalent(Int,
     add_int(a, add_int(b, c)), add_int(add_int(a, b), c)) =
     match a
       FromNat(n) -> add_int_associative_from_nat(n, b, c)
       NegativeSuccessor(k) -> add_int_associative_negative_successor(k, b, c)
 
+  ## Congruence in the left operand of `add_int`.
   fn add_int_cong_left(a: Int, b: Int, c: Int, proof: Equivalent(Int, a, b)) -> Equivalent(Int,
     add_int(a, c), add_int(b, c)) =
     match proof
       reflexive() -> reflexive(add_int(a, c))
 
+  ## Congruence in the right operand of `add_int`.
   fn add_int_cong_right(a: Int, b: Int, c: Int, proof: Equivalent(Int, b, c)) -> Equivalent(Int,
     add_int(a, b), add_int(a, c)) =
     match proof
@@ -459,6 +492,7 @@ mod Std.Proof.IntOrder
         sym(add_nat_succ_right_succ(k, NegativeSuccessor(S(k)))),
         successors_cancel_matching_negative(k))
 
+  ## Retreating `FromNat(S(count))` by `S(count)` predecessors reaches zero.
   fn predecessors_cancel_matching_positive(count: Nat) -> Equivalent(Int,
     add_nat_pred(S(count), FromNat(S(count))), int_zero()) =
     match count
@@ -467,6 +501,7 @@ mod Std.Proof.IntOrder
         sym(add_nat_pred_right_pred(S(k), FromNat(S(S(k))))),
         predecessors_cancel_matching_positive(k))
 
+  ## Right additive inverse: `add_int(value, negate(value)) == 0`.
   fn add_int_right_inverse(value: Int) -> Equivalent(Int,
     add_int(value, negate(value)), int_zero()) =
     match value
@@ -475,6 +510,7 @@ mod Std.Proof.IntOrder
         S(k) -> rewrite successors_cancel_matching_negative(k) in reflexive(int_zero())
       NegativeSuccessor(k) -> predecessors_cancel_matching_positive(k)
 
+  ## Left additive inverse: `add_int(negate(value), value) == 0`.
   fn add_int_left_inverse(value: Int) -> Equivalent(Int,
     add_int(negate(value), value), int_zero()) =
     trans(add_int_commutative(negate(value), value), add_int_right_inverse(value))
@@ -493,6 +529,7 @@ mod Std.Proof.IntOrder
           scale_nat_int_add_scalars(k, right, value)),
         add_int_associative(value, scale_nat_int(k, value), scale_nat_int(right, value)))
 
+  ## Uniqueness of the right additive inverse: if `value + candidate == 0`, then `candidate == -value`.
   fn add_int_right_inverse_is_unique(value: Int, candidate: Int,
     proof: Equivalent(Int, add_int(value, candidate), int_zero())) -> Equivalent(Int,
     candidate, negate(value)) =
@@ -509,6 +546,7 @@ mod Std.Proof.IntOrder
               negate(value), add_int(value, candidate), int_zero(), proof),
             add_int_zero_right(negate(value))))))
 
+  ## Negation distributes over integer addition: `-(left + right) == -left + -right`.
   fn negate_distributes_over_add(left: Int, right: Int) -> Equivalent(Int,
     negate(add_int(left, right)),
     add_int(negate(left), negate(right))) =
@@ -527,6 +565,7 @@ mod Std.Proof.IntOrder
               add_int_right_inverse(right)),
             reflexive(int_zero()))))))
 
+  ## Adding `value` to `-(S(count) * value)` cancels one copy, yielding `-(count * value)`.
   fn add_value_to_negated_successor_scale(count: Nat, value: Int) -> Equivalent(Int,
     add_int(value, negate(scale_nat_int(S(count), value))),
     negate(scale_nat_int(count, value))) =
@@ -551,6 +590,7 @@ mod Std.Proof.IntOrder
               negate(scale_nat_int(S(k), value)), add_int_right_inverse(value)),
             add_int_zero_left(negate(scale_nat_int(S(k), value))))))
 
+  ## Step law for `multiply_int` under `succ_int`: `(c + 1) * v == v + c * v`.
   fn multiply_int_successor_coefficient(coefficient: Int, value: Int) -> Equivalent(Int,
     multiply_int(succ_int(coefficient), value),
     add_int(value, multiply_int(coefficient, value))) =
@@ -560,12 +600,14 @@ mod Std.Proof.IntOrder
         Z() -> sym(add_value_to_negated_successor_scale(Z(), value))
         S(k) -> sym(add_value_to_negated_successor_scale(S(k), value))
 
+  ## Congruence in the coefficient argument of `multiply_int`.
   fn multiply_int_cong_coefficient(left: Int, right: Int, value: Int,
     proof: Equivalent(Int, left, right)) -> Equivalent(Int,
     multiply_int(left, value), multiply_int(right, value)) =
     match proof
       reflexive() -> reflexive(multiply_int(left, value))
 
+  ## Step law for `multiply_int` under `pred_int`: `(c - 1) * v == -v + c * v`.
   fn multiply_int_predecessor_coefficient(coefficient: Int, value: Int) -> Equivalent(Int,
     multiply_int(pred_int(coefficient), value),
     add_int(negate(value), multiply_int(coefficient, value))) =
@@ -589,6 +631,7 @@ mod Std.Proof.IntOrder
                 succ_int(pred_int(coefficient)), coefficient, value,
                 succ_pred_int(coefficient)))))))
 
+  ## Right distributivity of `multiply_int` for a nonnegative left coefficient.
   fn multiply_int_distributes_over_from_nat_add(
     count: Nat, right: Int, value: Int
   ) -> Equivalent(Int,
@@ -618,6 +661,7 @@ mod Std.Proof.IntOrder
                 multiply_int(right, value),
                 sym(multiply_int_successor_coefficient(FromNat(k), value)))))))
 
+  ## Right distributivity of `multiply_int` for a negative left coefficient.
   fn multiply_int_distributes_over_negative_add(
     count: Nat, right: Int, value: Int
   ) -> Equivalent(Int,
@@ -657,6 +701,7 @@ mod Std.Proof.IntOrder
                 sym(multiply_int_predecessor_coefficient(
                   NegativeSuccessor(k), value)))))))
 
+  ## Right distributivity of `multiply_int` over coefficient addition: `(a + b) * v == a * v + b * v`.
   fn multiply_int_distributes_over_coefficient_add(
     left: Int, right: Int, value: Int
   ) -> Equivalent(Int,
@@ -666,6 +711,7 @@ mod Std.Proof.IntOrder
       FromNat(n) -> multiply_int_distributes_over_from_nat_add(n, right, value)
       NegativeSuccessor(n) -> multiply_int_distributes_over_negative_add(n, right, value)
 
+  ## Associativity of natural scaling with `multiply_int`: `(s * c) * v == s * (c * v)`.
   fn multiply_int_scale_nat_coefficient(
     scalar: Nat, coefficient: Int, value: Int
   ) -> Equivalent(Int,
@@ -853,6 +899,7 @@ mod Std.Proof.IntOrder
     match proof
       AtMost(evidence) -> AtMost(add_int_is_monotone(addend, left, right, evidence))
 
+  ## Transport `IsTrue(le_int(left, right))` along equalities on both endpoints.
   fn le_int_transport(
     left: Int, left2: Int, right: Int, right2: Int,
     left_equal: Equivalent(Int, left, left2),
@@ -876,6 +923,7 @@ mod Std.Proof.IntOrder
       add_int_commutative(addend, right),
       add_int_is_monotone(addend, left, right, proof))
 
+  ## Two-sided addition monotonicity (Boolean form): `a <= b` and `c <= d` imply `a + c <= b + d`.
   fn add_int_is_monotone_both(
     a: Int, b: Int, c: Int, d: Int,
     ab: IsTrue(le_int(a, b)), cd: IsTrue(le_int(c, d))
@@ -885,6 +933,7 @@ mod Std.Proof.IntOrder
       add_int_is_monotone(a, c, d, cd),
       add_int_is_monotone_first(d, a, b, ab))
 
+  ## Adding two `IsLessThanOrEqual` proofs yields `a + c <= b + d`.
   fn adding_preserves_less_than_or_equal(
     a: Int, b: Int, c: Int, d: Int,
     ab: IsLessThanOrEqual(a, b), cd: IsLessThanOrEqual(c, d)
@@ -893,6 +942,7 @@ mod Std.Proof.IntOrder
       AtMost(ab_evidence) -> match cd
         AtMost(cd_evidence) -> AtMost(add_int_is_monotone_both(a, b, c, d, ab_evidence, cd_evidence))
 
+  ## Transport `IsLessThanOrEqual(left, right)` along equalities on both endpoints.
   fn less_than_or_equal_transport(
     left: Int, left2: Int, right: Int, right2: Int,
     left_equal: Equivalent(Int, left, left2),
@@ -962,6 +1012,7 @@ mod Std.Proof.IntOrder
   fn zero_le_int_from_nat_evidence(n: Nat) -> IsTrue(le_int(FromNat(Z()), FromNat(n))) =
     Confirmed()
 
+  ## Every natural embedded via `FromNat(n)` is nonnegative (`0 <= FromNat(n)`).
   fn nonneg_of_from_nat(n: Nat) -> IsLessThanOrEqual(FromNat(Z()), FromNat(n)) =
     AtMost(zero_le_int_from_nat_evidence(n))
 

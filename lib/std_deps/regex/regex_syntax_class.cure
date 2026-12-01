@@ -1,12 +1,25 @@
 ## Parser helpers for character classes inside regex literals.
+##
+## ## Examples
+##
+## ```cure
+## use Std.Regex.Syntax.Class
+##
+## parse_literal_class(['a', '-', 'z', ']'], ['[', 'a', '-', 'z', ']'])
+## literal_posix_class(['d', 'i', 'g', 'i', 't'])
+## ```
 @group(:text)
 mod Std.Regex.Syntax.Class
   use Std.Regex.Syntax.Model
 
+  ## Parse a bracketed character class body starting just after `[`, handling
+  ## leading `^` negation and reporting located errors against `origin`.
   fn parse_literal_class(input: List(Char), origin: List(Char)) -> LiteralParse = match input
     ['^' | rest] -> finish_literal_class(parse_literal_class_items_fuel(rest, [], [], no_class_kinds(), literal_fuel(input)), true, origin)
     _ -> finish_literal_class(parse_literal_class_items_fuel(input, [], [], no_class_kinds(), literal_fuel(input)), false, origin)
 
+  ## Convert a completed `LiteralClassParse` into a `LiteralParse`, attaching
+  ## negation and source-location diagnostics for unclosed classes.
   fn finish_literal_class(result: LiteralClassParse, negated: Bool, origin: List(Char)) -> LiteralParse = match result
     LiteralClassParsed(chars, ranges, kinds, rest) -> LiteralParsed(LiteralClass(reverse_chars(chars), reverse_ranges(ranges), kinds, negated), rest)
     LiteralClassInvalid(reason) -> pickup
@@ -14,10 +27,14 @@ mod Std.Regex.Syntax.Class
       else -> LiteralInvalid(reason)
     LiteralClassAtInvalid(reason, suffix, width) -> LiteralAtInvalid(reason, suffix, width)
 
+  ## Parse character-class items with a decreasing structural `fuel` bound to
+  ## guarantee termination.
   fn parse_literal_class_items_fuel(input: List(Char), chars: List(Char), ranges: List(LiteralCharacterRange), kinds: LiteralClassKinds, fuel: Nat) -> LiteralClassParse = match fuel
     Z() -> LiteralClassInvalid(:RegexParseLimit)
     S(next_fuel) -> parse_literal_class_items_step(input, chars, ranges, kinds, next_fuel)
 
+  ## Consume one character-class item: a POSIX class, shorthand escape, hex
+  ## scalar escape, Unicode property escape, or ordinary character/range.
   fn parse_literal_class_items_step(input: List(Char), chars: List(Char), ranges: List(LiteralCharacterRange), kinds: LiteralClassKinds, fuel: Nat) -> LiteralClassParse = match input
     [] -> LiteralClassInvalid(:UnclosedRegexClass)
     ['[', ':' | rest] -> match parse_literal_posix(rest)
@@ -51,6 +68,8 @@ mod Std.Regex.Syntax.Class
       LiteralPropertyInvalid(reason) -> LiteralClassAtInvalid(reason, ['\\', 'P' | rest], literal_property_escape_width(['\\', 'P' | rest]))
     [first | rest] -> parse_literal_class_character(first, rest, chars, ranges, kinds, fuel)
 
+  ## Process a single character inside a class, closing on `]`, handling an
+  ## escaped literal, or checking for a `-` range.
   fn parse_literal_class_character(first: Char, rest: List(Char), chars: List(Char), ranges: List(LiteralCharacterRange), kinds: LiteralClassKinds, fuel: Nat) -> LiteralClassParse = pickup
     first == ']' -> LiteralClassParsed(chars, ranges, kinds, rest)
     first == '\\' -> match rest
@@ -58,12 +77,16 @@ mod Std.Regex.Syntax.Class
       [escaped | tail] -> parse_literal_class_items_fuel(tail, [escaped | chars], ranges, kinds, fuel)
     else -> parse_literal_class_range(first, rest, chars, ranges, kinds, fuel)
 
+  ## Check whether `first` begins a character range (`first-last`) or stands as
+  ## a lone character in the class.
   fn parse_literal_class_range(first: Char, rest: List(Char), chars: List(Char), ranges: List(LiteralCharacterRange), kinds: LiteralClassKinds, fuel: Nat) -> LiteralClassParse = match rest
     [] -> parse_literal_class_items_fuel(empty_regex_input(), [first | chars], ranges, kinds, fuel)
     [dash | after_dash] -> pickup
       dash == '-' -> parse_literal_class_range_end(first, rest, after_dash, chars, ranges, kinds, fuel)
       else -> parse_literal_class_items_fuel(rest, [first | chars], ranges, kinds, fuel)
 
+  ## Parse the upper endpoint of a `first-last` range, treating a trailing `-]`
+  ## as a literal dash and rejecting reversed ranges.
   fn parse_literal_class_range_end(first: Char, original_rest: List(Char), after_dash: List(Char), chars: List(Char), ranges: List(LiteralCharacterRange), kinds: LiteralClassKinds, fuel: Nat) -> LiteralClassParse = match after_dash
     [] -> parse_literal_class_items_fuel(original_rest, [first | chars], ranges, kinds, fuel)
     [last | tail] -> pickup
@@ -71,10 +94,14 @@ mod Std.Regex.Syntax.Class
       Std.Char.less_than(last, first) -> LiteralClassAtInvalid(:ReversedRegexRange, [first | original_rest], 3)
       else -> parse_literal_class_items_fuel(tail, chars, [LiteralCharacterRange(first, last) | ranges], kinds, fuel)
 
+  ## Parse a POSIX character class body starting just after `[:`, handling an
+  ## optional leading `^` negation.
   fn parse_literal_posix(input: List(Char)) -> LiteralPosixParse = match input
     ['^' | rest] -> parse_literal_posix_name(rest, true, [])
     _ -> parse_literal_posix_name(input, false, [])
 
+  ## Accumulate a POSIX character class name until `:]` and resolve it through
+  ## `literal_posix_class`.
   fn parse_literal_posix_name(input: List(Char), negated: Bool, reversed: List(Char)) -> LiteralPosixParse = match input
     [] -> LiteralPosixInvalid(:UnclosedRegexPosixClass)
     [':', ']' | rest] -> match reverse_chars(reversed)
@@ -85,6 +112,8 @@ mod Std.Regex.Syntax.Class
     [':' | _] -> LiteralPosixInvalid(:MalformedRegexPosixClass)
     [char | rest] -> parse_literal_posix_name(rest, negated, [char | reversed])
 
+  ## Resolve a POSIX class name (such as `alpha`, `digit`, or `xdigit`) to its
+  ## `LiteralPosixClass` value, or `None()` if unknown.
   fn literal_posix_class(name: List(Char)) -> Option(LiteralPosixClass) = match name
     ['a', 'l', 'n', 'u', 'm'] -> Some(PosixAlnum)
     ['a', 'l', 'p', 'h', 'a'] -> Some(PosixAlpha)
@@ -102,5 +131,7 @@ mod Std.Regex.Syntax.Class
     ['x', 'd', 'i', 'g', 'i', 't'] -> Some(PosixXdigit)
     _ -> None()
 
+  ## Prepend `first` and a literal `'-'` onto the accumulated character list
+  ## when a dash appears immediately before `]`.
   fn prepend_literal_dash(first: Char, chars: List(Char)) -> List(Char) =
     ['-' | [first | chars]]

@@ -1,8 +1,21 @@
 ## Parser helpers for regex literal modifiers such as `i`, `m`, and `u`.
+##
+## ## Examples
+##
+## ```cure
+## use Std.Regex.Syntax.Model
+## use Std.Regex.Syntax.Flags
+##
+## parse_literal_flags(['i', 'm'], literal_default_options())
+## literal_extended_space(' ')             # => true
+## ```
 @group(:text)
 mod Std.Regex.Syntax.Flags
   use Std.Regex.Syntax.Model
 
+  ## Parse regex literal modifier characters into a `LiteralFlags` result,
+  ## updating `options` for each recognized flag (`i`, `m`, `s`, `x`, `u`, `f`,
+  ## `U`, `E`).
   fn parse_literal_flags(flags: List(Char), options: LiteralRegexOptions) -> LiteralFlags = match flags
     [] -> LiteralFlagsParsed(options)
     ['i' | rest] -> parse_literal_flags(rest, enable_modifier(CaselessModifier, options))
@@ -15,6 +28,9 @@ mod Std.Regex.Syntax.Flags
     ['E' | rest] -> parse_literal_flags(rest, enable_modifier(ExportModifier, options))
     [_ | _] -> LiteralFlagsInvalid(:InvalidRegexModifier)
 
+  ## Prepare a raw regex literal character list for parsing, stripping extended
+  ## whitespace and comments when `ExtendedModifier` is enabled while recording
+  ## original source positions.
   fn prepare_literal(pattern: List(Char), options: LiteralRegexOptions) -> LiteralPrepared =
     let mapped = pickup
       has_modifier(options, ExtendedModifier) -> strip_extended(pattern, Z())
@@ -22,13 +38,18 @@ mod Std.Regex.Syntax.Flags
     match mapped
       LiteralSourceMap(chars, positions) -> LiteralPrepared(chars, positions, literal_length(pattern))
 
+  ## Prepend a character and its original source offset onto a `LiteralSourceMap`.
   fn prepend_literal_source(char: Char, position: Nat, mapped: LiteralSourceMap) -> LiteralSourceMap = match mapped
     LiteralSourceMap(chars, positions) -> LiteralSourceMap([char | chars], [position | positions])
 
+  ## Pair each character of `input` with its sequential source position starting
+  ## from `position`.
   fn map_literal_source(input: List(Char), position: Nat) -> LiteralSourceMap = match input
     [] -> LiteralSourceMap([], [])
     [char | rest] -> prepend_literal_source(char, position, map_literal_source(rest, S(position)))
 
+  ## Strip unescaped whitespace and `#`-to-newline comments under extended (`x`)
+  ## mode while preserving character classes and source positions.
   fn strip_extended(input: List(Char), position: Nat) -> LiteralSourceMap = match input
     [] -> LiteralSourceMap([], [])
     [char | rest] -> pickup
@@ -38,14 +59,20 @@ mod Std.Regex.Syntax.Flags
       literal_extended_space(char) -> strip_extended(rest, S(position))
       else -> prepend_literal_source(char, position, strip_extended(rest, S(position)))
 
+  ## Return `true` if `char` is an ASCII whitespace character ignored in
+  ## extended (`x`) mode.
   fn literal_extended_space(char: Char) -> Bool =
     char == ' ' or char == '\t' or char == '\n' or char == '\r' or
       char == '\f' or char == '\v'
 
+  ## Preserve the character immediately following a backslash in extended (`x`)
+  ## mode and resume stripping the remainder.
   fn strip_extended_escaped(input: List(Char), position: Nat) -> LiteralSourceMap = match input
     [] -> LiteralSourceMap([], [])
     [char | rest] -> prepend_literal_source(char, position, strip_extended(rest, S(position)))
 
+  ## Preserve characters verbatim inside a `[...]` character class under
+  ## extended (`x`) mode until the closing `]`.
   fn strip_extended_class(input: List(Char), position: Nat) -> LiteralSourceMap = match input
     [] -> LiteralSourceMap([], [])
     [char | rest] -> pickup
@@ -53,10 +80,14 @@ mod Std.Regex.Syntax.Flags
       char == ']' -> prepend_literal_source(char, position, strip_extended(rest, S(position)))
       else -> prepend_literal_source(char, position, strip_extended_class(rest, S(position)))
 
+  ## Preserve the character immediately following a backslash inside a character
+  ## class under extended (`x`) mode.
   fn strip_extended_class_escaped(input: List(Char), position: Nat) -> LiteralSourceMap = match input
     [] -> LiteralSourceMap([], [])
     [char | rest] -> prepend_literal_source(char, position, strip_extended_class(rest, S(position)))
 
+  ## Discard characters in an extended (`x`) mode `#` comment up to and
+  ## including the terminating newline.
   fn strip_extended_comment(input: List(Char), position: Nat) -> LiteralSourceMap = match input
     [] -> LiteralSourceMap([], [])
     [char | rest] -> pickup

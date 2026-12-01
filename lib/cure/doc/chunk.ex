@@ -100,7 +100,7 @@ defmodule Cure.Doc.Chunk do
   # consumer that reads the raw chunk.
   defp module_anno(doc_map) do
     line = Map.get(doc_map, :module_line) || 1
-    :erl_anno.set_line(:erl_anno.new(0), line)
+    :erl_anno.new(line)
   end
 
   @doc """
@@ -234,7 +234,7 @@ defmodule Cure.Doc.Chunk do
   defp to_atom(other), do: String.to_atom(inspect(other))
 
   defp anno(%{source_line: line}) when is_integer(line) and line > 0,
-    do: :erl_anno.set_line(:erl_anno.new(0), line)
+    do: :erl_anno.new(line)
 
   defp anno(_), do: :erl_anno.new(0)
 

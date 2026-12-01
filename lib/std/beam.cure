@@ -1,5 +1,15 @@
 ## Opaque native term at the foreign boundary. It can be passed to trusted
 ## primitives, but ordinary Cure code cannot inspect it or claim a type for it.
+##
+## ## Examples
+##
+## ```cure
+## use Std.Beam
+##
+## let encoded = to_beam(42)
+## decode_int(encoded)                    # => Ok(42)
+## adt_tag(to_beam(:ok))                  # => Some(:ok)
+## ```
 
 @group(:concurrency)
 mod Std.Beam
@@ -68,10 +78,12 @@ mod Std.Beam
     true -> Some(raw_term_atom(1, %[term, :checked_atom]))
     false -> None()
 
+  ## Extract a `BarePid` from `term` if it is a BEAM PID, or `None()` otherwise.
   fn pid(term: BeamTerm) -> Option(BarePid) = match raw_term_is_pid(term)
     true -> Some(raw_term_pid(1, %[term, :checked_pid]))
     false -> None()
 
+  ## Return `Some(size)` if `term` is a BEAM tuple, or `None()` otherwise.
   fn tuple_arity(term: BeamTerm) -> Option(Int) = match raw_term_is_tuple(term)
     true -> Some(raw_term_tuple_size(term))
     false -> None()
@@ -96,28 +108,35 @@ mod Std.Beam
       Some(value) -> atom(value)
       None() -> None()
 
+  ## Return the constructor field count of an ADT-shaped BEAM term (`0` for a
+  ## nullary atom, `size - 1` for a tagged tuple), or `None()` otherwise.
   fn adt_arity(term: BeamTerm) -> Option(Int) = match atom(term)
     Some(_) -> Some(0)
     None() -> match tuple_arity(term)
       Some(size) -> Some(size - 1)
       None() -> None()
 
+  ## Validate `term` as a BEAM atom, returning `Error(InvalidBeamTerm())` otherwise.
   fn decode_atom(term: BeamTerm) -> Result(Atom, BeamDecodeError) = match atom(term)
     Some(value) -> Ok(value)
     None() -> Error(InvalidBeamTerm())
 
+  ## Validate `term` as a BEAM PID, returning `Error(InvalidBeamTerm())` otherwise.
   fn decode_pid(term: BeamTerm) -> Result(BarePid, BeamDecodeError) = match pid(term)
     Some(value) -> Ok(value)
     None() -> Error(InvalidBeamTerm())
 
+  ## Validate `term` as a BEAM integer, returning `Error(InvalidBeamTerm())` otherwise.
   fn decode_int(term: BeamTerm) -> Result(Int, BeamDecodeError) = match raw_term_is_integer(term)
     true -> Ok(raw_term_integer(1, %[term, :checked_integer]))
     false -> Error(InvalidBeamTerm())
 
+  ## Validate `term` as a BEAM float, returning `Error(InvalidBeamTerm())` otherwise.
   fn decode_float(term: BeamTerm) -> Result(Float, BeamDecodeError) = match raw_term_is_float(term)
     true -> Ok(raw_term_float(1, %[term, :checked_float]))
     false -> Error(InvalidBeamTerm())
 
+  ## Validate `term` as a BEAM boolean, returning `Error(InvalidBeamTerm())` otherwise.
   fn decode_bool(term: BeamTerm) -> Result(Bool, BeamDecodeError) = match raw_term_is_boolean(term)
     true -> Ok(raw_term_boolean(1, %[term, :checked_boolean]))
     false -> Error(InvalidBeamTerm())

@@ -13,6 +13,17 @@ mod Std.Proof.BooleanReflection
   ## existing `Std.Proof.Math` idiom (`less_than_or_equal_is_reflexive(value: Nat)`
   ## makes the scrutinised value explicit). A grade-0 implicit cannot be matched.
   ## Where matching the evidence alone reduces the goal, the operands stay implicit.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.Bool
+  ## use Std.Proof.IntMath
+  ## use Std.Proof.BooleanReflection
+  ##
+  ## conjunction_is_true_when_both_operands_are(Confirmed(), Confirmed())
+  ## disjunction_is_true_from_left_operand(False(), Confirmed())
+  ## ```
 
   use Std.Bool
   use Std.Decision

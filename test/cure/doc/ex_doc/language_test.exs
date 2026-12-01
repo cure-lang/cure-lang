@@ -1,5 +1,5 @@
 defmodule Cure.Doc.ExDoc.LanguageTest do
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
 
   alias Cure.Doc.ExDoc.Language
 
@@ -116,6 +116,38 @@ defmodule Cure.Doc.ExDoc.LanguageTest do
   end
 
   describe "autolink_doc/2" do
+    setup do
+      start_supervised!(ExDoc.Refs)
+      :ok
+    end
+
+    test "links public and limited references, but not hidden or undefined ones" do
+      module = :"Cure.Doc.VisibilityTest"
+      config = %ExDoc.Autolink{language: Language, current_module: module}
+
+      for visibility <- [:public, :limited, :hidden, :undefined] do
+        :ok =
+          ExDoc.Refs.insert([
+            {{:module, module}, visibility},
+            {{:function, module, :example, 1}, visibility}
+          ])
+
+        for {code, url} <- [
+              {"Cure.Doc.VisibilityTest", "Cure.Doc.VisibilityTest.html"},
+              {"example/1", "#example/1"},
+              {"Cure.Doc.VisibilityTest.example/1", "Cure.Doc.VisibilityTest.html#example/1"}
+            ] do
+          ast = {:code, [], [code], %{}}
+
+          if visibility in [:public, :limited] do
+            assert Language.autolink_doc([ast], config) == [{:a, [href: url], [ast], %{}}]
+          else
+            assert Language.autolink_doc([ast], config) == [ast]
+          end
+        end
+      end
+    end
+
     test "leaves fenced pre blocks and existing links untouched" do
       pre = {:pre, [], [{:code, [], ["Std.Core"], %{}}], %{}}
       link = {:a, [href: "https://example.com"], [{:code, [], ["Std.Core"], %{}}], %{}}

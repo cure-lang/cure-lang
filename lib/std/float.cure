@@ -6,6 +6,15 @@ mod Std.Float
   ## `Float` is an irreducible BEAM float — not an inductive, not a postulate.
   ## Floating-point operators (`+.`-style builtin ops) act on it; this module
   ## gives the type itself a visible, documented home.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.Float
+  ##
+  ## let pi: Float = 3.14
+  ## pi + 1.0                                 # => 4.14
+  ## ```
 
   @builtin(:float)
   primitive Float

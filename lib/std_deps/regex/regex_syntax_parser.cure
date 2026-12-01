@@ -1,11 +1,23 @@
 ## Compile-time parser for regex literal patterns. It validates the complete
 ## literal and returns a structured syntax-tree error when parsing stops early.
+##
+## ## Examples
+##
+## ```cure
+## use Std.Regex.Syntax.Model
+## use Std.Regex.Syntax.Parser
+##
+## fn parsed_literal_ok() -> Bool = match parse_literal(['a', '+'])
+##   LiteralParsed(_, []) -> true
+##   _ -> false
+## ```
 @group(:text)
 mod Std.Regex.Syntax.Parser
   use Std.Regex.Syntax.Model
   use Std.Regex.Syntax.Class
   use Std.Char
 
+  ## Parses a complete regex literal character list, including optional leading newline control verbs.
   fn parse_literal(input: List(Char)) -> LiteralParse =
     match input
       ['(', '*', 'L', 'F', ')' | rest] -> parse_literal_with_policy(LiteralLFPolicy, rest)
@@ -17,6 +29,7 @@ mod Std.Regex.Syntax.Parser
       ['(', '*', 'B', 'S', 'R', '_', 'U', 'N', 'I', 'C', 'O', 'D', 'E', ')' | rest] -> parse_literal_with_policy(LiteralAnyUnicodePolicy, rest)
       _ -> parse_literal_complete(parse_literal_alternate_fuel(input, literal_fuel(input)), input)
 
+  ## Parses a regex literal and wraps a successful AST with the given newline policy.
   fn parse_literal_with_policy(policy: LiteralNewlinePolicy, input: List(Char)) -> LiteralParse =
     match parse_literal_complete(parse_literal_alternate_fuel(input, literal_fuel(input)), input)
       LiteralParsed(pattern, rest) -> LiteralParsed(LiteralConfigured(policy, pattern), rest)
@@ -24,6 +37,7 @@ mod Std.Regex.Syntax.Parser
       LiteralAtInvalid(reason, suffix, width) -> LiteralAtInvalid(reason, suffix, width)
       LiteralLocatedInvalid(reason, start, width) -> LiteralLocatedInvalid(reason, start, width)
 
+  ## Finalizes a parse result, rejecting trailing input and converting suffix errors into located spans.
   fn parse_literal_complete(result: LiteralParse, original: List(Char)) -> LiteralParse = match result
     LiteralParsed(pattern, rest) -> match rest
       [] -> LiteralParsed(pattern, [])
@@ -32,6 +46,7 @@ mod Std.Regex.Syntax.Parser
     LiteralAtInvalid(reason, suffix, width) -> LiteralLocatedInvalid(reason, literal_suffix_offset(original, suffix), width)
     LiteralLocatedInvalid(reason, start, width) -> LiteralLocatedInvalid(reason, start, width)
 
+  ## Parses a `|`-separated alternation expression bounded by structural recursion fuel.
   fn parse_literal_alternate_fuel(input: List(Char), fuel: Nat) -> LiteralParse = match fuel
     Z() -> LiteralInvalid(:RegexParseLimit)
     S(next_fuel) -> match parse_literal_sequence_fuel(input, next_fuel)
@@ -40,6 +55,7 @@ mod Std.Regex.Syntax.Parser
       LiteralAtInvalid(reason, suffix, width) -> LiteralAtInvalid(reason, suffix, width)
       LiteralLocatedInvalid(reason, start, width) -> LiteralLocatedInvalid(reason, start, width)
 
+  ## Parses remaining `|` alternation branches left-associatively after an initial branch.
   fn parse_literal_alternate_tail_fuel(left: LiteralPattern, input: List(Char), fuel: Nat) -> LiteralParse = match fuel
     Z() -> LiteralParsed(left, input)
     S(next_fuel) -> match input
@@ -50,6 +66,7 @@ mod Std.Regex.Syntax.Parser
         LiteralLocatedInvalid(reason, start, width) -> LiteralLocatedInvalid(reason, start, width)
       _ -> LiteralParsed(left, input)
 
+  ## Parses a concatenation sequence until end-of-input or a stop delimiter (`|` or `)`).
   fn parse_literal_sequence_fuel(input: List(Char), fuel: Nat) -> LiteralParse = match fuel
     Z() -> LiteralInvalid(:RegexParseLimit)
     S(next_fuel) -> match input
@@ -62,6 +79,7 @@ mod Std.Regex.Syntax.Parser
           LiteralAtInvalid(reason, suffix, width) -> LiteralAtInvalid(reason, suffix, width)
           LiteralLocatedInvalid(reason, start, width) -> LiteralLocatedInvalid(reason, start, width)
 
+  ## Parses remaining sequence items left-associatively after the first parsed element.
   fn parse_literal_sequence_tail_fuel(left: LiteralPattern, input: List(Char), fuel: Nat) -> LiteralParse = match fuel
     Z() -> LiteralParsed(left, input)
     S(next_fuel) -> match input
@@ -74,6 +92,7 @@ mod Std.Regex.Syntax.Parser
           LiteralAtInvalid(reason, suffix, width) -> LiteralAtInvalid(reason, suffix, width)
           LiteralLocatedInvalid(reason, start, width) -> LiteralLocatedInvalid(reason, start, width)
 
+  ## Parses an atom followed by an optional greedy, lazy, possessive, or bounded quantifier.
   fn parse_literal_repetition_fuel(input: List(Char), fuel: Nat) -> LiteralParse = match fuel
     Z() -> LiteralInvalid(:RegexParseLimit)
     S(next_fuel) -> match parse_literal_atom_fuel(input, next_fuel)
@@ -89,18 +108,22 @@ mod Std.Regex.Syntax.Parser
       LiteralParsed(atom, ['{' | rest]) -> parse_literal_bounded(atom, rest, ['{' | rest])
       result -> result
 
+  ## Parses a base-10 non-negative integer count for quantifiers and numeric capture references.
   fn parse_literal_count(input: List(Char), value: Nat, seen: Bool) -> LiteralCountParse = match input
     [] -> LiteralCountParsed(value, seen, [])
     [char | rest] -> match literal_decimal_digit(char)
       Some(digit) -> parse_literal_count(rest, plus(literal_nat_times_ten(value), digit), true)
       None() -> LiteralCountParsed(value, seen, input)
 
+  ## Returns `true` when a bounded quantifier count does not exceed `literal_quantifier_limit()`.
   fn bounded_count_allowed(value: Nat) -> Bool =
     not literal_nat_less(literal_quantifier_limit(), value)
 
+  ## Constructs a located parse error spanning a malformed bounded quantifier `{...}`.
   fn literal_bounded_failure(reason: Atom, origin: List(Char)) -> LiteralParse =
     LiteralAtInvalid(reason, origin, literal_delimited_width(origin, '}'))
 
+  ## Completes an exact `{n}` quantifier, applying any trailing lazy (`?`) or possessive (`+`) modifier.
   fn finish_literal_exact_bounded(atom: LiteralPattern, count: Nat, rest: List(Char), origin: List(Char)) -> LiteralParse = pickup
     bounded_count_allowed(count) -> match rest
       ['?' | tail] -> LiteralParsed(LiteralBoundedExact(atom, count), tail)
@@ -108,6 +131,7 @@ mod Std.Regex.Syntax.Parser
       _ -> LiteralParsed(LiteralBoundedExact(atom, count), rest)
     else -> literal_bounded_failure(:RegexQuantifierTooLarge, origin)
 
+  ## Completes an open-ended `{n,}` quantifier, applying any trailing lazy (`?`) or possessive (`+`) modifier.
   fn finish_literal_at_least_bounded(atom: LiteralPattern, count: Nat, rest: List(Char), origin: List(Char)) -> LiteralParse = pickup
     bounded_count_allowed(count) -> match rest
       ['?' | tail] -> LiteralParsed(LiteralBoundedAtLeast(atom, count, true), tail)
@@ -115,6 +139,7 @@ mod Std.Regex.Syntax.Parser
       _ -> LiteralParsed(LiteralBoundedAtLeast(atom, count, false), rest)
     else -> literal_bounded_failure(:RegexQuantifierTooLarge, origin)
 
+  ## Completes a ranged `{n,m}` quantifier after validating bounds and range order.
   fn finish_literal_between_bounded(atom: LiteralPattern, minimum: Nat, maximum: Nat, rest: List(Char), origin: List(Char)) -> LiteralParse = pickup
     not bounded_count_allowed(minimum) or not bounded_count_allowed(maximum) -> literal_bounded_failure(:RegexQuantifierTooLarge, origin)
     literal_nat_less(maximum, minimum) -> literal_bounded_failure(:RegexQuantifierRangeReversed, origin)
@@ -123,6 +148,7 @@ mod Std.Regex.Syntax.Parser
       ['+' | tail] -> LiteralParsed(LiteralAtomic(LiteralBoundedBetween(atom, minimum, maximum, false)), tail)
       _ -> LiteralParsed(LiteralBoundedBetween(atom, minimum, maximum, false), rest)
 
+  ## Parses the upper bound and closing `}` of a `{n,m}` bounded quantifier.
   fn parse_literal_bounded_maximum(atom: LiteralPattern, minimum: Nat, input: List(Char), origin: List(Char)) -> LiteralParse = match parse_literal_count(input, Z(), false)
     LiteralCountInvalid(reason) -> literal_bounded_failure(reason, origin)
     LiteralCountParsed(maximum, seen, rest) -> pickup
@@ -132,6 +158,7 @@ mod Std.Regex.Syntax.Parser
         [] -> literal_bounded_failure(:UnclosedRegexQuantifier, origin)
         _ -> literal_bounded_failure(:MalformedRegexQuantifier, origin)
 
+  ## Parses the body of a `{n}`, `{n,}`, or `{n,m}` bounded quantifier following `{`.
   fn parse_literal_bounded(atom: LiteralPattern, input: List(Char), origin: List(Char)) -> LiteralParse = match parse_literal_count(input, Z(), false)
     LiteralCountInvalid(reason) -> literal_bounded_failure(reason, origin)
     LiteralCountParsed(minimum, seen, rest) -> pickup
@@ -143,6 +170,7 @@ mod Std.Regex.Syntax.Parser
         [] -> literal_bounded_failure(:UnclosedRegexQuantifier, origin)
         _ -> literal_bounded_failure(:MalformedRegexQuantifier, origin)
 
+  ## Parses a single regex atom: wildcard, anchor, group, character class, escape, or literal character.
   fn parse_literal_atom_fuel(input: List(Char), fuel: Nat) -> LiteralParse = match fuel
     Z() -> LiteralInvalid(:RegexParseLimit)
     S(next_fuel) -> match input
@@ -159,6 +187,7 @@ mod Std.Regex.Syntax.Parser
       ['{' | rest] -> LiteralAtInvalid(:QuantifierWithoutAtom, ['{' | rest], literal_delimited_width(['{' | rest], '}'))
       [char | rest] -> LiteralParsed(LiteralExact(char), rest)
 
+  ## Dispatches parenthesized group forms after `(`, including captures, lookarounds, conditionals, and inline options.
   fn parse_literal_group_fuel(input: List(Char), fuel: Nat, origin: List(Char)) -> LiteralParse = match fuel
     Z() -> LiteralInvalid(:RegexParseLimit)
     S(next_fuel) -> match input
@@ -196,6 +225,7 @@ mod Std.Regex.Syntax.Parser
         None() -> parse_literal_capture_fuel(input, next_fuel, origin)
       _ -> parse_literal_capture_fuel(input, next_fuel, origin)
 
+  ## Parses a scoped inline option group `(?flags-flags:...)` into `LiteralScopedOptions`.
   fn parse_literal_inline_options(input: List(Char), fuel: Nat, origin: List(Char), enabled: List(LiteralModifier), disabled: List(LiteralModifier), removing: Bool) -> LiteralParse = match fuel
     Z() -> LiteralInvalid(:RegexParseLimit)
     S(next_fuel) -> match input
@@ -215,6 +245,7 @@ mod Std.Regex.Syntax.Parser
           else -> parse_literal_inline_options(rest, next_fuel, origin, [modifier | enabled], disabled, false)
       [] -> LiteralAtInvalid(:UnclosedRegexGroup, origin, literal_length(origin))
 
+  ## Maps a supported inline option character (`i`, `m`, `s`, `u`, `U`) to its `LiteralModifier`.
   fn literal_inline_modifier(char: Char) -> Option(LiteralModifier) = match char
     'i' -> Some(CaselessModifier)
     'm' -> Some(MultilineModifier)
@@ -223,9 +254,11 @@ mod Std.Regex.Syntax.Parser
     'U' -> Some(UngreedyModifier)
     _ -> None()
 
+  ## Starts parsing an angle-bracketed named capture group `(?<name>...)` given its first character.
   fn parse_literal_named_capture_angle(first: Char, input: List(Char), fuel: Nat, origin: List(Char), reversed: List(Char)) -> LiteralParse =
     parse_literal_named_capture_angle_tail([first | input], fuel, origin, reversed)
 
+  ## Reads the name up to `>` for `(?<name>...)` or `(?P<name>...)` and delegates to the capture body parser.
   fn parse_literal_named_capture_angle_tail(input: List(Char), fuel: Nat, origin: List(Char), reversed: List(Char)) -> LiteralParse = match fuel
     Z() -> LiteralInvalid(:RegexParseLimit)
     S(next_fuel) -> match input
@@ -239,6 +272,7 @@ mod Std.Regex.Syntax.Parser
         char == '>' or char == ')' -> LiteralAtInvalid(:MalformedRegexCaptureName, origin, literal_delimited_width(origin, '>'))
         else -> parse_literal_named_capture_angle_tail(rest, next_fuel, origin, [char | reversed])
 
+  ## Reads the name up to `'` for `(?'name'...)` and delegates to the capture body parser.
   fn parse_literal_named_capture_quote(input: List(Char), fuel: Nat, origin: List(Char), reversed: List(Char)) -> LiteralParse = match fuel
     Z() -> LiteralInvalid(:RegexParseLimit)
     S(next_fuel) -> match input
@@ -252,6 +286,7 @@ mod Std.Regex.Syntax.Parser
         char == ')' or char == '>' -> LiteralAtInvalid(:MalformedRegexCaptureName, origin, literal_delimited_width(origin, '\''))
         else -> parse_literal_named_capture_quote(rest, next_fuel, origin, [char | reversed])
 
+  ## Parses the body of a named capture group up to its closing `)` and wraps it in `LiteralNamedCapture`.
   fn parse_literal_named_capture_body(input: List(Char), fuel: Nat, origin: List(Char), name: String) -> LiteralParse = match fuel
     Z() -> LiteralInvalid(:RegexParseLimit)
     S(next_fuel) -> match parse_literal_alternate_fuel(input, next_fuel)
@@ -261,6 +296,7 @@ mod Std.Regex.Syntax.Parser
       LiteralAtInvalid(reason, suffix, width) -> LiteralAtInvalid(reason, suffix, width)
       LiteralLocatedInvalid(reason, start, width) -> LiteralLocatedInvalid(reason, start, width)
 
+  ## Parses the `|`-separated arms of a branch-reset group `(?|...)` into `LiteralBranchReset`.
   fn parse_literal_branch_reset_fuel(input: List(Char), fuel: Nat, origin: List(Char), reversed: List(LiteralPattern)) -> LiteralParse = match fuel
     Z() -> LiteralInvalid(:RegexParseLimit)
     S(next_fuel) -> match parse_literal_sequence_fuel(input, next_fuel)
@@ -273,14 +309,17 @@ mod Std.Regex.Syntax.Parser
         [] -> LiteralAtInvalid(:UnclosedRegexGroup, origin, literal_length(origin))
         _ -> LiteralAtInvalid(:UnexpectedRegexToken, origin, literal_length(origin))
 
+  ## Reverses a list of `LiteralPattern` nodes.
   fn reverse_literal_patterns(values: List(LiteralPattern)) -> List(LiteralPattern) = match values
     [] -> []
     [head | rest] -> append_literal_patterns(reverse_literal_patterns(rest), [head])
 
+  ## Appends two lists of `LiteralPattern` nodes.
   fn append_literal_patterns(left: List(LiteralPattern), right: List(LiteralPattern)) -> List(LiteralPattern) = match left
     [] -> right
     [head | rest] -> [head | append_literal_patterns(rest, right)]
 
+  ## Parses the condition header inside `(?(cond)yes|no)`, dispatching numeric, `<name>`, or bare-name references.
   fn parse_literal_conditional_header(input: List(Char), fuel: Nat, origin: List(Char), reversed: List(Char)) -> LiteralParse = match fuel
     Z() -> LiteralInvalid(:RegexParseLimit)
     S(next_fuel) -> match input
@@ -291,6 +330,7 @@ mod Std.Regex.Syntax.Parser
         Some(_) -> parse_literal_conditional_numeric_header(input, next_fuel, origin)
         None() -> parse_literal_conditional_name_header(rest, next_fuel, origin, [char | reversed])
 
+  ## Parses a 1-based numeric capture reference inside a conditional header `(?(n)...)`.
   fn parse_literal_conditional_numeric_header(input: List(Char), fuel: Nat, origin: List(Char)) -> LiteralParse = match parse_literal_count(input, Z(), false)
     LiteralCountParsed(value, seen, [')' | rest]) -> pickup
       not seen -> LiteralAtInvalid(:MalformedRegexConditional, origin, 3)
@@ -300,10 +340,12 @@ mod Std.Regex.Syntax.Parser
     LiteralCountParsed(_, _, _) -> LiteralAtInvalid(:MalformedRegexConditional, origin, 3)
     LiteralCountInvalid(reason) -> LiteralAtInvalid(reason, input, 1)
 
+  ## Returns the predecessor of a positive `Nat`, or `None()` for `Z()`.
   fn literal_nat_predecessor(value: Nat) -> Option(Nat) = match value
     Z() -> None()
     S(rest) -> Some(rest)
 
+  ## Parses an angle-bracketed named capture reference `(?( <name> )...)` in a conditional header.
   fn parse_literal_conditional_named_header(input: List(Char), fuel: Nat, origin: List(Char), reversed: List(Char)) -> LiteralParse = match fuel
     Z() -> LiteralInvalid(:RegexParseLimit)
     S(next_fuel) -> match input
@@ -317,6 +359,7 @@ mod Std.Regex.Syntax.Parser
             _ -> LiteralAtInvalid(:MalformedRegexConditional, origin, 3)
       [char | rest] -> parse_literal_conditional_named_header(rest, next_fuel, origin, [char | reversed])
 
+  ## Parses a bare named capture reference `(?(name)...)` in a conditional header.
   fn parse_literal_conditional_name_header(input: List(Char), fuel: Nat, origin: List(Char), reversed: List(Char)) -> LiteralParse = match fuel
     Z() -> LiteralInvalid(:RegexParseLimit)
     S(next_fuel) -> match input
@@ -326,6 +369,7 @@ mod Std.Regex.Syntax.Parser
         true -> parse_literal_conditional_body(rest, next_fuel, origin, LiteralCaptureNameReference(Std.String.from_characters(reverse_chars(reversed))))
       [char | rest] -> parse_literal_conditional_name_header(rest, next_fuel, origin, [char | reversed])
 
+  ## Parses the `yes` and optional `|no` branches of a conditional pattern up to `)`.
   fn parse_literal_conditional_body(input: List(Char), fuel: Nat, origin: List(Char), reference: LiteralCaptureReference) -> LiteralParse = match fuel
     Z() -> LiteralInvalid(:RegexParseLimit)
     S(next_fuel) -> match parse_literal_sequence_fuel(input, next_fuel)
@@ -343,20 +387,25 @@ mod Std.Regex.Syntax.Parser
         _ -> LiteralAtInvalid(:UnexpectedRegexToken, origin, 3)
 
 
+  ## Returns `true` when `name` is a non-empty valid ASCII identifier for a named capture group.
   fn capture_name_is_valid(name: List(Char)) -> Bool = match name
     [] -> false
     [first | rest] -> capture_name_start(first) and capture_name_tail_is_valid(rest)
 
+  ## Returns `true` when every trailing character in a capture group name is valid.
   fn capture_name_tail_is_valid(name: List(Char)) -> Bool = match name
     [] -> true
     [head | rest] -> capture_name_continue(head) and capture_name_tail_is_valid(rest)
 
+  ## Returns `true` when `char` is a valid starting character (`A-Z`, `a-z`, or `_`) for a capture name.
   fn capture_name_start(char: Char) -> Bool =
     Std.Char.between(char, 'A', 'Z') or Std.Char.between(char, 'a', 'z') or char == '_'
 
+  ## Returns `true` when `char` is a valid continuation character (`A-Z`, `a-z`, `0-9`, or `_`) for a capture name.
   fn capture_name_continue(char: Char) -> Bool =
     capture_name_start(char) or Std.Char.between(char, '0', '9')
 
+  ## Parses a capturing group `(...)` into `LiteralCapture`.
   fn parse_literal_capture_fuel(input: List(Char), fuel: Nat, origin: List(Char)) -> LiteralParse = match fuel
     Z() -> LiteralInvalid(:RegexParseLimit)
     S(next_fuel) -> match parse_literal_alternate_fuel(input, next_fuel)
@@ -366,6 +415,7 @@ mod Std.Regex.Syntax.Parser
       LiteralAtInvalid(reason, suffix, width) -> LiteralAtInvalid(reason, suffix, width)
       LiteralLocatedInvalid(reason, start, width) -> LiteralLocatedInvalid(reason, start, width)
 
+  ## Parses a non-capturing group `(?:...)` and returns its inner pattern directly.
   fn parse_literal_non_capture_fuel(input: List(Char), fuel: Nat, origin: List(Char)) -> LiteralParse = match fuel
     Z() -> LiteralInvalid(:RegexParseLimit)
     S(next_fuel) -> match parse_literal_alternate_fuel(input, next_fuel)
@@ -375,6 +425,7 @@ mod Std.Regex.Syntax.Parser
       LiteralAtInvalid(reason, suffix, width) -> LiteralAtInvalid(reason, suffix, width)
       LiteralLocatedInvalid(reason, start, width) -> LiteralLocatedInvalid(reason, start, width)
 
+  ## Parses an atomic group `(?>...)` into `LiteralAtomic`.
   fn parse_literal_atomic_fuel(input: List(Char), fuel: Nat, origin: List(Char)) -> LiteralParse = match fuel
     Z() -> LiteralInvalid(:RegexParseLimit)
     S(next_fuel) -> match parse_literal_alternate_fuel(input, next_fuel)
@@ -384,6 +435,7 @@ mod Std.Regex.Syntax.Parser
       LiteralAtInvalid(reason, suffix, width) -> LiteralAtInvalid(reason, suffix, width)
       LiteralLocatedInvalid(reason, start, width) -> LiteralLocatedInvalid(reason, start, width)
 
+  ## Parses a positive or negative lookahead or lookbehind group into `LiteralLookahead` or `LiteralLookbehind`.
   fn parse_literal_lookaround_fuel(input: List(Char), fuel: Nat, origin: List(Char), lookahead: Bool, polarity: LiteralAssertionPolarity) -> LiteralParse = match fuel
     Z() -> LiteralInvalid(:RegexParseLimit)
     S(next_fuel) -> match parse_literal_alternate_fuel(input, next_fuel)
@@ -395,6 +447,7 @@ mod Std.Regex.Syntax.Parser
       LiteralAtInvalid(reason, suffix, width) -> LiteralAtInvalid(reason, suffix, width)
       LiteralLocatedInvalid(reason, start, width) -> LiteralLocatedInvalid(reason, start, width)
 
+  ## Parses a backslash escape sequence into a character class shorthand, anchor, Unicode property, or literal character.
   fn parse_literal_escape(input: List(Char), origin: List(Char)) -> LiteralParse = match input
     [] -> LiteralAtInvalid(:TrailingRegexEscape, origin, 1)
     ['d' | rest] -> LiteralParsed(LiteralDigit(false), rest)
@@ -435,10 +488,12 @@ mod Std.Regex.Syntax.Parser
       Some(_) -> LiteralAtInvalid(:UnsupportedRegexNumericEscape, origin, literal_numeric_escape_width(origin))
       None() -> LiteralParsed(LiteralExact(char), rest)
 
+  ## Parses a `\N{...}` Unicode character name escape after `\N`.
   fn parse_literal_unicode_name(input: List(Char), origin: List(Char), reversed: List(Char)) -> LiteralParse = match input
     ['{' | rest] -> parse_literal_unicode_name_body(rest, origin, reversed)
     _ -> LiteralAtInvalid(:MalformedRegexUnicodeName, origin, literal_prefix_width(origin, 3))
 
+  ## Reads the braced name in `\N{NAME}` and resolves it via `Std.Char.from_unicode_name`.
   fn parse_literal_unicode_name_body(input: List(Char), origin: List(Char), reversed: List(Char)) -> LiteralParse = match input
     [] -> LiteralAtInvalid(:UnclosedRegexUnicodeName, origin, literal_delimited_width(origin, '}'))
     ['}' | rest] -> match reversed

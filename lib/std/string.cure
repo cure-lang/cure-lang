@@ -44,9 +44,11 @@ mod Std.String
   rec String
     characters: List(Char)
 
+  ## Construct a `String` from a list of Unicode code points.
   @reducible
   fn from_characters(value: List(Char)) -> String = String{characters: value}
 
+  ## Extract the underlying Unicode code-point list of a `String`.
   @reducible
   fn characters(value: String) -> List(Char) =
     match value
@@ -116,31 +118,36 @@ mod Std.String
   @extern(:string, :lowercase, 1)
   local fn lowercase_cl(s: List(Char)) -> List(Char)
 
+  ## Lower-case `s` using Unicode case folding.
   fn downcase(s: String) -> String = from_characters(lowercase_cl(characters(s)))
 
   ## Upper-case `s` using Unicode case folding (`:string.uppercase/1`).
   @extern(:string, :uppercase, 1)
   local fn uppercase_cl(s: List(Char)) -> List(Char)
 
+  ## Upper-case `s` using Unicode case folding.
   fn upcase(s: String) -> String = from_characters(uppercase_cl(characters(s)))
 
-  ## Swift-style spellings retained alongside the original Cure names.
+  ## Swift-style alias for `downcase/1`.
   fn lowercased(s: String) -> String = downcase(s)
+
+  ## Swift-style alias for `upcase/1`.
   fn uppercased(s: String) -> String = upcase(s)
 
-  ## Case conversion of a single character. One scalar may map to several
-  ## (uppercasing `'ß'` yields `"SS"`), so the result is a `String` and not a
-  ## `Char`. `Std.Char` supplies the Unicode mapping as a `List(Char)`; the
-  ## nominal `String` is assembled here because `Std.Char` sits below this
-  ## module and cannot name the type.
+  ## Lower-case a single character using Unicode case folding. One scalar may
+  ## map to several, so the result is a `String` rather than a `Char`.
   fn lowercased_character(c: Char) -> String =
     from_characters(Std.Char.lowercased_characters(c))
 
+  ## Upper-case a single character using Unicode case folding. One scalar may
+  ## map to several (for example, `'ß'` yields `"SS"`), so the result is a
+  ## `String` rather than a `Char`.
   fn uppercased_character(c: Char) -> String =
     from_characters(Std.Char.uppercased_characters(c))
 
   # -- Inspection -------------------------------------------------------------
 
+  ## Return `true` when `s` starts with `prefix`.
   fn has_prefix(s: String, prefix: String) -> Bool = has_prefix_chars(as_charlist(s), as_charlist(prefix))
 
   local fn has_prefix_chars(s: List(Char), prefix: List(Char)) -> Bool =
@@ -154,9 +161,11 @@ mod Std.String
               true -> has_prefix_chars(actual_rest, wanted_rest)
               false -> false
 
+  ## Return `true` when `s` ends with `suffix`.
   fn has_suffix(s: String, suffix: String) -> Bool =
     has_prefix_chars(reverse_cl(as_charlist(s)), reverse_cl(as_charlist(suffix)))
 
+  ## Return `true` when `s` contains the character `wanted`.
   fn contains(s: String, wanted: Char) -> Bool = contains_char(as_charlist(s), wanted)
 
   local fn contains_char(s: List(Char), wanted: Char) -> Bool =
@@ -167,11 +176,13 @@ mod Std.String
           true -> true
           false -> contains_char(rest, wanted)
 
+  ## Return the first character of `s`, or `None` if `s` is empty.
   fn first(s: String) -> Option(Char) =
     match as_charlist(s)
       [] -> None()
       [head | _] -> Some(head)
 
+  ## Return the last character of `s`, or `None` if `s` is empty.
   fn last(s: String) -> Option(Char) = last_char(as_charlist(s))
 
   local fn last_char(s: List(Char)) -> Option(Char) =
@@ -180,6 +191,8 @@ mod Std.String
       [head] -> Some(head)
       [_ | rest] -> last_char(rest)
 
+  ## Return the leading `count` characters of `s` (or all of `s` if shorter;
+  ## empty if `count <= 0`).
   fn prefix(s: String, count: Int) -> String = from_characters(take_chars(as_charlist(s), count))
 
   local fn take_chars(s: List(Char), count: Int) -> List(Char) =
@@ -190,6 +203,8 @@ mod Std.String
           [] -> []
           [head | rest] -> [head | take_chars(rest, Std.Builtin.int_sub(count, 1))]
 
+  ## Drop the leading `count` characters of `s` (returns `s` unchanged if
+  ## `count <= 0`, or `""` if `count` exceeds the length of `s`).
   fn drop_first(s: String, count: Int) -> String = from_characters(drop_chars(as_charlist(s), count))
 
   local fn drop_chars(s: List(Char), count: Int) -> List(Char) =
@@ -200,9 +215,13 @@ mod Std.String
           [] -> []
           [_ | rest] -> drop_chars(rest, Std.Builtin.int_sub(count, 1))
 
+  ## Return the trailing `count` characters of `s` (or all of `s` if shorter;
+  ## empty if `count <= 0`).
   fn suffix(s: String, count: Int) -> String =
     from_characters(reverse_cl(take_chars(reverse_cl(as_charlist(s)), count)))
 
+  ## Drop the trailing `count` characters of `s` (returns `s` unchanged if
+  ## `count <= 0`, or `""` if `count` exceeds the length of `s`).
   fn drop_last(s: String, count: Int) -> String =
     from_characters(reverse_cl(drop_chars(reverse_cl(as_charlist(s)), count)))
 
@@ -231,18 +250,21 @@ mod Std.String
   @extern(:erlang, :integer_to_list, 1)
   local fn int_to_cl(n: Int) -> List(Char)
 
+  ## Render an `Int` as its decimal `String` representation.
   fn from_int(n: Int) -> String = from_characters(int_to_cl(n))
 
   ## Render a `Float` as its string form (`:erlang.float_to_list/1`).
   @extern(:erlang, :float_to_list, 1)
   local fn float_to_cl(f: Float) -> List(Char)
 
+  ## Render a `Float` as its `String` representation.
   fn from_float(f: Float) -> String = from_characters(float_to_cl(f))
 
   ## Render an `Atom` as its name; no `:` prefix is added.
   @extern(:erlang, :atom_to_list, 1)
   local fn atom_to_cl(a: Atom) -> List(Char)
 
+  ## Render an `Atom` as its name `String` (without a leading `:`).
   fn from_atom(a: Atom) -> String = from_characters(atom_to_cl(a))
 
   ## `:erlang.list_to_integer/1` on a normalised charlist.

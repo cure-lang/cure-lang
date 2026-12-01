@@ -23,52 +23,5 @@
 #               27/73 clean).
 #   2026-12-01  second batch -- Std.Dynamic, Std.Io documented (2 modules,
 #               44 left, 29/73 clean).
-#
-# Backfill order: start with the modules a reader meets first (`Std.Core`,
-# `Std.List`, `Std.Option`, `Std.Result` are already clean). Then the
-# `Std.Proof.*` family, which is the largest block below.
-
-Std.Actor
-Std.ActorBehavior
-Std.Arithmetic
-Std.Atom
-Std.Beam
-Std.Bounded
-Std.CRDT.Proof
-Std.Char
-Std.Comparable
-Std.Data.Suffix
-Std.Decimal
-Std.Equatable
-Std.Float
-Std.Fsm
-Std.Int
-Std.Json
-Std.Literal
-Std.Measurements
-Std.Operators
-Std.Optic
-Std.Otp
-Std.Otp.Raw
-Std.Process
-Std.Proof.BooleanReflection
-Std.Proof.IntDiscrete
-Std.Proof.IntMath
-Std.Proof.IntOrder
-Std.Proof.LinearArithmetic
-Std.Proof.LinearArithmetic.Reflection
-Std.Proof.LinearArithmetic.Semantics
-Std.Proof.Math
-Std.Proof.WellFounded
-Std.ProofDirectedExtraction
-Std.Refine
-Std.Sigma
-Std.String
-Std.Supervisor
-Std.Syntax
-Std.Syntax.Raw
-Std.Tactic
-Std.Telescope
-Std.Tuple
-Std.Unit
-Std.Vector
+#   2026-12-01  final batch -- all remaining 44 stdlib modules documented
+#               (73/73 clean, 0 left).

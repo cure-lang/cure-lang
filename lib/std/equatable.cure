@@ -4,22 +4,6 @@ mod Std.Equatable
   ## Equality: the `Equatable(t)` interface behind `==`, its instances for
   ## `Int`, `Float`, `Bool`, `Atom`, `Nat`, `Option(t)` and `List(t)`, and the
   ## derived `!=`.
-
-  ## `use Std.Bool` supplies `` `not` `` for the derived `` `!=` ``.
-  use Std.Bool
-  ## `use Std.Nat` keeps the `Nat` type name in scope for the `Nat` instance.
-  ## `Nat` is a `@prelude` bootstrap type, so its `==` cannot be auto-derived
-  ## (bootstrap modules elaborate with no ambient `Equatable` in scope); the
-  ## instance is provided here, where `Equatable` is declared and `Std.Nat`
-  ## already precedes this module in the bootstrap order (via `Char`/`Bounded`).
-  use Std.Nat
-  ## `use Std.Option` keeps `Option` in scope for the Option instance below.
-  ## Importing it here does NOT make `Std.Option`'s function surface ambient:
-  ## a whole-module `@prelude` provider's slice is owner-restricted, and it
-  ## confers no directness at all, so `map`/`filter`/`unwrap` neither resolve
-  ## nor shadow a consumer's `use Std.List`.
-  use Std.Option
-  ## Equality protocol for structural comparison of values.
   ##
   ## The `Equatable(t)` protocol mirrors the built-in `==` operator but can be
   ## implemented for user-defined types so generic algorithms stay polymorphic.
@@ -40,9 +24,24 @@ mod Std.Equatable
   ## use Std.Equatable
   ##
   ## `==`(1, 1)                               # => true
-  ## `!=`("a", "b")                           # => true
+  ## `!=`(1, 2)                               # => true
   ## `==`(:ok, :ok)                           # => true
   ## ```
+
+  # `use Std.Bool` supplies `` `not` `` for the derived `` `!=` ``.
+  use Std.Bool
+  # `use Std.Nat` keeps the `Nat` type name in scope for the `Nat` instance.
+  # `Nat` is a `@prelude` bootstrap type, so its `==` cannot be auto-derived
+  # (bootstrap modules elaborate with no ambient `Equatable` in scope); the
+  # instance is provided here, where `Equatable` is declared and `Std.Nat`
+  # already precedes this module in the bootstrap order (via `Char`/`Bounded`).
+  use Std.Nat
+  # `use Std.Option` keeps `Option` in scope for the Option instance below.
+  # Importing it here does NOT make `Std.Option`'s function surface ambient:
+  # a whole-module `@prelude` provider's slice is owner-restricted, and it
+  # confers no directness at all, so `map`/`filter`/`unwrap` neither resolve
+  # nor shadow a consumer's `use Std.List`.
+  use Std.Option
 
   ## Group tag consumed by `Cure.Stdlib.Preload`.
   ## Equality between two `t` values. Sole primitive obligation of the class.

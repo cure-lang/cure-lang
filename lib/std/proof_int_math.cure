@@ -15,6 +15,15 @@ mod Std.Proof.IntMath
   ## be discharged by structural induction — see `Std.Proof.IntOrder`. The
   ## `IsTrue`/`Confirmed`/`decide_is_true` machinery below is unchanged and
   ## continues to coexist as the decidable-Boolean reflector.)
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.Bool
+  ## use Std.Proof.IntMath
+  ##
+  ## decide_is_true(1 < 2)                    # => Yes(Confirmed())
+  ## ```
 
   use Std.Bool
   use Std.Decision

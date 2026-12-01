@@ -22,6 +22,17 @@ mod Std.Char
   ## the `ExpressibleByCharacterLiteral` instance lives with the interface in
   ## `Std.Literal`, and the `String`-shaped case conversions live with the type
   ## in `Std.String`.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.Char
+  ##
+  ## code_point('a')                        # => 97
+  ## is_letter('a')                         # => true
+  ## is_hex_digit('f')                      # => true
+  ## hex_digit_value('f')                   # => Some(15)
+  ## ```
 
   use Std.Equatable
   use Std.Comparable
@@ -68,9 +79,11 @@ mod Std.Char
   @extern(:cure_std_char, :unicode_code_point?, 1)
   fn is_unicode_code_point(value: Int) -> Bool
 
+  ## Return `true` if `value` lies in the reserved UTF-16 surrogate range (`0xD800..0xDFFF`).
   @extern(:cure_std_char, :utf16_surrogate_code_point?, 1)
   fn is_utf16_surrogate_code_point(value: Int) -> Bool
 
+  ## Return `true` if `value` is a valid Unicode scalar value (in `0..0x10FFFF` and not a UTF-16 surrogate).
   @extern(:cure_std_char, :unicode_scalar_code_point?, 1)
   fn is_unicode_scalar_code_point(value: Int) -> Bool
 
@@ -79,45 +92,59 @@ mod Std.Char
   @extern(:cure_std_char, :same?, 2)
   fn same(a: Char, b: Char) -> Bool
 
+  ## Return `true` if `a` has a strictly smaller Unicode code point than `b`.
   @extern(:cure_std_char, :less_than?, 2)
   fn less_than(a: Char, b: Char) -> Bool
 
+  ## Return `true` if `c` lies within the inclusive code-point range `first..last`.
   @extern(:cure_std_char, :between?, 3)
   fn between(c: Char, first: Char, last: Char) -> Bool
 
+  ## Return `true` if `c` is an ASCII character (`0x00..0x7F`).
   @extern(:cure_std_char, :ascii?, 1)
   fn is_ascii(c: Char) -> Bool
 
+  ## Return `Some(code)` if `c` is an ASCII character, or `None()` otherwise.
   @extern(:cure_std_char, :ascii_value, 1)
   fn ascii_value(c: Char) -> Option(Int)
 
+  ## Return `true` if `c` belongs to a Unicode letter category (`L*`).
   @extern(:cure_std_char, :letter?, 1)
   fn is_letter(c: Char) -> Bool
 
+  ## Return `true` if `c` belongs to a Unicode punctuation category (`P*`).
   @extern(:cure_std_char, :punctuation?, 1)
   fn is_punctuation(c: Char) -> Bool
 
+  ## Return `true` if `c` is a Unicode line-break character.
   @extern(:cure_std_char, :newline?, 1)
   fn is_newline(c: Char) -> Bool
 
+  ## Return `true` if `c` is a Unicode whitespace character.
   @extern(:cure_std_char, :whitespace?, 1)
   fn is_whitespace(c: Char) -> Bool
 
+  ## Return `true` if `c` belongs to a Unicode symbol category (`S*`).
   @extern(:cure_std_char, :symbol?, 1)
   fn is_symbol(c: Char) -> Bool
 
+  ## Return `true` if `c` is a Unicode math symbol (`Sm`).
   @extern(:cure_std_char, :math_symbol?, 1)
   fn is_math_symbol(c: Char) -> Bool
 
+  ## Return `true` if `c` is a Unicode currency symbol (`Sc`).
   @extern(:cure_std_char, :currency_symbol?, 1)
   fn is_currency_symbol(c: Char) -> Bool
 
+  ## Return `true` if `c` is a Unicode cased character (uppercase, lowercase, or titlecase).
   @extern(:cure_std_char, :cased?, 1)
   fn is_cased(c: Char) -> Bool
 
+  ## Return `true` if `c` is an uppercase Unicode character (`Lu`).
   @extern(:cure_std_char, :uppercase?, 1)
   fn is_uppercase(c: Char) -> Bool
 
+  ## Return `true` if `c` is a lowercase Unicode character (`Ll`).
   @extern(:cure_std_char, :lowercase?, 1)
   fn is_lowercase(c: Char) -> Bool
 
@@ -130,6 +157,7 @@ mod Std.Char
   @extern(:cure_std_char, :uppercased, 1)
   fn uppercased_characters(c: Char) -> List(Char)
 
+  ## Return the full Unicode lowercase mapping of `c` as a `List(Char)`.
   @extern(:cure_std_char, :lowercased, 1)
   fn lowercased_characters(c: Char) -> List(Char)
 
@@ -138,6 +166,7 @@ mod Std.Char
   @extern(:cure_std_char, :ascii_lowercased, 1)
   fn ascii_lowercased(c: Char) -> Char
 
+  ## Return `true` if `c` belongs to a Unicode number category (`N*`).
   @extern(:cure_std_char, :number?, 1)
   fn is_number(c: Char) -> Bool
 
@@ -147,15 +176,19 @@ mod Std.Char
   @extern(:cure_std_char, :unicode_category, 1)
   fn unicode_category(c: Char) -> Atom
 
+  ## Return `true` if `c` represents a whole-number numeric character.
   @extern(:cure_std_char, :whole_number?, 1)
   fn is_whole_number(c: Char) -> Bool
 
+  ## Return `Some(n)` with the integer value of a whole-number character, or `None()` otherwise.
   @extern(:cure_std_char, :whole_number_value, 1)
   fn whole_number_value(c: Char) -> Option(Int)
 
+  ## Return `true` if `c` is an ASCII hexadecimal digit (`0`–`9`, `a`–`f`, or `A`–`F`).
   @extern(:cure_std_char, :hex_digit?, 1)
   fn is_hex_digit(c: Char) -> Bool
 
+  ## Return `Some(n)` in `0..15` if `c` is an ASCII hexadecimal digit, or `None()` otherwise.
   @extern(:cure_std_char, :hex_digit_value, 1)
   fn hex_digit_value(c: Char) -> Option(Int)
 
@@ -165,14 +198,18 @@ mod Std.Char
   @extern(:cure_std_char, :unicode_digit?, 1)
   fn is_unicode_digit(c: Char) -> Bool
 
+  ## Return `true` if `c` is a Unicode word character (letter, mark, number, or connector punctuation).
   @extern(:cure_std_char, :unicode_word?, 1)
   fn is_unicode_word(c: Char) -> Bool
 
+  ## Return `true` if `c` is a Unicode space or whitespace character.
   @extern(:cure_std_char, :unicode_space?, 1)
   fn is_unicode_space(c: Char) -> Bool
 
+  ## Return `true` if `c` is a horizontal whitespace character (such as space or tab).
   @extern(:cure_std_char, :horizontal_space?, 1)
   fn is_horizontal_space(c: Char) -> Bool
 
+  ## Return `true` if `c` is a vertical whitespace character (such as newline or carriage return).
   @extern(:cure_std_char, :vertical_space?, 1)
   fn is_vertical_space(c: Char) -> Bool

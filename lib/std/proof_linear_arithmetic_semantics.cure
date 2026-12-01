@@ -1,5 +1,19 @@
 ## Trusted semantic lemmas used by the linear-arithmetic proof modules.
 ## The declarations relate coefficient lists and their evaluated sums.
+##
+## ## Examples
+##
+## ```cure
+## use Std.Int
+## use Std.List
+## use Std.Equivalent
+## use Std.Proof.IntOrder
+## use Std.Proof.LinearArithmetic
+## use Std.Proof.LinearArithmetic.Semantics
+##
+## fn empty_dot_is_zero() -> Equivalent(Int, dot(Nil(), Nil()), int_zero()) =
+##   dot_zero_coefficients(ZeroAtEmpty())
+## ```
 @group(:core)
 mod Std.Proof.LinearArithmetic.Semantics
   use Std.Bool
@@ -40,6 +54,7 @@ mod Std.Proof.LinearArithmetic.Semantics
     WeightedAffineEmpty : {result_coefficients: List(Int)} -> {valuation: List(Int)} -> ZeroCoefficientsAt(result_coefficients, valuation) -> WeightedAffineFold(Nil(), Nil(), Nil(), result_coefficients, int_zero(), valuation)
     WeightedAffineCons : {coefficients: List(Int)} -> {constant: Int} -> {scalar: Nat} -> {scaled_coefficients: List(Int)} -> {tail_coefficients: List(List(Int))} -> {tail_constants: List(Int)} -> {tail_witness: List(Nat)} -> {tail_result_coefficients: List(Int)} -> {tail_result_constant: Int} -> {valuation: List(Int)} -> {result_coefficients: List(Int)} -> ScaledCoefficientsAt(scalar, coefficients, scaled_coefficients, valuation) -> WeightedAffineFold(tail_coefficients, tail_constants, tail_witness, tail_result_coefficients, tail_result_constant, valuation) -> AddedCoefficientsAt(scaled_coefficients, tail_result_coefficients, result_coefficients, valuation) -> WeightedAffineFold(Cons(coefficients, tail_coefficients), Cons(constant, tail_constants), Cons(scalar, tail_witness), result_coefficients, add_int(scale_nat_int(scalar, constant), tail_result_constant), valuation)
 
+  ## The dot product of an all-zero coefficient list with any aligned valuation is zero.
   fn dot_zero_coefficients(
     {coefficients: List(Int)}, {valuation: Valuation},
     alignment: ZeroCoefficientsAt(coefficients, valuation)
@@ -59,6 +74,7 @@ mod Std.Proof.LinearArithmetic.Semantics
         dot(coefficients, valuation) == int_zero()
         because simplify using [tail_evaluation]
 
+  ## Pointwise addition of aligned coefficient lists distributes over `dot`.
   fn dot_added_coefficients(
     {left: List(Int)}, {right: List(Int)}, {result: List(Int)}, {valuation: List(Int)},
     alignment: AddedCoefficientsAt(left, right, result, valuation)
@@ -113,6 +129,7 @@ mod Std.Proof.LinearArithmetic.Semantics
           _ == add_int(dot(left, valuation), dot(right, valuation))
           because simplify
 
+  ## Nonnegative scalar multiplication of an aligned coefficient list commutes with `dot`.
   fn dot_scaled_coefficients(
     {scalar: Nat}, {source: List(Int)}, {result: List(Int)}, {valuation: List(Int)},
     alignment: ScaledCoefficientsAt(scalar, source, result, valuation)
@@ -167,6 +184,7 @@ mod Std.Proof.LinearArithmetic.Semantics
           _ == scale_nat_int(scalar, dot(source, valuation))
           because simplify
 
+  ## Normalizing a `LinearAtom` to `<=` form preserves its Boolean evaluation at `valuation`.
   fn normalize_atom_preserves_evaluation(
     coefficients: List(Int), constant: Int, relation: Relation,
     valuation: Valuation
@@ -185,6 +203,7 @@ mod Std.Proof.LinearArithmetic.Semantics
         evaluate_atom(normalize_atom(linear_atom(coefficients, constant, relation)), valuation) == evaluate_atom(linear_atom(coefficients, constant, relation), valuation)
         because simplify using [discrete_equivalence]
 
+  ## Adding two aligned affine inequalities that hold at `valuation` yields a holding sum.
   fn adding_holding_affine_forms_preserves_holding(
     left_coefficients: List(Int), right_coefficients: List(Int),
     result_coefficients: List(Int), valuation: List(Int),
@@ -212,6 +231,8 @@ mod Std.Proof.LinearArithmetic.Semantics
       right_equal: reflexive(add_int(left_constant, right_constant)),
       proof: combined_order)
 
+  ## Folding a nonnegative weighted linear combination over holding affine inequalities
+  ## produces a combined affine inequality that also holds at `valuation`.
   fn folding_aligned_holding_affine_forms_preserves_holding(
     {coefficient_sets: List(List(Int))}, {constants: List(Int)}, {witness: List(Nat)},
     {result_coefficients: List(Int)}, {result_constant: Int}, {valuation: List(Int)},
@@ -311,6 +332,7 @@ mod Std.Proof.LinearArithmetic.Semantics
       proof: folded_holds)
     farkas_contradiction_is_empty(result_constant, zero_le_result, negative_constant)
 
+  ## Refuting `le_nat(a, b)` yields Boolean evidence of `lt_nat(b, a)`.
   @total true
   fn le_nat_false_implies_lt_nat_swap(
     a: Nat, b: Nat, not_le: (IsTrue(le_nat(a, b))) -> Empty
@@ -321,6 +343,7 @@ mod Std.Proof.LinearArithmetic.Semantics
         Z() -> Confirmed()
         S(bp) -> le_nat_false_implies_lt_nat_swap(ap, bp, not_le)
 
+  ## Refuting `lt_nat(a, b)` yields Boolean evidence of `le_nat(b, a)`.
   @total true
   fn lt_nat_false_implies_le_nat_swap(
     a: Nat, b: Nat, not_lt: (IsTrue(lt_nat(a, b))) -> Empty
@@ -397,6 +420,7 @@ mod Std.Proof.LinearArithmetic.Semantics
         have le_ev : IsTrue(le_int(left, pred_int(right))) = rewrite sym(eq) in ev
         AtMost(le_ev)
 
+  ## Antisymmetry of `le_nat`: `left <= right` and `right <= left` imply `left == right`.
   @total true
   fn le_nat_antisymmetric(
     left: Nat, right: Nat,

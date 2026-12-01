@@ -39,6 +39,14 @@ mod Std.Telescope
   ## machinery they are built from and that codegen inlines them alongside (each
   ## `tproj_i` inlines to `element(i, p)` on the flat tuple). This module owns the
   ## telescope *type*; `Std.Sigma` owns the projection *operations*.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.Telescope
+  ##
+  ## More(Int, More(Bool, Empty))
+  ## ```
 
   ## The telescope shape as data: a heterogeneous list of component types.
   type Telescope = Empty | More(Type, Telescope)

@@ -36,6 +36,16 @@
 ## third type argument. A plain process answers only raw sends; a `gen_server`
 ## additionally answers `call`/`cast`/`stop`. Neither tag has values and neither
 ## reaches the BEAM: the distinction is erased entirely.
+##
+## ## Examples
+##
+## ```cure
+## use Std.Otp.Raw
+##
+## let boxed = raw_term(1, %[:ok, :raw_term])
+## raw_term_is_atom(boxed)                  # => true
+## raw_term_is_integer(boxed)               # => false
+## ```
 
 @group(:concurrency)
 mod Std.Otp.Raw
@@ -101,6 +111,8 @@ mod Std.Otp.Raw
   ## lists can be formed.
   opaque type RawTerm
 
+  ## Erase a statically typed value into a `RawTerm` by projecting it out of a
+  ## tagged box via `:erlang.element/2`.
   @extern(:erlang, :element, 2)
   fn raw_term({a: Type}, index: Int, boxed: Tuple(a, Atom)) -> RawTerm
 
@@ -110,42 +122,55 @@ mod Std.Otp.Raw
   @extern(:erlang, :is_atom, 1)
   fn raw_term_is_atom(term: RawTerm) -> Bool
 
+  ## Return `true` if the erased `RawTerm` is a BEAM PID (`:erlang.is_pid/1`).
   @extern(:erlang, :is_pid, 1)
   fn raw_term_is_pid(term: RawTerm) -> Bool
 
+  ## Return `true` if the erased `RawTerm` is a BEAM tuple (`:erlang.is_tuple/1`).
   @extern(:erlang, :is_tuple, 1)
   fn raw_term_is_tuple(term: RawTerm) -> Bool
 
+  ## Return `true` if the erased `RawTerm` is an integer (`:erlang.is_integer/1`).
   @extern(:erlang, :is_integer, 1)
   fn raw_term_is_integer(term: RawTerm) -> Bool
 
+  ## Return `true` if the erased `RawTerm` is a float (`:erlang.is_float/1`).
   @extern(:erlang, :is_float, 1)
   fn raw_term_is_float(term: RawTerm) -> Bool
 
+  ## Return `true` if the erased `RawTerm` is a boolean (`:erlang.is_boolean/1`).
   @extern(:erlang, :is_boolean, 1)
   fn raw_term_is_boolean(term: RawTerm) -> Bool
 
+  ## Return `true` if the erased `RawTerm` is a binary (`:erlang.is_binary/1`).
   @extern(:erlang, :is_binary, 1)
   fn raw_term_is_binary(term: RawTerm) -> Bool
 
+  ## Return the arity of a `RawTerm` previously checked with `raw_term_is_tuple`.
   @extern(:erlang, :tuple_size, 1)
   fn raw_term_tuple_size(term: RawTerm) -> Int
 
+  ## Project the 1-based `index`-th element from a checked tuple `RawTerm`.
   @extern(:erlang, :element, 2)
   fn raw_term_tuple_element(index: Int, term: RawTerm) -> RawTerm
 
+  ## Extract an `Atom` from a `RawTerm` after `raw_term_is_atom` succeeds.
   @extern(:erlang, :element, 2)
   fn raw_term_atom(index: Int, checked: Tuple(RawTerm, Atom)) -> Atom
 
+  ## Extract a `BarePid` from a `RawTerm` after `raw_term_is_pid` succeeds.
   @extern(:erlang, :element, 2)
   fn raw_term_pid(index: Int, checked: Tuple(RawTerm, Atom)) -> BarePid
 
+  ## Extract an `Int` from a `RawTerm` after `raw_term_is_integer` succeeds.
   @extern(:erlang, :element, 2)
   fn raw_term_integer(index: Int, checked: Tuple(RawTerm, Atom)) -> Int
 
+  ## Extract a `Float` from a `RawTerm` after `raw_term_is_float` succeeds.
   @extern(:erlang, :element, 2)
   fn raw_term_float(index: Int, checked: Tuple(RawTerm, Atom)) -> Float
 
+  ## Extract a `Bool` from a `RawTerm` after `raw_term_is_boolean` succeeds.
   @extern(:erlang, :element, 2)
   fn raw_term_boolean(index: Int, checked: Tuple(RawTerm, Atom)) -> Bool
 
@@ -161,15 +186,19 @@ mod Std.Otp.Raw
   @extern(:erlang, :element, 2)
   fn raw_actor_server({m: Type}, {q: Type}, {r: Type}, index: Int, checked: Tuple(BarePid, Atom)) -> RawServerPid(m, q, r)
 
+  ## Attach erased FSM event/state/data indices to a validated `BarePid`.
   @extern(:erlang, :element, 2)
   fn raw_fsm_pid({event: Type}, {state: Type}, {data: Type}, index: Int, checked: Tuple(BarePid, Atom)) -> RawFsmPid(event, state, data)
 
+  ## Promote a validated `BarePid` to a `RawSupervisorPid` carrier.
   @extern(:erlang, :element, 2)
   fn raw_supervisor_pid(index: Int, checked: Tuple(BarePid, Atom)) -> RawSupervisorPid
 
+  ## Re-index a `RawServerPid` with a dependent request-indexed reply family `rep`.
   @extern(:erlang, :element, 2)
   fn raw_dep_actor_server({m: Type}, {q: Type}, {rep: (q) -> Type}, index: Int, checked: Tuple(RawServerPid(m, q, Unit), Atom)) -> RawDepServerPid(m, q, rep)
 
+  ## Project a `RawDepServerPid` back to its underlying `RawServerPid` carrier.
   @extern(:erlang, :element, 2)
   fn raw_dep_actor_base({m: Type}, {q: Type}, {rep: (q) -> Type}, index: Int, checked: Tuple(RawDepServerPid(m, q, rep), Atom)) -> RawServerPid(m, q, Unit)
 
@@ -178,9 +207,11 @@ mod Std.Otp.Raw
   @extern(:erlang, :self, 0)
   fn raw_self({m: Type}) -> Effect(RawPid(m, m, Plain))
 
+  ## Spawn a new unlinked BEAM process executing `thunk` (`:erlang.spawn/1`).
   @extern(:erlang, :spawn, 1)
   fn raw_spawn({m: Type}, thunk: () -> Unit) -> Effect(RawPid(m, m, Plain))
 
+  ## Spawn a new BEAM process linked to the caller (`:erlang.spawn_link/1`).
   @extern(:erlang, :spawn_link, 1)
   fn raw_spawn_link({m: Type}, thunk: () -> Unit) -> Effect(RawPid(m, m, Plain))
 
@@ -196,6 +227,7 @@ mod Std.Otp.Raw
   @extern(:gen_server, :start_link, 4)
   fn raw_start_link({a: Type}, name: Tuple(Atom, Atom), module: Atom, args: a, opts: List(Atom)) -> Effect(Tuple)
 
+  ## Start an unnamed `gen_server` via `:gen_server.start_link/3`.
   @extern(:gen_server, :start_link, 3)
   fn raw_start_link_unnamed({a: Type}, module: Atom, args: a, opts: List(Atom)) -> Effect(Tuple)
 
@@ -210,15 +242,20 @@ mod Std.Otp.Raw
   @extern(:gen_statem, :start_link, 4)
   fn raw_statem_start_link({a: Type}, name: Tuple(Atom, Atom), module: Atom, args: a, opts: List(Atom)) -> Effect(Tuple)
 
+  ## Start an unnamed `gen_statem` via `:gen_statem.start_link/3`.
   @extern(:gen_statem, :start_link, 3)
   fn raw_statem_start_link_unnamed({a: Type}, module: Atom, args: a, opts: List(Atom)) -> Effect(Tuple)
 
+  ## Start an unnamed `gen_statem` and return the raw OTP outcome as a `RawTerm`,
+  ## admitting `{:ok, pid}`, `{:error, reason}`, and `:ignore`.
   @extern(:gen_statem, :start_link, 3)
   fn raw_statem_start_link_term({a: Type}, module: Atom, args: a, opts: List(Atom)) -> Effect(RawTerm)
 
+  ## Asynchronously cast `value` to a `gen_statem` (`:gen_statem.cast/2`).
   @extern(:gen_statem, :cast, 2)
   fn raw_statem_cast({event: Type}, {state: Type}, {data: Type}, server: RawFsmPid(event, state, data), value: event) -> Effect(Atom)
 
+  ## Start a named OTP supervisor via `:supervisor.start_link/3`.
   @extern(:supervisor, :start_link, 3)
   fn raw_supervisor_start_link({a: Type}, name: Tuple(Atom, Atom), module: Atom, args: List(a)) -> Effect(Tuple)
 
@@ -226,6 +263,7 @@ mod Std.Otp.Raw
   @extern(:supervisor, :start_link, 3)
   fn raw_supervisor_start_link_term({a: Type}, name: Tuple(Atom, Atom), module: Atom, args: List(a)) -> Effect(RawTerm)
 
+  ## Stop a running supervisor via `:gen_server.stop/3` with `reason` and `timeout`.
   @extern(:gen_server, :stop, 3)
   fn raw_supervisor_stop(pid: RawSupervisorPid, reason: Atom, timeout: Int) -> Effect(Atom)
 
@@ -240,6 +278,7 @@ mod Std.Otp.Raw
   @extern(:gen_server, :cast, 2)
   fn raw_cast({q: Type}, {r: Type}, server: RawPid(q, r, Server), msg: q) -> Effect(Atom)
 
+  ## Asynchronously cast `msg` to a `RawServerPid` actor via `:gen_server.cast/2`.
   @extern(:gen_server, :cast, 2)
   fn raw_server_cast({m: Type}, {q: Type}, {r: Type}, server: RawServerPid(m, q, r), msg: m) -> Effect(Atom)
 
@@ -254,9 +293,11 @@ mod Std.Otp.Raw
   @extern(:gen_server, :call, 2)
   fn raw_call({q: Type}, {r: Type}, server: RawPid(q, r, Server), req: q) -> Effect(r)
 
+  ## Synchronous call against a `RawServerPid` actor via `:gen_server.call/2`.
   @extern(:gen_server, :call, 2)
   fn raw_server_call({m: Type}, {q: Type}, {r: Type}, server: RawServerPid(m, q, r), req: q) -> Effect(r)
 
+  ## Dependent-reply synchronous call against a `RawServerPid` via `:gen_server.call/2`.
   @extern(:gen_server, :call, 2)
   fn raw_server_call_dep({m: Type}, {q: Type}, {kr: Type}, {res: Type}, server: RawServerPid(m, q, kr), req: q) -> Effect(res)
 
@@ -282,6 +323,7 @@ mod Std.Otp.Raw
   @extern(:gen_server, :stop, 1)
   fn raw_stop({q: Type}, {r: Type}, pid: RawPid(q, r, Server)) -> Effect(Atom)
 
+  ## Stop a `RawServerPid` actor via `:gen_server.stop/1`. Returns `:ok`.
   @extern(:gen_server, :stop, 1)
   fn raw_server_stop({m: Type}, {q: Type}, {r: Type}, pid: RawServerPid(m, q, r)) -> Effect(Atom)
 
@@ -310,6 +352,7 @@ mod Std.Otp.Raw
   @extern(:erlang, :link, 1)
   fn raw_link({m: Type}, {r: Type}, {k: Type}, pid: RawPid(m, r, k)) -> Effect(Bool)
 
+  ## Remove a link between the calling process and `pid` (`:erlang.unlink/1`).
   @extern(:erlang, :unlink, 1)
   fn raw_unlink({m: Type}, {r: Type}, {k: Type}, pid: RawPid(m, r, k)) -> Effect(Bool)
 
@@ -317,6 +360,7 @@ mod Std.Otp.Raw
   @extern(:erlang, :exit, 2)
   fn raw_exit({m: Type}, {r: Type}, {k: Type}, {x: Type}, pid: RawPid(m, r, k), reason: x) -> Effect(Bool)
 
+  ## Check whether `pid` is alive on the local node (`:erlang.is_process_alive/1`).
   @extern(:erlang, :is_process_alive, 1)
   fn raw_is_alive({m: Type}, {r: Type}, {k: Type}, pid: RawPid(m, r, k)) -> Effect(Bool)
 
@@ -329,6 +373,7 @@ mod Std.Otp.Raw
   @extern(:erlang, :register, 2)
   fn raw_register({m: Type}, {r: Type}, {k: Type}, name: Atom, pid: RawPid(m, r, k)) -> Effect(Bool)
 
+  ## Remove the local registration for `name` (`:erlang.unregister/1`).
   @extern(:erlang, :unregister, 1)
   fn raw_unregister(name: Atom) -> Effect(Bool)
 
@@ -350,9 +395,11 @@ mod Std.Otp.Raw
   @extern(Elixir.Cure.Otp.Builtins, :subject_new, 0)
   fn raw_subject_new({m: Type}) -> Effect(Tuple(RawPid(m, m, Plain), Ref))
 
+  ## Send a tagged `message` to `subject` via `Cure.Otp.Builtins.subject_send/2`.
   @extern(Elixir.Cure.Otp.Builtins, :subject_send, 2)
   fn raw_subject_send({m: Type}, subject: Tuple(RawPid(m, m, Plain), Ref), message: m) -> Effect(Atom)
 
+  ## Receive the next message tagged for `subject` within `timeout` ms, or `None`.
   @extern(Elixir.Cure.Otp.Builtins, :subject_receive, 2)
   fn raw_subject_receive({m: Type}, subject: Tuple(RawPid(m, m, Plain), Ref), timeout: Int) -> Effect(Option(m))
 
@@ -364,12 +411,16 @@ mod Std.Otp.Raw
   ## `{selector, #{ {tag,2} => handler }}`. `Std.Otp` gives it the typed `Selector(p)` surface.
   opaque type Selector(p)
 
+  ## Create an empty `Selector(p)` with no registered subject handlers.
   @extern(Elixir.Cure.Otp.Builtins, :selector_new, 0)
   fn raw_selector_new({p: Type}) -> Selector(p)
 
+  ## Register `subject` on `selector`, mapping received messages via `transform`.
   @extern(Elixir.Cure.Otp.Builtins, :selector_select_map, 3)
   fn raw_selector_select_map({p: Type}, {m: Type}, selector: Selector(p), subject: Tuple(RawPid(m, m, Plain), Ref), transform: (m) -> p) -> Selector(p)
 
+  ## Receive from whichever subject registered on `selector` delivers first within
+  ## `timeout` ms, or `None` on timeout.
   @extern(Elixir.Cure.Otp.Builtins, :selector_receive, 2)
   fn raw_selector_receive({p: Type}, selector: Selector(p), timeout: Int) -> Effect(Option(p))
 
@@ -382,9 +433,11 @@ mod Std.Otp.Raw
   @extern(Elixir.Cure.Otp.Builtins, :name_register, 2)
   fn raw_name_register({m: Type}, name: Atom, pid: RawPid(m, m, Plain)) -> Effect(Bool)
 
+  ## Look up `name` in the local registry as a typed `Option(RawPid(m, m, Plain))`.
   @extern(Elixir.Cure.Otp.Builtins, :name_whereis, 1)
   fn raw_name_whereis({m: Type}, name: Atom) -> Effect(Option(RawPid(m, m, Plain)))
 
+  ## Unregister `name`, returning `true` if it was registered and `false` otherwise.
   @extern(Elixir.Cure.Otp.Builtins, :name_unregister, 1)
   fn raw_name_unregister(name: Atom) -> Effect(Bool)
 end
