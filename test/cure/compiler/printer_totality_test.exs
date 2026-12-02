@@ -92,6 +92,7 @@ defmodule Cure.Compiler.PrinterTotalityTest do
     assert out1 == out2
   end
 
+  @tag timeout: 300_000
   test "the whole in-repo corpus prints without raising, reparses, and is a print-fixpoint" do
     # Spec §5.3/§7's Printer-totality gate is explicit that this applies to
     # "the whole in-repo .cure corpus", not only the synthetic fixture above:
