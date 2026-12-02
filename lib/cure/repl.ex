@@ -45,11 +45,30 @@ defmodule Cure.REPL do
 
   alias Cure.Compiler.Printer
   alias Cure.Diagnostic.{Sink, Operational}
-  alias Cure.REPL.{Config, Docs, History, LineEditor, Markdown, Render, Search, Session, Snap, Terminal, Theme}
+
+  alias Cure.REPL.{
+    Config,
+    DirectEval,
+    Docs,
+    History,
+    LineEditor,
+    Markdown,
+    Render,
+    Search,
+    Session,
+    Snap,
+    Terminal,
+    Theme
+  }
+
   alias Cure.Stdlib.Preload
 
   defstruct n: 1,
             loaded: [],
+            loaded_modules: %{},
+            source_roots: [],
+            project: nil,
+            project_dir: nil,
             uses: [],
             defs: [],
             holes: [],
@@ -96,6 +115,7 @@ defmodule Cure.REPL do
     config = Config.load()
     preload_kind = Keyword.get(opts, :preload, config.preload)
     stdlib_kind = Keyword.get(opts, :stdlib, config.imports)
+    project_dir = Keyword.get(opts, :project_dir, ".")
 
     # Load the compiled Cure stdlib BEAMs into the VM. By default this
     # loads all of them (preload_kind: :all), making Std.* callable from
@@ -107,7 +127,7 @@ defmodule Cure.REPL do
     # (`cure compile` / `cure run`). Without this, loading a file that
     # `use`s a stdlib module raised `:missing_stdlib_module` whenever the
     # path was configured in Cure.toml but not also exported as `$CURE_LIB`.
-    _ = Preload.preload(__stdlib_preload_opts__(examples: false, kind: preload_kind))
+    _ = Preload.preload(__stdlib_preload_opts__([examples: false, kind: preload_kind], project_dir))
 
     # If any requested stdlib module is still not loaded after the
     # preload, surface a diagnostic so the user understands why a
@@ -128,10 +148,13 @@ defmodule Cure.REPL do
       uses: Docs.default_uses(stdlib_kind)
     }
 
+    {state, project_notice} = load_project_modules(state, project_dir)
+
     cond do
       Keyword.get(opts, :raw, :auto) == false ->
         banner(state)
         maybe_preload_warning(state, missing_preloads)
+        maybe_project_notice(state, project_notice)
         legacy_loop(state)
 
       Terminal.tty?() ->
@@ -141,6 +164,7 @@ defmodule Cure.REPL do
               try do
                 banner(state)
                 maybe_preload_warning(state, missing_preloads)
+                maybe_project_notice(state, project_notice)
                 raw_loop(state)
               after
                 Terminal.restore(saved)
@@ -151,6 +175,7 @@ defmodule Cure.REPL do
             {:error, reason} ->
               banner(state)
               maybe_preload_warning(state, missing_preloads)
+              maybe_project_notice(state, project_notice)
               raw_mode_warning(state, reason)
               legacy_loop(state)
           end
@@ -159,6 +184,7 @@ defmodule Cure.REPL do
       true ->
         banner(state)
         maybe_preload_warning(state, missing_preloads)
+        maybe_project_notice(state, project_notice)
         legacy_loop(state)
     end
   end
@@ -224,6 +250,142 @@ defmodule Cure.REPL do
       "(stdlib preload degraded: #{count} module(s) missing -- #{sample}#{suffix}; " <>
         "qualified calls will raise :undef. Check that priv/ebin/ is present in the release.)"
     )
+  end
+
+  # When started in a Cure project directory (one containing `Cure.toml`),
+  # compile and load every project module (and installed dependencies) so they
+  # are immediately callable in the REPL without manual `:load` calls.
+  defp load_project_modules(state, project_dir) when is_binary(project_dir) do
+    case Cure.Project.load(project_dir) do
+      {:error, :no_project_file} ->
+        {state, nil}
+
+      {:error, reason} ->
+        {state, {:error, reason}}
+
+      {:ok, project} ->
+        expanded_dir = Path.expand(project_dir)
+        project = %{project | root: expanded_dir}
+        project_roots = Cure.Project.source_roots(project)
+        dep_roots = Cure.Project.dependency_source_paths(project)
+        roots = Enum.uniq(state.source_roots ++ project_roots ++ dep_roots)
+
+        state = %{
+          state
+          | project: project,
+            project_dir: expanded_dir,
+            source_roots: roots
+        }
+
+        project_files =
+          project_roots
+          |> Enum.flat_map(&Path.wildcard(Path.join(&1, "**/*.cure")))
+          |> Enum.uniq()
+          |> Enum.sort()
+
+        if project_files == [] do
+          {state, nil}
+        else
+          output_dir = Path.join(project.root, "_build/cure/project/ebin")
+
+          with {:ok, %{modules: beam_modules}} <-
+                 Cure.Project.compile_project(project, output_dir: output_dir, emit_events: false),
+               :ok <- unload_beam_modules(beam_modules),
+               :ok <- Cure.Compiler.Artifacts.load_verified_set(output_dir) do
+            loaded_modules =
+              Enum.reduce(beam_modules, state.loaded_modules, fn beam_mod, acc ->
+                cure_name = beam_mod |> Atom.to_string() |> strip_cure_prefix()
+                path = resolve_module_path_in_roots(cure_name, roots)
+                Map.put(acc, cure_name, %{beam: beam_mod, path: path})
+              end)
+
+            module_names =
+              beam_modules
+              |> Enum.map(&(&1 |> Atom.to_string() |> strip_cure_prefix()))
+              |> Enum.sort()
+
+            {%{state | loaded_modules: loaded_modules}, {:ok, project, module_names}}
+          else
+            {:error, reason} ->
+              {state, {:error, reason}}
+          end
+        end
+    end
+  end
+
+  defp load_project_modules(state, _other), do: {state, nil}
+
+  defp unload_beam_modules(modules) when is_list(modules) do
+    Enum.each(modules, fn beam_mod ->
+      _ = :code.purge(beam_mod)
+      _ = :code.delete(beam_mod)
+      _ = :code.purge(beam_mod)
+    end)
+
+    :ok
+  end
+
+  defp maybe_project_notice(_state, nil), do: :ok
+  defp maybe_project_notice(_state, {:ok, _project, []}), do: :ok
+
+  defp maybe_project_notice(state, {:ok, project, module_names}) do
+    project_name = project.name || Path.basename(project.root)
+    count = length(module_names)
+    sample = module_names |> Enum.take(6) |> Enum.join(", ")
+    suffix = if count > 6, do: ", ...", else: ""
+    render_info(state, "loaded project #{project_name} (#{count} module(s): #{sample}#{suffix})")
+  end
+
+  defp maybe_project_notice(state, {:error, reason}) do
+    render_reason_error(state, reason)
+    :ok
+  end
+
+  defp repl_source_roots(%__MODULE__{} = state, extra_roots \\ []) do
+    loaded_dirs =
+      state.loaded
+      |> Enum.filter(&is_binary/1)
+      |> Enum.map(&(&1 |> Path.expand() |> Path.dirname()))
+
+    (state.source_roots ++ loaded_dirs ++ List.wrap(extra_roots))
+    |> Enum.filter(&is_binary/1)
+    |> Enum.map(&Path.expand/1)
+    |> Enum.filter(&File.dir?/1)
+    |> Enum.uniq()
+  end
+
+  defp compile_opts(%__MODULE__{} = state, opts) do
+    {extra_roots, rest} = Keyword.pop(opts, :extra_roots, [])
+    roots = repl_source_roots(state, extra_roots)
+
+    base =
+      rest
+      |> Keyword.put_new(:emit_events, false)
+      |> Keyword.put(:source_roots, roots)
+
+    if is_binary(state.project_dir) do
+      Keyword.put_new(base, :project_dir, state.project_dir)
+    else
+      base
+    end
+  end
+
+  defp session_compile_opts(%__MODULE__{} = state) do
+    opts = [uses: state.uses, source_roots: repl_source_roots(state)]
+    if is_binary(state.project_dir), do: Keyword.put(opts, :project_dir, state.project_dir), else: opts
+  end
+
+  defp with_repl_source_roots(%__MODULE__{} = state, fun) when is_function(fun, 0) do
+    Cure.Compiler.with_source_roots("repl", [source_roots: repl_source_roots(state)], fun)
+  end
+
+  defp resolve_module_path_in_roots(module_name, roots) do
+    Cure.Compiler.with_source_roots("repl", [source_roots: roots], fn ->
+      case Cure.Compiler.SourceResolver.module_path(module_name) do
+        {:ok, path} -> Path.expand(path)
+        :not_found -> nil
+      end
+    end)
   end
 
   # Logger output interleaves badly with our raw-mode redraws: a stray
@@ -578,7 +740,11 @@ defmodule Cure.REPL do
 
   defp add_definitions(state, entries) do
     {candidate_defs, annotated} = Session.merge(state.defs, entries)
-    {elaborated, context} = Cure.Elab.SourceContext.analyze(Session.build_source(candidate_defs))
+
+    {elaborated, context} =
+      with_repl_source_roots(state, fn ->
+        Cure.Elab.SourceContext.analyze(Session.build_source(candidate_defs, state.uses))
+      end)
 
     checked =
       case elaborated do
@@ -607,7 +773,7 @@ defmodule Cure.REPL do
   end
 
   defp compile_definitions(state, candidate_defs, annotated) do
-    case Session.compile(candidate_defs) do
+    case Session.compile(candidate_defs, session_compile_opts(state)) do
       {:ok, _module} ->
         Enum.each(annotated, fn
           {:new, entry} -> render_info(state, "defined #{entry.label}")
@@ -674,16 +840,31 @@ defmodule Cure.REPL do
   # ==========================================================================
 
   defp evaluate(state, src) do
+    case DirectEval.eval(src, state) do
+      {:ok, result} ->
+        render_value(state, result)
+        state
+
+      {:raised, kind, reason} ->
+        render_reason_error(state, Cure.Diagnostic.Operational.command_failure("repl", {kind, reason}))
+        state
+
+      :fallback ->
+        evaluate_compiled(state, src)
+    end
+  end
+
+  defp evaluate_compiled(state, src) do
     mod_name = "Repl.M#{state.n}"
     uses = state.uses |> Enum.map(&"  use #{&1}\n") |> Enum.join()
 
     # Session definitions are INLINED as local functions of the eval module rather
     # than reached via `use Repl.Session`. The dependent pipeline (sole compiler
-    # post-#18) resolves `use` only against on-disk `Std.*` sources; a
-    # runtime-generated user module like `Repl.Session` has no source to elaborate
-    # and its function TYPES are not recoverable from the loaded BEAM, so a
-    # cross-module call would fail as `:unknown_global`. Inlining keeps every
-    # session binding a locally-resolved name.
+    # post-#18) resolves `use` against on-disk sources; a runtime-generated user
+    # module like `Repl.Session` has no source to elaborate and its function
+    # TYPES are not recoverable from the loaded BEAM, so a cross-module call
+    # would fail as `:unknown_global`. Inlining keeps every session binding a
+    # locally-resolved name.
     defs = inline_session_defs(state)
 
     source = """
@@ -694,7 +875,7 @@ defmodule Cure.REPL do
 
     file = "repl/#{mod_name}.cure"
 
-    case Cure.Compiler.compile_and_load(source, file: file, emit_events: false) do
+    case Cure.Compiler.compile_and_load(source, compile_opts(state, file: file)) do
       {:ok, module} ->
         try do
           result = module.main()
@@ -741,12 +922,20 @@ defmodule Cure.REPL do
   defp handle_meta(state, ":env") do
     defaults = MapSet.new(Docs.default_uses(state.stdlib_kind))
     {stdlib, user} = Enum.split_with(state.uses, &MapSet.member?(defaults, &1))
+    loaded_names = state.loaded_modules |> Map.keys() |> Enum.sort()
 
     cond do
-      stdlib == [] and user == [] ->
+      stdlib == [] and user == [] and loaded_names == [] ->
         render_info(state, "(no imports)")
 
       true ->
+        if loaded_names != [] do
+          render_info(
+            state,
+            "loaded modules (#{length(loaded_names)}): " <> Enum.join(loaded_names, ", ")
+          )
+        end
+
         if stdlib != [] do
           render_info(
             state,
@@ -767,7 +956,7 @@ defmodule Cure.REPL do
     Session.clear()
     render_info(state, "REPL state reset.")
 
-    %{
+    reset_state = %{
       state
       | n: 1,
         loaded: [],
@@ -777,6 +966,12 @@ defmodule Cure.REPL do
         proof_states: nil,
         input_buffer: []
     }
+
+    if is_nil(state.project) do
+      %{reset_state | source_roots: [], loaded_modules: %{}}
+    else
+      reset_state
+    end
   end
 
   defp handle_meta(state, ":defs") do
@@ -847,22 +1042,46 @@ defmodule Cure.REPL do
   end
 
   defp handle_meta(state, ":reload") do
-    render_info(state, "Reloading #{length(state.loaded)} file(s)")
+    state =
+      if is_binary(state.project_dir) and not is_nil(state.project) do
+        {next_state, notice} = load_project_modules(state, state.project_dir)
+        maybe_project_notice(next_state, notice)
+        next_state
+      else
+        state
+      end
 
-    Enum.each(state.loaded, fn path ->
+    if state.loaded != [] do
+      render_info(state, "Reloading #{length(state.loaded)} file(s)")
+    else
+      if is_nil(state.project), do: render_info(state, "Reloading 0 file(s)")
+    end
+
+    Enum.reduce(state.loaded, state, fn path, acc ->
       case File.read(path) do
         {:ok, src} ->
-          case Cure.Compiler.compile_and_load(src, file: path, emit_events: false) do
-            {:ok, mod} -> render_info(state, "  #{path} -> #{mod}")
-            {:error, reason} -> render_reason_diagnostic(state, reason, path, src)
+          opts = compile_opts(acc, file: path, extra_roots: [Path.dirname(Path.expand(path))])
+
+          case Cure.Compiler.compile_and_load(src, opts) do
+            {:ok, mod} ->
+              cure_mod = mod |> Atom.to_string() |> strip_cure_prefix()
+              render_info(acc, "  #{path} -> #{cure_mod}")
+
+              %{
+                acc
+                | loaded_modules: Map.put(acc.loaded_modules, cure_mod, %{beam: mod, path: Path.expand(path)})
+              }
+
+            {:error, reason} ->
+              render_reason_diagnostic(acc, reason, path, src)
+              acc
           end
 
         {:error, reason} ->
-          render_reason_error(state, Cure.Diagnostic.Operational.file_read(path, reason))
+          render_reason_error(acc, Cure.Diagnostic.Operational.file_read(path, reason))
+          acc
       end
     end)
-
-    state
   end
 
   defp handle_meta(state, ":history"), do: cmd_history(state, 20)
@@ -972,7 +1191,7 @@ defmodule Cure.REPL do
       _ ->
         source = session_inspection_source(state, "Totality#{state.n}")
 
-        case Cure.Elab.Program.elaborate(source) do
+        case with_repl_source_roots(state, fn -> Cure.Elab.Program.elaborate(source) end) do
           {:ok, env} ->
             key = Cure.Core.Env.resolve_key(env, env.defs, String.to_atom(name))
             verdict = if Cure.Core.Env.total?(env, key), do: "total", else: "not total"
@@ -1009,7 +1228,7 @@ defmodule Cure.REPL do
     probe = "repl_probe_#{state.n}"
     source = session_inspection_source(state, "Inspect#{state.n}", "fn #{probe}() =\n#{indent_body(String.trim(expr))}")
 
-    with {:ok, env} <- Cure.Elab.Program.elaborate(source),
+    with {:ok, env} <- with_repl_source_roots(state, fn -> Cure.Elab.Program.elaborate(source) end),
          %{type: type} <- Cure.Core.Env.get_def(env, String.to_atom(probe)) do
       {:ok, type}
     else
@@ -1035,13 +1254,24 @@ defmodule Cure.REPL do
   defp cmd_load(state, path) do
     case File.read(path) do
       {:ok, src} ->
-        case Cure.Compiler.compile_and_load(src, file: path, emit_events: false) do
+        expanded = Path.expand(path)
+        file_dir = Path.dirname(expanded)
+        opts = compile_opts(state, file: path, extra_roots: [file_dir])
+
+        case Cure.Compiler.compile_and_load(src, opts) do
           {:ok, mod} ->
-            render_info(state, "loaded #{path} -> #{mod}")
-            %{state | loaded: Enum.uniq([path | state.loaded])}
+            cure_mod = mod |> Atom.to_string() |> strip_cure_prefix()
+            render_info(state, "loaded #{path} -> #{cure_mod}")
+
+            %{
+              state
+              | loaded: Enum.uniq([path | state.loaded]),
+                source_roots: Enum.uniq(state.source_roots ++ [file_dir]),
+                loaded_modules: Map.put(state.loaded_modules, cure_mod, %{beam: mod, path: expanded})
+            }
 
           {:error, reason} ->
-            render_reason_error(state, reason)
+            render_reason_diagnostic(state, reason, path, src)
             state
         end
 
@@ -1058,11 +1288,19 @@ defmodule Cure.REPL do
       render_info(state, "(already imported: #{mod})")
       state
     else
-      # If the module is unknown to the stdlib, warn and suggest the closest.
-      known = stdlib_module_names()
+      # Check stdlib, loaded project / user modules, and resolvable source roots
+      # before warning about an unknown module.
+      known_stdlib = stdlib_module_names()
+      known_loaded = Map.keys(state.loaded_modules)
+      known = Enum.uniq(known_stdlib ++ known_loaded)
+
+      known? =
+        mod in known or
+          module_resolvable?(mod, state) or
+          beam_module_loaded?(mod)
 
       state =
-        if known != [] and mod not in known do
+        if known != [] and not known? do
           suffix =
             case Cure.Compiler.Errors.suggest(mod, known) do
               nil -> ""
@@ -1071,7 +1309,7 @@ defmodule Cure.REPL do
 
           render_operational_error(
             state,
-            "no stdlib module '#{mod}'.#{suffix} Type :stdlib to list known modules.",
+            "unknown module '#{mod}'.#{suffix} Type :stdlib or :env to list known modules.",
             :usage
           )
 
@@ -1083,6 +1321,19 @@ defmodule Cure.REPL do
       render_info(state, "imported #{mod}")
       %{state | uses: state.uses ++ [mod]}
     end
+  end
+
+  defp module_resolvable?(mod, state) do
+    with_repl_source_roots(state, fn ->
+      match?({:ok, _}, Cure.Compiler.SourceResolver.module_path(mod))
+    end)
+  end
+
+  defp beam_module_loaded?(mod) when is_binary(mod) do
+    beam_mod = String.to_existing_atom("Cure." <> mod)
+    :code.is_loaded(beam_mod) != false
+  rescue
+    ArgumentError -> false
   end
 
   # Known stdlib module names, derived from the `lib/std/*.cure` source
@@ -1359,7 +1610,7 @@ defmodule Cure.REPL do
 
     {candidate_defs, annotated} = Session.merge(state.defs, [entry])
 
-    case Session.compile(candidate_defs) do
+    case Session.compile(candidate_defs, session_compile_opts(state)) do
       {:ok, _module} ->
         Enum.each(annotated, fn
           {:new, _} -> render_info(state, "pinned #{name}/0")
@@ -1396,12 +1647,15 @@ defmodule Cure.REPL do
   defp bench_run(state, "", _n), do: state
 
   defp bench_run(state, expr, n) do
+    uses = state.uses |> Enum.map(&"  use #{&1}\n") |> Enum.join()
+    defs = inline_session_defs(state)
+
     source = """
     mod Repl.Bench#{state.n}
-      fn main() = #{expr}
+    #{uses}#{defs}  fn main() = #{expr}
     """
 
-    case Cure.Compiler.compile_and_load(source, emit_events: false) do
+    case Cure.Compiler.compile_and_load(source, compile_opts(state, file: "repl/Repl.Bench#{state.n}.cure")) do
       {:ok, module} ->
         times =
           for _ <- 1..n do
@@ -1913,14 +2167,31 @@ defmodule Cure.REPL do
   def __new_state__(opts \\ []) do
     theme = Theme.for_name(Keyword.get(opts, :theme, :mono))
 
-    %__MODULE__{
+    state = %__MODULE__{
       theme: theme,
       color: theme.name != :mono,
       error_device: Keyword.get(opts, :error_device, :stderr),
       uses: Keyword.get(opts, :uses, []),
+      loaded: Keyword.get(opts, :loaded, []),
+      loaded_modules: Keyword.get(opts, :loaded_modules, %{}),
+      source_roots: Keyword.get(opts, :source_roots, []),
       history: History.load(nil),
       editor: LineEditor.new(mode: :emacs)
     }
+
+    case Keyword.get(opts, :project_dir) do
+      dir when is_binary(dir) ->
+        {loaded_state, _notice} = load_project_modules(state, dir)
+        loaded_state
+
+      _ ->
+        state
+    end
+  end
+
+  @doc false
+  def __load_project__(%__MODULE__{} = state, project_dir) when is_binary(project_dir) do
+    load_project_modules(state, project_dir)
   end
 
   @doc false

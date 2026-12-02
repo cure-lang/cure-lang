@@ -217,19 +217,31 @@ defmodule Cure.REPL.Completer do
   end
 
   defp module_candidates(token) do
-    # Walk every module currently loaded in the VM, filtering to ones
-    # that look like they came from Cure stdlib / user modules (start
-    # with an uppercase letter, no dot prefix).
+    # Walk every module currently loaded in the VM, exposing Cure stdlib
+    # and user/project modules (compiled under the `Cure.*` BEAM namespace,
+    # stripped to their Cure source name, excluding internal `Repl.*`).
     :code.all_loaded()
-    |> Enum.map(fn {mod, _} -> Atom.to_string(mod) end)
-    |> Enum.filter(&cure_module?/1)
+    |> Enum.flat_map(fn {mod, _} ->
+      case Atom.to_string(mod) do
+        "Cure." <> rest ->
+          if cure_user_or_stdlib_module?(rest), do: [rest], else: []
+
+        name ->
+          if cure_module?(name), do: [name], else: []
+      end
+    end)
     |> Enum.filter(&String.starts_with?(&1, token))
     |> Enum.sort()
     |> Enum.uniq()
   end
 
+  defp cure_user_or_stdlib_module?(name) do
+    String.match?(name, ~r/^[A-Z][A-Za-z0-9_]*(\.[A-Z][A-Za-z0-9_]*)*$/) and
+      not String.starts_with?(name, "Repl.")
+  end
+
   defp cure_module?(name) do
-    String.match?(name, ~r/^[A-Z][A-Za-z0-9]+(\.[A-Z][A-Za-z0-9]+)*$/) and
+    String.match?(name, ~r/^[A-Z][A-Za-z0-9_]*(\.[A-Z][A-Za-z0-9_]*)*$/) and
       not String.starts_with?(name, ["Cure.", "Elixir.", "IEx.", "Mix."])
   end
 

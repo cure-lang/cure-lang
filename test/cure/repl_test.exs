@@ -645,6 +645,186 @@ defmodule Cure.REPLTest do
     end
   end
 
+  describe "project auto-loading (Cure.toml)" do
+    setup do
+      Session.clear()
+
+      on_exit(fn ->
+        Session.clear()
+
+        for mod <- [:"Cure.ReplProjDay1", :"Cure.ReplProjHelper"] do
+          _ = :code.purge(mod)
+          _ = :code.delete(mod)
+        end
+      end)
+
+      :ok
+    end
+
+    @tag :tmp_dir
+    test "auto-loads all project modules and makes them callable directly and in compiled expressions", %{tmp_dir: tmp} do
+      File.mkdir_p!(Path.join(tmp, "lib"))
+
+      File.write!(Path.join(tmp, "Cure.toml"), """
+      [project]
+      name = "repl_demo"
+      version = "0.1.0"
+      edition = "2026"
+      """)
+
+      day_path = Path.join([tmp, "lib", "repl_proj_day1.cure"])
+
+      File.write!(day_path, """
+      mod ReplProjDay1
+        ## Solves day 1.
+        fn solve() -> Int = 42
+        fn bump(x: Int) -> Int = x + 1
+      """)
+
+      helper_path = Path.join([tmp, "lib", "repl_proj_helper.cure"])
+
+      File.write!(helper_path, """
+      mod ReplProjHelper
+        use ReplProjDay1
+        fn answer() -> Int = solve() + 8
+      """)
+
+      state = REPL.__new_state__(project_dir: tmp)
+
+      assert Map.has_key?(state.loaded_modules, "ReplProjDay1")
+      assert Map.has_key?(state.loaded_modules, "ReplProjHelper")
+      assert :code.is_loaded(:"Cure.ReplProjDay1") != false
+      assert :code.is_loaded(:"Cure.ReplProjHelper") != false
+
+      # Direct call evaluates without synthesizing Cure.Repl.M<N>.
+      # Use a distinctive prompt counter so we can verify no wrapper module was loaded.
+      state = %{state | n: 901}
+      {state, stdout, stderr} = submit_capture(state, "ReplProjDay1.solve()")
+      assert stdout =~ "=> 42"
+      assert stderr == ""
+      refute :code.is_loaded(:"Cure.Repl.M901")
+
+      # Cure.-prefixed direct call also works without synthesizing a wrapper module.
+      {state, stdout, stderr} = submit_capture(state, "Cure.ReplProjDay1.bump(41)")
+      assert stdout =~ "=> 42"
+      assert stderr == ""
+      refute :code.is_loaded(:"Cure.Repl.M902")
+
+      # Sibling project module that uses another project module works.
+      {state, stdout, stderr} = submit_capture(state, "ReplProjHelper.answer()")
+      assert stdout =~ "=> 50"
+      assert stderr == ""
+      refute :code.is_loaded(:"Cure.Repl.M903")
+
+      # Compound expression falls back to compiler with project source_roots threaded.
+      {state, stdout, stderr} = submit_capture(state, "ReplProjDay1.solve() + 1")
+      assert stdout =~ "=> 43"
+      assert stderr == ""
+
+      # `use ReplProjDay1` succeeds without "no stdlib module" errors.
+      {state, stdout, stderr} = submit_capture(state, "use ReplProjDay1")
+      assert stdout =~ "imported ReplProjDay1"
+      assert stderr == ""
+
+      # Unqualified call to imported project function works directly and in expressions.
+      {state, stdout, stderr} = submit_capture(state, "solve()")
+      assert stdout =~ "=> 42"
+      assert stderr == ""
+
+      {state, stdout, stderr} = submit_capture(state, "solve() + 10")
+      assert stdout =~ "=> 52"
+      assert stderr == ""
+
+      # `:t`, `:env`, and `:doc` work on project modules.
+      {state, stdout, stderr} = submit_capture(state, ":t ReplProjDay1.solve()")
+      assert stdout =~ "ReplProjDay1.solve() : Int"
+      assert stderr == ""
+
+      {state, stdout, stderr} = submit_capture(state, ":env")
+      assert stdout =~ "loaded modules"
+      assert stdout =~ "ReplProjDay1"
+      assert stderr == ""
+
+      {state, stdout, stderr} = submit_capture(state, ":doc ReplProjDay1")
+      assert stdout =~ "ReplProjDay1"
+      assert stdout =~ "solve"
+      assert stderr == ""
+
+      # Editing a project file and running `:reload` picks up the new code.
+      File.write!(day_path, """
+      mod ReplProjDay1
+        fn solve() -> Int = 99
+        fn bump(x: Int) -> Int = x + 1
+      """)
+
+      {state, stdout, stderr} = submit_capture(state, ":reload")
+      assert stdout =~ "loaded project repl_demo"
+      assert stderr == ""
+
+      {_state, stdout, stderr} = submit_capture(state, "ReplProjDay1.solve()")
+      assert stdout =~ "=> 99"
+      assert stderr == ""
+    end
+  end
+
+  describe ":load and module visibility" do
+    setup do
+      Session.clear()
+
+      on_exit(fn ->
+        Session.clear()
+        _ = :code.purge(:"Cure.ReplLoadedDay1_2")
+        _ = :code.delete(:"Cure.ReplLoadedDay1_2")
+      end)
+
+      :ok
+    end
+
+    @tag :tmp_dir
+    test ":load exposes the module for direct calls, use, and compiled expressions", %{tmp_dir: tmp} do
+      lib_dir = Path.join(tmp, "lib")
+      File.mkdir_p!(lib_dir)
+      file_path = Path.join(lib_dir, "day1_2.cure")
+
+      File.write!(file_path, """
+      mod ReplLoadedDay1_2
+        fn solve() -> Int = 1234
+      """)
+
+      state = %{REPL.__new_state__() | n: 950}
+
+      {state, stdout, stderr} = submit_capture(state, ":load #{file_path}")
+      assert stdout =~ "loaded #{file_path} -> ReplLoadedDay1_2"
+      assert stderr == ""
+      assert Map.has_key?(state.loaded_modules, "ReplLoadedDay1_2")
+
+      # Direct call with Cure. prefix or bare module name does not synthesize Repl.M<N>.
+      {state, stdout, stderr} = submit_capture(state, "Cure.ReplLoadedDay1_2.solve()")
+      assert stdout =~ "=> 1234"
+      assert stderr == ""
+      refute :code.is_loaded(:"Cure.Repl.M950")
+
+      # `use Cure.ReplLoadedDay1_2` succeeds with no error and normalizes the module name.
+      {state, stdout, stderr} = submit_capture(state, "use Cure.ReplLoadedDay1_2")
+      assert stdout =~ "imported ReplLoadedDay1_2"
+      assert stderr == ""
+
+      # Second `use ReplLoadedDay1_2` recognizes it is already imported.
+      {state, stdout, stderr} = submit_capture(state, "use ReplLoadedDay1_2")
+      assert stdout =~ "(already imported: ReplLoadedDay1_2)"
+      assert stderr == ""
+
+      # Qualified and unqualified calls both work directly and inside compound expressions.
+      {state, stdout, stderr} = submit_capture(state, "ReplLoadedDay1_2.solve()")
+      assert stdout =~ "=> 1234"
+      assert stderr == ""
+
+      {_state, stdout, stderr} = submit_capture(state, "ReplLoadedDay1_2.solve() + 6")
+      assert stdout =~ "=> 1240"
+      assert stderr == ""
+    end
+  end
+
   defp restore_env(key, nil), do: System.delete_env(key)
   defp restore_env(key, val), do: System.put_env(key, val)
 

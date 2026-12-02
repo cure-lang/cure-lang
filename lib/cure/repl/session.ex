@@ -319,18 +319,25 @@ defmodule Cure.REPL.Session do
 
   @doc """
   Render an ordered list of entries as a compileable `mod Repl.Session`
-  source string. Returns `\"\"` for an empty list; callers should skip
+  source string. Returns `""` for an empty list; callers should skip
   compilation entirely in that case.
   """
-  @spec build_source([entry()]) :: String.t()
-  def build_source([]), do: ""
+  @spec build_source([entry()], [String.t()]) :: String.t()
+  def build_source(defs, uses \\ [])
 
-  def build_source(defs) when is_list(defs) do
+  def build_source([], _uses), do: ""
+
+  def build_source(defs, uses) when is_list(defs) and is_list(uses) do
+    use_lines =
+      uses
+      |> Enum.uniq()
+      |> Enum.map_join("", &"  use #{&1}\n")
+
     body =
       defs
       |> Enum.map_join("\n\n", fn %{source: src} -> indent(src, "  ") end)
 
-    "mod " <> @module_name <> "\n" <> body <> "\n"
+    "mod " <> @module_name <> "\n" <> use_lines <> body <> "\n"
   end
 
   defp indent(src, prefix) do
@@ -351,15 +358,24 @@ defmodule Cure.REPL.Session do
   empty list the previously loaded module (if any) is purged and the
   call returns `:empty`.
   """
-  @spec compile([entry()]) :: {:ok, module()} | {:error, term()} | :empty
-  def compile([]) do
+  @spec compile([entry()], keyword()) :: {:ok, module()} | {:error, term()} | :empty
+  def compile(defs, opts \\ [])
+
+  def compile([], _opts) do
     clear()
     :empty
   end
 
-  def compile(defs) when is_list(defs) do
-    source = build_source(defs)
-    Compiler.compile_and_load(source, file: "repl/session", emit_events: false)
+  def compile(defs, opts) when is_list(defs) and is_list(opts) do
+    uses = Keyword.get(opts, :uses, [])
+    source = build_source(defs, uses)
+
+    compile_opts =
+      opts
+      |> Keyword.take([:source_roots, :project_dir])
+      |> Keyword.merge(file: "repl/session", emit_events: false)
+
+    Compiler.compile_and_load(source, compile_opts)
   end
 
   @doc "Elaborate the synthetic session and return typed hole goals without emitting it."

@@ -121,13 +121,31 @@ defmodule Cure.REPL.Docs do
   # Exposed for tests: locate the on-disk source file backing `module_name`.
   @spec locate_source(String.t(), map()) :: {:ok, String.t()} | :not_found
   def locate_source(module_name, state) do
-    search_roots(state)
-    |> Enum.find_value(:not_found, fn root ->
-      case find_in_root(root, module_name) do
-        {:ok, _} = hit -> hit
-        :not_found -> nil
-      end
-    end)
+    normalized = strip_cure_prefix(module_name)
+
+    case loaded_module_path(normalized, state) do
+      {:ok, _} = hit ->
+        hit
+
+      :not_found ->
+        search_roots(state)
+        |> Enum.find_value(:not_found, fn root ->
+          case find_in_root(root, module_name) do
+            {:ok, _} = hit -> hit
+            :not_found -> nil
+          end
+        end)
+    end
+  end
+
+  defp loaded_module_path(module_name, state) do
+    case state |> Map.get(:loaded_modules, %{}) |> Map.get(module_name) do
+      %{path: path} when is_binary(path) ->
+        if File.regular?(path), do: {:ok, path}, else: :not_found
+
+      _ ->
+        :not_found
+    end
   end
 
   # ==========================================================================
@@ -378,8 +396,10 @@ defmodule Cure.REPL.Docs do
       |> Enum.map(&Path.dirname/1)
 
     # Source directories a host passes directly (the language server's
-    # workspace and document directories).
+    # workspace and document directories) and the REPL's active project /
+    # loaded source roots.
     roots = state |> Map.get(:roots, []) |> Enum.filter(&is_binary/1)
+    source_roots = state |> Map.get(:source_roots, []) |> Enum.filter(&is_binary/1)
 
     configured =
       case Application.get_env(:cure, :repl) do
@@ -393,7 +413,7 @@ defmodule Cure.REPL.Docs do
     # `lib/std/`. Prepending them to the search roots means host
     # applications -- notably the REPL embedded in `:cure_site` --
     # resolve `:doc Std.List` without any extra configuration.
-    (Paths.source_dirs() ++ roots ++ extras ++ configured)
+    (Paths.source_dirs() ++ source_roots ++ roots ++ extras ++ configured)
     |> Enum.uniq()
     |> Enum.filter(&File.dir?/1)
   end

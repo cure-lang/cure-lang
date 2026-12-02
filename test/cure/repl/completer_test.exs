@@ -97,4 +97,17 @@ defmodule Cure.REPL.CompleterTest do
       assert "extra/" in cands
     end
   end
+
+  describe ":use module completion" do
+    test "completes loaded Cure stdlib module names without Cure. prefix" do
+      buffer = ":use Std.Lis"
+      result = Completer.complete(buffer, String.length(buffer))
+      assert {:unique, ":use Std.List"} = result
+
+      partial = Completer.complete(":use Std.Li", 11)
+      assert {:partial, "Std.Li", candidates} = partial
+      assert "Std.List" in candidates
+      assert "Std.Literal" in candidates
+    end
+  end
 end
