@@ -1,0 +1,2749 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.37.2">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Std.Regex.Core — Cure Standard Library v0.37.2</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Regex.Core.html" />
+
+    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.37.2
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Std.<wbr />Regex.<wbr />Core</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Shared indexed Regex vocabulary and definitionally relevant shape operations.</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Regex.Core</span><span class="w">
+
+</span><span class="nc">Simplify</span><span class="p" data-group-id="group-1">(</span><span class="nc">PairC</span><span class="p" data-group-id="group-2">(</span><span class="nc">UnitC</span><span class="p">,</span><span class="w"> </span><span class="nc">CharC</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w">           </span><span class="c1"># =&gt; CharC</span><span class="w">
+</span><span class="nc">Simplify</span><span class="p" data-group-id="group-3">(</span><span class="nc">ListC</span><span class="p" data-group-id="group-4">(</span><span class="nc">UnitC</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="w">                  </span><span class="c1"># =&gt; NatC</span><span class="w">
+</span><span class="nf">simplify_value</span><span class="p" data-group-id="group-5">(</span><span class="nc">OptionC</span><span class="p" data-group-id="group-6">(</span><span class="nc">UnitC</span><span class="p" data-group-id="group-6">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Some</span><span class="p" data-group-id="group-7">(</span><span class="p" data-group-id="group-8">(</span><span class="p" data-group-id="group-8">)</span><span class="p" data-group-id="group-7">)</span><span class="p" data-group-id="group-5">)</span><span class="w"> </span><span class="c1"># =&gt; true</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:Boundary/0" data-no-tooltip="" translate="no">enum Boundary</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Ordinary boundaries remain the small ten-field context used by the
+existing Thompson proof. Lookaround evaluators carry their suffix and
+bounded history separately, so adding assertions does not perturb the
+ordinary proof indices.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:BoundaryConstraint/0" data-no-tooltip="" translate="no">enum BoundaryConstraint</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:CaptureCondition/0" data-no-tooltip="" translate="no">enum CaptureCondition</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:CaptureFrame/0" data-no-tooltip="" translate="no">enum CaptureFrame</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:Choice/2" data-no-tooltip="" translate="no">enum Choice</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Cure does not otherwise expose a general-purpose Either in the current
+prelude. Keep the branch witness local to the typed regex result universe;
+alternatives preserve which branch accepted.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:Encodes/0" data-no-tooltip="" translate="no">type Encodes indices (shape: ShapeCode, input: List(Evidence), rest: List(Evidence))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A suffix-indexed intrinsic grammar. <code class="inline">Encodes(shape, input, rest)</code> proves
+that one value of <code class="inline">shape</code> consumes a prefix of <code class="inline">input</code> and leaves <code class="inline">rest</code>.
+This is the context-threaded formulation from the thesis: concatenation and
+repetition compose by sharing a middle suffix, with no append theorem or
+runtime boundary witness.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:EncodesMany/0" data-no-tooltip="" translate="no">type EncodesMany indices (shape: ShapeCode, input: List(Evidence), rest: List(Evidence))</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:EncodingExtraction/0" data-no-tooltip="" translate="no">type EncodingExtraction indices (shape: ShapeCode, input: List(Evidence), rest: List(Evidence))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The runtime remainder returned by one extraction is also its result index.
+Recursive callers therefore receive the exact boundary required by the next
+erased <code class="inline">Encodes</code> witness without recovering runtime data from that witness.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:Evidence/0" data-no-tooltip="" translate="no">enum Evidence</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Evidence is a postfix program result stored in reverse order, so emitting
+is constant-time. Pair/branch/list markers precede their operands in the
+final list, which lets the total extractor consume it in one pass.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:EvidenceExecution/0" data-no-tooltip="" translate="no">enum EvidenceExecution</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:EvidenceInstruction/0" data-no-tooltip="" translate="no">enum EvidenceInstruction</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>State identifiers are naturals below <code class="inline">state_count</code>. Thompson construction
+allocates disjoint contiguous ranges and preserves that invariant by
+shifting the right machine by the left machine's count. <code class="inline">Accepted</code> is an
+accepting edge (the paper's <code class="inline">Nothing</code>), not an allocated state. The runtime
+transition relation is ordered and epsilon-free.
+Atomic markers are semantic no-ops in the evidence VM. The ordered search
+consumes them as lexical commit boundaries; keeping them in the same
+routine stream makes replay and proof paths share one trace.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:EvidencePrefix/0" data-no-tooltip="" translate="no">enum EvidencePrefix</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:EvidenceThread/0" data-no-tooltip="" translate="no">type EvidenceThread indices (n: Nat)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:InitialPosition/0" data-no-tooltip="" translate="no">enum InitialPosition</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:LookaroundCondition/0" data-no-tooltip="" translate="no">enum LookaroundCondition</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:LookaroundMachine/0" data-no-tooltip="" translate="no">type LookaroundMachine</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:MachineState/0" data-no-tooltip="" translate="no">type MachineState indices (n: Nat)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:ManyEncodingExtraction/0" data-no-tooltip="" translate="no">type ManyEncodingExtraction indices (shape: ShapeCode, input: List(Evidence), rest: List(Evidence))</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:NewlinePolicy/0" data-no-tooltip="" translate="no">enum NewlinePolicy</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:Pattern/0" data-no-tooltip="" translate="no">type Pattern indices (shape: ShapeCode)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Minimal regular-language algebra. Every constructor fixes its result shape
+definitionally, so Thompson construction and evidence extraction cannot
+disagree later about what a successful path produces.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:PatternMachine/0" data-no-tooltip="" translate="no">type PatternMachine indices (n: Nat)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:ShapeCode/0" data-no-tooltip="" translate="no">enum ShapeCode</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:ThreadState/0" data-no-tooltip="" translate="no">type ThreadState indices (n: Nat)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:TransitionRows/0" data-no-tooltip="" translate="no">type TransitionRows indices (n: Nat)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:TransitionRowsFrom/0" data-no-tooltip="" translate="no">type TransitionRowsFrom indices (remaining: Nat, total: Nat)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A transition row fixes the source state once, outside the input loop. The
+spine is indexed by both its remaining rows and the machine's total state
+count, so lookup by <code class="inline">Bounded(n)</code> has no malformed-table fallback.</p></div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#count_units/1" data-no-tooltip="" translate="no">count_units(values: List(Unit)) -&gt; Nat</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Count the number of elements in a <code class="inline">List(Unit)</code> as a <code class="inline">Nat</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decoded_left_value/3" data-no-tooltip="" translate="no">decoded_left_value(left: ShapeCode, right: ShapeCode, value: Sem(left)) -&gt; Sem(ChoiceC(left, right))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Wrap a decoded left-branch value into <code class="inline">Sem(ChoiceC(left, right))</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decoded_right_value/3" data-no-tooltip="" translate="no">decoded_right_value(left: ShapeCode, right: ShapeCode, value: Sem(right)) -&gt; Sem(ChoiceC(left, right))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Wrap a decoded right-branch value into <code class="inline">Sem(ChoiceC(left, right))</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#evidence_reverse_chars/1" data-no-tooltip="" translate="no">evidence_reverse_chars(input: List(Char)) -&gt; List(Char)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Reverse a <code class="inline">List(Char)</code> in the evidence VM without depending on external
+list helpers.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#evidence_reverse_chars_into/2" data-no-tooltip="" translate="no">evidence_reverse_chars_into(input: List(Char), output: List(Char)) -&gt; List(Char)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Tail-recursive accumulator helper for <code class="inline">evidence_reverse_chars</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#extract_encoding/3" data-no-tooltip="" translate="no">extract_encoding(shape: ShapeCode, input: List(Evidence), encoding: Encodes(shape, input, Nil())) -&gt; Sem(shape)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Extract a complete <code class="inline">Sem(shape)</code> value from a fully consumed <code class="inline">Evidence</code>
+stream proved by <code class="inline">Encodes(shape, input, Nil())</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#extract_encoding_result/4" data-no-tooltip="" translate="no">extract_encoding_result(shape: ShapeCode, input: List(Evidence), rest: List(Evidence), encoding: Encodes(shape, input, rest)) -&gt; EncodingExtraction(shape, input, rest)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Total proof-directed extraction (thesis §5.3 / Fig. 5.8). <code class="inline">input</code> is an
+explicit runtime argument, exactly like the paper's <code class="inline">ev</code>; only <code class="inline">encoding</code>
+is erased. The evidence marker is inspected first and its index leaves one
+possible proof constructor. There is no malformed-evidence branch and no
+<code class="inline">Option</code> after an accepting run has produced the certificate.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#extract_many_encoding_result/4" data-no-tooltip="" translate="no">extract_many_encoding_result(shape: ShapeCode, input: List(Evidence), rest: List(Evidence), encoding: EncodesMany(shape, input, rest)) -&gt; ManyEncodingExtraction(shape, input, rest)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Extract a reversed list of repeated <code class="inline">Sem(shape)</code> items from <code class="inline">input</code> using
+the erased <code class="inline">EncodesMany</code> proof witness, returning the remaining evidence.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#machine_state_thread/2" data-no-tooltip="" translate="no">machine_state_thread(n: Nat, state: MachineState(n)) -&gt; ThreadState(n)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Project a <code class="inline">MachineState(n)</code> to its underlying <code class="inline">ThreadState(n)</code>, discarding
+attached evidence instructions and boundary constraints.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#record_capture_char/2" data-no-tooltip="" translate="no">record_capture_char(frames: List(CaptureFrame), char: Char) -&gt; List(CaptureFrame)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Push a matched <code class="inline">char</code> onto every open <code class="inline">CaptureFrame</code> in <code class="inline">frames</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#regex_assertion_depth_limit/0" data-no-tooltip="" translate="no">regex_assertion_depth_limit() -&gt; Nat</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>One canonical resource bound shared by syntax admission, runtime child
+evaluation, and proof-facing assertion entry points. Keeping this in the
+core module prevents compile-time and runtime limits from drifting.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#reverse_sem_values/2" data-no-tooltip="" translate="no">reverse_sem_values(shape: ShapeCode, values: List(Sem(shape))) -&gt; List(Sem(shape))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Reverse a list of decoded <code class="inline">Sem(shape)</code> values into forward match order.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#reverse_sem_values_into/3" data-no-tooltip="" translate="no">reverse_sem_values_into(shape: ShapeCode, values: List(Sem(shape)), output: List(Sem(shape))) -&gt; List(Sem(shape))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Tail-recursive accumulator helper for <code class="inline">reverse_sem_values</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#Sem/1" data-no-tooltip="" translate="no">Sem(shape: ShapeCode) -&gt; Type</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Genuine large elimination: each value-level shape computes to its Cure
+result type. No runtime tag, Dynamic value, cast, or postulate is involved.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#Simplify/1" data-no-tooltip="" translate="no">Simplify(shape: ShapeCode) -&gt; ShapeCode</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Recursively normalize a <code class="inline">ShapeCode</code> by eliminating redundant <code class="inline">UnitC</code>
+structure across pairs, choices, options, and lists.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#SimplifyChoice/2" data-no-tooltip="" translate="no">SimplifyChoice(left: ShapeCode, right: ShapeCode) -&gt; ShapeCode</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Simplify a <code class="inline">ChoiceC(left, right)</code> shape, collapsing two <code class="inline">UnitC</code> branches
+into <code class="inline">BoolC</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#SimplifyChoiceUnit/1" data-no-tooltip="" translate="no">SimplifyChoiceUnit(right: ShapeCode) -&gt; ShapeCode</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Simplify a choice shape whose left branch is <code class="inline">UnitC</code>, collapsing
+<code class="inline">ChoiceC(UnitC, UnitC)</code> to <code class="inline">BoolC</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#SimplifyList/1" data-no-tooltip="" translate="no">SimplifyList(inner: ShapeCode) -&gt; ShapeCode</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Simplify a <code class="inline">ListC(inner)</code> shape, collapsing <code class="inline">ListC(UnitC)</code> to <code class="inline">NatC</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#SimplifyOption/1" data-no-tooltip="" translate="no">SimplifyOption(inner: ShapeCode) -&gt; ShapeCode</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Simplify an <code class="inline">OptionC(inner)</code> shape, collapsing <code class="inline">OptionC(UnitC)</code> to <code class="inline">BoolC</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#SimplifyPair/2" data-no-tooltip="" translate="no">SimplifyPair(left: ShapeCode, right: ShapeCode) -&gt; ShapeCode</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Simplify a <code class="inline">PairC(left, right)</code> shape by eliding <code class="inline">UnitC</code> on either side.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#SimplifyPairPresent/2" data-no-tooltip="" translate="no">SimplifyPairPresent(left: ShapeCode, right: ShapeCode) -&gt; ShapeCode</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Simplify a pair shape whose left component is non-unit, dropping a trailing
+<code class="inline">UnitC</code> on the right.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#SimplifyPairUnit/1" data-no-tooltip="" translate="no">SimplifyPairUnit(right: ShapeCode) -&gt; ShapeCode</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Normalize structural extraction shapes into ergonomic public results.
+Every companion value function is total at the corresponding computed
+type; no equality cast connects the raw and simplified interpretations.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#sem_char_witness/1" data-no-tooltip="" translate="no">sem_char_witness(value: Char) -&gt; Sem(CharC)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Reduction witness checking that <code class="inline">Sem(CharC)</code> reduces definitionally to <code class="inline">Char</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#sem_nested_witness/1" data-no-tooltip="" translate="no">sem_nested_witness(value: Char) -&gt; Sem(PairC(CharC, ListC(UnitC)))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Reduction witness checking that nested <code class="inline">Sem(PairC(CharC, ListC(UnitC)))</code>
+reduces definitionally to <code class="inline">Tuple(Char, List(Unit))</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#sem_unit_witness/0" data-no-tooltip="" translate="no">sem_unit_witness() -&gt; Sem(UnitC)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Phase-1 reduction witnesses. These bodies only check if Sem computes at
+constructor applications rather than behaving as an opaque type function.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#simplify_choice_unit_value/2" data-no-tooltip="" translate="no">simplify_choice_unit_value(right: ShapeCode, value: Choice(Unit, Sem(right))) -&gt; Sem(SimplifyChoiceUnit(right))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Companion value transformer for <code class="inline">SimplifyChoiceUnit</code>, mapping
+<code class="inline">Choice(Unit, Unit)</code> to <code class="inline">Bool</code> (<code class="inline">true</code> for left, <code class="inline">false</code> for right).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#simplify_choice_value/3" data-no-tooltip="" translate="no">simplify_choice_value(left: ShapeCode, right: ShapeCode, value: Choice(Sem(left), Sem(right))) -&gt; Sem(SimplifyChoice(left, right))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Companion value transformer for <code class="inline">SimplifyChoice</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#simplify_list/2" data-no-tooltip="" translate="no">simplify_list(inner: ShapeCode, values: List(Sem(inner))) -&gt; List(Sem(Simplify(inner)))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Apply <code class="inline">simplify_value</code> elementwise across a list of <code class="inline">Sem(inner)</code> values.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#simplify_list_values/2" data-no-tooltip="" translate="no">simplify_list_values(inner: ShapeCode, values: List(Sem(inner))) -&gt; Sem(SimplifyList(inner))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Companion value transformer for <code class="inline">SimplifyList</code>, collapsing <code class="inline">List(Unit)</code> to
+its length as a <code class="inline">Nat</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#simplify_option_value/2" data-no-tooltip="" translate="no">simplify_option_value(inner: ShapeCode, value: Option(Sem(inner))) -&gt; Sem(SimplifyOption(inner))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Companion value transformer for <code class="inline">SimplifyOption</code>, mapping <code class="inline">Option(Unit)</code> to
+<code class="inline">Bool</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#simplify_pair_present_value/4" data-no-tooltip="" translate="no">simplify_pair_present_value(left: ShapeCode, right: ShapeCode, left_value: Sem(left), right_value: Sem(right)) -&gt; Sem(SimplifyPairPresent(left, right))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Companion value transformer for <code class="inline">SimplifyPairPresent</code>, dropping a trailing
+<code class="inline">Unit</code> or pairing <code class="inline">left_value</code> with <code class="inline">right_value</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#simplify_pair_unit_value/2" data-no-tooltip="" translate="no">simplify_pair_unit_value(right: ShapeCode, right_value: Sem(right)) -&gt; Sem(SimplifyPairUnit(right))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Companion value transformer for <code class="inline">SimplifyPairUnit</code>, returning <code class="inline">right_value</code>
+directly after dropping a leading <code class="inline">Unit</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#simplify_pair_value/4" data-no-tooltip="" translate="no">simplify_pair_value(left: ShapeCode, right: ShapeCode, left_value: Sem(left), right_value: Sem(right)) -&gt; Sem(SimplifyPair(left, right))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Companion value transformer for <code class="inline">SimplifyPair</code>, combining simplified left
+and right pair components.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#simplify_value/2" data-no-tooltip="" translate="no">simplify_value(shape: ShapeCode, value: Sem(shape)) -&gt; Sem(Simplify(shape))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Recursively simplify a value of type <code class="inline">Sem(shape)</code> into <code class="inline">Sem(Simplify(shape))</code>.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:Boundary/0">
+
+  <div class="detail-header">
+    <a href="#t:Boundary/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum Boundary</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L373" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">Boundary</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Boundary</span></code></pre>
+
+      </div>
+
+<p>Ordinary boundaries remain the small ten-field context used by the
+existing Thompson proof. Lookaround evaluators carry their suffix and
+bounded history separately, so adding assertions does not perturb the
+ordinary proof indices.</p>
+  </section>
+</section>
+<section class="detail" id="t:BoundaryConstraint/0">
+
+  <div class="detail-header">
+    <a href="#t:BoundaryConstraint/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum BoundaryConstraint</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L377" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">BoundaryConstraint</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">BoundaryConstraint</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:CaptureCondition/0">
+
+  <div class="detail-header">
+    <a href="#t:CaptureCondition/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum CaptureCondition</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L374" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">CaptureCondition</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">CaptureParticipated</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">CaptureAbsent</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:CaptureFrame/0">
+
+  <div class="detail-header">
+    <a href="#t:CaptureFrame/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum CaptureFrame</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L522" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">CaptureFrame</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">CaptureFrame</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:Choice/2">
+
+  <div class="detail-header">
+    <a href="#t:Choice/2" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum Choice</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L31" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">Choice</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">ChoseLeft</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">ChoseRight</span></code></pre>
+
+      </div>
+
+<p>Cure does not otherwise expose a general-purpose Either in the current
+prelude. Keep the branch witness local to the typed regex result universe;
+alternatives preserve which branch accepted.</p>
+  </section>
+</section>
+<section class="detail" id="t:Encodes/0">
+
+  <div class="detail-header">
+    <a href="#t:Encodes/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type Encodes indices (shape: ShapeCode, input: List(Evidence), rest: List(Evidence))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L412" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">Encodes</span><span class="w"> </span><span class="kd">indices</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="n">shape</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Evidence</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Evidence</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EncodesUnit</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Encodes</span><span class="p" data-group-id="group-1">(</span><span class="nc">UnitC</span><span class="p">,</span><span class="w"> </span><span class="nc">Cons</span><span class="p" data-group-id="group-2">(</span><span class="nc">UnitEvidence</span><span class="p" data-group-id="group-3">(</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EncodesCharacter</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="n">char</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Encodes</span><span class="p" data-group-id="group-2">(</span><span class="nc">CharC</span><span class="p">,</span><span class="w"> </span><span class="nc">Cons</span><span class="p" data-group-id="group-3">(</span><span class="nc">CharacterEvidence</span><span class="p" data-group-id="group-4">(</span><span class="n">char</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EncodesString</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Encodes</span><span class="p" data-group-id="group-2">(</span><span class="nc">StringC</span><span class="p">,</span><span class="w"> </span><span class="nc">Cons</span><span class="p" data-group-id="group-3">(</span><span class="nc">StringEvidence</span><span class="p" data-group-id="group-4">(</span><span class="n">value</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EncodesPair</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="na">@erased</span><span class="w"> </span><span class="n">right</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Encodes</span><span class="p" data-group-id="group-2">(</span><span class="n">right_shape</span><span class="p">,</span><span class="w"> </span><span class="n">pair_evidence</span><span class="p">,</span><span class="w"> </span><span class="n">left_evidence</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="na">@erased</span><span class="w"> </span><span class="n">left</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Encodes</span><span class="p" data-group-id="group-4">(</span><span class="n">left_shape</span><span class="p">,</span><span class="w"> </span><span class="n">left_evidence</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Encodes</span><span class="p" data-group-id="group-5">(</span><span class="nc">PairC</span><span class="p" data-group-id="group-6">(</span><span class="n">left_shape</span><span class="p">,</span><span class="w"> </span><span class="n">right_shape</span><span class="p" data-group-id="group-6">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Cons</span><span class="p" data-group-id="group-7">(</span><span class="nc">PairEvidence</span><span class="p" data-group-id="group-8">(</span><span class="p" data-group-id="group-8">)</span><span class="p">,</span><span class="w"> </span><span class="n">pair_evidence</span><span class="p" data-group-id="group-7">)</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-5">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EncodesLeft</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="na">@erased</span><span class="w"> </span><span class="n">branch</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Encodes</span><span class="p" data-group-id="group-2">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">branch_evidence</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Encodes</span><span class="p" data-group-id="group-3">(</span><span class="nc">ChoiceC</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Cons</span><span class="p" data-group-id="group-5">(</span><span class="nc">LeftEvidence</span><span class="p" data-group-id="group-6">(</span><span class="p" data-group-id="group-6">)</span><span class="p">,</span><span class="w"> </span><span class="n">branch_evidence</span><span class="p" data-group-id="group-5">)</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EncodesRight</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="na">@erased</span><span class="w"> </span><span class="n">branch</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Encodes</span><span class="p" data-group-id="group-2">(</span><span class="n">right</span><span class="p">,</span><span class="w"> </span><span class="n">branch_evidence</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Encodes</span><span class="p" data-group-id="group-3">(</span><span class="nc">ChoiceC</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Cons</span><span class="p" data-group-id="group-5">(</span><span class="nc">RightEvidence</span><span class="p" data-group-id="group-6">(</span><span class="p" data-group-id="group-6">)</span><span class="p">,</span><span class="w"> </span><span class="n">branch_evidence</span><span class="p" data-group-id="group-5">)</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EncodesList</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="na">@erased</span><span class="w"> </span><span class="n">items</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">EncodesMany</span><span class="p" data-group-id="group-2">(</span><span class="n">inner</span><span class="p">,</span><span class="w"> </span><span class="n">items_evidence</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Encodes</span><span class="p" data-group-id="group-3">(</span><span class="nc">ListC</span><span class="p" data-group-id="group-4">(</span><span class="n">inner</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Cons</span><span class="p" data-group-id="group-5">(</span><span class="nc">EndListEvidence</span><span class="p" data-group-id="group-6">(</span><span class="p" data-group-id="group-6">)</span><span class="p">,</span><span class="w"> </span><span class="n">items_evidence</span><span class="p" data-group-id="group-5">)</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>A suffix-indexed intrinsic grammar. <code class="inline">Encodes(shape, input, rest)</code> proves
+that one value of <code class="inline">shape</code> consumes a prefix of <code class="inline">input</code> and leaves <code class="inline">rest</code>.
+This is the context-threaded formulation from the thesis: concatenation and
+repetition compose by sharing a middle suffix, with no append theorem or
+runtime boundary witness.</p>
+  </section>
+</section>
+<section class="detail" id="t:EncodesMany/0">
+
+  <div class="detail-header">
+    <a href="#t:EncodesMany/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type EncodesMany indices (shape: ShapeCode, input: List(Evidence), rest: List(Evidence))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L421" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">EncodesMany</span><span class="w"> </span><span class="kd">indices</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="n">shape</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Evidence</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Evidence</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EncodesManyEmpty</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">EncodesMany</span><span class="p" data-group-id="group-1">(</span><span class="n">shape</span><span class="p">,</span><span class="w"> </span><span class="nc">Cons</span><span class="p" data-group-id="group-2">(</span><span class="nc">BeginListEvidence</span><span class="p" data-group-id="group-3">(</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EncodesManyItem</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="na">@erased</span><span class="w"> </span><span class="n">item</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Encodes</span><span class="p" data-group-id="group-2">(</span><span class="n">shape</span><span class="p">,</span><span class="w"> </span><span class="n">item_evidence</span><span class="p">,</span><span class="w"> </span><span class="n">prior_evidence</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="na">@erased</span><span class="w"> </span><span class="n">prior</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">EncodesMany</span><span class="p" data-group-id="group-4">(</span><span class="n">shape</span><span class="p">,</span><span class="w"> </span><span class="n">prior_evidence</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">EncodesMany</span><span class="p" data-group-id="group-5">(</span><span class="n">shape</span><span class="p">,</span><span class="w"> </span><span class="n">item_evidence</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-5">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:EncodingExtraction/0">
+
+  <div class="detail-header">
+    <a href="#t:EncodingExtraction/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type EncodingExtraction indices (shape: ShapeCode, input: List(Evidence), rest: List(Evidence))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L428" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">EncodingExtraction</span><span class="w"> </span><span class="kd">indices</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="n">shape</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Evidence</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Evidence</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EncodingExtracted</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="n">remaining</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Evidence</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-4">(</span><span class="n">shape</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">EncodingExtraction</span><span class="p" data-group-id="group-5">(</span><span class="n">shape</span><span class="p">,</span><span class="w"> </span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">remaining</span><span class="p" data-group-id="group-5">)</span></code></pre>
+
+      </div>
+
+<p>The runtime remainder returned by one extraction is also its result index.
+Recursive callers therefore receive the exact boundary required by the next
+erased <code class="inline">Encodes</code> witness without recovering runtime data from that witness.</p>
+  </section>
+</section>
+<section class="detail" id="t:Evidence/0">
+
+  <div class="detail-header">
+    <a href="#t:Evidence/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum Evidence</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L397" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">Evidence</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">CharacterEvidence</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">UnitEvidence</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">PairEvidence</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">LeftEvidence</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">RightEvidence</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">BeginListEvidence</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EndListEvidence</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">StringEvidence</span></code></pre>
+
+      </div>
+
+<p>Evidence is a postfix program result stored in reverse order, so emitting
+is constant-time. Pair/branch/list markers precede their operands in the
+final list, which lets the total extractor consume it in one pass.</p>
+  </section>
+</section>
+<section class="detail" id="t:EvidenceExecution/0">
+
+  <div class="detail-header">
+    <a href="#t:EvidenceExecution/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum EvidenceExecution</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L523" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">EvidenceExecution</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EvidenceExecution</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:EvidenceInstruction/0">
+
+  <div class="detail-header">
+    <a href="#t:EvidenceInstruction/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum EvidenceInstruction</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L352" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">EvidenceInstruction</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EmitChar</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EmitUnit</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EmitPair</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EmitLeft</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EmitRight</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">BeginList</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EndList</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">BeginCapture</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EndCapture</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">BeginCaptureSlot</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EndCaptureSlot</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">BeginAtomic</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EndAtomic</span></code></pre>
+
+      </div>
+
+<p>State identifiers are naturals below <code class="inline">state_count</code>. Thompson construction
+allocates disjoint contiguous ranges and preserves that invariant by
+shifting the right machine by the left machine's count. <code class="inline">Accepted</code> is an
+accepting edge (the paper's <code class="inline">Nothing</code>), not an allocated state. The runtime
+transition relation is ordered and epsilon-free.
+Atomic markers are semantic no-ops in the evidence VM. The ordered search
+consumes them as lexical commit boundaries; keeping them in the same
+routine stream makes replay and proof paths share one trace.</p>
+  </section>
+</section>
+<section class="detail" id="t:EvidencePrefix/0">
+
+  <div class="detail-header">
+    <a href="#t:EvidencePrefix/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum EvidencePrefix</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L536" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">EvidencePrefix</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EvidencePrefix</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:EvidenceThread/0">
+
+  <div class="detail-header">
+    <a href="#t:EvidenceThread/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type EvidenceThread indices (n: Nat)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L534" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">EvidenceThread</span><span class="w"> </span><span class="kd">indices</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EvidenceThread</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">ThreadState</span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Evidence</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">CaptureFrame</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">EvidenceThread</span><span class="p" data-group-id="group-4">(</span><span class="n">n</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:InitialPosition/0">
+
+  <div class="detail-header">
+    <a href="#t:InitialPosition/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum InitialPosition</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L368" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">InitialPosition</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">InitialPosition</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:LookaroundCondition/0">
+
+  <div class="detail-header">
+    <a href="#t:LookaroundCondition/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum LookaroundCondition</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L376" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">LookaroundCondition</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">LookaheadCondition</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">LookbehindCondition</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:LookaroundMachine/0">
+
+  <div class="detail-header">
+    <a href="#t:LookaroundMachine/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type LookaroundMachine</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L375" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">LookaroundMachine</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:MachineState/0">
+
+  <div class="detail-header">
+    <a href="#t:MachineState/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type MachineState indices (n: Nat)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L378" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">MachineState</span><span class="w"> </span><span class="kd">indices</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Active</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">EvidenceInstruction</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">BoundaryConstraint</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">MachineState</span><span class="p" data-group-id="group-4">(</span><span class="n">n</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Accepted</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-1">(</span><span class="nc">EvidenceInstruction</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">BoundaryConstraint</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">MachineState</span><span class="p" data-group-id="group-3">(</span><span class="n">n</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:ManyEncodingExtraction/0">
+
+  <div class="detail-header">
+    <a href="#t:ManyEncodingExtraction/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type ManyEncodingExtraction indices (shape: ShapeCode, input: List(Evidence), rest: List(Evidence))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L431" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">ManyEncodingExtraction</span><span class="w"> </span><span class="kd">indices</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="n">shape</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Evidence</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Evidence</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">ManyEncodingExtracted</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="n">remaining</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Evidence</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">Sem</span><span class="p" data-group-id="group-5">(</span><span class="n">shape</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ManyEncodingExtraction</span><span class="p" data-group-id="group-6">(</span><span class="n">shape</span><span class="p">,</span><span class="w"> </span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">remaining</span><span class="p" data-group-id="group-6">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:NewlinePolicy/0">
+
+  <div class="detail-header">
+    <a href="#t:NewlinePolicy/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum NewlinePolicy</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L367" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">NewlinePolicy</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">LFNewline</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">CRNewline</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">CRLFNewline</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">AnyCRLFNewline</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">AnyUnicodeNewline</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:Pattern/0">
+
+  <div class="detail-header">
+    <a href="#t:Pattern/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type Pattern indices (shape: ShapeCode)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L333" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">Pattern</span><span class="w"> </span><span class="kd">indices</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="n">shape</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">PatternPredicate</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-1">(</span><span class="nc">Char</span><span class="p">,</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Pattern</span><span class="p" data-group-id="group-2">(</span><span class="nc">CharC</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">PatternEmpty</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Pattern</span><span class="p" data-group-id="group-1">(</span><span class="nc">UnitC</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">PatternConcat</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Pattern</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Pattern</span><span class="p" data-group-id="group-2">(</span><span class="n">right</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Pattern</span><span class="p" data-group-id="group-3">(</span><span class="nc">PairC</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">PatternGroup</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Pattern</span><span class="p" data-group-id="group-1">(</span><span class="n">inner</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Pattern</span><span class="p" data-group-id="group-2">(</span><span class="nc">StringC</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">PatternAlternate</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Pattern</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Pattern</span><span class="p" data-group-id="group-2">(</span><span class="n">right</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Pattern</span><span class="p" data-group-id="group-3">(</span><span class="nc">ChoiceC</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">PatternAlternateMode</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Pattern</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Pattern</span><span class="p" data-group-id="group-2">(</span><span class="n">right</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Pattern</span><span class="p" data-group-id="group-3">(</span><span class="nc">ChoiceC</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">PatternRepeat</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Pattern</span><span class="p" data-group-id="group-1">(</span><span class="n">inner</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Pattern</span><span class="p" data-group-id="group-2">(</span><span class="nc">ListC</span><span class="p" data-group-id="group-3">(</span><span class="n">inner</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">PatternRepeatMode</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Pattern</span><span class="p" data-group-id="group-1">(</span><span class="n">inner</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Pattern</span><span class="p" data-group-id="group-2">(</span><span class="nc">ListC</span><span class="p" data-group-id="group-3">(</span><span class="n">inner</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">PatternBoundary</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">BoundaryConstraint</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Pattern</span><span class="p" data-group-id="group-1">(</span><span class="nc">UnitC</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+      </div>
+
+<p>Minimal regular-language algebra. Every constructor fixes its result shape
+definitionally, so Thompson construction and evidence extraction cannot
+disagree later about what a successful path produces.</p>
+  </section>
+</section>
+<section class="detail" id="t:PatternMachine/0">
+
+  <div class="detail-header">
+    <a href="#t:PatternMachine/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type PatternMachine indices (n: Nat)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L381" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">PatternMachine</span><span class="w"> </span><span class="kd">indices</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">MkPatternMachine</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-1">(</span><span class="nc">MachineState</span><span class="p" data-group-id="group-2">(</span><span class="n">n</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="nc">Bounded</span><span class="p" data-group-id="group-4">(</span><span class="n">n</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Char</span><span class="p">,</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-5">(</span><span class="nc">MachineState</span><span class="p" data-group-id="group-6">(</span><span class="n">n</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">PatternMachine</span><span class="p" data-group-id="group-7">(</span><span class="n">n</span><span class="p" data-group-id="group-7">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:ShapeCode/0">
+
+  <div class="detail-header">
+    <a href="#t:ShapeCode/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum ShapeCode</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L35" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">ShapeCode</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">UnitC</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">CharC</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">StringC</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">BoolC</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">NatC</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">IntC</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">PairC</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">ChoiceC</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">OptionC</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">ListC</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:ThreadState/0">
+
+  <div class="detail-header">
+    <a href="#t:ThreadState/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type ThreadState indices (n: Nat)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L524" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">ThreadState</span><span class="w"> </span><span class="kd">indices</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">ThreadActive</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ThreadState</span><span class="p" data-group-id="group-2">(</span><span class="n">n</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">ThreadAccepted</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">ThreadState</span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:TransitionRows/0">
+
+  <div class="detail-header">
+    <a href="#t:TransitionRows/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type TransitionRows indices (n: Nat)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L391" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">TransitionRows</span><span class="w"> </span><span class="kd">indices</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">TransitionRows</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">TransitionRowsFrom</span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">TransitionRows</span><span class="p" data-group-id="group-2">(</span><span class="n">n</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:TransitionRowsFrom/0">
+
+  <div class="detail-header">
+    <a href="#t:TransitionRowsFrom/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type TransitionRowsFrom indices (remaining: Nat, total: Nat)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L387" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">TransitionRowsFrom</span><span class="w"> </span><span class="kd">indices</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="n">remaining</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">total</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">NoTransitionRows</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">TransitionRowsFrom</span><span class="p" data-group-id="group-1">(</span><span class="nc">Z</span><span class="p" data-group-id="group-2">(</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">total</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">MoreTransitionRows</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-1">(</span><span class="nc">Char</span><span class="p">,</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">MachineState</span><span class="p" data-group-id="group-3">(</span><span class="n">total</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">TransitionRowsFrom</span><span class="p" data-group-id="group-4">(</span><span class="n">remaining</span><span class="p">,</span><span class="w"> </span><span class="n">total</span><span class="p" data-group-id="group-4">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">TransitionRowsFrom</span><span class="p" data-group-id="group-5">(</span><span class="nc">S</span><span class="p" data-group-id="group-6">(</span><span class="n">remaining</span><span class="p" data-group-id="group-6">)</span><span class="p">,</span><span class="w"> </span><span class="n">total</span><span class="p" data-group-id="group-5">)</span></code></pre>
+
+      </div>
+
+<p>A transition row fixes the source state once, outside the input loop. The
+spine is indexed by both its remaining rows and the machine's total state
+count, so lookup by <code class="inline">Bounded(n)</code> has no malformed-table fallback.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="count_units/1">
+
+  <div class="detail-header">
+    <a href="#count_units/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">count_units(values: List(Unit)) -&gt; Nat</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L273" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">count_units</span><span class="p" data-group-id="group-1">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Nat</span></code></pre>
+
+      </div>
+
+<p>Count the number of elements in a <code class="inline">List(Unit)</code> as a <code class="inline">Nat</code>.</p>
+  </section>
+</section>
+<section class="detail" id="decoded_left_value/3">
+
+  <div class="detail-header">
+    <a href="#decoded_left_value/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decoded_left_value(left: ShapeCode, right: ShapeCode, value: Sem(left)) -&gt; Sem(ChoiceC(left, right))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L513" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decoded_left_value</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-2">(</span><span class="n">left</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-3">(</span><span class="nc">ChoiceC</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Wrap a decoded left-branch value into <code class="inline">Sem(ChoiceC(left, right))</code>.</p>
+  </section>
+</section>
+<section class="detail" id="decoded_right_value/3">
+
+  <div class="detail-header">
+    <a href="#decoded_right_value/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decoded_right_value(left: ShapeCode, right: ShapeCode, value: Sem(right)) -&gt; Sem(ChoiceC(left, right))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L518" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decoded_right_value</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-2">(</span><span class="n">right</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-3">(</span><span class="nc">ChoiceC</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Wrap a decoded right-branch value into <code class="inline">Sem(ChoiceC(left, right))</code>.</p>
+  </section>
+</section>
+<section class="detail" id="evidence_reverse_chars/1">
+
+  <div class="detail-header">
+    <a href="#evidence_reverse_chars/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">evidence_reverse_chars(input: List(Char)) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L541" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">evidence_reverse_chars</span><span class="p" data-group-id="group-1">(</span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Reverse a <code class="inline">List(Char)</code> in the evidence VM without depending on external
+list helpers.</p>
+  </section>
+</section>
+<section class="detail" id="evidence_reverse_chars_into/2">
+
+  <div class="detail-header">
+    <a href="#evidence_reverse_chars_into/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">evidence_reverse_chars_into(input: List(Char), output: List(Char)) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L545" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">evidence_reverse_chars_into</span><span class="p" data-group-id="group-1">(</span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">output</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">Char</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Tail-recursive accumulator helper for <code class="inline">evidence_reverse_chars</code>.</p>
+  </section>
+</section>
+<section class="detail" id="extract_encoding/3">
+
+  <div class="detail-header">
+    <a href="#extract_encoding/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">extract_encoding(shape: ShapeCode, input: List(Evidence), encoding: Encodes(shape, input, Nil())) -&gt; Sem(shape)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L501" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">extract_encoding</span><span class="p" data-group-id="group-1">(</span><span class="n">shape</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Evidence</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">encoding</span><span class="p">:</span><span class="w"> </span><span class="nc">Encodes</span><span class="p" data-group-id="group-3">(</span><span class="n">shape</span><span class="p">,</span><span class="w"> </span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="nc">Nil</span><span class="p" data-group-id="group-4">(</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-5">(</span><span class="n">shape</span><span class="p" data-group-id="group-5">)</span></code></pre>
+
+      </div>
+
+<p>Extract a complete <code class="inline">Sem(shape)</code> value from a fully consumed <code class="inline">Evidence</code>
+stream proved by <code class="inline">Encodes(shape, input, Nil())</code>.</p>
+  </section>
+</section>
+<section class="detail" id="extract_encoding_result/4">
+
+  <div class="detail-header">
+    <a href="#extract_encoding_result/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">extract_encoding_result(shape: ShapeCode, input: List(Evidence), rest: List(Evidence), encoding: Encodes(shape, input, rest)) -&gt; EncodingExtraction(shape, input, rest)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L439" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">extract_encoding_result</span><span class="p" data-group-id="group-1">(</span><span class="n">shape</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Evidence</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Evidence</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">encoding</span><span class="p">:</span><span class="w"> </span><span class="nc">Encodes</span><span class="p" data-group-id="group-4">(</span><span class="n">shape</span><span class="p">,</span><span class="w"> </span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">EncodingExtraction</span><span class="p" data-group-id="group-5">(</span><span class="n">shape</span><span class="p">,</span><span class="w"> </span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-5">)</span></code></pre>
+
+      </div>
+
+<p>Total proof-directed extraction (thesis §5.3 / Fig. 5.8). <code class="inline">input</code> is an
+explicit runtime argument, exactly like the paper's <code class="inline">ev</code>; only <code class="inline">encoding</code>
+is erased. The evidence marker is inspected first and its index leaves one
+possible proof constructor. There is no malformed-evidence branch and no
+<code class="inline">Option</code> after an accepting run has produced the certificate.</p>
+  </section>
+</section>
+<section class="detail" id="extract_many_encoding_result/4">
+
+  <div class="detail-header">
+    <a href="#extract_many_encoding_result/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">extract_many_encoding_result(shape: ShapeCode, input: List(Evidence), rest: List(Evidence), encoding: EncodesMany(shape, input, rest)) -&gt; ManyEncodingExtraction(shape, input, rest)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L464" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">extract_many_encoding_result</span><span class="p" data-group-id="group-1">(</span><span class="n">shape</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Evidence</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Evidence</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">encoding</span><span class="p">:</span><span class="w"> </span><span class="nc">EncodesMany</span><span class="p" data-group-id="group-4">(</span><span class="n">shape</span><span class="p">,</span><span class="w"> </span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ManyEncodingExtraction</span><span class="p" data-group-id="group-5">(</span><span class="n">shape</span><span class="p">,</span><span class="w"> </span><span class="n">input</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p" data-group-id="group-5">)</span></code></pre>
+
+      </div>
+
+<p>Extract a reversed list of repeated <code class="inline">Sem(shape)</code> items from <code class="inline">input</code> using
+the erased <code class="inline">EncodesMany</code> proof witness, returning the remaining evidence.</p>
+  </section>
+</section>
+<section class="detail" id="machine_state_thread/2">
+
+  <div class="detail-header">
+    <a href="#machine_state_thread/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">machine_state_thread(n: Nat, state: MachineState(n)) -&gt; ThreadState(n)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L531" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">machine_state_thread</span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="p">:</span><span class="w"> </span><span class="nc">MachineState</span><span class="p" data-group-id="group-2">(</span><span class="n">n</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ThreadState</span><span class="p" data-group-id="group-3">(</span><span class="n">n</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Project a <code class="inline">MachineState(n)</code> to its underlying <code class="inline">ThreadState(n)</code>, discarding
+attached evidence instructions and boundary constraints.</p>
+  </section>
+</section>
+<section class="detail" id="record_capture_char/2">
+
+  <div class="detail-header">
+    <a href="#record_capture_char/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">record_capture_char(frames: List(CaptureFrame), char: Char) -&gt; List(CaptureFrame)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L551" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">record_capture_char</span><span class="p" data-group-id="group-1">(</span><span class="n">frames</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">CaptureFrame</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">char</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">CaptureFrame</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Push a matched <code class="inline">char</code> onto every open <code class="inline">CaptureFrame</code> in <code class="inline">frames</code>.</p>
+  </section>
+</section>
+<section class="detail" id="regex_assertion_depth_limit/0">
+
+  <div class="detail-header">
+    <a href="#regex_assertion_depth_limit/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">regex_assertion_depth_limit() -&gt; Nat</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L26" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">regex_assertion_depth_limit</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Nat</span></code></pre>
+
+      </div>
+
+<p>One canonical resource bound shared by syntax admission, runtime child
+evaluation, and proof-facing assertion entry points. Keeping this in the
+core module prevents compile-time and runtime limits from drifting.</p>
+  </section>
+</section>
+<section class="detail" id="reverse_sem_values/2">
+
+  <div class="detail-header">
+    <a href="#reverse_sem_values/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">reverse_sem_values(shape: ShapeCode, values: List(Sem(shape))) -&gt; List(Sem(shape))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L505" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">reverse_sem_values</span><span class="p" data-group-id="group-1">(</span><span class="n">shape</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Sem</span><span class="p" data-group-id="group-3">(</span><span class="n">shape</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">Sem</span><span class="p" data-group-id="group-5">(</span><span class="n">shape</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Reverse a list of decoded <code class="inline">Sem(shape)</code> values into forward match order.</p>
+  </section>
+</section>
+<section class="detail" id="reverse_sem_values_into/3">
+
+  <div class="detail-header">
+    <a href="#reverse_sem_values_into/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">reverse_sem_values_into(shape: ShapeCode, values: List(Sem(shape)), output: List(Sem(shape))) -&gt; List(Sem(shape))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L508" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">reverse_sem_values_into</span><span class="p" data-group-id="group-1">(</span><span class="n">shape</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Sem</span><span class="p" data-group-id="group-3">(</span><span class="n">shape</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">output</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">Sem</span><span class="p" data-group-id="group-5">(</span><span class="n">shape</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-6">(</span><span class="nc">Sem</span><span class="p" data-group-id="group-7">(</span><span class="n">shape</span><span class="p" data-group-id="group-7">)</span><span class="p" data-group-id="group-6">)</span></code></pre>
+
+      </div>
+
+<p>Tail-recursive accumulator helper for <code class="inline">reverse_sem_values</code>.</p>
+  </section>
+</section>
+<section class="detail" id="Sem/1">
+
+  <div class="detail-header">
+    <a href="#Sem/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">Sem(shape: ShapeCode) -&gt; Type</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L50" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-1">(</span><span class="n">shape</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Type</span></code></pre>
+
+      </div>
+
+<p>Genuine large elimination: each value-level shape computes to its Cure
+result type. No runtime tag, Dynamic value, cast, or postulate is involved.</p>
+  </section>
+</section>
+<section class="detail" id="Simplify/1">
+
+  <div class="detail-header">
+    <a href="#Simplify/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">Simplify(shape: ShapeCode) -&gt; ShapeCode</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L172" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nc">Simplify</span><span class="p" data-group-id="group-1">(</span><span class="n">shape</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ShapeCode</span></code></pre>
+
+      </div>
+
+<p>Recursively normalize a <code class="inline">ShapeCode</code> by eliminating redundant <code class="inline">UnitC</code>
+structure across pairs, choices, options, and lists.</p>
+  </section>
+</section>
+<section class="detail" id="SimplifyChoice/2">
+
+  <div class="detail-header">
+    <a href="#SimplifyChoice/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">SimplifyChoice(left: ShapeCode, right: ShapeCode) -&gt; ShapeCode</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L132" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nc">SimplifyChoice</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ShapeCode</span></code></pre>
+
+      </div>
+
+<p>Simplify a <code class="inline">ChoiceC(left, right)</code> shape, collapsing two <code class="inline">UnitC</code> branches
+into <code class="inline">BoolC</code>.</p>
+  </section>
+</section>
+<section class="detail" id="SimplifyChoiceUnit/1">
+
+  <div class="detail-header">
+    <a href="#SimplifyChoiceUnit/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">SimplifyChoiceUnit(right: ShapeCode) -&gt; ShapeCode</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L118" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nc">SimplifyChoiceUnit</span><span class="p" data-group-id="group-1">(</span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ShapeCode</span></code></pre>
+
+      </div>
+
+<p>Simplify a choice shape whose left branch is <code class="inline">UnitC</code>, collapsing
+<code class="inline">ChoiceC(UnitC, UnitC)</code> to <code class="inline">BoolC</code>.</p>
+  </section>
+</section>
+<section class="detail" id="SimplifyList/1">
+
+  <div class="detail-header">
+    <a href="#SimplifyList/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">SimplifyList(inner: ShapeCode) -&gt; ShapeCode</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L158" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nc">SimplifyList</span><span class="p" data-group-id="group-1">(</span><span class="n">inner</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ShapeCode</span></code></pre>
+
+      </div>
+
+<p>Simplify a <code class="inline">ListC(inner)</code> shape, collapsing <code class="inline">ListC(UnitC)</code> to <code class="inline">NatC</code>.</p>
+  </section>
+</section>
+<section class="detail" id="SimplifyOption/1">
+
+  <div class="detail-header">
+    <a href="#SimplifyOption/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">SimplifyOption(inner: ShapeCode) -&gt; ShapeCode</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L145" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nc">SimplifyOption</span><span class="p" data-group-id="group-1">(</span><span class="n">inner</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ShapeCode</span></code></pre>
+
+      </div>
+
+<p>Simplify an <code class="inline">OptionC(inner)</code> shape, collapsing <code class="inline">OptionC(UnitC)</code> to <code class="inline">BoolC</code>.</p>
+  </section>
+</section>
+<section class="detail" id="SimplifyPair/2">
+
+  <div class="detail-header">
+    <a href="#SimplifyPair/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">SimplifyPair(left: ShapeCode, right: ShapeCode) -&gt; ShapeCode</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L104" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nc">SimplifyPair</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ShapeCode</span></code></pre>
+
+      </div>
+
+<p>Simplify a <code class="inline">PairC(left, right)</code> shape by eliding <code class="inline">UnitC</code> on either side.</p>
+  </section>
+</section>
+<section class="detail" id="SimplifyPairPresent/2">
+
+  <div class="detail-header">
+    <a href="#SimplifyPairPresent/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">SimplifyPairPresent(left: ShapeCode, right: ShapeCode) -&gt; ShapeCode</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L91" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nc">SimplifyPairPresent</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ShapeCode</span></code></pre>
+
+      </div>
+
+<p>Simplify a pair shape whose left component is non-unit, dropping a trailing
+<code class="inline">UnitC</code> on the right.</p>
+  </section>
+</section>
+<section class="detail" id="SimplifyPairUnit/1">
+
+  <div class="detail-header">
+    <a href="#SimplifyPairUnit/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">SimplifyPairUnit(right: ShapeCode) -&gt; ShapeCode</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L77" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nc">SimplifyPairUnit</span><span class="p" data-group-id="group-1">(</span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ShapeCode</span></code></pre>
+
+      </div>
+
+<p>Normalize structural extraction shapes into ergonomic public results.
+Every companion value function is total at the corresponding computed
+type; no equality cast connects the raw and simplified interpretations.</p>
+  </section>
+</section>
+<section class="detail" id="sem_char_witness/1">
+
+  <div class="detail-header">
+    <a href="#sem_char_witness/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">sem_char_witness(value: Char) -&gt; Sem(CharC)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L67" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">sem_char_witness</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-2">(</span><span class="nc">CharC</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Reduction witness checking that <code class="inline">Sem(CharC)</code> reduces definitionally to <code class="inline">Char</code>.</p>
+  </section>
+</section>
+<section class="detail" id="sem_nested_witness/1">
+
+  <div class="detail-header">
+    <a href="#sem_nested_witness/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">sem_nested_witness(value: Char) -&gt; Sem(PairC(CharC, ListC(UnitC)))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L71" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">sem_nested_witness</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-2">(</span><span class="nc">PairC</span><span class="p" data-group-id="group-3">(</span><span class="nc">CharC</span><span class="p">,</span><span class="w"> </span><span class="nc">ListC</span><span class="p" data-group-id="group-4">(</span><span class="nc">UnitC</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Reduction witness checking that nested <code class="inline">Sem(PairC(CharC, ListC(UnitC)))</code>
+reduces definitionally to <code class="inline">Tuple(Char, List(Unit))</code>.</p>
+  </section>
+</section>
+<section class="detail" id="sem_unit_witness/0">
+
+  <div class="detail-header">
+    <a href="#sem_unit_witness/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">sem_unit_witness() -&gt; Sem(UnitC)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L64" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">sem_unit_witness</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-2">(</span><span class="nc">UnitC</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Phase-1 reduction witnesses. These bodies only check if Sem computes at
+constructor applications rather than behaving as an opaque type function.</p>
+  </section>
+</section>
+<section class="detail" id="simplify_choice_unit_value/2">
+
+  <div class="detail-header">
+    <a href="#simplify_choice_unit_value/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">simplify_choice_unit_value(right: ShapeCode, value: Choice(Unit, Sem(right))) -&gt; Sem(SimplifyChoiceUnit(right))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L228" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">simplify_choice_unit_value</span><span class="p" data-group-id="group-1">(</span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Choice</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-3">(</span><span class="n">right</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-4">(</span><span class="nc">SimplifyChoiceUnit</span><span class="p" data-group-id="group-5">(</span><span class="n">right</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Companion value transformer for <code class="inline">SimplifyChoiceUnit</code>, mapping
+<code class="inline">Choice(Unit, Unit)</code> to <code class="inline">Bool</code> (<code class="inline">true</code> for left, <code class="inline">false</code> for right).</p>
+  </section>
+</section>
+<section class="detail" id="simplify_choice_value/3">
+
+  <div class="detail-header">
+    <a href="#simplify_choice_value/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">simplify_choice_value(left: ShapeCode, right: ShapeCode, value: Choice(Sem(left), Sem(right))) -&gt; Sem(SimplifyChoice(left, right))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L243" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">simplify_choice_value</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Choice</span><span class="p" data-group-id="group-2">(</span><span class="nc">Sem</span><span class="p" data-group-id="group-3">(</span><span class="n">left</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-4">(</span><span class="n">right</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-5">(</span><span class="nc">SimplifyChoice</span><span class="p" data-group-id="group-6">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span></code></pre>
+
+      </div>
+
+<p>Companion value transformer for <code class="inline">SimplifyChoice</code>.</p>
+  </section>
+</section>
+<section class="detail" id="simplify_list/2">
+
+  <div class="detail-header">
+    <a href="#simplify_list/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">simplify_list(inner: ShapeCode, values: List(Sem(inner))) -&gt; List(Sem(Simplify(inner)))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L326" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">simplify_list</span><span class="p" data-group-id="group-1">(</span><span class="n">inner</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Sem</span><span class="p" data-group-id="group-3">(</span><span class="n">inner</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">Sem</span><span class="p" data-group-id="group-5">(</span><span class="nc">Simplify</span><span class="p" data-group-id="group-6">(</span><span class="n">inner</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Apply <code class="inline">simplify_value</code> elementwise across a list of <code class="inline">Sem(inner)</code> values.</p>
+  </section>
+</section>
+<section class="detail" id="simplify_list_values/2">
+
+  <div class="detail-header">
+    <a href="#simplify_list_values/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">simplify_list_values(inner: ShapeCode, values: List(Sem(inner))) -&gt; Sem(SimplifyList(inner))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L279" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">simplify_list_values</span><span class="p" data-group-id="group-1">(</span><span class="n">inner</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Sem</span><span class="p" data-group-id="group-3">(</span><span class="n">inner</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-4">(</span><span class="nc">SimplifyList</span><span class="p" data-group-id="group-5">(</span><span class="n">inner</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Companion value transformer for <code class="inline">SimplifyList</code>, collapsing <code class="inline">List(Unit)</code> to
+its length as a <code class="inline">Nat</code>.</p>
+  </section>
+</section>
+<section class="detail" id="simplify_option_value/2">
+
+  <div class="detail-header">
+    <a href="#simplify_option_value/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">simplify_option_value(inner: ShapeCode, value: Option(Sem(inner))) -&gt; Sem(SimplifyOption(inner))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L257" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">simplify_option_value</span><span class="p" data-group-id="group-1">(</span><span class="n">inner</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Sem</span><span class="p" data-group-id="group-3">(</span><span class="n">inner</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-4">(</span><span class="nc">SimplifyOption</span><span class="p" data-group-id="group-5">(</span><span class="n">inner</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Companion value transformer for <code class="inline">SimplifyOption</code>, mapping <code class="inline">Option(Unit)</code> to
+<code class="inline">Bool</code>.</p>
+  </section>
+</section>
+<section class="detail" id="simplify_pair_present_value/4">
+
+  <div class="detail-header">
+    <a href="#simplify_pair_present_value/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">simplify_pair_present_value(left: ShapeCode, right: ShapeCode, left_value: Sem(left), right_value: Sem(right)) -&gt; Sem(SimplifyPairPresent(left, right))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L200" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">simplify_pair_present_value</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">left_value</span><span class="p">:</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-2">(</span><span class="n">left</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">right_value</span><span class="p">:</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-3">(</span><span class="n">right</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-4">(</span><span class="nc">SimplifyPairPresent</span><span class="p" data-group-id="group-5">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Companion value transformer for <code class="inline">SimplifyPairPresent</code>, dropping a trailing
+<code class="inline">Unit</code> or pairing <code class="inline">left_value</code> with <code class="inline">right_value</code>.</p>
+  </section>
+</section>
+<section class="detail" id="simplify_pair_unit_value/2">
+
+  <div class="detail-header">
+    <a href="#simplify_pair_unit_value/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">simplify_pair_unit_value(right: ShapeCode, right_value: Sem(right)) -&gt; Sem(SimplifyPairUnit(right))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L186" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">simplify_pair_unit_value</span><span class="p" data-group-id="group-1">(</span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">right_value</span><span class="p">:</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-2">(</span><span class="n">right</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-3">(</span><span class="nc">SimplifyPairUnit</span><span class="p" data-group-id="group-4">(</span><span class="n">right</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Companion value transformer for <code class="inline">SimplifyPairUnit</code>, returning <code class="inline">right_value</code>
+directly after dropping a leading <code class="inline">Unit</code>.</p>
+  </section>
+</section>
+<section class="detail" id="simplify_pair_value/4">
+
+  <div class="detail-header">
+    <a href="#simplify_pair_value/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">simplify_pair_value(left: ShapeCode, right: ShapeCode, left_value: Sem(left), right_value: Sem(right)) -&gt; Sem(SimplifyPair(left, right))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L214" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">simplify_pair_value</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">left_value</span><span class="p">:</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-2">(</span><span class="n">left</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">right_value</span><span class="p">:</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-3">(</span><span class="n">right</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-4">(</span><span class="nc">SimplifyPair</span><span class="p" data-group-id="group-5">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Companion value transformer for <code class="inline">SimplifyPair</code>, combining simplified left
+and right pair components.</p>
+  </section>
+</section>
+<section class="detail" id="simplify_value/2">
+
+  <div class="detail-header">
+    <a href="#simplify_value/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">simplify_value(shape: ShapeCode, value: Sem(shape)) -&gt; Sem(Simplify(shape))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/core.cure#L293" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">simplify_value</span><span class="p" data-group-id="group-1">(</span><span class="n">shape</span><span class="p">:</span><span class="w"> </span><span class="nc">ShapeCode</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-2">(</span><span class="n">shape</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Sem</span><span class="p" data-group-id="group-3">(</span><span class="nc">Simplify</span><span class="p" data-group-id="group-4">(</span><span class="n">shape</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Recursively simplify a value of type <code class="inline">Sem(shape)</code> into <code class="inline">Sem(Simplify(shape))</code>.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

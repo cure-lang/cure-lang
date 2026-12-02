@@ -1,0 +1,3100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.37.2">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Std.Fsm — Cure Standard Library v0.37.2</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Fsm.html" />
+
+    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.37.2
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Std.<wbr />Fsm</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>The structured finite-state-machine (<code class="inline">fsm</code>) macro surface and typed
+<code class="inline">gen_statem</code> transition helpers.</p><p>Provides both the structured <code class="inline">fsm</code> and transition-table <code class="inline">fsm ... with ...</code>
+syntax families, compile-time graph validation (reachability, duplicates,
+and deadlock checks), the checked <code class="inline">FsmAction</code> return type, and pure
+transition-table dispatch helpers.</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Fsm</span><span class="w">
+
+</span><span class="kd">let</span><span class="w"> </span><span class="n">table</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p" data-group-id="group-1">[</span><span class="nf">transition</span><span class="p" data-group-id="group-2">(</span><span class="ss">:locked</span><span class="p">,</span><span class="w"> </span><span class="ss">:coin</span><span class="p">,</span><span class="w"> </span><span class="ss">:unlocked</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="nf">transition</span><span class="p" data-group-id="group-3">(</span><span class="ss">:unlocked</span><span class="p">,</span><span class="w"> </span><span class="ss">:push</span><span class="p">,</span><span class="w"> </span><span class="ss">:locked</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">]</span><span class="w">
+</span><span class="nf">first_state</span><span class="p" data-group-id="group-4">(</span><span class="n">table</span><span class="p" data-group-id="group-4">)</span><span class="w">                      </span><span class="c1"># =&gt; :locked</span><span class="w">
+</span><span class="nf">dispatch_atom</span><span class="p" data-group-id="group-5">(</span><span class="n">table</span><span class="p">,</span><span class="w"> </span><span class="ss">:locked</span><span class="p">,</span><span class="w"> </span><span class="ss">:coin</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p" data-group-id="group-5">)</span><span class="w"> </span><span class="c1"># =&gt; %[:next_state, :unlocked, 0]</span><span class="w">
+</span><span class="nf">next</span><span class="p" data-group-id="group-6">(</span><span class="ss">:unlocked</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p" data-group-id="group-6">)</span><span class="w">                      </span><span class="c1"># =&gt; Next(:unlocked, 1)</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:AtomTransition/0" data-no-tooltip="" translate="no">type AtomTransition</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:EventSpec/0" data-no-tooltip="" translate="no">enum EventSpec</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:FsmAction/0" data-no-tooltip="" translate="no">enum FsmAction</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Checked callback result for the preferred typed FSM surface. Constructors
+are ordinary Cure values; <code class="inline">action_to_beam</code> is the single private-shape
+lowering point to the tuple vocabulary required by <code class="inline">gen_statem</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:GraphEdge/0" data-no-tooltip="" translate="no">enum GraphEdge</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:Transition/0" data-no-tooltip="" translate="no">enum Transition</a>
+
+      </div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#action_to_beam/1" data-no-tooltip="" translate="no">action_to_beam(action: FsmAction(s, d)) -&gt; BeamTerm</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Lower a typed <code class="inline">FsmAction</code> value into the raw <code class="inline">gen_statem</code> return tuple (<code class="inline">BeamTerm</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#add_atom/2" data-no-tooltip="" translate="no">add_atom(value: Atom, values: List(Atom)) -&gt; List(Atom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Insert <code class="inline">value</code> into <code class="inline">values</code> if it is not already present.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#add_event/3" data-no-tooltip="" translate="no">add_event(event: Syntax, payload: List(Syntax), found: List(EventSpec)) -&gt; List(EventSpec)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Append an <code class="inline">EventSpec</code> to <code class="inline">found</code> if its constructor key is not already present.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#add_optional_syntax_name/2" data-no-tooltip="" translate="no">add_optional_syntax_name(value: Option(Syntax), found: List(Syntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Add an optional state name syntax node to <code class="inline">found</code> if present and not yet recorded.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#add_syntax_name/2" data-no-tooltip="" translate="no">add_syntax_name(value: Syntax, found: List(Syntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Append a syntax node to <code class="inline">found</code> if its constructor key is not already present.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#all_atoms_in/2" data-no-tooltip="" translate="no">all_atoms_in(values: List(Atom), catalogue: List(Atom)) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if every atom in <code class="inline">values</code> is present in <code class="inline">catalogue</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#atom_in/2" data-no-tooltip="" translate="no">atom_in(value: Atom, values: List(Atom)) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">value</code> appears in the atom list <code class="inline">values</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#captured_parameter_patterns/1" data-no-tooltip="" translate="no">captured_parameter_patterns(parameters: List(Syntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Extract variable match patterns for each captured event parameter.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#captured_parameter_types/1" data-no-tooltip="" translate="no">captured_parameter_types(parameters: List(Syntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Extract the type syntax of each captured event parameter.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#compact_deadlock/3" data-no-tooltip="" translate="no">compact_deadlock(states: List(Atom), terminals: List(Atom), edges: List(GraphEdge)) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if any non-terminal state has no outgoing edge in <code class="inline">edges</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#compact_edge_in/3" data-no-tooltip="" translate="no">compact_edge_in(from: Option(Atom), event: Atom, edges: List(GraphEdge)) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if an unguarded edge with matching <code class="inline">from</code> and <code class="inline">event</code> exists in <code class="inline">edges</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#compact_edges/1" data-no-tooltip="" translate="no">compact_edges(transitions: List(TransitionDefinitionSyntax)) -&gt; List(GraphEdge)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Project parsed transition definitions into compact <code class="inline">GraphEdge</code> values for validation.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#compact_outgoing/2" data-no-tooltip="" translate="no">compact_outgoing(state: Atom, edges: List(GraphEdge)) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">state</code> has at least one matching explicit or wildcard outgoing edge.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#contains_event/2" data-no-tooltip="" translate="no">contains_event(values: List(EventSpec), expected: Atom) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">found</code> contains an <code class="inline">EventSpec</code> with constructor key <code class="inline">expected</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#contains_syntax_name/2" data-no-tooltip="" translate="no">contains_syntax_name(values: List(Syntax), expected: Atom) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">values</code> contains a syntax node with constructor key <code class="inline">expected</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#derive_fsm_family/2" data-no-tooltip="" translate="no">derive_fsm_family(name: ModuleNameSyntax, definition: FsmDefinitionSyntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Expand the structured <code class="inline">fsm</code> family into a <code class="inline">gen_statem</code> module.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#derive_transition_table/3" data-no-tooltip="" translate="no">derive_transition_table(name: ModuleNameSyntax, data: TypeSyntax, definition: TransitionTableDefinitionSyntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Expand a compact transition-table <code class="inline">fsm &lt;name&gt; with &lt;data&gt;</code> definition after
+validating event payloads, initial/terminal states, reachability, and deadlocks.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#dispatch/6" data-no-tooltip="" translate="no">dispatch(s: Type, e: Type, transitions: List(Transition(s, e)), state: s, event: e, data: a) -&gt; Tuple(Atom, s, a)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Look up <code class="inline">(state, event)</code> in a generic transition table and return
+<code class="inline">%[:next_state, next, data]</code>, staying in <code class="inline">state</code> when no row matches.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#dispatch_atom/4" data-no-tooltip="" translate="no">dispatch_atom(transitions: List(Transition(Atom, Atom)), state: Atom, event: Atom, data: a) -&gt; Tuple(Atom, Atom, a)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Exact encoder for atom-labelled transition tables.
+Keeping it separate lets the ordinary <code class="inline">dispatch</code> algebra remain generic.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#duplicate_compact_edge/1" data-no-tooltip="" translate="no">duplicate_compact_edge(edges: List(GraphEdge)) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if any two unguarded edges share the same source state and event.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#emit_fsm_parts/4" data-no-tooltip="" translate="no">emit_fsm_parts(name_syntax: Syntax, state_type: Syntax, event_declarations: List(Syntax), event_body: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Emit a <code class="inline">gen_statem</code> module for an atom-state structured <code class="inline">fsm</code> definition.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#emit_transition_table/6" data-no-tooltip="" translate="no">emit_transition_table(name: Syntax, data: Syntax, initial: Syntax, states: List(Syntax), events: List(EventSpec), transitions: List(TransitionDefinitionSyntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Emit a complete <code class="inline">gen_statem</code> module for a validated compact transition table,
+including <code class="inline">State</code>, <code class="inline">Event</code>, <code class="inline">TransitionInfo</code>, <code class="inline">decide/3</code>, <code class="inline">responds?/2</code>,
+<code class="inline">handle_event/4</code>, and typed <code class="inline">start</code>/<code class="inline">send</code> helpers.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#emit_typed_fsm_parts/6" data-no-tooltip="" translate="no">emit_typed_fsm_parts(name_syntax: Syntax, data_type: Syntax, state_name_type: Syntax, initial_state: Syntax, event_declarations: List(Syntax), event_body: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Emit a <code class="inline">gen_statem</code> module for a typed-state structured <code class="inline">fsm</code> definition
+whose <code class="inline">decide/3</code> returns <code class="inline">FsmAction(StateName, Data)</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#event_pattern/2" data-no-tooltip="" translate="no">event_pattern(event: Syntax, parameters: List(Syntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Build the constructor match pattern for an FSM event and its payload parameters.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#event_variants/1" data-no-tooltip="" translate="no">event_variants(values: List(EventSpec)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Convert a list of <code class="inline">EventSpec</code> entries into payload-carrying enum variant declarations.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#exit_reason_atom/1" data-no-tooltip="" translate="no">exit_reason_atom(reason: ExitReason) -&gt; Atom</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#expand_reachable/2" data-no-tooltip="" translate="no">expand_reachable(edges: List(GraphEdge), reachable: List(Atom)) -&gt; List(Atom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Perform one reachability expansion pass over <code class="inline">edges</code>, adding every target
+state reachable from <code class="inline">reachable</code> (or via a wildcard edge).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#explicit_response_arms/1" data-no-tooltip="" translate="no">explicit_response_arms(transitions: List(TransitionDefinitionSyntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Build <code class="inline">responds?/2</code> match arms for transitions with an explicit source state.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#explicit_transition_arms/1" data-no-tooltip="" translate="no">explicit_transition_arms(transitions: List(TransitionDefinitionSyntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Build <code class="inline">decide/3</code> match arms for transitions with an explicit source state.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#find_event/2" data-no-tooltip="" translate="no">find_event(values: List(EventSpec), expected: Atom) -&gt; Option(EventSpec)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Look up an <code class="inline">EventSpec</code> by its constructor-key atom.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#first_explicit_source/1" data-no-tooltip="" translate="no">first_explicit_source(transitions: List(TransitionDefinitionSyntax)) -&gt; Option(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return the first non-wildcard source state found in <code class="inline">transitions</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#first_state/1" data-no-tooltip="" translate="no">first_state(transitions: List(Transition(Atom, Atom))) -&gt; Atom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Compatibility helper for the original atom-labelled transition-table
+macro. Typed callers use <code class="inline">first_state_or</code>, whose fallback has the same
+state type as the table.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#first_state_or/4" data-no-tooltip="" translate="no">first_state_or(s: Type, e: Type, transitions: List(Transition(s, e)), fallback: s) -&gt; s</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return the source state of the first transition row, or <code class="inline">fallback</code> when
+<code class="inline">transitions</code> is empty.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#fsm_handler/1" data-no-tooltip="" translate="no">fsm_handler(body: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Normalize each arm of an FSM <code class="inline">:pattern_match</code> body into a checked block in
+ordinary source-level syntax.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#fsm_handler_arm/1" data-no-tooltip="" translate="no">fsm_handler_arm(arm: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Normalize a single <code class="inline">:match_arm</code> body by wrapping it in a <code class="inline">:block</code> node.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#fsm_handler_arm_node/2" data-no-tooltip="" translate="no">fsm_handler_arm_node(values: List(Attr), children: List(Syntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Construct the rewritten <code class="inline">:match_arm</code> node with its body wrapped in a block.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#fsm_handler_arms/1" data-no-tooltip="" translate="no">fsm_handler_arms(arms: List(Syntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Map <code class="inline">fsm_handler_arm</code> across a list of FSM match arms.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#fsm_handler_node/2" data-no-tooltip="" translate="no">fsm_handler_node(values: List(Attr), children: List(Syntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Rewrite a <code class="inline">:pattern_match</code> node by normalizing every FSM event arm.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#keep/2" data-no-tooltip="" translate="no">keep(s: Type, data: d) -&gt; FsmAction(s, d)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Construct a <code class="inline">Keep(data)</code> action that remains in the current state with updated <code class="inline">data</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#next/2" data-no-tooltip="" translate="no">next(state: s, data: d) -&gt; FsmAction(s, d)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Construct a <code class="inline">Next(state, data)</code> action that transitions to <code class="inline">state</code> with <code class="inline">data</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#option_present/2" data-no-tooltip="" translate="no">option_present(a: Type, value: Option(a)) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> when an <code class="inline">Option</code> holds <code class="inline">Some(_)</code>, and <code class="inline">false</code> for <code class="inline">None()</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#optional_payload/1" data-no-tooltip="" translate="no">optional_payload(payload: Option(List(Syntax))) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Unwrap an optional event payload parameter list, defaulting to <code class="inline">[]</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#optional_syntax_key/1" data-no-tooltip="" translate="no">optional_syntax_key(value: Option(Syntax)) -&gt; Option(Atom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Extract the constructor-key atom from an optional syntax node.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#payload_types_equal/2" data-no-tooltip="" translate="no">payload_types_equal(left: List(Syntax), right: List(Syntax)) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Compare two lists of captured payload parameter syntax nodes for matching
+arity and parameter type identifiers.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#reachable_atoms/3" data-no-tooltip="" translate="no">reachable_atoms(fuel: List(Atom), reachable: List(Atom), edges: List(GraphEdge)) -&gt; List(Atom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>At most |states| monotone passes are needed to saturate a finite graph.
+Recursing on the shrinking catalogue is visibly structural to the totality
+checker, unlike a conventional BFS whose work queue can grow.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#response_arm/2" data-no-tooltip="" translate="no">response_arm(edge: TransitionDefinitionSyntax, state_pattern: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Build a single <code class="inline">responds?/2</code> match arm returning <code class="inline">true</code> for <code class="inline">(state_pattern, event)</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#same_optional_atom/2" data-no-tooltip="" translate="no">same_optional_atom(left: Option(Atom), right: Option(Atom)) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Compare two optional atoms for structural equality.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#select_initial/2" data-no-tooltip="" translate="no">select_initial(explicit: Option(Syntax), transitions: List(TransitionDefinitionSyntax)) -&gt; Option(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Choose the initial state: an explicit <code class="inline">initial</code> clause if present, or the
+first explicit transition source state otherwise.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#stop/3" data-no-tooltip="" translate="no">stop(s: Type, reason: ExitReason, data: d) -&gt; FsmAction(s, d)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Construct a <code class="inline">Stop(reason, data)</code> action that terminates the state machine.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#syntax_constructor/1" data-no-tooltip="" translate="no">syntax_constructor(value: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Turn a state name syntax node into a nullary constructor call expression.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#syntax_key/1" data-no-tooltip="" translate="no">syntax_key(value: Syntax) -&gt; Option(Atom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Extract the <code class="inline">:constructor_key</code> atom attribute from a syntax node, if present.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#syntax_keys/1" data-no-tooltip="" translate="no">syntax_keys(values: List(Syntax)) -&gt; List(Atom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Extract constructor-key atoms from a list of syntax nodes, skipping nodes without one.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#syntax_name/1" data-no-tooltip="" translate="no">syntax_name(value: Syntax) -&gt; Option(String)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Extract the string identifier from a <code class="inline">Leaf</code> syntax node, if present.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#syntax_name_atom/1" data-no-tooltip="" translate="no">syntax_name_atom(value: Syntax) -&gt; Option(Atom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Constructor keys include arity (<code class="inline">:Opened/0</code>) for duplicate checking.
+Public graph metadata instead preserves the identifier the author wrote.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#syntax_variants/1" data-no-tooltip="" translate="no">syntax_variants(values: List(Syntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Convert a list of state name syntax nodes into nullary enum variant declarations.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#transition/5" data-no-tooltip="" translate="no">transition(s: Type, e: Type, from: s, event: e, to: s) -&gt; Transition(s, e)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A transition row is ordinary data. The macro surface above expands rows to
+this checked ADT so users can compose, inspect, and transform tables with
+normal Cure functions.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#transition_arm/2" data-no-tooltip="" translate="no">transition_arm(edge: TransitionDefinitionSyntax, state_pattern: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Build a single <code class="inline">decide/3</code> match arm (guarded when <code class="inline">edge.when</code> is present)
+returning <code class="inline">Next(target, updated_data)</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#transition_decision/1" data-no-tooltip="" translate="no">transition_decision(transitions: List(TransitionDefinitionSyntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Compile the table as one linear tuple match. Explicit rows are emitted
+before wildcard rows, which gives them precedence through ordinary pattern
+ordering. The previous nested state/event decision duplicated its complete
+fallback twice per row; moderately sized FSMs therefore produced an
+exponential Syntax value and exhausted computed-macro normalization.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#transition_events/2" data-no-tooltip="" translate="no">transition_events(transitions: List(TransitionDefinitionSyntax), found: List(EventSpec)) -&gt; List(EventSpec)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Collect the deduplicated list of <code class="inline">EventSpec</code> entries referenced by <code class="inline">transitions</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#transition_metadata/1" data-no-tooltip="" translate="no">transition_metadata(transitions: List(TransitionDefinitionSyntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Emit the graph as ordinary generated data. Tooling and tests can inspect
+exactly the rows which drive <code class="inline">decide/3</code>, without keeping a second table in
+host code. Wildcard rows have a distinct constructor so callers cannot
+accidentally mistake them for a concrete source state.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#transition_response_decision/1" data-no-tooltip="" translate="no">transition_response_decision(transitions: List(TransitionDefinitionSyntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">responds?/2</code> shares the same ordered patterns as <code class="inline">decide/3</code>. It answers
+whether the compiled graph has a row for a state/event shape; guards are
+deliberately not evaluated because they may depend on transition data.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#transition_states/2" data-no-tooltip="" translate="no">transition_states(transitions: List(TransitionDefinitionSyntax), found: List(Syntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Collect the deduplicated list of state syntax nodes referenced by <code class="inline">transitions</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#transition_update/1" data-no-tooltip="" translate="no">transition_update(update: Option(ExpressionSyntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Unwrap an optional transition <code class="inline">update</code> expression, defaulting to <code class="inline">data</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#validate_compact_graph/4" data-no-tooltip="" translate="no">validate_compact_graph(initial: Syntax, states: List(Syntax), terminals: List(Syntax), transitions: List(TransitionDefinitionSyntax)) -&gt; Option(Atom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Validate a compact transition graph for unknown initial/terminal states,
+duplicate unguarded transitions, unreachable states, and deadlocks.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#validate_event_payloads/2" data-no-tooltip="" translate="no">validate_event_payloads(transitions: List(TransitionDefinitionSyntax), found: List(EventSpec)) -&gt; Option(Atom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Verify that every occurrence of the same event name declares identical
+payload parameter types, returning <code class="inline">Some(:fsm_inconsistent_event_payload)</code> on mismatch.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#wildcard_response_arms/1" data-no-tooltip="" translate="no">wildcard_response_arms(transitions: List(TransitionDefinitionSyntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Build <code class="inline">responds?/2</code> match arms for wildcard (<code class="inline">*</code>) transitions.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#wildcard_transition_arms/1" data-no-tooltip="" translate="no">wildcard_transition_arms(transitions: List(TransitionDefinitionSyntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Build <code class="inline">decide/3</code> match arms for wildcard (<code class="inline">*</code>) transitions.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:AtomTransition/0">
+
+  <div class="detail-header">
+    <a href="#t:AtomTransition/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type AtomTransition</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L517" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">AtomTransition</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:EventSpec/0">
+
+  <div class="detail-header">
+    <a href="#t:EventSpec/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum EventSpec</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L229" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">EventSpec</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">EventSpec</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:FsmAction/0">
+
+  <div class="detail-header">
+    <a href="#t:FsmAction/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum FsmAction</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L522" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">FsmAction</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Keep</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Next</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Stop</span></code></pre>
+
+      </div>
+
+<p>Checked callback result for the preferred typed FSM surface. Constructors
+are ordinary Cure values; <code class="inline">action_to_beam</code> is the single private-shape
+lowering point to the tuple vocabulary required by <code class="inline">gen_statem</code>.</p>
+  </section>
+</section>
+<section class="detail" id="t:GraphEdge/0">
+
+  <div class="detail-header">
+    <a href="#t:GraphEdge/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum GraphEdge</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L73" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">GraphEdge</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">GraphEdge</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:Transition/0">
+
+  <div class="detail-header">
+    <a href="#t:Transition/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum Transition</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L516" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">Transition</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Row</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="action_to_beam/1">
+
+  <div class="detail-header">
+    <a href="#action_to_beam/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">action_to_beam(action: FsmAction(s, d)) -&gt; BeamTerm</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L538" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">action_to_beam</span><span class="p" data-group-id="group-1">(</span><span class="n">action</span><span class="p">:</span><span class="w"> </span><span class="nc">FsmAction</span><span class="p" data-group-id="group-2">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">BeamTerm</span></code></pre>
+
+      </div>
+
+<p>Lower a typed <code class="inline">FsmAction</code> value into the raw <code class="inline">gen_statem</code> return tuple (<code class="inline">BeamTerm</code>).</p>
+  </section>
+</section>
+<section class="detail" id="add_atom/2">
+
+  <div class="detail-header">
+    <a href="#add_atom/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">add_atom(value: Atom, values: List(Atom)) -&gt; List(Atom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L184" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">add_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Insert <code class="inline">value</code> into <code class="inline">values</code> if it is not already present.</p>
+  </section>
+</section>
+<section class="detail" id="add_event/3">
+
+  <div class="detail-header">
+    <a href="#add_event/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">add_event(event: Syntax, payload: List(Syntax), found: List(EventSpec)) -&gt; List(EventSpec)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L283" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">add_event</span><span class="p" data-group-id="group-1">(</span><span class="n">event</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">payload</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">found</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">EventSpec</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">EventSpec</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Append an <code class="inline">EventSpec</code> to <code class="inline">found</code> if its constructor key is not already present.</p>
+  </section>
+</section>
+<section class="detail" id="add_optional_syntax_name/2">
+
+  <div class="detail-header">
+    <a href="#add_optional_syntax_name/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">add_optional_syntax_name(value: Option(Syntax), found: List(Syntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L225" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">add_optional_syntax_name</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">found</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Add an optional state name syntax node to <code class="inline">found</code> if present and not yet recorded.</p>
+  </section>
+</section>
+<section class="detail" id="add_syntax_name/2">
+
+  <div class="detail-header">
+    <a href="#add_syntax_name/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">add_syntax_name(value: Syntax, found: List(Syntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L299" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">add_syntax_name</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">found</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Append a syntax node to <code class="inline">found</code> if its constructor key is not already present.</p>
+  </section>
+</section>
+<section class="detail" id="all_atoms_in/2">
+
+  <div class="detail-header">
+    <a href="#all_atoms_in/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">all_atoms_in(values: List(Atom), catalogue: List(Atom)) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L131" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">all_atoms_in</span><span class="p" data-group-id="group-1">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">catalogue</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if every atom in <code class="inline">values</code> is present in <code class="inline">catalogue</code>.</p>
+  </section>
+</section>
+<section class="detail" id="atom_in/2">
+
+  <div class="detail-header">
+    <a href="#atom_in/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">atom_in(value: Atom, values: List(Atom)) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L124" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">atom_in</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">value</code> appears in the atom list <code class="inline">values</code>.</p>
+  </section>
+</section>
+<section class="detail" id="captured_parameter_patterns/1">
+
+  <div class="detail-header">
+    <a href="#captured_parameter_patterns/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">captured_parameter_patterns(parameters: List(Syntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L346" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">captured_parameter_patterns</span><span class="p" data-group-id="group-1">(</span><span class="n">parameters</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Extract variable match patterns for each captured event parameter.</p>
+  </section>
+</section>
+<section class="detail" id="captured_parameter_types/1">
+
+  <div class="detail-header">
+    <a href="#captured_parameter_types/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">captured_parameter_types(parameters: List(Syntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L339" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">captured_parameter_types</span><span class="p" data-group-id="group-1">(</span><span class="n">parameters</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Extract the type syntax of each captured event parameter.</p>
+  </section>
+</section>
+<section class="detail" id="compact_deadlock/3">
+
+  <div class="detail-header">
+    <a href="#compact_deadlock/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">compact_deadlock(states: List(Atom), terminals: List(Atom), edges: List(GraphEdge)) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L189" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">compact_deadlock</span><span class="p" data-group-id="group-1">(</span><span class="n">states</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">terminals</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">edges</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">GraphEdge</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if any non-terminal state has no outgoing edge in <code class="inline">edges</code>.</p>
+  </section>
+</section>
+<section class="detail" id="compact_edge_in/3">
+
+  <div class="detail-header">
+    <a href="#compact_edge_in/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">compact_edge_in(from: Option(Atom), event: Atom, edges: List(GraphEdge)) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L147" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">compact_edge_in</span><span class="p" data-group-id="group-1">(</span><span class="n">from</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">event</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">edges</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">GraphEdge</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if an unguarded edge with matching <code class="inline">from</code> and <code class="inline">event</code> exists in <code class="inline">edges</code>.</p>
+  </section>
+</section>
+<section class="detail" id="compact_edges/1">
+
+  <div class="detail-header">
+    <a href="#compact_edges/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">compact_edges(transitions: List(TransitionDefinitionSyntax)) -&gt; List(GraphEdge)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L105" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">compact_edges</span><span class="p" data-group-id="group-1">(</span><span class="n">transitions</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">TransitionDefinitionSyntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">GraphEdge</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Project parsed transition definitions into compact <code class="inline">GraphEdge</code> values for validation.</p>
+  </section>
+</section>
+<section class="detail" id="compact_outgoing/2">
+
+  <div class="detail-header">
+    <a href="#compact_outgoing/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">compact_outgoing(state: Atom, edges: List(GraphEdge)) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L198" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">compact_outgoing</span><span class="p" data-group-id="group-1">(</span><span class="n">state</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">edges</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">GraphEdge</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">state</code> has at least one matching explicit or wildcard outgoing edge.</p>
+  </section>
+</section>
+<section class="detail" id="contains_event/2">
+
+  <div class="detail-header">
+    <a href="#contains_event/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">contains_event(values: List(EventSpec), expected: Atom) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L290" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">contains_event</span><span class="p" data-group-id="group-1">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">EventSpec</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">expected</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">found</code> contains an <code class="inline">EventSpec</code> with constructor key <code class="inline">expected</code>.</p>
+  </section>
+</section>
+<section class="detail" id="contains_syntax_name/2">
+
+  <div class="detail-header">
+    <a href="#contains_syntax_name/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">contains_syntax_name(values: List(Syntax), expected: Atom) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L306" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">contains_syntax_name</span><span class="p" data-group-id="group-1">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">expected</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">values</code> contains a syntax node with constructor key <code class="inline">expected</code>.</p>
+  </section>
+</section>
+<section class="detail" id="derive_fsm_family/2">
+
+  <div class="detail-header">
+    <a href="#derive_fsm_family/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">derive_fsm_family(name: ModuleNameSyntax, definition: FsmDefinitionSyntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L497" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">derive_fsm_family</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">ModuleNameSyntax</span><span class="p">,</span><span class="w"> </span><span class="n">definition</span><span class="p">:</span><span class="w"> </span><span class="nc">FsmDefinitionSyntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Expand the structured <code class="inline">fsm</code> family into a <code class="inline">gen_statem</code> module.</p><p>The event type is a companion of the machine, so it is declared INSIDE the
+generated module as <code class="inline">Event</code> -- the same place the transition-table emitter
+puts its <code class="inline">State</code>/<code class="inline">Event</code>/<code class="inline">Data</code>. Declaring it beside the machine instead
+would bind a name nobody wrote into the enclosing scope, and two sibling
+modules each holding an <code class="inline">fsm</code> would collide on it.</p>
+  </section>
+</section>
+<section class="detail" id="derive_transition_table/3">
+
+  <div class="detail-header">
+    <a href="#derive_transition_table/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">derive_transition_table(name: ModuleNameSyntax, data: TypeSyntax, definition: TransitionTableDefinitionSyntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L59" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">derive_transition_table</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">ModuleNameSyntax</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="nc">TypeSyntax</span><span class="p">,</span><span class="w"> </span><span class="n">definition</span><span class="p">:</span><span class="w"> </span><span class="nc">TransitionTableDefinitionSyntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Expand a compact transition-table <code class="inline">fsm &lt;name&gt; with &lt;data&gt;</code> definition after
+validating event payloads, initial/terminal states, reachability, and deadlocks.</p>
+  </section>
+</section>
+<section class="detail" id="dispatch/6">
+
+  <div class="detail-header">
+    <a href="#dispatch/6" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">dispatch(s: Type, e: Type, transitions: List(Transition(s, e)), state: s, event: e, data: a) -&gt; Tuple(Atom, s, a)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L639" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">dispatch</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">transitions</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Transition</span><span class="p" data-group-id="group-3">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="p">:</span><span class="w"> </span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">event</span><span class="p">:</span><span class="w"> </span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-4">(</span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Look up <code class="inline">(state, event)</code> in a generic transition table and return
+<code class="inline">%[:next_state, next, data]</code>, staying in <code class="inline">state</code> when no row matches.</p>
+  </section>
+</section>
+<section class="detail" id="dispatch_atom/4">
+
+  <div class="detail-header">
+    <a href="#dispatch_atom/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">dispatch_atom(transitions: List(Transition(Atom, Atom)), state: Atom, event: Atom, data: a) -&gt; Tuple(Atom, Atom, a)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L650" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">dispatch_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">transitions</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Transition</span><span class="p" data-group-id="group-3">(</span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">event</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-4">(</span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Exact encoder for atom-labelled transition tables.
+Keeping it separate lets the ordinary <code class="inline">dispatch</code> algebra remain generic.</p>
+  </section>
+</section>
+<section class="detail" id="duplicate_compact_edge/1">
+
+  <div class="detail-header">
+    <a href="#duplicate_compact_edge/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">duplicate_compact_edge(edges: List(GraphEdge)) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L138" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">duplicate_compact_edge</span><span class="p" data-group-id="group-1">(</span><span class="n">edges</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">GraphEdge</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if any two unguarded edges share the same source state and event.</p>
+  </section>
+</section>
+<section class="detail" id="emit_fsm_parts/4">
+
+  <div class="detail-header">
+    <a href="#emit_fsm_parts/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">emit_fsm_parts(name_syntax: Syntax, state_type: Syntax, event_declarations: List(Syntax), event_body: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L544" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">emit_fsm_parts</span><span class="p" data-group-id="group-1">(</span><span class="n">name_syntax</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">state_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">event_declarations</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">event_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Emit a <code class="inline">gen_statem</code> module for an atom-state structured <code class="inline">fsm</code> definition.</p>
+  </section>
+</section>
+<section class="detail" id="emit_transition_table/6">
+
+  <div class="detail-header">
+    <a href="#emit_transition_table/6" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">emit_transition_table(name: Syntax, data: Syntax, initial: Syntax, states: List(Syntax), events: List(EventSpec), transitions: List(TransitionDefinitionSyntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L360" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">emit_transition_table</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">initial</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">states</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">events</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">EventSpec</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">transitions</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">TransitionDefinitionSyntax</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Emit a complete <code class="inline">gen_statem</code> module for a validated compact transition table,
+including <code class="inline">State</code>, <code class="inline">Event</code>, <code class="inline">TransitionInfo</code>, <code class="inline">decide/3</code>, <code class="inline">responds?/2</code>,
+<code class="inline">handle_event/4</code>, and typed <code class="inline">start</code>/<code class="inline">send</code> helpers.</p>
+  </section>
+</section>
+<section class="detail" id="emit_typed_fsm_parts/6">
+
+  <div class="detail-header">
+    <a href="#emit_typed_fsm_parts/6" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">emit_typed_fsm_parts(name_syntax: Syntax, data_type: Syntax, state_name_type: Syntax, initial_state: Syntax, event_declarations: List(Syntax), event_body: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L566" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">emit_typed_fsm_parts</span><span class="p" data-group-id="group-1">(</span><span class="n">name_syntax</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">data_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">state_name_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">initial_state</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">event_declarations</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">event_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Emit a <code class="inline">gen_statem</code> module for a typed-state structured <code class="inline">fsm</code> definition
+whose <code class="inline">decide/3</code> returns <code class="inline">FsmAction(StateName, Data)</code>.</p>
+  </section>
+</section>
+<section class="detail" id="event_pattern/2">
+
+  <div class="detail-header">
+    <a href="#event_pattern/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">event_pattern(event: Syntax, parameters: List(Syntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L481" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">event_pattern</span><span class="p" data-group-id="group-1">(</span><span class="n">event</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">parameters</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Build the constructor match pattern for an FSM event and its payload parameters.</p>
+  </section>
+</section>
+<section class="detail" id="event_variants/1">
+
+  <div class="detail-header">
+    <a href="#event_variants/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">event_variants(values: List(EventSpec)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L332" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">event_variants</span><span class="p" data-group-id="group-1">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">EventSpec</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Convert a list of <code class="inline">EventSpec</code> entries into payload-carrying enum variant declarations.</p>
+  </section>
+</section>
+<section class="detail" id="exit_reason_atom/1">
+
+  <div class="detail-header">
+    <a href="#exit_reason_atom/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">exit_reason_atom(reason: ExitReason) -&gt; Atom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L531" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">exit_reason_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">reason</span><span class="p">:</span><span class="w"> </span><span class="nc">ExitReason</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Atom</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="expand_reachable/2">
+
+  <div class="detail-header">
+    <a href="#expand_reachable/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">expand_reachable(edges: List(GraphEdge), reachable: List(Atom)) -&gt; List(Atom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L175" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">expand_reachable</span><span class="p" data-group-id="group-1">(</span><span class="n">edges</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">GraphEdge</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">reachable</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Perform one reachability expansion pass over <code class="inline">edges</code>, adding every target
+state reachable from <code class="inline">reachable</code> (or via a wildcard edge).</p>
+  </section>
+</section>
+<section class="detail" id="explicit_response_arms/1">
+
+  <div class="detail-header">
+    <a href="#explicit_response_arms/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">explicit_response_arms(transitions: List(TransitionDefinitionSyntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L425" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">explicit_response_arms</span><span class="p" data-group-id="group-1">(</span><span class="n">transitions</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">TransitionDefinitionSyntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Build <code class="inline">responds?/2</code> match arms for transitions with an explicit source state.</p>
+  </section>
+</section>
+<section class="detail" id="explicit_transition_arms/1">
+
+  <div class="detail-header">
+    <a href="#explicit_transition_arms/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">explicit_transition_arms(transitions: List(TransitionDefinitionSyntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L457" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">explicit_transition_arms</span><span class="p" data-group-id="group-1">(</span><span class="n">transitions</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">TransitionDefinitionSyntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Build <code class="inline">decide/3</code> match arms for transitions with an explicit source state.</p>
+  </section>
+</section>
+<section class="detail" id="find_event/2">
+
+  <div class="detail-header">
+    <a href="#find_event/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">find_event(values: List(EventSpec), expected: Atom) -&gt; Option(EventSpec)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L254" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">find_event</span><span class="p" data-group-id="group-1">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">EventSpec</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">expected</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="nc">EventSpec</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Look up an <code class="inline">EventSpec</code> by its constructor-key atom.</p>
+  </section>
+</section>
+<section class="detail" id="first_explicit_source/1">
+
+  <div class="detail-header">
+    <a href="#first_explicit_source/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">first_explicit_source(transitions: List(TransitionDefinitionSyntax)) -&gt; Option(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L213" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">first_explicit_source</span><span class="p" data-group-id="group-1">(</span><span class="n">transitions</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">TransitionDefinitionSyntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Return the first non-wildcard source state found in <code class="inline">transitions</code>.</p>
+  </section>
+</section>
+<section class="detail" id="first_state/1">
+
+  <div class="detail-header">
+    <a href="#first_state/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">first_state(transitions: List(Transition(Atom, Atom))) -&gt; Atom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L625" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">first_state</span><span class="p" data-group-id="group-1">(</span><span class="n">transitions</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Transition</span><span class="p" data-group-id="group-3">(</span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Atom</span></code></pre>
+
+      </div>
+
+<p>Compatibility helper for the original atom-labelled transition-table
+macro. Typed callers use <code class="inline">first_state_or</code>, whose fallback has the same
+state type as the table.</p>
+  </section>
+</section>
+<section class="detail" id="first_state_or/4">
+
+  <div class="detail-header">
+    <a href="#first_state_or/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">first_state_or(s: Type, e: Type, transitions: List(Transition(s, e)), fallback: s) -&gt; s</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L632" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">first_state_or</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">transitions</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Transition</span><span class="p" data-group-id="group-3">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">fallback</span><span class="p">:</span><span class="w"> </span><span class="n">s</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">s</span></code></pre>
+
+      </div>
+
+<p>Return the source state of the first transition row, or <code class="inline">fallback</code> when
+<code class="inline">transitions</code> is empty.</p>
+  </section>
+</section>
+<section class="detail" id="fsm_handler/1">
+
+  <div class="detail-header">
+    <a href="#fsm_handler/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">fsm_handler(body: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L592" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">fsm_handler</span><span class="p" data-group-id="group-1">(</span><span class="n">body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Normalize each arm of an FSM <code class="inline">:pattern_match</code> body into a checked block in
+ordinary source-level syntax.</p>
+  </section>
+</section>
+<section class="detail" id="fsm_handler_arm/1">
+
+  <div class="detail-header">
+    <a href="#fsm_handler_arm/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">fsm_handler_arm(arm: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L607" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">fsm_handler_arm</span><span class="p" data-group-id="group-1">(</span><span class="n">arm</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Normalize a single <code class="inline">:match_arm</code> body by wrapping it in a <code class="inline">:block</code> node.</p>
+  </section>
+</section>
+<section class="detail" id="fsm_handler_arm_node/2">
+
+  <div class="detail-header">
+    <a href="#fsm_handler_arm_node/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">fsm_handler_arm_node(values: List(Attr), children: List(Syntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L612" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">fsm_handler_arm_node</span><span class="p" data-group-id="group-1">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Attr</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">children</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Construct the rewritten <code class="inline">:match_arm</code> node with its body wrapped in a block.</p>
+  </section>
+</section>
+<section class="detail" id="fsm_handler_arms/1">
+
+  <div class="detail-header">
+    <a href="#fsm_handler_arms/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">fsm_handler_arms(arms: List(Syntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L602" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">fsm_handler_arms</span><span class="p" data-group-id="group-1">(</span><span class="n">arms</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Map <code class="inline">fsm_handler_arm</code> across a list of FSM match arms.</p>
+  </section>
+</section>
+<section class="detail" id="fsm_handler_node/2">
+
+  <div class="detail-header">
+    <a href="#fsm_handler_node/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">fsm_handler_node(values: List(Attr), children: List(Syntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L597" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">fsm_handler_node</span><span class="p" data-group-id="group-1">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Attr</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">children</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Rewrite a <code class="inline">:pattern_match</code> node by normalizing every FSM event arm.</p>
+  </section>
+</section>
+<section class="detail" id="keep/2">
+
+  <div class="detail-header">
+    <a href="#keep/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">keep(s: Type, data: d) -&gt; FsmAction(s, d)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L525" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">keep</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="n">d</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">FsmAction</span><span class="p" data-group-id="group-2">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Construct a <code class="inline">Keep(data)</code> action that remains in the current state with updated <code class="inline">data</code>.</p>
+  </section>
+</section>
+<section class="detail" id="next/2">
+
+  <div class="detail-header">
+    <a href="#next/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">next(state: s, data: d) -&gt; FsmAction(s, d)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L527" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">next</span><span class="p" data-group-id="group-1">(</span><span class="n">state</span><span class="p">:</span><span class="w"> </span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="n">d</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">FsmAction</span><span class="p" data-group-id="group-2">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Construct a <code class="inline">Next(state, data)</code> action that transitions to <code class="inline">state</code> with <code class="inline">data</code>.</p>
+  </section>
+</section>
+<section class="detail" id="option_present/2">
+
+  <div class="detail-header">
+    <a href="#option_present/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">option_present(a: Type, value: Option(a)) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L119" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">option_present</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="n">a</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> when an <code class="inline">Option</code> holds <code class="inline">Some(_)</code>, and <code class="inline">false</code> for <code class="inline">None()</code>.</p>
+  </section>
+</section>
+<section class="detail" id="optional_payload/1">
+
+  <div class="detail-header">
+    <a href="#optional_payload/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">optional_payload(payload: Option(List(Syntax))) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L237" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">optional_payload</span><span class="p" data-group-id="group-1">(</span><span class="n">payload</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Unwrap an optional event payload parameter list, defaulting to <code class="inline">[]</code>.</p>
+  </section>
+</section>
+<section class="detail" id="optional_syntax_key/1">
+
+  <div class="detail-header">
+    <a href="#optional_syntax_key/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">optional_syntax_key(value: Option(Syntax)) -&gt; Option(Atom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L114" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">optional_syntax_key</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Extract the constructor-key atom from an optional syntax node.</p>
+  </section>
+</section>
+<section class="detail" id="payload_types_equal/2">
+
+  <div class="detail-header">
+    <a href="#payload_types_equal/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">payload_types_equal(left: List(Syntax), right: List(Syntax)) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L264" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">payload_types_equal</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Compare two lists of captured payload parameter syntax nodes for matching
+arity and parameter type identifiers.</p>
+  </section>
+</section>
+<section class="detail" id="reachable_atoms/3">
+
+  <div class="detail-header">
+    <a href="#reachable_atoms/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">reachable_atoms(fuel: List(Atom), reachable: List(Atom), edges: List(GraphEdge)) -&gt; List(Atom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L169" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">reachable_atoms</span><span class="p" data-group-id="group-1">(</span><span class="n">fuel</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">reachable</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">edges</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">GraphEdge</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-5">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-5">)</span></code></pre>
+
+      </div>
+
+<p>At most |states| monotone passes are needed to saturate a finite graph.
+Recursing on the shrinking catalogue is visibly structural to the totality
+checker, unlike a conventional BFS whose work queue can grow.</p>
+  </section>
+</section>
+<section class="detail" id="response_arm/2">
+
+  <div class="detail-header">
+    <a href="#response_arm/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">response_arm(edge: TransitionDefinitionSyntax, state_pattern: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L439" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">response_arm</span><span class="p" data-group-id="group-1">(</span><span class="n">edge</span><span class="p">:</span><span class="w"> </span><span class="nc">TransitionDefinitionSyntax</span><span class="p">,</span><span class="w"> </span><span class="n">state_pattern</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Build a single <code class="inline">responds?/2</code> match arm returning <code class="inline">true</code> for <code class="inline">(state_pattern, event)</code>.</p>
+  </section>
+</section>
+<section class="detail" id="same_optional_atom/2">
+
+  <div class="detail-header">
+    <a href="#same_optional_atom/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">same_optional_atom(left: Option(Atom), right: Option(Atom)) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L158" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">same_optional_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Compare two optional atoms for structural equality.</p>
+  </section>
+</section>
+<section class="detail" id="select_initial/2">
+
+  <div class="detail-header">
+    <a href="#select_initial/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">select_initial(explicit: Option(Syntax), transitions: List(TransitionDefinitionSyntax)) -&gt; Option(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L208" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">select_initial</span><span class="p" data-group-id="group-1">(</span><span class="n">explicit</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">transitions</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">TransitionDefinitionSyntax</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-4">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Choose the initial state: an explicit <code class="inline">initial</code> clause if present, or the
+first explicit transition source state otherwise.</p>
+  </section>
+</section>
+<section class="detail" id="stop/3">
+
+  <div class="detail-header">
+    <a href="#stop/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">stop(s: Type, reason: ExitReason, data: d) -&gt; FsmAction(s, d)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L529" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">stop</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">reason</span><span class="p">:</span><span class="w"> </span><span class="nc">ExitReason</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="n">d</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">FsmAction</span><span class="p" data-group-id="group-2">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Construct a <code class="inline">Stop(reason, data)</code> action that terminates the state machine.</p>
+  </section>
+</section>
+<section class="detail" id="syntax_constructor/1">
+
+  <div class="detail-header">
+    <a href="#syntax_constructor/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">syntax_constructor(value: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L353" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">syntax_constructor</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Turn a state name syntax node into a nullary constructor call expression.</p>
+  </section>
+</section>
+<section class="detail" id="syntax_key/1">
+
+  <div class="detail-header">
+    <a href="#syntax_key/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">syntax_key(value: Syntax) -&gt; Option(Atom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L315" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">syntax_key</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Extract the <code class="inline">:constructor_key</code> atom attribute from a syntax node, if present.</p>
+  </section>
+</section>
+<section class="detail" id="syntax_keys/1">
+
+  <div class="detail-header">
+    <a href="#syntax_keys/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">syntax_keys(values: List(Syntax)) -&gt; List(Atom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L98" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">syntax_keys</span><span class="p" data-group-id="group-1">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Extract constructor-key atoms from a list of syntax nodes, skipping nodes without one.</p>
+  </section>
+</section>
+<section class="detail" id="syntax_name/1">
+
+  <div class="detail-header">
+    <a href="#syntax_name/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">syntax_name(value: Syntax) -&gt; Option(String)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L320" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">syntax_name</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">String</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Extract the string identifier from a <code class="inline">Leaf</code> syntax node, if present.</p>
+  </section>
+</section>
+<section class="detail" id="syntax_name_atom/1">
+
+  <div class="detail-header">
+    <a href="#syntax_name_atom/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">syntax_name_atom(value: Syntax) -&gt; Option(Atom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L410" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">syntax_name_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Constructor keys include arity (<code class="inline">:Opened/0</code>) for duplicate checking.
+Public graph metadata instead preserves the identifier the author wrote.</p>
+  </section>
+</section>
+<section class="detail" id="syntax_variants/1">
+
+  <div class="detail-header">
+    <a href="#syntax_variants/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">syntax_variants(values: List(Syntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L325" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">syntax_variants</span><span class="p" data-group-id="group-1">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Convert a list of state name syntax nodes into nullary enum variant declarations.</p>
+  </section>
+</section>
+<section class="detail" id="transition/5">
+
+  <div class="detail-header">
+    <a href="#transition/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">transition(s: Type, e: Type, from: s, event: e, to: s) -&gt; Transition(s, e)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L619" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">transition</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">from</span><span class="p">:</span><span class="w"> </span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">event</span><span class="p">:</span><span class="w"> </span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="n">to</span><span class="p">:</span><span class="w"> </span><span class="n">s</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Transition</span><span class="p" data-group-id="group-2">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>A transition row is ordinary data. The macro surface above expands rows to
+this checked ADT so users can compose, inspect, and transform tables with
+normal Cure functions.</p>
+  </section>
+</section>
+<section class="detail" id="transition_arm/2">
+
+  <div class="detail-header">
+    <a href="#transition_arm/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">transition_arm(edge: TransitionDefinitionSyntax, state_pattern: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L472" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">transition_arm</span><span class="p" data-group-id="group-1">(</span><span class="n">edge</span><span class="p">:</span><span class="w"> </span><span class="nc">TransitionDefinitionSyntax</span><span class="p">,</span><span class="w"> </span><span class="n">state_pattern</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Build a single <code class="inline">decide/3</code> match arm (guarded when <code class="inline">edge.when</code> is present)
+returning <code class="inline">Next(target, updated_data)</code>.</p>
+  </section>
+</section>
+<section class="detail" id="transition_decision/1">
+
+  <div class="detail-header">
+    <a href="#transition_decision/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">transition_decision(transitions: List(TransitionDefinitionSyntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L448" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">transition_decision</span><span class="p" data-group-id="group-1">(</span><span class="n">transitions</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">TransitionDefinitionSyntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Compile the table as one linear tuple match. Explicit rows are emitted
+before wildcard rows, which gives them precedence through ordinary pattern
+ordering. The previous nested state/event decision duplicated its complete
+fallback twice per row; moderately sized FSMs therefore produced an
+exponential Syntax value and exhausted computed-macro normalization.</p>
+  </section>
+</section>
+<section class="detail" id="transition_events/2">
+
+  <div class="detail-header">
+    <a href="#transition_events/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">transition_events(transitions: List(TransitionDefinitionSyntax), found: List(EventSpec)) -&gt; List(EventSpec)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L232" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">transition_events</span><span class="p" data-group-id="group-1">(</span><span class="n">transitions</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">TransitionDefinitionSyntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">found</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">EventSpec</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">EventSpec</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Collect the deduplicated list of <code class="inline">EventSpec</code> entries referenced by <code class="inline">transitions</code>.</p>
+  </section>
+</section>
+<section class="detail" id="transition_metadata/1">
+
+  <div class="detail-header">
+    <a href="#transition_metadata/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">transition_metadata(transitions: List(TransitionDefinitionSyntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L396" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">transition_metadata</span><span class="p" data-group-id="group-1">(</span><span class="n">transitions</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">TransitionDefinitionSyntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Emit the graph as ordinary generated data. Tooling and tests can inspect
+exactly the rows which drive <code class="inline">decide/3</code>, without keeping a second table in
+host code. Wildcard rows have a distinct constructor so callers cannot
+accidentally mistake them for a concrete source state.</p>
+  </section>
+</section>
+<section class="detail" id="transition_response_decision/1">
+
+  <div class="detail-header">
+    <a href="#transition_response_decision/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">transition_response_decision(transitions: List(TransitionDefinitionSyntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L417" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">transition_response_decision</span><span class="p" data-group-id="group-1">(</span><span class="n">transitions</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">TransitionDefinitionSyntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p><code class="inline">responds?/2</code> shares the same ordered patterns as <code class="inline">decide/3</code>. It answers
+whether the compiled graph has a row for a state/event shape; guards are
+deliberately not evaluated because they may depend on transition data.</p>
+  </section>
+</section>
+<section class="detail" id="transition_states/2">
+
+  <div class="detail-header">
+    <a href="#transition_states/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">transition_states(transitions: List(TransitionDefinitionSyntax), found: List(Syntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L220" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">transition_states</span><span class="p" data-group-id="group-1">(</span><span class="n">transitions</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">TransitionDefinitionSyntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">found</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Collect the deduplicated list of state syntax nodes referenced by <code class="inline">transitions</code>.</p>
+  </section>
+</section>
+<section class="detail" id="transition_update/1">
+
+  <div class="detail-header">
+    <a href="#transition_update/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">transition_update(update: Option(ExpressionSyntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L486" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">transition_update</span><span class="p" data-group-id="group-1">(</span><span class="n">update</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">ExpressionSyntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Unwrap an optional transition <code class="inline">update</code> expression, defaulting to <code class="inline">data</code>.</p>
+  </section>
+</section>
+<section class="detail" id="validate_compact_graph/4">
+
+  <div class="detail-header">
+    <a href="#validate_compact_graph/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">validate_compact_graph(initial: Syntax, states: List(Syntax), terminals: List(Syntax), transitions: List(TransitionDefinitionSyntax)) -&gt; Option(Atom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L77" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">validate_compact_graph</span><span class="p" data-group-id="group-1">(</span><span class="n">initial</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">states</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">terminals</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">transitions</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">TransitionDefinitionSyntax</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-5">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-5">)</span></code></pre>
+
+      </div>
+
+<p>Validate a compact transition graph for unknown initial/terminal states,
+duplicate unguarded transitions, unreachable states, and deadlocks.</p>
+  </section>
+</section>
+<section class="detail" id="validate_event_payloads/2">
+
+  <div class="detail-header">
+    <a href="#validate_event_payloads/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">validate_event_payloads(transitions: List(TransitionDefinitionSyntax), found: List(EventSpec)) -&gt; Option(Atom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L243" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">validate_event_payloads</span><span class="p" data-group-id="group-1">(</span><span class="n">transitions</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">TransitionDefinitionSyntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">found</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">EventSpec</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-4">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Verify that every occurrence of the same event name declares identical
+payload parameter types, returning <code class="inline">Some(:fsm_inconsistent_event_payload)</code> on mismatch.</p>
+  </section>
+</section>
+<section class="detail" id="wildcard_response_arms/1">
+
+  <div class="detail-header">
+    <a href="#wildcard_response_arms/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">wildcard_response_arms(transitions: List(TransitionDefinitionSyntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L432" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">wildcard_response_arms</span><span class="p" data-group-id="group-1">(</span><span class="n">transitions</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">TransitionDefinitionSyntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Build <code class="inline">responds?/2</code> match arms for wildcard (<code class="inline">*</code>) transitions.</p>
+  </section>
+</section>
+<section class="detail" id="wildcard_transition_arms/1">
+
+  <div class="detail-header">
+    <a href="#wildcard_transition_arms/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">wildcard_transition_arms(transitions: List(TransitionDefinitionSyntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/fsm.cure#L464" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">wildcard_transition_arms</span><span class="p" data-group-id="group-1">(</span><span class="n">transitions</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">TransitionDefinitionSyntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Build <code class="inline">decide/3</code> match arms for wildcard (<code class="inline">*</code>) transitions.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

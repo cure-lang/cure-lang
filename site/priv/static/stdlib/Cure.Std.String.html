@@ -1,0 +1,2653 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.37.2">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Std.String — Cure Standard Library v0.37.2</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.String.html" />
+
+    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.37.2
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Std.<wbr />String</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Value-surface string operations: length, concat, split, trim,
+case conversion, and integer/float/atom parsing.</p><p><code class="inline">String</code> is a nominal text type. Its current storage is a Unicode code-point
+list, exposed only through <code class="inline">characters</code> and <code class="inline">from_characters</code>; the nominal
+boundary lets <code class="inline">String</code> and <code class="inline">List(Char)</code> carry distinct conformances and
+permits a future storage change without changing source-level identity.</p><p>BEAM boundaries receive and return code-point lists through small private
+externs. Raw binaries remain the responsibility of <a href="Cure.Std.Binary.html"><code class="inline">Std.Binary</code></a>.</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.String</span><span class="w">
+
+</span><span class="nf">length</span><span class="p" data-group-id="group-1">(</span><span class="s">&quot;hello&quot;</span><span class="p" data-group-id="group-1">)</span><span class="w">                         </span><span class="c1"># =&gt; 5   (code points, not bytes)</span><span class="w">
+</span><span class="nf">concat</span><span class="p" data-group-id="group-2">(</span><span class="s">&quot;foo&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;bar&quot;</span><span class="p" data-group-id="group-2">)</span><span class="w">                    </span><span class="c1"># =&gt; &quot;foobar&quot;</span><span class="w">
+</span><span class="nf">upcase</span><span class="p" data-group-id="group-3">(</span><span class="s">&quot;cafe&quot;</span><span class="p" data-group-id="group-3">)</span><span class="w">                          </span><span class="c1"># =&gt; &quot;CAFE&quot;</span><span class="w">
+</span><span class="nf">split</span><span class="p" data-group-id="group-4">(</span><span class="s">&quot;a,b,c&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;,&quot;</span><span class="p" data-group-id="group-4">)</span><span class="w">                     </span><span class="c1"># =&gt; [&quot;a&quot;, &quot;b,c&quot;]  (splits once)</span><span class="w">
+</span><span class="nf">repeat</span><span class="p" data-group-id="group-5">(</span><span class="s">&quot;ab&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p" data-group-id="group-5">)</span><span class="w">                         </span><span class="c1"># =&gt; &quot;ababab&quot;</span></code></pre><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.String</span><span class="w">
+
+</span><span class="nf">from_int</span><span class="p" data-group-id="group-1">(</span><span class="mi">42</span><span class="p" data-group-id="group-1">)</span><span class="w">                            </span><span class="c1"># =&gt; &quot;42&quot;</span><span class="w">
+</span><span class="nf">to_int</span><span class="p" data-group-id="group-2">(</span><span class="nf">trim</span><span class="p" data-group-id="group-3">(</span><span class="s">&quot;  -17 &quot;</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="w">                  </span><span class="c1"># =&gt; -17</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:String/0" data-no-tooltip="" translate="no">struct String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Nominal string storage. The constructor remains module-qualified outside
+this module; ordinary code should use literals and the conversion functions.</p></div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#append_cl/2" data-no-tooltip="" translate="no">append_cl(a: List(Char), b: List(Char)) -&gt; List(Char)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">:lists.append/2</code> on two normalised charlists.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#as_charlist/1" data-no-tooltip="" translate="no">as_charlist(s: String) -&gt; List(Char)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#atom_to_cl/1" data-no-tooltip="" translate="no">atom_to_cl(a: Atom) -&gt; List(Char)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Render an <code class="inline">Atom</code> as its name; no <code class="inline">:</code> prefix is added.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#characters/1" data-no-tooltip="" translate="no">characters(value: String) -&gt; List(Char)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Extract the underlying Unicode code-point list of a <code class="inline">String</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#cl_to_atom/1" data-no-tooltip="" translate="no">cl_to_atom(s: List(Char)) -&gt; Atom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">:erlang.list_to_atom/1</code> on a normalised charlist. This is the explicit
+raw escape hatch for callers that really intend to intern a new atom.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#cl_to_existing_atom/1" data-no-tooltip="" translate="no">cl_to_existing_atom(s: List(Char)) -&gt; Atom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">:erlang.list_to_existing_atom/1</code> on a normalised charlist. This never
+grows the VM atom table, but raises when the atom is not already interned.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#cl_to_float/1" data-no-tooltip="" translate="no">cl_to_float(s: List(Char)) -&gt; Float</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">:erlang.list_to_float/1</code> on a normalised charlist.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#cl_to_int/1" data-no-tooltip="" translate="no">cl_to_int(s: List(Char)) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">:erlang.list_to_integer/1</code> on a normalised charlist.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#concat/2" data-no-tooltip="" translate="no">concat(a: String, b: String) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Concatenate two strings.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#contains/2" data-no-tooltip="" translate="no">contains(s: String, wanted: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> when <code class="inline">s</code> contains the character <code class="inline">wanted</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#contains_char/2" data-no-tooltip="" translate="no">contains_char(s: List(Char), wanted: Char) -&gt; Bool</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#copies_cl/2" data-no-tooltip="" translate="no">copies_cl(s: List(Char), n: Int) -&gt; List(Char)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">:string.copies/2</code> on a normalised charlist.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#downcase/1" data-no-tooltip="" translate="no">downcase(s: String) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Lower-case <code class="inline">s</code> using Unicode case folding.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#drop_chars/2" data-no-tooltip="" translate="no">drop_chars(s: List(Char), count: Int) -&gt; List(Char)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#drop_first/2" data-no-tooltip="" translate="no">drop_first(s: String, count: Int) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Drop the leading <code class="inline">count</code> characters of <code class="inline">s</code> (returns <code class="inline">s</code> unchanged if
+<code class="inline">count &lt;= 0</code>, or <code class="inline">&quot;&quot;</code> if <code class="inline">count</code> exceeds the length of <code class="inline">s</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#drop_last/2" data-no-tooltip="" translate="no">drop_last(s: String, count: Int) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Drop the trailing <code class="inline">count</code> characters of <code class="inline">s</code> (returns <code class="inline">s</code> unchanged if
+<code class="inline">count &lt;= 0</code>, or <code class="inline">&quot;&quot;</code> if <code class="inline">count</code> exceeds the length of <code class="inline">s</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#first/1" data-no-tooltip="" translate="no">first(s: String) -&gt; Option(Char)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return the first character of <code class="inline">s</code>, or <code class="inline">None</code> if <code class="inline">s</code> is empty.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#float_to_cl/1" data-no-tooltip="" translate="no">float_to_cl(f: Float) -&gt; List(Char)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Render a <code class="inline">Float</code> as its string form (<code class="inline">:erlang.float_to_list/1</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#from_atom/1" data-no-tooltip="" translate="no">from_atom(a: Atom) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Render an <code class="inline">Atom</code> as its name <code class="inline">String</code> (without a leading <code class="inline">:</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#from_characters/1" data-no-tooltip="" translate="no">from_characters(value: List(Char)) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Construct a <code class="inline">String</code> from a list of Unicode code points.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#from_float/1" data-no-tooltip="" translate="no">from_float(f: Float) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Render a <code class="inline">Float</code> as its <code class="inline">String</code> representation.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#from_int/1" data-no-tooltip="" translate="no">from_int(n: Int) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Render an <code class="inline">Int</code> as its decimal <code class="inline">String</code> representation.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#has_prefix/2" data-no-tooltip="" translate="no">has_prefix(s: String, prefix: String) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> when <code class="inline">s</code> starts with <code class="inline">prefix</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#has_prefix_chars/2" data-no-tooltip="" translate="no">has_prefix_chars(s: List(Char), prefix: List(Char)) -&gt; Bool</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#has_suffix/2" data-no-tooltip="" translate="no">has_suffix(s: String, suffix: String) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> when <code class="inline">s</code> ends with <code class="inline">suffix</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#int_to_cl/1" data-no-tooltip="" translate="no">int_to_cl(n: Int) -&gt; List(Char)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Render an <code class="inline">Int</code> as its canonical decimal string.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_empty/1" data-no-tooltip="" translate="no">is_empty(s: String) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">true</code> when <code class="inline">s</code> is the empty string. Written with the <code class="inline">int_eq</code> primitive
+directly (not <code class="inline">==</code>): <a href="Cure.Std.String.html"><code class="inline">Std.String</code></a> is inside the <code class="inline">@prelude</code> bootstrap closure,
+so it elaborates with no ambient <code class="inline">Equatable</code> and cannot <code class="inline">use Std.Equatable</code>
+(that would cycle, since <a href="Cure.Std.Equatable.html"><code class="inline">Std.Equatable</code></a> uses <a href="Cure.Std.String.html"><code class="inline">Std.String</code></a>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#last/1" data-no-tooltip="" translate="no">last(s: String) -&gt; Option(Char)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return the last character of <code class="inline">s</code>, or <code class="inline">None</code> if <code class="inline">s</code> is empty.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#last_char/1" data-no-tooltip="" translate="no">last_char(s: List(Char)) -&gt; Option(Char)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#length/1" data-no-tooltip="" translate="no">length(s: String) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Number of code points in <code class="inline">s</code>. Unlike a byte-length, this counts
+characters: a multi-byte code point is one.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#list_length/1" data-no-tooltip="" translate="no">list_length(s: List(Char)) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">:erlang.length/1</code> on a normalised charlist.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#lowercase_cl/1" data-no-tooltip="" translate="no">lowercase_cl(s: List(Char)) -&gt; List(Char)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Lower-case <code class="inline">s</code> using Unicode case folding (<code class="inline">:string.lowercase/1</code>).
+Representation-preserving: a charlist maps to a charlist.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#lowercased/1" data-no-tooltip="" translate="no">lowercased(s: String) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Swift-style alias for <a href="#downcase/1"><code class="inline">downcase/1</code></a>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#lowercased_character/1" data-no-tooltip="" translate="no">lowercased_character(c: Char) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Lower-case a single character using Unicode case folding. One scalar may
+map to several, so the result is a <code class="inline">String</code> rather than a <code class="inline">Char</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#omit_empty/1" data-no-tooltip="" translate="no">omit_empty(parts: List(String)) -&gt; List(String)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#prefix/2" data-no-tooltip="" translate="no">prefix(s: String, count: Int) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return the leading <code class="inline">count</code> characters of <code class="inline">s</code> (or all of <code class="inline">s</code> if shorter;
+empty if <code class="inline">count &lt;= 0</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#repeat/2" data-no-tooltip="" translate="no">repeat(s: String, n: Int) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">s</code> concatenated with itself <code class="inline">n</code> times.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#reverse/1" data-no-tooltip="" translate="no">reverse(s: String) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Reverse <code class="inline">s</code> by code point.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#reverse_cl/1" data-no-tooltip="" translate="no">reverse_cl(s: List(Char)) -&gt; List(Char)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">:lists.reverse/1</code> on a normalised charlist.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#split/2" data-no-tooltip="" translate="no">split(s: String, sep: String) -&gt; List(String)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Split <code class="inline">s</code> on the first occurrence of <code class="inline">sep</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#split_all_cl/3" data-no-tooltip="" translate="no">split_all_cl(s: List(Char), sep: List(Char), where: Atom) -&gt; List(List(Char))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Private helper: the <code class="inline">:all</code> mode of <code class="inline">:string.split/3</code>, used by <code class="inline">split_on</code>.
+A second wrapper over the same Erlang target as <code class="inline">split_first_cl</code>; its own
+<code class="inline">@extern</code> is required and is not a duplicate of the one above.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#split_first_cl/3" data-no-tooltip="" translate="no">split_first_cl(s: List(Char), sep: List(Char), where: Atom) -&gt; List(List(Char))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Private helper: <code class="inline">:string.split/3</code> splitting on the first occurrence.
+Representation-preserving. This and <code class="inline">split_all_cl</code> below are two
+distinct wrappers over the same Erlang <code class="inline">:string.split/3</code>; each needs
+its own <code class="inline">@extern</code> annotation (an <code class="inline">@extern</code> binds to the single
+declaration that follows it), so the repeated target is intentional,
+not a duplicate declaration.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#split_on/2" data-no-tooltip="" translate="no">split_on(s: String, separator: Char) -&gt; List(String)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Split on every occurrence of one character, following Swift's default of
+omitting empty subsequences.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#string_lt_chars/2" data-no-tooltip="" translate="no">string_lt_chars(a: List(Char), b: List(Char)) -&gt; Bool</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#strings_from_charlists/1" data-no-tooltip="" translate="no">strings_from_charlists(values: List(List(Char))) -&gt; List(String)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#suffix/2" data-no-tooltip="" translate="no">suffix(s: String, count: Int) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return the trailing <code class="inline">count</code> characters of <code class="inline">s</code> (or all of <code class="inline">s</code> if shorter;
+empty if <code class="inline">count &lt;= 0</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#take_chars/2" data-no-tooltip="" translate="no">take_chars(s: List(Char), count: Int) -&gt; List(Char)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#to_existing_atom/1" data-no-tooltip="" translate="no">to_existing_atom(s: String) -&gt; Atom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Convert <code class="inline">s</code> to an atom that already exists in the VM atom table.
+Raises when no such atom exists; importantly, arbitrary input cannot grow
+the permanent atom table.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#to_float/1" data-no-tooltip="" translate="no">to_float(s: String) -&gt; Float</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Parse <code class="inline">s</code> as a float. Raises on bad input.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#to_int/1" data-no-tooltip="" translate="no">to_int(s: String) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Parse <code class="inline">s</code> as a base-10 integer. Raises on bad input.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#trim/1" data-no-tooltip="" translate="no">trim(s: String) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Strip leading and trailing whitespace.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#trim_cl/2" data-no-tooltip="" translate="no">trim_cl(s: List(Char), direction: Atom) -&gt; List(Char)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Private helper: <code class="inline">:string.trim/2</code> with an explicit direction atom.
+Representation-preserving.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#trim_dir/2" data-no-tooltip="" translate="no">trim_dir(s: String, direction: Atom) -&gt; String</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#trim_leading/1" data-no-tooltip="" translate="no">trim_leading(s: String) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Strip leading whitespace only.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#trim_trailing/1" data-no-tooltip="" translate="no">trim_trailing(s: String) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Strip trailing whitespace only.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#unsafe_to_atom/1" data-no-tooltip="" translate="no">unsafe_to_atom(s: String) -&gt; Atom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>UNSAFE: intern <code class="inline">s</code> as a permanent VM atom. Never pass attacker-controlled
+or otherwise unbounded input; atoms are not garbage-collected.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#upcase/1" data-no-tooltip="" translate="no">upcase(s: String) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Upper-case <code class="inline">s</code> using Unicode case folding.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#uppercase_cl/1" data-no-tooltip="" translate="no">uppercase_cl(s: List(Char)) -&gt; List(Char)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Upper-case <code class="inline">s</code> using Unicode case folding (<code class="inline">:string.uppercase/1</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#uppercased/1" data-no-tooltip="" translate="no">uppercased(s: String) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Swift-style alias for <a href="#upcase/1"><code class="inline">upcase/1</code></a>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#uppercased_character/1" data-no-tooltip="" translate="no">uppercased_character(c: Char) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Upper-case a single character using Unicode case folding. One scalar may
+map to several (for example, <code class="inline">'ß'</code> yields <code class="inline">&quot;SS&quot;</code>), so the result is a
+<code class="inline">String</code> rather than a <code class="inline">Char</code>.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:String/0">
+
+  <div class="detail-header">
+    <a href="#t:String/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">struct String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L44" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">struct</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="bp">?</span></code></pre>
+
+      </div>
+
+<p>Nominal string storage. The constructor remains module-qualified outside
+this module; ordinary code should use literals and the conversion functions.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="append_cl/2">
+
+  <div class="detail-header">
+    <a href="#append_cl/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">append_cl(a: List(Char), b: List(Char)) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L108" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">append_cl</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">Char</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p><code class="inline">:lists.append/2</code> on two normalised charlists.</p>
+  </section>
+</section>
+<section class="detail" id="as_charlist/1">
+
+  <div class="detail-header">
+    <a href="#as_charlist/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">as_charlist(s: String) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L59" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">as_charlist</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="atom_to_cl/1">
+
+  <div class="detail-header">
+    <a href="#atom_to_cl/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">atom_to_cl(a: Atom) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L265" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">atom_to_cl</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Render an <code class="inline">Atom</code> as its name; no <code class="inline">:</code> prefix is added.</p>
+  </section>
+</section>
+<section class="detail" id="characters/1">
+
+  <div class="detail-header">
+    <a href="#characters/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">characters(value: String) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">characters</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Extract the underlying Unicode code-point list of a <code class="inline">String</code>.</p>
+  </section>
+</section>
+<section class="detail" id="cl_to_atom/1">
+
+  <div class="detail-header">
+    <a href="#cl_to_atom/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">cl_to_atom(s: List(Char)) -&gt; Atom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L297" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">cl_to_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Atom</span></code></pre>
+
+      </div>
+
+<p><code class="inline">:erlang.list_to_atom/1</code> on a normalised charlist. This is the explicit
+raw escape hatch for callers that really intend to intern a new atom.</p>
+  </section>
+</section>
+<section class="detail" id="cl_to_existing_atom/1">
+
+  <div class="detail-header">
+    <a href="#cl_to_existing_atom/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">cl_to_existing_atom(s: List(Char)) -&gt; Atom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L287" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">cl_to_existing_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Atom</span></code></pre>
+
+      </div>
+
+<p><code class="inline">:erlang.list_to_existing_atom/1</code> on a normalised charlist. This never
+grows the VM atom table, but raises when the atom is not already interned.</p>
+  </section>
+</section>
+<section class="detail" id="cl_to_float/1">
+
+  <div class="detail-header">
+    <a href="#cl_to_float/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">cl_to_float(s: List(Char)) -&gt; Float</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L279" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">cl_to_float</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Float</span></code></pre>
+
+      </div>
+
+<p><code class="inline">:erlang.list_to_float/1</code> on a normalised charlist.</p>
+  </section>
+</section>
+<section class="detail" id="cl_to_int/1">
+
+  <div class="detail-header">
+    <a href="#cl_to_int/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">cl_to_int(s: List(Char)) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L272" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">cl_to_int</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p><code class="inline">:erlang.list_to_integer/1</code> on a normalised charlist.</p>
+  </section>
+</section>
+<section class="detail" id="concat/2">
+
+  <div class="detail-header">
+    <a href="#concat/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">concat(a: String, b: String) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L111" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">concat</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Concatenate two strings.</p>
+  </section>
+</section>
+<section class="detail" id="contains/2">
+
+  <div class="detail-header">
+    <a href="#contains/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">contains(s: String, wanted: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L169" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">contains</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">wanted</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> when <code class="inline">s</code> contains the character <code class="inline">wanted</code>.</p>
+  </section>
+</section>
+<section class="detail" id="contains_char/2">
+
+  <div class="detail-header">
+    <a href="#contains_char/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">contains_char(s: List(Char), wanted: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L171" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">contains_char</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">wanted</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="copies_cl/2">
+
+  <div class="detail-header">
+    <a href="#copies_cl/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">copies_cl(s: List(Char), n: Int) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L344" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">copies_cl</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p><code class="inline">:string.copies/2</code> on a normalised charlist.</p>
+  </section>
+</section>
+<section class="detail" id="downcase/1">
+
+  <div class="detail-header">
+    <a href="#downcase/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">downcase(s: String) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L122" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">downcase</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Lower-case <code class="inline">s</code> using Unicode case folding.</p>
+  </section>
+</section>
+<section class="detail" id="drop_chars/2">
+
+  <div class="detail-header">
+    <a href="#drop_chars/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">drop_chars(s: List(Char), count: Int) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L210" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">drop_chars</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="drop_first/2">
+
+  <div class="detail-header">
+    <a href="#drop_first/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">drop_first(s: String, count: Int) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L208" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">drop_first</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Drop the leading <code class="inline">count</code> characters of <code class="inline">s</code> (returns <code class="inline">s</code> unchanged if
+<code class="inline">count &lt;= 0</code>, or <code class="inline">&quot;&quot;</code> if <code class="inline">count</code> exceeds the length of <code class="inline">s</code>).</p>
+  </section>
+</section>
+<section class="detail" id="drop_last/2">
+
+  <div class="detail-header">
+    <a href="#drop_last/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">drop_last(s: String, count: Int) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L225" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">drop_last</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Drop the trailing <code class="inline">count</code> characters of <code class="inline">s</code> (returns <code class="inline">s</code> unchanged if
+<code class="inline">count &lt;= 0</code>, or <code class="inline">&quot;&quot;</code> if <code class="inline">count</code> exceeds the length of <code class="inline">s</code>).</p>
+  </section>
+</section>
+<section class="detail" id="first/1">
+
+  <div class="detail-header">
+    <a href="#first/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">first(s: String) -&gt; Option(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L180" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">first</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Return the first character of <code class="inline">s</code>, or <code class="inline">None</code> if <code class="inline">s</code> is empty.</p>
+  </section>
+</section>
+<section class="detail" id="float_to_cl/1">
+
+  <div class="detail-header">
+    <a href="#float_to_cl/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">float_to_cl(f: Float) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L258" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">float_to_cl</span><span class="p" data-group-id="group-1">(</span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">Float</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Render a <code class="inline">Float</code> as its string form (<code class="inline">:erlang.float_to_list/1</code>).</p>
+  </section>
+</section>
+<section class="detail" id="from_atom/1">
+
+  <div class="detail-header">
+    <a href="#from_atom/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">from_atom(a: Atom) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L268" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">from_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Render an <code class="inline">Atom</code> as its name <code class="inline">String</code> (without a leading <code class="inline">:</code>).</p>
+  </section>
+</section>
+<section class="detail" id="from_characters/1">
+
+  <div class="detail-header">
+    <a href="#from_characters/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">from_characters(value: List(Char)) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L49" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">from_characters</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Construct a <code class="inline">String</code> from a list of Unicode code points.</p>
+  </section>
+</section>
+<section class="detail" id="from_float/1">
+
+  <div class="detail-header">
+    <a href="#from_float/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">from_float(f: Float) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L261" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">from_float</span><span class="p" data-group-id="group-1">(</span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">Float</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Render a <code class="inline">Float</code> as its <code class="inline">String</code> representation.</p>
+  </section>
+</section>
+<section class="detail" id="from_int/1">
+
+  <div class="detail-header">
+    <a href="#from_int/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">from_int(n: Int) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L254" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">from_int</span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Render an <code class="inline">Int</code> as its decimal <code class="inline">String</code> representation.</p>
+  </section>
+</section>
+<section class="detail" id="has_prefix/2">
+
+  <div class="detail-header">
+    <a href="#has_prefix/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">has_prefix(s: String, prefix: String) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L151" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">has_prefix</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="kd">prefix</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> when <code class="inline">s</code> starts with <code class="inline">prefix</code>.</p>
+  </section>
+</section>
+<section class="detail" id="has_prefix_chars/2">
+
+  <div class="detail-header">
+    <a href="#has_prefix_chars/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">has_prefix_chars(s: List(Char), prefix: List(Char)) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L153" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">has_prefix_chars</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="kd">prefix</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="has_suffix/2">
+
+  <div class="detail-header">
+    <a href="#has_suffix/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">has_suffix(s: String, suffix: String) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L165" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">has_suffix</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">suffix</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> when <code class="inline">s</code> ends with <code class="inline">suffix</code>.</p>
+  </section>
+</section>
+<section class="detail" id="int_to_cl/1">
+
+  <div class="detail-header">
+    <a href="#int_to_cl/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">int_to_cl(n: Int) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L251" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">int_to_cl</span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Render an <code class="inline">Int</code> as its canonical decimal string.</p>
+  </section>
+</section>
+<section class="detail" id="is_empty/1">
+
+  <div class="detail-header">
+    <a href="#is_empty/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_empty(s: String) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L104" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_empty</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p><code class="inline">true</code> when <code class="inline">s</code> is the empty string. Written with the <code class="inline">int_eq</code> primitive
+directly (not <code class="inline">==</code>): <a href="Cure.Std.String.html"><code class="inline">Std.String</code></a> is inside the <code class="inline">@prelude</code> bootstrap closure,
+so it elaborates with no ambient <code class="inline">Equatable</code> and cannot <code class="inline">use Std.Equatable</code>
+(that would cycle, since <a href="Cure.Std.Equatable.html"><code class="inline">Std.Equatable</code></a> uses <a href="Cure.Std.String.html"><code class="inline">Std.String</code></a>).</p>
+  </section>
+</section>
+<section class="detail" id="last/1">
+
+  <div class="detail-header">
+    <a href="#last/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">last(s: String) -&gt; Option(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L186" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">last</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Return the last character of <code class="inline">s</code>, or <code class="inline">None</code> if <code class="inline">s</code> is empty.</p>
+  </section>
+</section>
+<section class="detail" id="last_char/1">
+
+  <div class="detail-header">
+    <a href="#last_char/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">last_char(s: List(Char)) -&gt; Option(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L188" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">last_char</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="length/1">
+
+  <div class="detail-header">
+    <a href="#length/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">length(s: String) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L98" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">length</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Number of code points in <code class="inline">s</code>. Unlike a byte-length, this counts
+characters: a multi-byte code point is one.</p>
+  </section>
+</section>
+<section class="detail" id="list_length/1">
+
+  <div class="detail-header">
+    <a href="#list_length/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">list_length(s: List(Char)) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L94" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">list_length</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p><code class="inline">:erlang.length/1</code> on a normalised charlist.</p>
+  </section>
+</section>
+<section class="detail" id="lowercase_cl/1">
+
+  <div class="detail-header">
+    <a href="#lowercase_cl/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">lowercase_cl(s: List(Char)) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L119" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">lowercase_cl</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Lower-case <code class="inline">s</code> using Unicode case folding (<code class="inline">:string.lowercase/1</code>).
+Representation-preserving: a charlist maps to a charlist.</p>
+  </section>
+</section>
+<section class="detail" id="lowercased/1">
+
+  <div class="detail-header">
+    <a href="#lowercased/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">lowercased(s: String) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L132" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">lowercased</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Swift-style alias for <a href="#downcase/1"><code class="inline">downcase/1</code></a>.</p>
+  </section>
+</section>
+<section class="detail" id="lowercased_character/1">
+
+  <div class="detail-header">
+    <a href="#lowercased_character/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">lowercased_character(c: Char) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L139" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">lowercased_character</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Lower-case a single character using Unicode case folding. One scalar may
+map to several, so the result is a <code class="inline">String</code> rather than a <code class="inline">Char</code>.</p>
+  </section>
+</section>
+<section class="detail" id="omit_empty/1">
+
+  <div class="detail-header">
+    <a href="#omit_empty/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">omit_empty(parts: List(String)) -&gt; List(String)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L334" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">omit_empty</span><span class="p" data-group-id="group-1">(</span><span class="n">parts</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">String</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">String</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="prefix/2">
+
+  <div class="detail-header">
+    <a href="#prefix/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">prefix(s: String, count: Int) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L196" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="kd">prefix</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Return the leading <code class="inline">count</code> characters of <code class="inline">s</code> (or all of <code class="inline">s</code> if shorter;
+empty if <code class="inline">count &lt;= 0</code>).</p>
+  </section>
+</section>
+<section class="detail" id="repeat/2">
+
+  <div class="detail-header">
+    <a href="#repeat/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">repeat(s: String, n: Int) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L347" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">repeat</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">s</code> concatenated with itself <code class="inline">n</code> times.</p>
+  </section>
+</section>
+<section class="detail" id="reverse/1">
+
+  <div class="detail-header">
+    <a href="#reverse/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">reverse(s: String) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L354" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">reverse</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Reverse <code class="inline">s</code> by code point.</p>
+  </section>
+</section>
+<section class="detail" id="reverse_cl/1">
+
+  <div class="detail-header">
+    <a href="#reverse_cl/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">reverse_cl(s: List(Char)) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L351" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">reverse_cl</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p><code class="inline">:lists.reverse/1</code> on a normalised charlist.</p>
+  </section>
+</section>
+<section class="detail" id="split/2">
+
+  <div class="detail-header">
+    <a href="#split/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">split(s: String, sep: String) -&gt; List(String)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L315" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">split</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">sep</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">String</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Split <code class="inline">s</code> on the first occurrence of <code class="inline">sep</code>.</p>
+  </section>
+</section>
+<section class="detail" id="split_all_cl/3">
+
+  <div class="detail-header">
+    <a href="#split_all_cl/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">split_all_cl(s: List(Char), sep: List(Char), where: Atom) -&gt; List(List(Char))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L327" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">split_all_cl</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">sep</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="k">where</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">List</span><span class="p" data-group-id="group-5">(</span><span class="nc">Char</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Private helper: the <code class="inline">:all</code> mode of <code class="inline">:string.split/3</code>, used by <code class="inline">split_on</code>.
+A second wrapper over the same Erlang target as <code class="inline">split_first_cl</code>; its own
+<code class="inline">@extern</code> is required and is not a duplicate of the one above.</p>
+  </section>
+</section>
+<section class="detail" id="split_first_cl/3">
+
+  <div class="detail-header">
+    <a href="#split_first_cl/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">split_first_cl(s: List(Char), sep: List(Char), where: Atom) -&gt; List(List(Char))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L312" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">split_first_cl</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">sep</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="k">where</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">List</span><span class="p" data-group-id="group-5">(</span><span class="nc">Char</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Private helper: <code class="inline">:string.split/3</code> splitting on the first occurrence.
+Representation-preserving. This and <code class="inline">split_all_cl</code> below are two
+distinct wrappers over the same Erlang <code class="inline">:string.split/3</code>; each needs
+its own <code class="inline">@extern</code> annotation (an <code class="inline">@extern</code> binds to the single
+declaration that follows it), so the repeated target is intentional,
+not a duplicate declaration.</p>
+  </section>
+</section>
+<section class="detail" id="split_on/2">
+
+  <div class="detail-header">
+    <a href="#split_on/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">split_on(s: String, separator: Char) -&gt; List(String)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L320" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">split_on</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">separator</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">String</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Split on every occurrence of one character, following Swift's default of
+omitting empty subsequences.</p>
+  </section>
+</section>
+<section class="detail" id="string_lt_chars/2">
+
+  <div class="detail-header">
+    <a href="#string_lt_chars/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">string_lt_chars(a: List(Char), b: List(Char)) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L61" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">string_lt_chars</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="strings_from_charlists/1">
+
+  <div class="detail-header">
+    <a href="#strings_from_charlists/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">strings_from_charlists(values: List(List(Char))) -&gt; List(String)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L329" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">strings_from_charlists</span><span class="p" data-group-id="group-1">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">String</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="suffix/2">
+
+  <div class="detail-header">
+    <a href="#suffix/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">suffix(s: String, count: Int) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L220" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">suffix</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Return the trailing <code class="inline">count</code> characters of <code class="inline">s</code> (or all of <code class="inline">s</code> if shorter;
+empty if <code class="inline">count &lt;= 0</code>).</p>
+  </section>
+</section>
+<section class="detail" id="take_chars/2">
+
+  <div class="detail-header">
+    <a href="#take_chars/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">take_chars(s: List(Char), count: Int) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L198" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">take_chars</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="to_existing_atom/1">
+
+  <div class="detail-header">
+    <a href="#to_existing_atom/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">to_existing_atom(s: String) -&gt; Atom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L292" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">to_existing_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Atom</span></code></pre>
+
+      </div>
+
+<p>Convert <code class="inline">s</code> to an atom that already exists in the VM atom table.
+Raises when no such atom exists; importantly, arbitrary input cannot grow
+the permanent atom table.</p>
+  </section>
+</section>
+<section class="detail" id="to_float/1">
+
+  <div class="detail-header">
+    <a href="#to_float/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">to_float(s: String) -&gt; Float</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L282" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">to_float</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Float</span></code></pre>
+
+      </div>
+
+<p>Parse <code class="inline">s</code> as a float. Raises on bad input.</p>
+  </section>
+</section>
+<section class="detail" id="to_int/1">
+
+  <div class="detail-header">
+    <a href="#to_int/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">to_int(s: String) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L275" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">to_int</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Parse <code class="inline">s</code> as a base-10 integer. Raises on bad input.</p>
+  </section>
+</section>
+<section class="detail" id="trim/1">
+
+  <div class="detail-header">
+    <a href="#trim/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">trim(s: String) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L239" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">trim</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Strip leading and trailing whitespace.</p>
+  </section>
+</section>
+<section class="detail" id="trim_cl/2">
+
+  <div class="detail-header">
+    <a href="#trim_cl/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">trim_cl(s: List(Char), direction: Atom) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L233" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">trim_cl</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">direction</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Private helper: <code class="inline">:string.trim/2</code> with an explicit direction atom.
+Representation-preserving.</p>
+  </section>
+</section>
+<section class="detail" id="trim_dir/2">
+
+  <div class="detail-header">
+    <a href="#trim_dir/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">trim_dir(s: String, direction: Atom) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L235" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">trim_dir</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">direction</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="trim_leading/1">
+
+  <div class="detail-header">
+    <a href="#trim_leading/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">trim_leading(s: String) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L242" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">trim_leading</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Strip leading whitespace only.</p>
+  </section>
+</section>
+<section class="detail" id="trim_trailing/1">
+
+  <div class="detail-header">
+    <a href="#trim_trailing/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">trim_trailing(s: String) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L245" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">trim_trailing</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Strip trailing whitespace only.</p>
+  </section>
+</section>
+<section class="detail" id="unsafe_to_atom/1">
+
+  <div class="detail-header">
+    <a href="#unsafe_to_atom/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">unsafe_to_atom(s: String) -&gt; Atom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L301" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">unsafe_to_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Atom</span></code></pre>
+
+      </div>
+
+<p>UNSAFE: intern <code class="inline">s</code> as a permanent VM atom. Never pass attacker-controlled
+or otherwise unbounded input; atoms are not garbage-collected.</p>
+  </section>
+</section>
+<section class="detail" id="upcase/1">
+
+  <div class="detail-header">
+    <a href="#upcase/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">upcase(s: String) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L129" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">upcase</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Upper-case <code class="inline">s</code> using Unicode case folding.</p>
+  </section>
+</section>
+<section class="detail" id="uppercase_cl/1">
+
+  <div class="detail-header">
+    <a href="#uppercase_cl/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">uppercase_cl(s: List(Char)) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L126" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">uppercase_cl</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Upper-case <code class="inline">s</code> using Unicode case folding (<code class="inline">:string.uppercase/1</code>).</p>
+  </section>
+</section>
+<section class="detail" id="uppercased/1">
+
+  <div class="detail-header">
+    <a href="#uppercased/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">uppercased(s: String) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L135" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">uppercased</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Swift-style alias for <a href="#upcase/1"><code class="inline">upcase/1</code></a>.</p>
+  </section>
+</section>
+<section class="detail" id="uppercased_character/1">
+
+  <div class="detail-header">
+    <a href="#uppercased_character/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">uppercased_character(c: Char) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/string.cure#L145" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">uppercased_character</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Upper-case a single character using Unicode case folding. One scalar may
+map to several (for example, <code class="inline">'ß'</code> yields <code class="inline">&quot;SS&quot;</code>), so the result is a
+<code class="inline">String</code> rather than a <code class="inline">Char</code>.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

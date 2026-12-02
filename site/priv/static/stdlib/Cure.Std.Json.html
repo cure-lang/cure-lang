@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.37.2">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Std.Json — Cure Standard Library v0.37.2</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Json.html" />
+
+    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.37.2
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Std.<wbr />Json</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Exact, typed JSON for Cure.</p><p>JSON numbers retain their lexical category and normalized exact spelling.
+Decoding a number into an application type is performed by that type's
+literal protocol implementation; the JSON layer never routes through Float.</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Json</span><span class="w">
+
+</span><span class="nf">to_json</span><span class="p" data-group-id="group-1">(</span><span class="mi">42</span><span class="p" data-group-id="group-1">)</span><span class="w">                            </span><span class="c1"># =&gt; &quot;42&quot;</span><span class="w">
+</span><span class="nf">encode</span><span class="p" data-group-id="group-2">(</span><span class="nc">Object</span><span class="p" data-group-id="group-3">(</span><span class="p" data-group-id="group-4">[</span><span class="nf">member</span><span class="p" data-group-id="group-5">(</span><span class="s">&quot;ok&quot;</span><span class="p">,</span><span class="w"> </span><span class="nc">Boolean</span><span class="p" data-group-id="group-6">(</span><span class="kc">true</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">]</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="w">
+</span><span class="nf">decode</span><span class="p" data-group-id="group-7">(</span><span class="s">&quot;{</span><span class="se">\&quot;</span><span class="s">ok</span><span class="se">\&quot;</span><span class="s">:true}&quot;</span><span class="p" data-group-id="group-7">)</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:DecodeError/0" data-no-tooltip="" translate="no">enum DecodeError</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:Number/0" data-no-tooltip="" translate="no">enum Number</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:NumberScan/0" data-no-tooltip="" translate="no">struct NumberScan</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:ObjectMember/0" data-no-tooltip="" translate="no">struct ObjectMember</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:ParseResult/0" data-no-tooltip="" translate="no">enum ParseResult</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:Value/0" data-no-tooltip="" translate="no">enum Value</a>
+
+      </div>
+
+    </div>
+
+</div>
+<div class="summary-callbacks summary">
+  <h3>
+    <a href="#callbacks">Callbacks</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#c:FromJSON/1" data-no-tooltip="" translate="no">interface FromJSON(t)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#c:ToJSON/1" data-no-tooltip="" translate="no">interface ToJSON(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Conversion is deliberately split at the structured Value boundary.
+Derivation constructs/consumes Values and therefore cannot accidentally
+double-encode a field or smuggle host JSON semantics into the result.</p></div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#append_code_point/3" data-no-tooltip="" translate="no">append_code_point(value: Int, rest: List(Char), reversed: List(Char)) -&gt; ParseResult(Value)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decode/1" data-no-tooltip="" translate="no">decode(source: String) -&gt; Result(Value, DecodeError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Parse a JSON string into a structured <code class="inline">Value</code>, rejecting invalid syntax or
+trailing tokens.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decode_as/1" data-no-tooltip="" translate="no">decode_as(source: String) -&gt; Result(t, DecodeError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Parse a JSON string and decode it into any target type implementing <code class="inline">FromJSON</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#digit_1_to_9/1" data-no-tooltip="" translate="no">digit_1_to_9(char: Char) -&gt; Bool</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#encode/1" data-no-tooltip="" translate="no">encode(value: Value) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Render the structured tree entirely in Cure. Only principled character and
+numeric primitives used by the wider stdlib remain across the extern edge.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#escape/1" data-no-tooltip="" translate="no">escape(text: String) -&gt; String</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#escape_reversed/2" data-no-tooltip="" translate="no">escape_reversed(text: List(Char), output: List(Char)) -&gt; List(Char)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#finish_exponent_digits/3" data-no-tooltip="" translate="no">finish_exponent_digits(source: List(Char), reversed: List(Char), negative: Bool) -&gt; ParseResult(NumberScan)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#four_hex/1" data-no-tooltip="" translate="no">four_hex(source: List(Char)) -&gt; ParseResult(Int)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#from_json_value/1" data-no-tooltip="" translate="no">from_json_value(value: Value) -&gt; Result(t, DecodeError)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#hex_digit/1" data-no-tooltip="" translate="no">hex_digit(value: Int) -&gt; Char</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#hex_value/1" data-no-tooltip="" translate="no">hex_value(char: Char) -&gt; Result(Int, DecodeError)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#hex_values/1" data-no-tooltip="" translate="no">hex_values(chars: List(Char)) -&gt; Result(List(Int), DecodeError)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_digit/1" data-no-tooltip="" translate="no">is_digit(char: Char) -&gt; Bool</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_number_start/1" data-no-tooltip="" translate="no">is_number_start(char: Char) -&gt; Bool</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#literal_float_decimal/1" data-no-tooltip="" translate="no">literal_float_decimal(literal: DecimalLiteral) -&gt; Result(Float, DecodeError)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#literal_float_integer/1" data-no-tooltip="" translate="no">literal_float_integer(literal: IntegerLiteral) -&gt; Result(Float, DecodeError)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#literal_float_natural/1" data-no-tooltip="" translate="no">literal_float_natural(literal: NaturalLiteral) -&gt; Result(Float, DecodeError)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#member/2" data-no-tooltip="" translate="no">member(key: String, value: Value) -&gt; ObjectMember</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Construct an <code class="inline">ObjectMember</code> pairing a string key with a JSON <code class="inline">Value</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#parse_array/2" data-no-tooltip="" translate="no">parse_array(source: List(Char), reversed: List(Value)) -&gt; ParseResult(Value)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#parse_array_separator/2" data-no-tooltip="" translate="no">parse_array_separator(source: List(Char), reversed: List(Value)) -&gt; ParseResult(Value)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#parse_array_value/2" data-no-tooltip="" translate="no">parse_array_value(source: List(Char), reversed: List(Value)) -&gt; ParseResult(Value)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#parse_escape/2" data-no-tooltip="" translate="no">parse_escape(source: List(Char), reversed: List(Char)) -&gt; ParseResult(Value)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#parse_keyword/3" data-no-tooltip="" translate="no">parse_keyword(source: List(Char), wanted: List(Char), value: Value) -&gt; ParseResult(Value)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#parse_low_surrogate/3" data-no-tooltip="" translate="no">parse_low_surrogate(high: Int, source: List(Char), reversed: List(Char)) -&gt; ParseResult(Value)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#parse_member_colon/3" data-no-tooltip="" translate="no">parse_member_colon(key: String, source: List(Char), reversed: List(ObjectMember)) -&gt; ParseResult(Value)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#parse_number/1" data-no-tooltip="" translate="no">parse_number(source: List(Char)) -&gt; ParseResult(Value)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#parse_object/2" data-no-tooltip="" translate="no">parse_object(source: List(Char), reversed: List(ObjectMember)) -&gt; ParseResult(Value)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#parse_object_member/2" data-no-tooltip="" translate="no">parse_object_member(source: List(Char), reversed: List(ObjectMember)) -&gt; ParseResult(Value)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#parse_object_separator/2" data-no-tooltip="" translate="no">parse_object_separator(source: List(Char), reversed: List(ObjectMember)) -&gt; ParseResult(Value)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#parse_string/2" data-no-tooltip="" translate="no">parse_string(source: List(Char), reversed: List(Char)) -&gt; ParseResult(Value)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#parse_unicode_escape/2" data-no-tooltip="" translate="no">parse_unicode_escape(source: List(Char), reversed: List(Char)) -&gt; ParseResult(Value)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#parse_value/1" data-no-tooltip="" translate="no">parse_value(source: List(Char)) -&gt; ParseResult(Value)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#prepend_escape/2" data-no-tooltip="" translate="no">prepend_escape(char: Char, output: List(Char)) -&gt; List(Char)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#prepend_unicode_control/2" data-no-tooltip="" translate="no">prepend_unicode_control(point: Int, output: List(Char)) -&gt; List(Char)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#render_member/1" data-no-tooltip="" translate="no">render_member(entry: ObjectMember) -&gt; String</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#render_members/1" data-no-tooltip="" translate="no">render_members(members: List(ObjectMember)) -&gt; String</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#render_number/1" data-no-tooltip="" translate="no">render_number(number: Number) -&gt; String</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#render_value/1" data-no-tooltip="" translate="no">render_value(value: Value) -&gt; String</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#render_values/1" data-no-tooltip="" translate="no">render_values(values: List(Value)) -&gt; String</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#required_member/2" data-no-tooltip="" translate="no">required_member(key: String, members: List(ObjectMember)) -&gt; Result(Value, DecodeError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Look up <code class="inline">key</code> in a list of object members, returning <code class="inline">Error(UnexpectedValue(_))</code>
+when the key is missing.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#scan_digits/2" data-no-tooltip="" translate="no">scan_digits(source: List(Char), reversed: List(Char)) -&gt; Tuple(List(Char), List(Char))</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#scan_exponent/3" data-no-tooltip="" translate="no">scan_exponent(source: List(Char), reversed: List(Char), negative: Bool) -&gt; ParseResult(NumberScan)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#scan_exponent_digits/3" data-no-tooltip="" translate="no">scan_exponent_digits(source: List(Char), reversed: List(Char), negative: Bool) -&gt; ParseResult(NumberScan)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#scan_fraction_or_exponent/4" data-no-tooltip="" translate="no">scan_fraction_or_exponent(source: List(Char), reversed: List(Char), negative: Bool, decimal: Bool) -&gt; ParseResult(NumberScan)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#scan_integer_part/3" data-no-tooltip="" translate="no">scan_integer_part(source: List(Char), reversed: List(Char), negative: Bool) -&gt; ParseResult(NumberScan)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#scan_number/1" data-no-tooltip="" translate="no">scan_number(source: List(Char)) -&gt; ParseResult(NumberScan)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#skip_space/1" data-no-tooltip="" translate="no">skip_space(source: List(Char)) -&gt; List(Char)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#to_json/1" data-no-tooltip="" translate="no">to_json(value: t) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Serialize any value implementing <code class="inline">ToJSON</code> directly to a JSON string.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#to_json_value/1" data-no-tooltip="" translate="no">to_json_value(value: t) -&gt; Value</a>
+
+      </div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:DecodeError/0">
+
+  <div class="detail-header">
+    <a href="#t:DecodeError/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum DecodeError</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L41" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">DecodeError</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">InvalidSyntax</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">UnexpectedValue</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">InvalidNumber</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:Number/0">
+
+  <div class="detail-header">
+    <a href="#t:Number/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum Number</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L28" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">Number</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">NaturalNumber</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">IntegerNumber</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">DecimalNumber</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:NumberScan/0">
+
+  <div class="detail-header">
+    <a href="#t:NumberScan/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">struct NumberScan</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L48" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">struct</span><span class="w"> </span><span class="nc">NumberScan</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="bp">?</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="bp">?</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="bp">?</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="bp">?</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:ObjectMember/0">
+
+  <div class="detail-header">
+    <a href="#t:ObjectMember/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">struct ObjectMember</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">struct</span><span class="w"> </span><span class="nc">ObjectMember</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="bp">?</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="bp">?</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:ParseResult/0">
+
+  <div class="detail-header">
+    <a href="#t:ParseResult/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum ParseResult</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L46" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">ParseResult</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Parsed</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">ParseFailure</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:Value/0">
+
+  <div class="detail-header">
+    <a href="#t:Value/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum Value</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L33" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">Value</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Null</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Boolean</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Number</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">String</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Array</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Object</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="callbacks" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#callbacks">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Callbacks</span>
+    </h2>
+
+    <div class="callbacks-list">
+<section class="detail" id="c:FromJSON/1">
+
+  <div class="detail-header">
+    <a href="#c:FromJSON/1" class="detail-link" data-no-tooltip="" aria-label="Link to this callback">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">interface FromJSON(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L60" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">interface</span><span class="w"> </span><span class="nc">FromJSON</span><span class="p" data-group-id="group-1">(</span><span class="n">t</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="c:ToJSON/1">
+
+  <div class="detail-header">
+    <a href="#c:ToJSON/1" class="detail-link" data-no-tooltip="" aria-label="Link to this callback">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">interface ToJSON(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L57" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">interface</span><span class="w"> </span><span class="nc">ToJSON</span><span class="p" data-group-id="group-1">(</span><span class="n">t</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+      </div>
+
+<p>Conversion is deliberately split at the structured Value boundary.
+Derivation constructs/consumes Values and therefore cannot accidentally
+double-encode a field or smuggle host JSON semantics into the result.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="append_code_point/3">
+
+  <div class="detail-header">
+    <a href="#append_code_point/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">append_code_point(value: Int, rest: List(Char), reversed: List(Char)) -&gt; ParseResult(Value)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L334" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">append_code_point</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">reversed</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-4">(</span><span class="nc">Value</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="decode/1">
+
+  <div class="detail-header">
+    <a href="#decode/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decode(source: String) -&gt; Result(Value, DecodeError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L236" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decode</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Value</span><span class="p">,</span><span class="w"> </span><span class="nc">DecodeError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Parse a JSON string into a structured <code class="inline">Value</code>, rejecting invalid syntax or
+trailing tokens.</p>
+  </section>
+</section>
+<section class="detail" id="decode_as/1">
+
+  <div class="detail-header">
+    <a href="#decode_as/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decode_as(source: String) -&gt; Result(t, DecodeError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L245" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decode_as</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">DecodeError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Parse a JSON string and decode it into any target type implementing <code class="inline">FromJSON</code>.</p>
+  </section>
+</section>
+<section class="detail" id="digit_1_to_9/1">
+
+  <div class="detail-header">
+    <a href="#digit_1_to_9/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">digit_1_to_9(char: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L526" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">digit_1_to_9</span><span class="p" data-group-id="group-1">(</span><span class="n">char</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="encode/1">
+
+  <div class="detail-header">
+    <a href="#encode/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">encode(value: Value) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L170" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">encode</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Value</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Render the structured tree entirely in Cure. Only principled character and
+numeric primitives used by the wider stdlib remain across the extern edge.</p>
+  </section>
+</section>
+<section class="detail" id="escape/1">
+
+  <div class="detail-header">
+    <a href="#escape/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">escape(text: String) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L206" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">escape</span><span class="p" data-group-id="group-1">(</span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="escape_reversed/2">
+
+  <div class="detail-header">
+    <a href="#escape_reversed/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">escape_reversed(text: List(Char), output: List(Char)) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L209" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">escape_reversed</span><span class="p" data-group-id="group-1">(</span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">output</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">Char</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="finish_exponent_digits/3">
+
+  <div class="detail-header">
+    <a href="#finish_exponent_digits/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">finish_exponent_digits(source: List(Char), reversed: List(Char), negative: Bool) -&gt; ParseResult(NumberScan)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L495" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">finish_exponent_digits</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">reversed</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">negative</span><span class="p">:</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-4">(</span><span class="nc">NumberScan</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="four_hex/1">
+
+  <div class="detail-header">
+    <a href="#four_hex/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">four_hex(source: List(Char)) -&gt; ParseResult(Int)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L337" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">four_hex</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-3">(</span><span class="nc">Int</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="from_json_value/1">
+
+  <div class="detail-header">
+    <a href="#from_json_value/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">from_json_value(value: Value) -&gt; Result(t, DecodeError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L61" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">from_json_value</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Value</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">DecodeError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="hex_digit/1">
+
+  <div class="detail-header">
+    <a href="#hex_digit/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">hex_digit(value: Int) -&gt; Char</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L229" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">hex_digit</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Char</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="hex_value/1">
+
+  <div class="detail-header">
+    <a href="#hex_value/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">hex_value(char: Char) -&gt; Result(Int, DecodeError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L357" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">hex_value</span><span class="p" data-group-id="group-1">(</span><span class="n">char</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="nc">DecodeError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="hex_values/1">
+
+  <div class="detail-header">
+    <a href="#hex_values/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">hex_values(chars: List(Char)) -&gt; Result(List(Int), DecodeError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L346" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">hex_values</span><span class="p" data-group-id="group-1">(</span><span class="n">chars</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-3">(</span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">Int</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nc">DecodeError</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="is_digit/1">
+
+  <div class="detail-header">
+    <a href="#is_digit/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_digit(char: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L518" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_digit</span><span class="p" data-group-id="group-1">(</span><span class="n">char</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="is_number_start/1">
+
+  <div class="detail-header">
+    <a href="#is_number_start/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_number_start(char: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L513" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_number_start</span><span class="p" data-group-id="group-1">(</span><span class="n">char</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="literal_float_decimal/1">
+
+  <div class="detail-header">
+    <a href="#literal_float_decimal/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">literal_float_decimal(literal: DecimalLiteral) -&gt; Result(Float, DecodeError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L162" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">literal_float_decimal</span><span class="p" data-group-id="group-1">(</span><span class="k">literal</span><span class="p">:</span><span class="w"> </span><span class="nc">DecimalLiteral</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Float</span><span class="p">,</span><span class="w"> </span><span class="nc">DecodeError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="literal_float_integer/1">
+
+  <div class="detail-header">
+    <a href="#literal_float_integer/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">literal_float_integer(literal: IntegerLiteral) -&gt; Result(Float, DecodeError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L156" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">literal_float_integer</span><span class="p" data-group-id="group-1">(</span><span class="k">literal</span><span class="p">:</span><span class="w"> </span><span class="nc">IntegerLiteral</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Float</span><span class="p">,</span><span class="w"> </span><span class="nc">DecodeError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="literal_float_natural/1">
+
+  <div class="detail-header">
+    <a href="#literal_float_natural/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">literal_float_natural(literal: NaturalLiteral) -&gt; Result(Float, DecodeError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L150" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">literal_float_natural</span><span class="p" data-group-id="group-1">(</span><span class="k">literal</span><span class="p">:</span><span class="w"> </span><span class="nc">NaturalLiteral</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Float</span><span class="p">,</span><span class="w"> </span><span class="nc">DecodeError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="member/2">
+
+  <div class="detail-header">
+    <a href="#member/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">member(key: String, value: Value) -&gt; ObjectMember</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L64" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">member</span><span class="p" data-group-id="group-1">(</span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Value</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ObjectMember</span></code></pre>
+
+      </div>
+
+<p>Construct an <code class="inline">ObjectMember</code> pairing a string key with a JSON <code class="inline">Value</code>.</p>
+  </section>
+</section>
+<section class="detail" id="parse_array/2">
+
+  <div class="detail-header">
+    <a href="#parse_array/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">parse_array(source: List(Char), reversed: List(Value)) -&gt; ParseResult(Value)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L371" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">parse_array</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">reversed</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Value</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-4">(</span><span class="nc">Value</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="parse_array_separator/2">
+
+  <div class="detail-header">
+    <a href="#parse_array_separator/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">parse_array_separator(source: List(Char), reversed: List(Value)) -&gt; ParseResult(Value)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L384" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">parse_array_separator</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">reversed</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Value</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-4">(</span><span class="nc">Value</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="parse_array_value/2">
+
+  <div class="detail-header">
+    <a href="#parse_array_value/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">parse_array_value(source: List(Char), reversed: List(Value)) -&gt; ParseResult(Value)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L379" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">parse_array_value</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">reversed</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Value</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-4">(</span><span class="nc">Value</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="parse_escape/2">
+
+  <div class="detail-header">
+    <a href="#parse_escape/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">parse_escape(source: List(Char), reversed: List(Char)) -&gt; ParseResult(Value)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L286" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">parse_escape</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">reversed</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-4">(</span><span class="nc">Value</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="parse_keyword/3">
+
+  <div class="detail-header">
+    <a href="#parse_keyword/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">parse_keyword(source: List(Char), wanted: List(Char), value: Value) -&gt; ParseResult(Value)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L264" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">parse_keyword</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">wanted</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Value</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-4">(</span><span class="nc">Value</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="parse_low_surrogate/3">
+
+  <div class="detail-header">
+    <a href="#parse_low_surrogate/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">parse_low_surrogate(high: Int, source: List(Char), reversed: List(Char)) -&gt; ParseResult(Value)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L314" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">parse_low_surrogate</span><span class="p" data-group-id="group-1">(</span><span class="n">high</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">reversed</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-4">(</span><span class="nc">Value</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="parse_member_colon/3">
+
+  <div class="detail-header">
+    <a href="#parse_member_colon/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">parse_member_colon(key: String, source: List(Char), reversed: List(ObjectMember)) -&gt; ParseResult(Value)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L408" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">parse_member_colon</span><span class="p" data-group-id="group-1">(</span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">reversed</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">ObjectMember</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-4">(</span><span class="nc">Value</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="parse_number/1">
+
+  <div class="detail-header">
+    <a href="#parse_number/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">parse_number(source: List(Char)) -&gt; ParseResult(Value)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L431" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">parse_number</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-3">(</span><span class="nc">Value</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="parse_object/2">
+
+  <div class="detail-header">
+    <a href="#parse_object/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">parse_object(source: List(Char), reversed: List(ObjectMember)) -&gt; ParseResult(Value)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L393" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">parse_object</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">reversed</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">ObjectMember</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-4">(</span><span class="nc">Value</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="parse_object_member/2">
+
+  <div class="detail-header">
+    <a href="#parse_object_member/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">parse_object_member(source: List(Char), reversed: List(ObjectMember)) -&gt; ParseResult(Value)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L402" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">parse_object_member</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">reversed</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">ObjectMember</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-4">(</span><span class="nc">Value</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="parse_object_separator/2">
+
+  <div class="detail-header">
+    <a href="#parse_object_separator/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">parse_object_separator(source: List(Char), reversed: List(ObjectMember)) -&gt; ParseResult(Value)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L419" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">parse_object_separator</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">reversed</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">ObjectMember</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-4">(</span><span class="nc">Value</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="parse_string/2">
+
+  <div class="detail-header">
+    <a href="#parse_string/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">parse_string(source: List(Char), reversed: List(Char)) -&gt; ParseResult(Value)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L275" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">parse_string</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">reversed</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-4">(</span><span class="nc">Value</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="parse_unicode_escape/2">
+
+  <div class="detail-header">
+    <a href="#parse_unicode_escape/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">parse_unicode_escape(source: List(Char), reversed: List(Char)) -&gt; ParseResult(Value)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L302" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">parse_unicode_escape</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">reversed</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-4">(</span><span class="nc">Value</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="parse_value/1">
+
+  <div class="detail-header">
+    <a href="#parse_value/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">parse_value(source: List(Char)) -&gt; ParseResult(Value)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L250" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">parse_value</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-3">(</span><span class="nc">Value</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="prepend_escape/2">
+
+  <div class="detail-header">
+    <a href="#prepend_escape/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">prepend_escape(char: Char, output: List(Char)) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L214" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">prepend_escape</span><span class="p" data-group-id="group-1">(</span><span class="n">char</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p">,</span><span class="w"> </span><span class="n">output</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="prepend_unicode_control/2">
+
+  <div class="detail-header">
+    <a href="#prepend_unicode_control/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">prepend_unicode_control(point: Int, output: List(Char)) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L226" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">prepend_unicode_control</span><span class="p" data-group-id="group-1">(</span><span class="n">point</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">output</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="render_member/1">
+
+  <div class="detail-header">
+    <a href="#render_member/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">render_member(entry: ObjectMember) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L203" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">render_member</span><span class="p" data-group-id="group-1">(</span><span class="n">entry</span><span class="p">:</span><span class="w"> </span><span class="nc">ObjectMember</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="render_members/1">
+
+  <div class="detail-header">
+    <a href="#render_members/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">render_members(members: List(ObjectMember)) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L197" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">render_members</span><span class="p" data-group-id="group-1">(</span><span class="n">members</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">ObjectMember</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="render_number/1">
+
+  <div class="detail-header">
+    <a href="#render_number/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">render_number(number: Number) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L185" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">render_number</span><span class="p" data-group-id="group-1">(</span><span class="n">number</span><span class="p">:</span><span class="w"> </span><span class="nc">Number</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="render_value/1">
+
+  <div class="detail-header">
+    <a href="#render_value/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">render_value(value: Value) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L175" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">render_value</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Value</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="render_values/1">
+
+  <div class="detail-header">
+    <a href="#render_values/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">render_values(values: List(Value)) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L191" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">render_values</span><span class="p" data-group-id="group-1">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Value</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="required_member/2">
+
+  <div class="detail-header">
+    <a href="#required_member/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">required_member(key: String, members: List(ObjectMember)) -&gt; Result(Value, DecodeError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L69" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">required_member</span><span class="p" data-group-id="group-1">(</span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">members</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">ObjectMember</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-3">(</span><span class="nc">Value</span><span class="p">,</span><span class="w"> </span><span class="nc">DecodeError</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Look up <code class="inline">key</code> in a list of object members, returning <code class="inline">Error(UnexpectedValue(_))</code>
+when the key is missing.</p>
+  </section>
+</section>
+<section class="detail" id="scan_digits/2">
+
+  <div class="detail-header">
+    <a href="#scan_digits/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">scan_digits(source: List(Char), reversed: List(Char)) -&gt; Tuple(List(Char), List(Char))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L505" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">scan_digits</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">reversed</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-4">(</span><span class="nc">List</span><span class="p" data-group-id="group-5">(</span><span class="nc">Char</span><span class="p" data-group-id="group-5">)</span><span class="p">,</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-6">(</span><span class="nc">Char</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="scan_exponent/3">
+
+  <div class="detail-header">
+    <a href="#scan_exponent/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">scan_exponent(source: List(Char), reversed: List(Char), negative: Bool) -&gt; ParseResult(NumberScan)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L477" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">scan_exponent</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">reversed</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">negative</span><span class="p">:</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-4">(</span><span class="nc">NumberScan</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="scan_exponent_digits/3">
+
+  <div class="detail-header">
+    <a href="#scan_exponent_digits/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">scan_exponent_digits(source: List(Char), reversed: List(Char), negative: Bool) -&gt; ParseResult(NumberScan)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L486" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">scan_exponent_digits</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">reversed</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">negative</span><span class="p">:</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-4">(</span><span class="nc">NumberScan</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="scan_fraction_or_exponent/4">
+
+  <div class="detail-header">
+    <a href="#scan_fraction_or_exponent/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">scan_fraction_or_exponent(source: List(Char), reversed: List(Char), negative: Bool, decimal: Bool) -&gt; ParseResult(NumberScan)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L459" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">scan_fraction_or_exponent</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">reversed</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">negative</span><span class="p">:</span><span class="w"> </span><span class="nc">Bool</span><span class="p">,</span><span class="w"> </span><span class="n">decimal</span><span class="p">:</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-4">(</span><span class="nc">NumberScan</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="scan_integer_part/3">
+
+  <div class="detail-header">
+    <a href="#scan_integer_part/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">scan_integer_part(source: List(Char), reversed: List(Char), negative: Bool) -&gt; ParseResult(NumberScan)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L448" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">scan_integer_part</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">reversed</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">negative</span><span class="p">:</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-4">(</span><span class="nc">NumberScan</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="scan_number/1">
+
+  <div class="detail-header">
+    <a href="#scan_number/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">scan_number(source: List(Char)) -&gt; ParseResult(NumberScan)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L440" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">scan_number</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ParseResult</span><span class="p" data-group-id="group-3">(</span><span class="nc">NumberScan</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="skip_space/1">
+
+  <div class="detail-header">
+    <a href="#skip_space/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">skip_space(source: List(Char)) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L534" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">skip_space</span><span class="p" data-group-id="group-1">(</span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="to_json/1">
+
+  <div class="detail-header">
+    <a href="#to_json/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">to_json(value: t) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L173" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">to_json</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Serialize any value implementing <code class="inline">ToJSON</code> directly to a JSON string.</p>
+  </section>
+</section>
+<section class="detail" id="to_json_value/1">
+
+  <div class="detail-header">
+    <a href="#to_json_value/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">to_json_value(value: t) -&gt; Value</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/json.cure#L58" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">to_json_value</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Value</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

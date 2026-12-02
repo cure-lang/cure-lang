@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.37.2">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Std.Gen — Cure Standard Library v0.37.2</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Gen.html" />
+
+    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.37.2
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Std.<wbr />Gen</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/gen.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Tiny stateless generator API for property-based testing (v0.19.0).</p><p>Generators are plain zero-argument lambdas returning a fresh
+value on every call. Randomness is delegated to Erlang's <code class="inline">:rand</code>
+module. Used in tandem with <a href="Cure.Std.Test.html#forall/3"><code class="inline">Std.Test.forall/3</code></a> to drive
+property-based tests, with optional shrinkers below.</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Gen</span><span class="w">
+
+</span><span class="kd">let</span><span class="w"> </span><span class="n">g</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">fn</span><span class="p" data-group-id="group-1">(</span><span class="n">_</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nf">int_in</span><span class="p" data-group-id="group-2">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p" data-group-id="group-2">)</span><span class="w">
+</span><span class="nc">Std.Test</span><span class="p">.</span><span class="nf">forall_default</span><span class="p" data-group-id="group-3">(</span><span class="n">g</span><span class="p">,</span><span class="w"> </span><span class="kd">fn</span><span class="p" data-group-id="group-4">(</span><span class="n">x</span><span class="p" data-group-id="group-4">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p" data-group-id="group-3">)</span><span class="w">   </span><span class="c1"># =&gt; :ok</span></code></pre><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Gen</span><span class="w">
+
+</span><span class="c1"># Generate a list of 0..10 small ints.</span><span class="w">
+</span><span class="nf">list_int</span><span class="p" data-group-id="group-1">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p" data-group-id="group-1">)</span><span class="w">                           </span><span class="c1"># e.g. [3, 0, 2, 5]</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:RandomAlgorithm/0" data-no-tooltip="" translate="no">enum RandomAlgorithm</a>
+
+      </div>
+
+    </div>
+
+</div>
+<div class="summary-callbacks summary">
+  <h3>
+    <a href="#callbacks">Callbacks</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#c:Shrink/1" data-no-tooltip="" translate="no">interface Shrink(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">Shrink(t)</code> produces progressively smaller candidates for a value of
+type <code class="inline">t</code>, most aggressive first. An empty list means &quot;already minimal&quot;.</p></div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#bool/0" data-no-tooltip="" translate="no">bool() -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A fair <code class="inline">Bool</code>: 50/50.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#constant/1" data-no-tooltip="" translate="no">constant(v: t) -&gt; t</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A constant &quot;generator&quot; that always returns the given value.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#int_in/2" data-no-tooltip="" translate="no">int_in(lo: Int, hi: Int) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Uniformly choose an integer in the inclusive range <code class="inline">[lo, hi]</code>.
+Falls back to <code class="inline">lo</code> when <code class="inline">hi &lt;= lo</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#list_int/3" data-no-tooltip="" translate="no">list_int(max_len: Int, lo: Int, hi: Int) -&gt; List(Int)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generate a list of length up to <code class="inline">max_len</code> (inclusive), filled
+with integers in <code class="inline">[lo, hi]</code>. A good default shrink is &quot;shorter
+list&quot;.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#list_of_int/3" data-no-tooltip="" translate="no">list_of_int(n: Int, lo: Int, hi: Int) -&gt; List(Int)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generate a list of exactly <code class="inline">n</code> integers in <code class="inline">[lo, hi]</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#one_of/2" data-no-tooltip="" translate="no">one_of(list: List(Int), default: Int) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Pick an element uniformly from a non-empty list of integers.
+Returns <code class="inline">default</code> for an empty list.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#rand_uniform/1" data-no-tooltip="" translate="no">rand_uniform(n: Int) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Private wrapper over <code class="inline">:rand.uniform/1</code>; returns an integer in
+<code class="inline">[1, n]</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#random_algorithm_atom/1" data-no-tooltip="" translate="no">random_algorithm_atom(algorithm: RandomAlgorithm) -&gt; Atom</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_seed/2" data-no-tooltip="" translate="no">raw_seed(_alg: Atom, _seed: Tuple) -&gt; Tuple</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Seed the PRNG. Thin wrapper over <code class="inline">:rand.seed/2</code>; returns the new
+state tuple.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#seed/2" data-no-tooltip="" translate="no">seed(algorithm: RandomAlgorithm, seed_value: Tuple) -&gt; Tuple</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Seed the PRNG with <code class="inline">algorithm</code> and <code class="inline">seed_value</code>, typed.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#shrink/1" data-no-tooltip="" translate="no">shrink(v: t) -&gt; List(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Smaller candidates for <code class="inline">v</code>, most aggressive first.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#shrink_int/1" data-no-tooltip="" translate="no">shrink_int(v: Int) -&gt; List(Int)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Produce a list of &quot;smaller&quot; candidate values for <code class="inline">v</code>. The
+returned list is ordered from most aggressive shrink (halve to
+zero) to least aggressive (subtract one). Empty list means
+&quot;already minimal&quot;.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#shrink_list/1" data-no-tooltip="" translate="no">shrink_list(xs: List(Int)) -&gt; List(List(Int))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Shrink a list by dropping elements. Shortest candidates come
+first.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:RandomAlgorithm/0">
+
+  <div class="detail-header">
+    <a href="#t:RandomAlgorithm/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum RandomAlgorithm</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/gen.cure#L29" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">RandomAlgorithm</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Default</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Exsss</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Exsplus</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Exs1024</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="callbacks" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#callbacks">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Callbacks</span>
+    </h2>
+
+    <div class="callbacks-list">
+<section class="detail" id="c:Shrink/1">
+
+  <div class="detail-header">
+    <a href="#c:Shrink/1" class="detail-link" data-no-tooltip="" aria-label="Link to this callback">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">interface Shrink(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/gen.cure#L122" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">interface</span><span class="w"> </span><span class="nc">Shrink</span><span class="p" data-group-id="group-1">(</span><span class="n">t</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+      </div>
+
+<p><code class="inline">Shrink(t)</code> produces progressively smaller candidates for a value of
+type <code class="inline">t</code>, most aggressive first. An empty list means &quot;already minimal&quot;.</p><p>This is an interface rather than a <code class="inline">fn shrink(v: t) -&gt; List(t)</code>, and the
+difference is not cosmetic. No parametric inhabitant of <code class="inline">∀t. t -&gt; List(t)</code>
+can inspect its argument — the free theorem forces
+<code class="inline">shrink(g x) == map(g, shrink x)</code> for every <code class="inline">g</code> — yet shrinking must
+inspect. A typeclass method may dispatch on <code class="inline">t</code>, because the dictionary is
+a real argument. Applying <code class="inline">shrink</code> at a type with no implementation is now
+a compile error instead of a silent <code class="inline">[]</code>.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="bool/0">
+
+  <div class="detail-header">
+    <a href="#bool/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">bool() -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/gen.cure#L67" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">bool</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>A fair <code class="inline">Bool</code>: 50/50.</p>
+  </section>
+</section>
+<section class="detail" id="constant/1">
+
+  <div class="detail-header">
+    <a href="#constant/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">constant(v: t) -&gt; t</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/gen.cure#L71" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">constant</span><span class="p" data-group-id="group-1">(</span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span></code></pre>
+
+      </div>
+
+<p>A constant &quot;generator&quot; that always returns the given value.</p>
+  </section>
+</section>
+<section class="detail" id="int_in/2">
+
+  <div class="detail-header">
+    <a href="#int_in/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">int_in(lo: Int, hi: Int) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/gen.cure#L61" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">int_in</span><span class="p" data-group-id="group-1">(</span><span class="n">lo</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">hi</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Uniformly choose an integer in the inclusive range <code class="inline">[lo, hi]</code>.
+Falls back to <code class="inline">lo</code> when <code class="inline">hi &lt;= lo</code>.</p>
+  </section>
+</section>
+<section class="detail" id="list_int/3">
+
+  <div class="detail-header">
+    <a href="#list_int/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">list_int(max_len: Int, lo: Int, hi: Int) -&gt; List(Int)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/gen.cure#L91" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">list_int</span><span class="p" data-group-id="group-1">(</span><span class="n">max_len</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">lo</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">hi</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Generate a list of length up to <code class="inline">max_len</code> (inclusive), filled
+with integers in <code class="inline">[lo, hi]</code>. A good default shrink is &quot;shorter
+list&quot;.</p>
+  </section>
+</section>
+<section class="detail" id="list_of_int/3">
+
+  <div class="detail-header">
+    <a href="#list_of_int/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">list_of_int(n: Int, lo: Int, hi: Int) -&gt; List(Int)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/gen.cure#L83" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">list_of_int</span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">lo</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">hi</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Generate a list of exactly <code class="inline">n</code> integers in <code class="inline">[lo, hi]</code>.</p>
+  </section>
+</section>
+<section class="detail" id="one_of/2">
+
+  <div class="detail-header">
+    <a href="#one_of/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">one_of(list: List(Int), default: Int) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/gen.cure#L77" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">one_of</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">default</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Pick an element uniformly from a non-empty list of integers.
+Returns <code class="inline">default</code> for an empty list.</p>
+  </section>
+</section>
+<section class="detail" id="rand_uniform/1">
+
+  <div class="detail-header">
+    <a href="#rand_uniform/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">rand_uniform(n: Int) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/gen.cure#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">rand_uniform</span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Private wrapper over <code class="inline">:rand.uniform/1</code>; returns an integer in
+<code class="inline">[1, n]</code>.</p>
+  </section>
+</section>
+<section class="detail" id="random_algorithm_atom/1">
+
+  <div class="detail-header">
+    <a href="#random_algorithm_atom/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">random_algorithm_atom(algorithm: RandomAlgorithm) -&gt; Atom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/gen.cure#L31" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">random_algorithm_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">algorithm</span><span class="p">:</span><span class="w"> </span><span class="nc">RandomAlgorithm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Atom</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="raw_seed/2">
+
+  <div class="detail-header">
+    <a href="#raw_seed/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_seed(_alg: Atom, _seed: Tuple) -&gt; Tuple</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/gen.cure#L47" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_seed</span><span class="p" data-group-id="group-1">(</span><span class="n">_alg</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">_seed</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Tuple</span></code></pre>
+
+      </div>
+
+<p>Seed the PRNG. Thin wrapper over <code class="inline">:rand.seed/2</code>; returns the new
+state tuple.</p>
+  </section>
+</section>
+<section class="detail" id="seed/2">
+
+  <div class="detail-header">
+    <a href="#seed/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">seed(algorithm: RandomAlgorithm, seed_value: Tuple) -&gt; Tuple</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/gen.cure#L54" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">seed</span><span class="p" data-group-id="group-1">(</span><span class="n">algorithm</span><span class="p">:</span><span class="w"> </span><span class="nc">RandomAlgorithm</span><span class="p">,</span><span class="w"> </span><span class="n">seed_value</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Tuple</span></code></pre>
+
+      </div>
+
+<p>Seed the PRNG with <code class="inline">algorithm</code> and <code class="inline">seed_value</code>, typed.</p><p>The typed counterpart of the raw extern above: converts the
+<code class="inline">RandomAlgorithm</code> constructor to its BEAM atom and delegates. Returns the
+new state tuple.</p>
+  </section>
+</section>
+<section class="detail" id="shrink/1">
+
+  <div class="detail-header">
+    <a href="#shrink/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">shrink(v: t) -&gt; List(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/gen.cure#L124" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">shrink</span><span class="p" data-group-id="group-1">(</span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Smaller candidates for <code class="inline">v</code>, most aggressive first.</p>
+  </section>
+</section>
+<section class="detail" id="shrink_int/1">
+
+  <div class="detail-header">
+    <a href="#shrink_int/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">shrink_int(v: Int) -&gt; List(Int)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/gen.cure#L105" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">shrink_int</span><span class="p" data-group-id="group-1">(</span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Produce a list of &quot;smaller&quot; candidate values for <code class="inline">v</code>. The
+returned list is ordered from most aggressive shrink (halve to
+zero) to least aggressive (subtract one). Empty list means
+&quot;already minimal&quot;.</p><p>Used by <a href="Cure.Std.Test.html#forall_shrunk/3"><code class="inline">Std.Test.forall_shrunk/3</code></a> when a property fails, to
+iteratively narrow down the counterexample.</p>
+  </section>
+</section>
+<section class="detail" id="shrink_list/1">
+
+  <div class="detail-header">
+    <a href="#shrink_list/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">shrink_list(xs: List(Int)) -&gt; List(List(Int))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/gen.cure#L110" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">shrink_list</span><span class="p" data-group-id="group-1">(</span><span class="n">xs</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">Int</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Shrink a list by dropping elements. Shortest candidates come
+first.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

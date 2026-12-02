@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.37.2">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Std.App — Cure Standard Library v0.37.2</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.App.html" />
+
+    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.37.2
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Std.<wbr />App</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/app.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>OTP application declarations.</p><p>The <code class="inline">app</code> macro lifts an <code class="inline">ApplicationDefinition</code> into the generated
+application module: the supervision tree, start/stop callbacks, and the
+<code class="inline">Cure.toml</code> <code class="inline">[application]</code> / <code class="inline">[release]</code> wiring described in
+<code class="inline">docs/APP.md</code>.</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.App</span><span class="w">
+
+</span><span class="kd">app</span><span class="w"> </span><span class="nc">Demo</span><span class="w">
+  </span><span class="n">root</span><span class="w"> </span><span class="nc">Root</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:AppStart/0" data-no-tooltip="" translate="no">enum AppStart</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>What happened when an application was asked to start.</p></div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decode_ensure_all_started/1" data-no-tooltip="" translate="no">decode_ensure_all_started(outcome: BeamTerm) -&gt; AppStart</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><a href="#ensure_all_started/1"><code class="inline">ensure_all_started/1</code></a> answers <code class="inline">{ok, Started}</code> or <code class="inline">{error, Reason}</code>, where
+<code class="inline">Started</code> lists only the applications this call actually started. An empty
+list therefore means everything was already running.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decode_env/1" data-no-tooltip="" translate="no">decode_env(outcome: BeamTerm) -&gt; Option(BeamTerm)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">get_env/2</code> answers <code class="inline">{ok, Value}</code> or the bare atom <code class="inline">:undefined</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#derive_application_family/2" data-no-tooltip="" translate="no">derive_application_family(name: ModuleNameSyntax, definition: ApplicationDefinitionSyntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Expand an <code class="inline">app</code> declaration into its generated family.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#ensure_all_started/1" data-no-tooltip="" translate="no">ensure_all_started(name: Atom) -&gt; Effect(AppStart)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Start <code class="inline">name</code> together with every application it depends on.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#env/2" data-no-tooltip="" translate="no">env(name: Atom, key: Atom) -&gt; Effect(Option(BeamTerm))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Read one key of an application's environment.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#env_atom/3" data-no-tooltip="" translate="no">env_atom(name: Atom, key: Atom, fallback: Atom) -&gt; Effect(Atom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Read <code class="inline">key</code> as an <code class="inline">Atom</code>, falling back when it is absent or is not one.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#env_bool/3" data-no-tooltip="" translate="no">env_bool(name: Atom, key: Atom, fallback: Bool) -&gt; Effect(Bool)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Read <code class="inline">key</code> as a <code class="inline">Bool</code>, falling back when it is absent or is not one.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#env_int/3" data-no-tooltip="" translate="no">env_int(name: Atom, key: Atom, fallback: Int) -&gt; Effect(Int)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Read <code class="inline">key</code> as an <code class="inline">Int</code>, falling back when it is absent or is not one.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#env_string/3" data-no-tooltip="" translate="no">env_string(name: Atom, key: Atom, fallback: String) -&gt; Effect(String)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Read <code class="inline">key</code> as a <code class="inline">String</code>, falling back when it is absent or is not one.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_ok_atom/1" data-no-tooltip="" translate="no">is_ok_atom(outcome: BeamTerm) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Whether a call that answers <code class="inline">ok | {error, Reason}</code> answered <code class="inline">ok</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_ensure_all_started/1" data-no-tooltip="" translate="no">raw_ensure_all_started(name: Atom) -&gt; Effect(BeamTerm)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_get_env/2" data-no-tooltip="" translate="no">raw_get_env(name: Atom, key: Atom) -&gt; Effect(BeamTerm)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_length/1" data-no-tooltip="" translate="no">raw_length(term: BeamTerm) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Length of a term the OTP contract already guarantees is a list. Guarded by
+its only caller, which reaches it after matching <code class="inline">{ok, Started}</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_stop/1" data-no-tooltip="" translate="no">raw_stop(name: Atom) -&gt; Effect(BeamTerm)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#stop/1" data-no-tooltip="" translate="no">stop(name: Atom) -&gt; Effect(Bool)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Stop a running application. <code class="inline">false</code> means it was not running to begin with.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#tagged_payload/2" data-no-tooltip="" translate="no">tagged_payload(term: BeamTerm, expected: Atom) -&gt; Option(BeamTerm)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The payload of a two-element <code class="inline">{tag, Payload}</code> term, when the tag matches.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:AppStart/0">
+
+  <div class="detail-header">
+    <a href="#t:AppStart/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum AppStart</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/app.cure#L69" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">AppStart</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">AppStarted</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">AlreadyStarted</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">AppStartFailed</span></code></pre>
+
+      </div>
+
+<p>What happened when an application was asked to start.</p><p><code class="inline">AlreadyStarted</code> is not a failure — OTP reports it as success with an empty
+list of newly-started applications, and a caller that only needs &quot;is it
+running&quot; can treat it the same as <code class="inline">AppStarted</code>. <code class="inline">AppStartFailed</code> carries no
+reason: the reason OTP supplies is an arbitrary term, and pretending it is
+an atom would be a lie at the boundary. Use <a href="Cure.Std.Io.html"><code class="inline">Std.Io</code></a> on the raw call, or
+OTP's own logging, when the reason itself matters.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="decode_ensure_all_started/1">
+
+  <div class="detail-header">
+    <a href="#decode_ensure_all_started/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decode_ensure_all_started(outcome: BeamTerm) -&gt; AppStart</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/app.cure#L143" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decode_ensure_all_started</span><span class="p" data-group-id="group-1">(</span><span class="n">outcome</span><span class="p">:</span><span class="w"> </span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">AppStart</span></code></pre>
+
+      </div>
+
+<p><a href="#ensure_all_started/1"><code class="inline">ensure_all_started/1</code></a> answers <code class="inline">{ok, Started}</code> or <code class="inline">{error, Reason}</code>, where
+<code class="inline">Started</code> lists only the applications this call actually started. An empty
+list therefore means everything was already running.</p>
+  </section>
+</section>
+<section class="detail" id="decode_env/1">
+
+  <div class="detail-header">
+    <a href="#decode_env/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decode_env(outcome: BeamTerm) -&gt; Option(BeamTerm)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/app.cure#L151" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decode_env</span><span class="p" data-group-id="group-1">(</span><span class="n">outcome</span><span class="p">:</span><span class="w"> </span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p><code class="inline">get_env/2</code> answers <code class="inline">{ok, Value}</code> or the bare atom <code class="inline">:undefined</code>.</p>
+  </section>
+</section>
+<section class="detail" id="derive_application_family/2">
+
+  <div class="detail-header">
+    <a href="#derive_application_family/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">derive_application_family(name: ModuleNameSyntax, definition: ApplicationDefinitionSyntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/app.cure#L38" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">derive_application_family</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">ModuleNameSyntax</span><span class="p">,</span><span class="w"> </span><span class="n">definition</span><span class="p">:</span><span class="w"> </span><span class="nc">ApplicationDefinitionSyntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Expand an <code class="inline">app</code> declaration into its generated family.</p><p>The <code class="inline">expands with</code> target of the <code class="inline">app</code> macro: takes the declared module
+name and the <code class="inline">ApplicationDefinition</code> body, and produces the syntax for the
+application module -- defaulting to <code class="inline">Cure.Generated.Application</code> when the
+name is not a literal atom.</p>
+  </section>
+</section>
+<section class="detail" id="ensure_all_started/1">
+
+  <div class="detail-header">
+    <a href="#ensure_all_started/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">ensure_all_started(name: Atom) -&gt; Effect(AppStart)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/app.cure#L86" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">ensure_all_started</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-2">(</span><span class="nc">AppStart</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Start <code class="inline">name</code> together with every application it depends on.</p>
+  </section>
+</section>
+<section class="detail" id="env/2">
+
+  <div class="detail-header">
+    <a href="#env/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">env(name: Atom, key: Atom) -&gt; Effect(Option(BeamTerm))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/app.cure#L100" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">env</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-2">(</span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Read one key of an application's environment.</p><p>The value is whatever the manifest's <code class="inline">[application.env]</code> put there, so it
+arrives as an undecoded <code class="inline">BeamTerm</code>. Narrow it with <a href="Cure.Std.Beam.html"><code class="inline">Std.Beam</code></a>, or use one of
+the typed readers below when the expected shape is a primitive.</p>
+  </section>
+</section>
+<section class="detail" id="env_atom/3">
+
+  <div class="detail-header">
+    <a href="#env_atom/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">env_atom(name: Atom, key: Atom, fallback: Atom) -&gt; Effect(Atom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/app.cure#L114" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">env_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">fallback</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Read <code class="inline">key</code> as an <code class="inline">Atom</code>, falling back when it is absent or is not one.</p>
+  </section>
+</section>
+<section class="detail" id="env_bool/3">
+
+  <div class="detail-header">
+    <a href="#env_bool/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">env_bool(name: Atom, key: Atom, fallback: Bool) -&gt; Effect(Bool)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/app.cure#L123" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">env_bool</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">fallback</span><span class="p">:</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-2">(</span><span class="nc">Bool</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Read <code class="inline">key</code> as a <code class="inline">Bool</code>, falling back when it is absent or is not one.</p>
+  </section>
+</section>
+<section class="detail" id="env_int/3">
+
+  <div class="detail-header">
+    <a href="#env_int/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">env_int(name: Atom, key: Atom, fallback: Int) -&gt; Effect(Int)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/app.cure#L105" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">env_int</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">fallback</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Read <code class="inline">key</code> as an <code class="inline">Int</code>, falling back when it is absent or is not one.</p>
+  </section>
+</section>
+<section class="detail" id="env_string/3">
+
+  <div class="detail-header">
+    <a href="#env_string/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">env_string(name: Atom, key: Atom, fallback: String) -&gt; Effect(String)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/app.cure#L132" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">env_string</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">fallback</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-2">(</span><span class="nc">String</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Read <code class="inline">key</code> as a <code class="inline">String</code>, falling back when it is absent or is not one.</p>
+  </section>
+</section>
+<section class="detail" id="is_ok_atom/1">
+
+  <div class="detail-header">
+    <a href="#is_ok_atom/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_ok_atom(outcome: BeamTerm) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/app.cure#L165" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_ok_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">outcome</span><span class="p">:</span><span class="w"> </span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Whether a call that answers <code class="inline">ok | {error, Reason}</code> answered <code class="inline">ok</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_ensure_all_started/1">
+
+  <div class="detail-header">
+    <a href="#raw_ensure_all_started/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_ensure_all_started(name: Atom) -&gt; Effect(BeamTerm)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/app.cure#L72" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_ensure_all_started</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-2">(</span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="raw_get_env/2">
+
+  <div class="detail-header">
+    <a href="#raw_get_env/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_get_env(name: Atom, key: Atom) -&gt; Effect(BeamTerm)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/app.cure#L78" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_get_env</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-2">(</span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="raw_length/1">
+
+  <div class="detail-header">
+    <a href="#raw_length/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_length(term: BeamTerm) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/app.cure#L83" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_length</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Length of a term the OTP contract already guarantees is a list. Guarded by
+its only caller, which reaches it after matching <code class="inline">{ok, Started}</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_stop/1">
+
+  <div class="detail-header">
+    <a href="#raw_stop/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_stop(name: Atom) -&gt; Effect(BeamTerm)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/app.cure#L75" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_stop</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-2">(</span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="stop/1">
+
+  <div class="detail-header">
+    <a href="#stop/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">stop(name: Atom) -&gt; Effect(Bool)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/app.cure#L91" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">stop</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-2">(</span><span class="nc">Bool</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Stop a running application. <code class="inline">false</code> means it was not running to begin with.</p>
+  </section>
+</section>
+<section class="detail" id="tagged_payload/2">
+
+  <div class="detail-header">
+    <a href="#tagged_payload/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">tagged_payload(term: BeamTerm, expected: Atom) -&gt; Option(BeamTerm)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/app.cure#L155" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">tagged_payload</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">BeamTerm</span><span class="p">,</span><span class="w"> </span><span class="n">expected</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>The payload of a two-element <code class="inline">{tag, Payload}</code> term, when the tag matches.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.37.2">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Std.Refine — Cure Standard Library v0.37.2</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Refine.html" />
+
+    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.37.2
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Std.<wbr />Refine</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/refine.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Refinement-oriented proof helpers for numeric predicates. Prefer ordinary
+indexed data and explicit propositions for new APIs; this module remains for
+compatibility with existing refinement clients.</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Bool</span><span class="w">
+</span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Proof.Math</span><span class="w">
+</span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Proof.IntMath</span><span class="w">
+
+</span><span class="kd">type</span><span class="w"> </span><span class="nc">Positive</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p" data-group-id="group-1">{</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p" data-group-id="group-1">}</span><span class="w">
+</span><span class="kd">type</span><span class="w"> </span><span class="nc">PositiveNat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p" data-group-id="group-2">{</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="nc">IsPositive</span><span class="p" data-group-id="group-3">(</span><span class="n">value</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">}</span><span class="w">
+
+</span><span class="kd">fn</span><span class="w"> </span><span class="nf">one</span><span class="p" data-group-id="group-4">(</span><span class="p" data-group-id="group-4">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">PositiveNat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p" data-group-id="group-5">%[</span><span class="nc">S</span><span class="p" data-group-id="group-6">(</span><span class="nc">Z</span><span class="p" data-group-id="group-7">(</span><span class="p" data-group-id="group-7">)</span><span class="p" data-group-id="group-6">)</span><span class="p">,</span><span class="w"> </span><span class="nf">successor_is_positive</span><span class="p" data-group-id="group-8">(</span><span class="nc">Z</span><span class="p" data-group-id="group-9">(</span><span class="p" data-group-id="group-9">)</span><span class="p" data-group-id="group-8">)</span><span class="p" data-group-id="group-5">]</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:Negative/0" data-no-tooltip="" translate="no">type Negative</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Strictly negative integer.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:NonNegative/0" data-no-tooltip="" translate="no">type NonNegative</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Non-negative integer (zero or positive).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:NonPositive/0" data-no-tooltip="" translate="no">type NonPositive</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Non-positive integer (zero or negative).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:NonZero/0" data-no-tooltip="" translate="no">type NonZero</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Non-zero integer (<code class="inline">Int</code> minus zero).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:Percentage/0" data-no-tooltip="" translate="no">type Percentage</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Integer between 0 and 100 inclusive (a percentage).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:Positive/0" data-no-tooltip="" translate="no">type Positive</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Strictly positive integer.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:PositiveFloat/0" data-no-tooltip="" translate="no">type PositiveFloat</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Strictly positive float (e.g. probability density, weight).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:PositiveNatural/0" data-no-tooltip="" translate="no">type PositiveNatural</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Natural numbers known to be strictly positive.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:Probability/0" data-no-tooltip="" translate="no">type Probability</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Float in <code class="inline">[0.0, 1.0]</code> inclusive (a probability).</p></div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#add_positive_natural_numbers/2" data-no-tooltip="" translate="no">add_positive_natural_numbers(left: PositiveNatural, right: PositiveNatural) -&gt; PositiveNatural</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Adding two positive natural numbers preserves positivity.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#multiply_positive_natural_numbers/2" data-no-tooltip="" translate="no">multiply_positive_natural_numbers(left: PositiveNatural, right: PositiveNatural) -&gt; PositiveNatural</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Multiplying two positive natural numbers preserves positivity.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#non_negative?/1" data-no-tooltip="" translate="no">non_negative?(n: Int) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">true</code> when <code class="inline">n</code> is non-negative.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#percentage?/1" data-no-tooltip="" translate="no">percentage?(p: Int) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">true</code> when <code class="inline">p</code> is a valid percentage (0..100 inclusive).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#positive?/1" data-no-tooltip="" translate="no">positive?(n: Int) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">true</code> when <code class="inline">n</code> is strictly positive.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#positive_natural_from_successor/1" data-no-tooltip="" translate="no">positive_natural_from_successor(predecessor: Nat) -&gt; PositiveNatural</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Construct a positive natural number from any successor.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#probability?/1" data-no-tooltip="" translate="no">probability?(p: Float) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">true</code> when <code class="inline">p</code> is a valid probability (0.0..1.0 inclusive).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#refine/4" data-no-tooltip="" translate="no">refine(a: Type, predicate: Function(a, Type), value: a, proof: predicate(value)) -&gt; Sigma(refined_value: a, predicate(refined_value))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A value paired with kernel-checked evidence that it satisfies a proposition.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#refined_value/3" data-no-tooltip="" translate="no">refined_value(a: Type, predicate: Function(a, Type), refined: Sigma(refined_value: a, predicate(refined_value))) -&gt; a</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Recover the underlying value from a proof-backed refinement.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#refinement_proof/3" data-no-tooltip="" translate="no">refinement_proof(a: Type, predicate: Function(a, Type), refined: Sigma(value: a, predicate(value))) -&gt; predicate(refined_value(refined))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Recover the checked evidence carried by a refinement.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:Negative/0">
+
+  <div class="detail-header">
+    <a href="#t:Negative/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type Negative</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/refine.cure#L38" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">Negative</span></code></pre>
+
+      </div>
+
+<p>Strictly negative integer.</p>
+  </section>
+</section>
+<section class="detail" id="t:NonNegative/0">
+
+  <div class="detail-header">
+    <a href="#t:NonNegative/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type NonNegative</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/refine.cure#L41" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">NonNegative</span></code></pre>
+
+      </div>
+
+<p>Non-negative integer (zero or positive).</p>
+  </section>
+</section>
+<section class="detail" id="t:NonPositive/0">
+
+  <div class="detail-header">
+    <a href="#t:NonPositive/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type NonPositive</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/refine.cure#L44" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">NonPositive</span></code></pre>
+
+      </div>
+
+<p>Non-positive integer (zero or negative).</p>
+  </section>
+</section>
+<section class="detail" id="t:NonZero/0">
+
+  <div class="detail-header">
+    <a href="#t:NonZero/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type NonZero</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/refine.cure#L32" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">NonZero</span></code></pre>
+
+      </div>
+
+<p>Non-zero integer (<code class="inline">Int</code> minus zero).</p>
+  </section>
+</section>
+<section class="detail" id="t:Percentage/0">
+
+  <div class="detail-header">
+    <a href="#t:Percentage/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type Percentage</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/refine.cure#L47" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">Percentage</span></code></pre>
+
+      </div>
+
+<p>Integer between 0 and 100 inclusive (a percentage).</p>
+  </section>
+</section>
+<section class="detail" id="t:Positive/0">
+
+  <div class="detail-header">
+    <a href="#t:Positive/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type Positive</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/refine.cure#L35" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">Positive</span></code></pre>
+
+      </div>
+
+<p>Strictly positive integer.</p>
+  </section>
+</section>
+<section class="detail" id="t:PositiveFloat/0">
+
+  <div class="detail-header">
+    <a href="#t:PositiveFloat/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type PositiveFloat</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/refine.cure#L50" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">PositiveFloat</span></code></pre>
+
+      </div>
+
+<p>Strictly positive float (e.g. probability density, weight).</p>
+  </section>
+</section>
+<section class="detail" id="t:PositiveNatural/0">
+
+  <div class="detail-header">
+    <a href="#t:PositiveNatural/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type PositiveNatural</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/refine.cure#L97" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">PositiveNatural</span></code></pre>
+
+      </div>
+
+<p>Natural numbers known to be strictly positive.</p>
+  </section>
+</section>
+<section class="detail" id="t:Probability/0">
+
+  <div class="detail-header">
+    <a href="#t:Probability/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type Probability</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/refine.cure#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">Probability</span></code></pre>
+
+      </div>
+
+<p>Float in <code class="inline">[0.0, 1.0]</code> inclusive (a probability).</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="add_positive_natural_numbers/2">
+
+  <div class="detail-header">
+    <a href="#add_positive_natural_numbers/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">add_positive_natural_numbers(left: PositiveNatural, right: PositiveNatural) -&gt; PositiveNatural</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/refine.cure#L104" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">add_positive_natural_numbers</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">PositiveNatural</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">PositiveNatural</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">PositiveNatural</span></code></pre>
+
+      </div>
+
+<p>Adding two positive natural numbers preserves positivity.</p>
+  </section>
+</section>
+<section class="detail" id="multiply_positive_natural_numbers/2">
+
+  <div class="detail-header">
+    <a href="#multiply_positive_natural_numbers/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">multiply_positive_natural_numbers(left: PositiveNatural, right: PositiveNatural) -&gt; PositiveNatural</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/refine.cure#L115" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">multiply_positive_natural_numbers</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">PositiveNatural</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">PositiveNatural</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">PositiveNatural</span></code></pre>
+
+      </div>
+
+<p>Multiplying two positive natural numbers preserves positivity.</p><p>The proof is left as a hole: <code class="inline">multiplying_positive_numbers_is_positive</code> is
+<code class="inline">@lemma</code>-tagged in <a href="Cure.Std.Proof.Math.html"><code class="inline">Std.Proof.Math</code></a>, so the auto proof-search discharges it
+from the two refinement projections without the author naming the lemma.</p>
+  </section>
+</section>
+<section class="detail" id="non_negative?/1">
+
+  <div class="detail-header">
+    <a href="#non_negative?/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">non_negative?(n: Int) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/refine.cure#L61" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">non_negative?</span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p><code class="inline">true</code> when <code class="inline">n</code> is non-negative.</p>
+  </section>
+</section>
+<section class="detail" id="percentage?/1">
+
+  <div class="detail-header">
+    <a href="#percentage?/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">percentage?(p: Int) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/refine.cure#L64" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">percentage?</span><span class="p" data-group-id="group-1">(</span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p><code class="inline">true</code> when <code class="inline">p</code> is a valid percentage (0..100 inclusive).</p>
+  </section>
+</section>
+<section class="detail" id="positive?/1">
+
+  <div class="detail-header">
+    <a href="#positive?/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">positive?(n: Int) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/refine.cure#L58" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">positive?</span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p><code class="inline">true</code> when <code class="inline">n</code> is strictly positive.</p>
+  </section>
+</section>
+<section class="detail" id="positive_natural_from_successor/1">
+
+  <div class="detail-header">
+    <a href="#positive_natural_from_successor/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">positive_natural_from_successor(predecessor: Nat) -&gt; PositiveNatural</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/refine.cure#L100" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">positive_natural_from_successor</span><span class="p" data-group-id="group-1">(</span><span class="n">predecessor</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">PositiveNatural</span></code></pre>
+
+      </div>
+
+<p>Construct a positive natural number from any successor.</p>
+  </section>
+</section>
+<section class="detail" id="probability?/1">
+
+  <div class="detail-header">
+    <a href="#probability?/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">probability?(p: Float) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/refine.cure#L67" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">probability?</span><span class="p" data-group-id="group-1">(</span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="nc">Float</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p><code class="inline">true</code> when <code class="inline">p</code> is a valid probability (0.0..1.0 inclusive).</p>
+  </section>
+</section>
+<section class="detail" id="refine/4">
+
+  <div class="detail-header">
+    <a href="#refine/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">refine(a: Type, predicate: Function(a, Type), value: a, proof: predicate(value)) -&gt; Sigma(refined_value: a, predicate(refined_value))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/refine.cure#L75" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">refine</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">predicate</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kd">proof</span><span class="p">:</span><span class="w"> </span><span class="nf">predicate</span><span class="p" data-group-id="group-3">(</span><span class="n">value</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-4">(</span><span class="n">refined_value</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nf">predicate</span><span class="p" data-group-id="group-5">(</span><span class="n">refined_value</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>A value paired with kernel-checked evidence that it satisfies a proposition.</p><p>The surface <code class="inline">{value: a | predicate(value)}</code> is an ordinary dependent pair.
+It contains no solver result and gives no new authority to the compiler:
+constructing one requires evidence the kernel checks like every other proof.
+Pair a value with evidence that it satisfies the refinement proposition.</p>
+  </section>
+</section>
+<section class="detail" id="refined_value/3">
+
+  <div class="detail-header">
+    <a href="#refined_value/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">refined_value(a: Type, predicate: Function(a, Type), refined: Sigma(refined_value: a, predicate(refined_value))) -&gt; a</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/refine.cure#L83" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">refined_value</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">predicate</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">refined</span><span class="p">:</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-3">(</span><span class="n">refined_value</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nf">predicate</span><span class="p" data-group-id="group-4">(</span><span class="n">refined_value</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">a</span></code></pre>
+
+      </div>
+
+<p>Recover the underlying value from a proof-backed refinement.</p>
+  </section>
+</section>
+<section class="detail" id="refinement_proof/3">
+
+  <div class="detail-header">
+    <a href="#refinement_proof/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">refinement_proof(a: Type, predicate: Function(a, Type), refined: Sigma(value: a, predicate(value))) -&gt; predicate(refined_value(refined))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/refine.cure#L90" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">refinement_proof</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">predicate</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">refined</span><span class="p">:</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-3">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nf">predicate</span><span class="p" data-group-id="group-4">(</span><span class="n">value</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nf">predicate</span><span class="p" data-group-id="group-5">(</span><span class="nf">refined_value</span><span class="p" data-group-id="group-6">(</span><span class="n">refined</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span></code></pre>
+
+      </div>
+
+<p>Recover the checked evidence carried by a refinement.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

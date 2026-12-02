@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.37.2">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Std.List — Cure Standard Library v0.37.2</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.List.html" />
+
+    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.37.2
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Std.<wbr />List</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Eager, persistent, singly-linked lists.</p><p>All operations are recursive over cons cells; mutation is not
+possible. Helpers come in five flavours: queries, access,
+construction, transformations, and search. Everything is
+polymorphic in the element type <code class="inline">T</code>.</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.List</span><span class="w">
+
+</span><span class="kd">let</span><span class="w"> </span><span class="n">xs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p" data-group-id="group-1">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p" data-group-id="group-1">]</span><span class="w">
+</span><span class="nf">length</span><span class="p" data-group-id="group-2">(</span><span class="n">xs</span><span class="p" data-group-id="group-2">)</span><span class="w">                                </span><span class="c1"># =&gt; 5</span><span class="w">
+</span><span class="nf">map</span><span class="p" data-group-id="group-3">(</span><span class="n">xs</span><span class="p">,</span><span class="w"> </span><span class="kd">fn</span><span class="p" data-group-id="group-4">(</span><span class="n">x</span><span class="p" data-group-id="group-4">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="p" data-group-id="group-3">)</span><span class="w">                   </span><span class="c1"># =&gt; [1, 4, 9, 16, 25]</span><span class="w">
+</span><span class="nf">filter</span><span class="p" data-group-id="group-5">(</span><span class="n">xs</span><span class="p">,</span><span class="w"> </span><span class="kd">fn</span><span class="p" data-group-id="group-6">(</span><span class="n">x</span><span class="p" data-group-id="group-6">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p" data-group-id="group-5">)</span><span class="w">           </span><span class="c1"># =&gt; [2, 4]</span></code></pre><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.List</span><span class="w">
+
+</span><span class="c1"># Sum of squares of positive integers up to 10</span><span class="w">
+</span><span class="kd">let</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="mi">1</span><span class="o">..</span><span class="mi">11</span><span class="p" data-group-id="group-1">)</span><span class="w">                           </span><span class="c1"># [1..10]</span><span class="w">
+          </span><span class="o">|&gt;</span><span class="w"> </span><span class="nf">filter</span><span class="p" data-group-id="group-2">(</span><span class="kd">fn</span><span class="p" data-group-id="group-3">(</span><span class="n">x</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p" data-group-id="group-2">)</span><span class="w">
+          </span><span class="o">|&gt;</span><span class="w"> </span><span class="nf">map</span><span class="p" data-group-id="group-4">(</span><span class="kd">fn</span><span class="p" data-group-id="group-5">(</span><span class="n">x</span><span class="p" data-group-id="group-5">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="p" data-group-id="group-4">)</span><span class="w">
+          </span><span class="o">|&gt;</span><span class="w"> </span><span class="n">sum</span><span class="w">
+</span><span class="c1"># r =&gt; 385</span></code></pre><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.List</span><span class="w">
+
+</span><span class="k">match</span><span class="w"> </span><span class="nf">uncons</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-2">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p" data-group-id="group-2">]</span><span class="p" data-group-id="group-1">)</span><span class="w">
+  </span><span class="nc">Some</span><span class="p" data-group-id="group-3">(</span><span class="n">p</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Std.Io</span><span class="p">.</span><span class="nf">print_int</span><span class="p" data-group-id="group-4">(</span><span class="n">p</span><span class="p">.</span><span class="mi">1</span><span class="p" data-group-id="group-4">)</span><span class="w">         </span><span class="c1"># prints 1</span><span class="w">
+  </span><span class="nc">None</span><span class="p" data-group-id="group-5">(</span><span class="p" data-group-id="group-5">)</span><span class="w">  </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Std.Io</span><span class="p">.</span><span class="nf">println</span><span class="p" data-group-id="group-6">(</span><span class="s">&quot;empty&quot;</span><span class="p" data-group-id="group-6">)</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:List/2" data-no-tooltip="" translate="no">type List(l, a) indices ()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Group tag consumed by <code class="inline">Cure.Stdlib.Preload</code>.
+The canonical cons-list family. Seeded programmatically into every module
+(so <code class="inline">[]</code>/<code class="inline">[h | t]</code> literal sugar resolves without <code class="inline">use</code>), and declared here
+with the builtin decorator; <code class="inline">builtin_list_drift_test.exs</code> pins the two equal.</p></div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#all/2" data-no-tooltip="" translate="no">all(list: List(t), pred: Function(t, Bool)) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">true</code> when every element satisfies <code class="inline">pred</code> (vacuously true for <code class="inline">[]</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#any/2" data-no-tooltip="" translate="no">any(list: List(t), pred: Function(t, Bool)) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">true</code> when at least one element satisfies <code class="inline">pred</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#append/2" data-no-tooltip="" translate="no">append(a: List(t), b: List(t)) -&gt; List(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Concatenate two lists. Linear in <code class="inline">length(a)</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#at/2" data-no-tooltip="" translate="no">at(list: List(t), idx: Int) -&gt; Option(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>0-based lookup as an <code class="inline">Option</code>: <code class="inline">Some(element)</code> when <code class="inline">0 &lt;= idx &lt; length</code>,
+<code class="inline">None()</code> otherwise (past either end, on <code class="inline">[]</code>, or a negative index). The
+total, honest counterpart to <a href="#nth/3"><code class="inline">nth/3</code></a> — no default to invent. Structural
+recursion; a negative index falls off the end and yields <code class="inline">None()</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#concat/1" data-no-tooltip="" translate="no">concat(lists: List(List(t))) -&gt; List(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Concatenate a list of lists into a single flat list.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#cons/2" data-no-tooltip="" translate="no">cons(elem: t, list: List(t)) -&gt; List(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Prepend <code class="inline">elem</code> onto <code class="inline">list</code> (the Cure-level spelling of <code class="inline">[elem | list]</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#contains/2" data-no-tooltip="" translate="no">contains(list: List(t), elem: t) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">true</code> when <code class="inline">elem</code> appears in <code class="inline">list</code> (structural equality). The
+<code class="inline">requires Equatable(t)</code> constraint threads the dictionary that dispatches the
+<code class="inline">h == elem</code> comparison at the element type.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#count/2" data-no-tooltip="" translate="no">count(list: List(t), pred: Function(t, Bool)) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Count of elements satisfying <code class="inline">pred</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#drop/2" data-no-tooltip="" translate="no">drop(list: List(t), n: Int) -&gt; List(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Drop the first <code class="inline">n</code> elements; returns <code class="inline">list</code> unchanged when <code class="inline">n &lt;= 0</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#drop_rest/2" data-no-tooltip="" translate="no">drop_rest(list: List(t), n: Int) -&gt; List(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Private recursive step for <a href="#drop/2"><code class="inline">drop/2</code></a>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#filter/2" data-no-tooltip="" translate="no">filter(list: List(t), pred: Function(t, Bool)) -&gt; List(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Keep elements of <code class="inline">list</code> for which <code class="inline">pred(elem)</code> returns <code class="inline">true</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#find/3" data-no-tooltip="" translate="no">find(list: List(t), pred: Function(t, Bool), default: t) -&gt; t</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>First element satisfying <code class="inline">pred</code>; returns <code class="inline">default</code> when nothing matches.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#flat_map/2" data-no-tooltip="" translate="no">flat_map(list: List(t), f: Function(t, List(u))) -&gt; List(u)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Map <code class="inline">f</code> over <code class="inline">list</code> and flatten one level of nesting.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#foldl/3" data-no-tooltip="" translate="no">foldl(list: List(t), acc: u, f: Function(t, Function(u, u))) -&gt; u</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Left fold. <code class="inline">f</code> is curried: <code class="inline">f(elem)(acc) -&gt; acc</code>.
+Reduces <code class="inline">list</code> starting from the head.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#foldr/3" data-no-tooltip="" translate="no">foldr(list: List(t), acc: u, f: Function(t, Function(u, u))) -&gt; u</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Right fold. <code class="inline">f</code> is curried: <code class="inline">f(elem)(acc) -&gt; acc</code>.
+Builds up the result from the tail toward the head; not
+tail-recursive, so expect O(length) stack on very long lists.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#head/2" data-no-tooltip="" translate="no">head(list: List(t), default: t) -&gt; t</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>First element of <code class="inline">list</code>; returns <code class="inline">default</code> when empty.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_empty/1" data-no-tooltip="" translate="no">is_empty(list: List(t)) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">true</code> when <code class="inline">list</code> has no elements.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#last/2" data-no-tooltip="" translate="no">last(list: List(t), default: t) -&gt; t</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Last element of <code class="inline">list</code>; returns <code class="inline">default</code> when empty.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#length/1" data-no-tooltip="" translate="no">length(list: List(t)) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Length of <code class="inline">list</code> as an <code class="inline">Int</code>. Delegates to <code class="inline">:erlang.length/1</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#map/2" data-no-tooltip="" translate="no">map(list: List(t), f: Function(t, u)) -&gt; List(u)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Map <code class="inline">f</code> over every element of <code class="inline">list</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#nth/3" data-no-tooltip="" translate="no">nth(list: List(t), idx: Int, default: t) -&gt; t</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>0-based random access. Returns <code class="inline">default</code> when <code class="inline">idx</code> is out of range.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#product/1" data-no-tooltip="" translate="no">product(list: List(Int)) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Product of an <code class="inline">Int</code> list, left-folded.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#reverse/1" data-no-tooltip="" translate="no">reverse(list: List(t)) -&gt; List(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Reverse <code class="inline">list</code>; tail-recursive via a private accumulator.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#reverse_acc/2" data-no-tooltip="" translate="no">reverse_acc(list: List(t), acc: List(t)) -&gt; List(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Private accumulator helper for <a href="#reverse/1"><code class="inline">reverse/1</code></a>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#set_at/3" data-no-tooltip="" translate="no">set_at(list: List(t), idx: Int, value: t) -&gt; List(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Replace the element at <code class="inline">idx</code> with <code class="inline">value</code> when <code class="inline">0 &lt;= idx &lt; length</code>; return
+<code class="inline">list</code> unchanged otherwise (past either end, on <code class="inline">[]</code>, or a negative index).
+Total; structural recursion. This is the putter half of the <code class="inline">ix</code> affine.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#split_first/2" data-no-tooltip="" translate="no">split_first(list: List(t), default: t) -&gt; Tuple(t, List(t))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Like <a href="#uncons/1"><code class="inline">uncons/1</code></a>, but substitutes <code class="inline">default</code> for the head when empty, so the
+result is always a <code class="inline">%[head, tail]</code> pair.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#sum/1" data-no-tooltip="" translate="no">sum(list: List(Int)) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Sum of an <code class="inline">Int</code> list, left-folded.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#tail/1" data-no-tooltip="" translate="no">tail(list: List(t)) -&gt; List(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>All-but-the-first elements of <code class="inline">list</code>; empty list yields <code class="inline">[]</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#take/2" data-no-tooltip="" translate="no">take(list: List(t), n: Int) -&gt; List(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>First <code class="inline">n</code> elements; <code class="inline">[]</code> when <code class="inline">n &lt;= 0</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#take_rest/2" data-no-tooltip="" translate="no">take_rest(list: List(t), n: Int) -&gt; List(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Private recursive step for <a href="#take/2"><code class="inline">take/2</code></a>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#uncons/1" data-no-tooltip="" translate="no">uncons(list: List(t)) -&gt; Option(Tuple(t, List(t)))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Split <code class="inline">list</code> into <code class="inline">Some(%[head, tail])</code>, or <code class="inline">None()</code> when empty.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#zip_with/3" data-no-tooltip="" translate="no">zip_with(a: List(t), b: List(u), f: Function(t, Function(u, v))) -&gt; List(v)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Combine two lists element-wise using <code class="inline">f</code>. Stops at the shorter list.
+<code class="inline">f</code> is curried: <code class="inline">f(a)(b) -&gt; c</code>.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:List/2">
+
+  <div class="detail-header">
+    <a href="#t:List/2" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type List(l, a) indices ()</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L47" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-1">(</span><span class="n">l</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="kd">indices</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Nil</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-1">(</span><span class="n">l</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Cons</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-1">(</span><span class="n">l</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">l</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Group tag consumed by <code class="inline">Cure.Stdlib.Preload</code>.
+The canonical cons-list family. Seeded programmatically into every module
+(so <code class="inline">[]</code>/<code class="inline">[h | t]</code> literal sugar resolves without <code class="inline">use</code>), and declared here
+with the builtin decorator; <code class="inline">builtin_list_drift_test.exs</code> pins the two equal.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="all/2">
+
+  <div class="detail-header">
+    <a href="#all/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">all(list: List(t), pred: Function(t, Bool)) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L246" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">all</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p><code class="inline">true</code> when every element satisfies <code class="inline">pred</code> (vacuously true for <code class="inline">[]</code>).</p>
+  </section>
+</section>
+<section class="detail" id="any/2">
+
+  <div class="detail-header">
+    <a href="#any/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">any(list: List(t), pred: Function(t, Bool)) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L237" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">any</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p><code class="inline">true</code> when at least one element satisfies <code class="inline">pred</code>.</p>
+  </section>
+</section>
+<section class="detail" id="append/2">
+
+  <div class="detail-header">
+    <a href="#append/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">append(a: List(t), b: List(t)) -&gt; List(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L90" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">append</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Concatenate two lists. Linear in <code class="inline">length(a)</code>.</p>
+  </section>
+</section>
+<section class="detail" id="at/2">
+
+  <div class="detail-header">
+    <a href="#at/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">at(list: List(t), idx: Int) -&gt; Option(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L171" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">at</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">idx</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>0-based lookup as an <code class="inline">Option</code>: <code class="inline">Some(element)</code> when <code class="inline">0 &lt;= idx &lt; length</code>,
+<code class="inline">None()</code> otherwise (past either end, on <code class="inline">[]</code>, or a negative index). The
+total, honest counterpart to <a href="#nth/3"><code class="inline">nth/3</code></a> — no default to invent. Structural
+recursion; a negative index falls off the end and yields <code class="inline">None()</code>.</p>
+  </section>
+</section>
+<section class="detail" id="concat/1">
+
+  <div class="detail-header">
+    <a href="#concat/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">concat(lists: List(List(t))) -&gt; List(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L96" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">concat</span><span class="p" data-group-id="group-1">(</span><span class="n">lists</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Concatenate a list of lists into a single flat list.</p>
+  </section>
+</section>
+<section class="detail" id="cons/2">
+
+  <div class="detail-header">
+    <a href="#cons/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">cons(elem: t, list: List(t)) -&gt; List(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L87" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">cons</span><span class="p" data-group-id="group-1">(</span><span class="n">elem</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Prepend <code class="inline">elem</code> onto <code class="inline">list</code> (the Cure-level spelling of <code class="inline">[elem | list]</code>).</p>
+  </section>
+</section>
+<section class="detail" id="contains/2">
+
+  <div class="detail-header">
+    <a href="#contains/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">contains(list: List(t), elem: t) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L219" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">contains</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">elem</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p><code class="inline">true</code> when <code class="inline">elem</code> appears in <code class="inline">list</code> (structural equality). The
+<code class="inline">requires Equatable(t)</code> constraint threads the dictionary that dispatches the
+<code class="inline">h == elem</code> comparison at the element type.</p>
+  </section>
+</section>
+<section class="detail" id="count/2">
+
+  <div class="detail-header">
+    <a href="#count/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">count(list: List(t), pred: Function(t, Bool)) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L280" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">count</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Count of elements satisfying <code class="inline">pred</code>.</p>
+  </section>
+</section>
+<section class="detail" id="drop/2">
+
+  <div class="detail-header">
+    <a href="#drop/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">drop(list: List(t), n: Int) -&gt; List(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L203" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">drop</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Drop the first <code class="inline">n</code> elements; returns <code class="inline">list</code> unchanged when <code class="inline">n &lt;= 0</code>.</p>
+  </section>
+</section>
+<section class="detail" id="drop_rest/2">
+
+  <div class="detail-header">
+    <a href="#drop_rest/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">drop_rest(list: List(t), n: Int) -&gt; List(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L209" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">drop_rest</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Private recursive step for <a href="#drop/2"><code class="inline">drop/2</code></a>.</p>
+  </section>
+</section>
+<section class="detail" id="filter/2">
+
+  <div class="detail-header">
+    <a href="#filter/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">filter(list: List(t), pred: Function(t, Bool)) -&gt; List(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L119" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">filter</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Keep elements of <code class="inline">list</code> for which <code class="inline">pred(elem)</code> returns <code class="inline">true</code>.</p>
+  </section>
+</section>
+<section class="detail" id="find/3">
+
+  <div class="detail-header">
+    <a href="#find/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">find(list: List(t), pred: Function(t, Bool), default: t) -&gt; t</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L228" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">find</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">default</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span></code></pre>
+
+      </div>
+
+<p>First element satisfying <code class="inline">pred</code>; returns <code class="inline">default</code> when nothing matches.</p>
+  </section>
+</section>
+<section class="detail" id="flat_map/2">
+
+  <div class="detail-header">
+    <a href="#flat_map/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">flat_map(list: List(t), f: Function(t, List(u))) -&gt; List(u)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L143" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">flat_map</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="n">u</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-5">(</span><span class="n">u</span><span class="p" data-group-id="group-5">)</span></code></pre>
+
+      </div>
+
+<p>Map <code class="inline">f</code> over <code class="inline">list</code> and flatten one level of nesting.</p>
+  </section>
+</section>
+<section class="detail" id="foldl/3">
+
+  <div class="detail-header">
+    <a href="#foldl/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">foldl(list: List(t), acc: u, f: Function(t, Function(u, u))) -&gt; u</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L129" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">foldl</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">acc</span><span class="p">:</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-4">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">u</span></code></pre>
+
+      </div>
+
+<p>Left fold. <code class="inline">f</code> is curried: <code class="inline">f(elem)(acc) -&gt; acc</code>.
+Reduces <code class="inline">list</code> starting from the head.</p>
+  </section>
+</section>
+<section class="detail" id="foldr/3">
+
+  <div class="detail-header">
+    <a href="#foldr/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">foldr(list: List(t), acc: u, f: Function(t, Function(u, u))) -&gt; u</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L137" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">foldr</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">acc</span><span class="p">:</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-4">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">u</span></code></pre>
+
+      </div>
+
+<p>Right fold. <code class="inline">f</code> is curried: <code class="inline">f(elem)(acc) -&gt; acc</code>.
+Builds up the result from the tail toward the head; not
+tail-recursive, so expect O(length) stack on very long lists.</p>
+  </section>
+</section>
+<section class="detail" id="head/2">
+
+  <div class="detail-header">
+    <a href="#head/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">head(list: List(t), default: t) -&gt; t</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L66" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">head</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">default</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span></code></pre>
+
+      </div>
+
+<p>First element of <code class="inline">list</code>; returns <code class="inline">default</code> when empty.</p>
+  </section>
+</section>
+<section class="detail" id="is_empty/1">
+
+  <div class="detail-header">
+    <a href="#is_empty/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_empty(list: List(t)) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L58" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_empty</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p><code class="inline">true</code> when <code class="inline">list</code> has no elements.</p>
+  </section>
+</section>
+<section class="detail" id="last/2">
+
+  <div class="detail-header">
+    <a href="#last/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">last(list: List(t), default: t) -&gt; t</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L78" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">last</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">default</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span></code></pre>
+
+      </div>
+
+<p>Last element of <code class="inline">list</code>; returns <code class="inline">default</code> when empty.</p>
+  </section>
+</section>
+<section class="detail" id="length/1">
+
+  <div class="detail-header">
+    <a href="#length/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">length(list: List(t)) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L55" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">length</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Length of <code class="inline">list</code> as an <code class="inline">Int</code>. Delegates to <code class="inline">:erlang.length/1</code>.</p>
+  </section>
+</section>
+<section class="detail" id="map/2">
+
+  <div class="detail-header">
+    <a href="#map/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">map(list: List(t), f: Function(t, u)) -&gt; List(u)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L113" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">map</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="n">u</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Map <code class="inline">f</code> over every element of <code class="inline">list</code>.</p>
+  </section>
+</section>
+<section class="detail" id="nth/3">
+
+  <div class="detail-header">
+    <a href="#nth/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">nth(list: List(t), idx: Int, default: t) -&gt; t</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L159" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">nth</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">idx</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">default</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span></code></pre>
+
+      </div>
+
+<p>0-based random access. Returns <code class="inline">default</code> when <code class="inline">idx</code> is out of range.</p>
+  </section>
+</section>
+<section class="detail" id="product/1">
+
+  <div class="detail-header">
+    <a href="#product/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">product(list: List(Int)) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L276" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">product</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Product of an <code class="inline">Int</code> list, left-folded.</p>
+  </section>
+</section>
+<section class="detail" id="reverse/1">
+
+  <div class="detail-header">
+    <a href="#reverse/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">reverse(list: List(t)) -&gt; List(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L102" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">reverse</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Reverse <code class="inline">list</code>; tail-recursive via a private accumulator.</p>
+  </section>
+</section>
+<section class="detail" id="reverse_acc/2">
+
+  <div class="detail-header">
+    <a href="#reverse_acc/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">reverse_acc(list: List(t), acc: List(t)) -&gt; List(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L105" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">reverse_acc</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">acc</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Private accumulator helper for <a href="#reverse/1"><code class="inline">reverse/1</code></a>.</p>
+  </section>
+</section>
+<section class="detail" id="set_at/3">
+
+  <div class="detail-header">
+    <a href="#set_at/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">set_at(list: List(t), idx: Int, value: t) -&gt; List(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L182" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">set_at</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">idx</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Replace the element at <code class="inline">idx</code> with <code class="inline">value</code> when <code class="inline">0 &lt;= idx &lt; length</code>; return
+<code class="inline">list</code> unchanged otherwise (past either end, on <code class="inline">[]</code>, or a negative index).
+Total; structural recursion. This is the putter half of the <code class="inline">ix</code> affine.</p>
+  </section>
+</section>
+<section class="detail" id="split_first/2">
+
+  <div class="detail-header">
+    <a href="#split_first/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">split_first(list: List(t), default: t) -&gt; Tuple(t, List(t))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L264" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">split_first</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">default</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Like <a href="#uncons/1"><code class="inline">uncons/1</code></a>, but substitutes <code class="inline">default</code> for the head when empty, so the
+result is always a <code class="inline">%[head, tail]</code> pair.</p>
+  </section>
+</section>
+<section class="detail" id="sum/1">
+
+  <div class="detail-header">
+    <a href="#sum/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">sum(list: List(Int)) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L272" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">sum</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Sum of an <code class="inline">Int</code> list, left-folded.</p>
+  </section>
+</section>
+<section class="detail" id="tail/1">
+
+  <div class="detail-header">
+    <a href="#tail/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">tail(list: List(t)) -&gt; List(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L72" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">tail</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>All-but-the-first elements of <code class="inline">list</code>; empty list yields <code class="inline">[]</code>.</p>
+  </section>
+</section>
+<section class="detail" id="take/2">
+
+  <div class="detail-header">
+    <a href="#take/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">take(list: List(t), n: Int) -&gt; List(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L191" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">take</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>First <code class="inline">n</code> elements; <code class="inline">[]</code> when <code class="inline">n &lt;= 0</code>.</p>
+  </section>
+</section>
+<section class="detail" id="take_rest/2">
+
+  <div class="detail-header">
+    <a href="#take_rest/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">take_rest(list: List(t), n: Int) -&gt; List(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L197" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">take_rest</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Private recursive step for <a href="#take/2"><code class="inline">take/2</code></a>.</p>
+  </section>
+</section>
+<section class="detail" id="uncons/1">
+
+  <div class="detail-header">
+    <a href="#uncons/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">uncons(list: List(t)) -&gt; Option(Tuple(t, List(t)))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L257" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">uncons</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="nc">Tuple</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-5">(</span><span class="n">t</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Split <code class="inline">list</code> into <code class="inline">Some(%[head, tail])</code>, or <code class="inline">None()</code> when empty.</p>
+  </section>
+</section>
+<section class="detail" id="zip_with/3">
+
+  <div class="detail-header">
+    <a href="#zip_with/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">zip_with(a: List(t), b: List(u), f: Function(t, Function(u, v))) -&gt; List(v)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/list.cure#L148" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">zip_with</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="n">u</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-5">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-6">(</span><span class="n">v</span><span class="p" data-group-id="group-6">)</span></code></pre>
+
+      </div>
+
+<p>Combine two lists element-wise using <code class="inline">f</code>. Stops at the shorter list.
+<code class="inline">f</code> is curried: <code class="inline">f(a)(b) -&gt; c</code>.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

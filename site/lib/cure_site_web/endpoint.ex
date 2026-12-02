@@ -29,6 +29,16 @@ defmodule CureSiteWeb.Endpoint do
     raise_on_missing_only: code_reloading?
   )
 
+  # Serve the standalone ExDoc-generated Cure standard library documentation
+  # directly under `/stdlib`. Requests for `/stdlib`, `/stdlib/`, or bare
+  # module bookmarks like `/stdlib/Std.Core` fall through to the router where
+  # `CureSiteWeb.StdlibController` redirects them to their ExDoc HTML pages.
+  plug(Plug.Static,
+    at: "/stdlib",
+    from: {:cure_site, "priv/static/stdlib"},
+    gzip: not code_reloading?
+  )
+
   # Code reloading can be explicitly enabled under the
   # :code_reloader configuration of your endpoint.
   if code_reloading? do

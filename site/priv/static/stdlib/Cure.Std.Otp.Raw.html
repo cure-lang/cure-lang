@@ -1,0 +1,2956 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.37.2">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Std.Otp.Raw — Cure Standard Library v0.37.2</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Otp.Raw.html" />
+
+    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.37.2
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Std.<wbr />Otp.<wbr />Raw</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>SEALED unsafe raw base for the typed BEAM process algebra.</p><p>Honest, permissive, effect-typed externs over stock Erlang/OTP BIFs — the
+only trust boundary for concurrency. <a href="Cure.Std.Otp.html"><code class="inline">Std.Otp</code></a> narrows these into a typed
+algebra (<code class="inline">Pid(m)</code>, session channels) and is the sanctioned surface; nothing
+here is meant for direct use. Every operation that performs a BEAM side
+effect returns <code class="inline">Effect(T)</code> (design 2026-07-09-effect-type-former §3.3,
+2026-07-10-checked-beam-concurrency §2), which the old pure <code class="inline">@extern</code> types
+(the &quot;purity lie&quot;) did not.</p><p>The effect discipline forbids duplicating, dropping, or reordering an
+OPERATION — that is a statement about the PROGRAM'S EFFECT SEQUENCE, not
+about the mailbox. The BEAM itself guarantees far less, and nothing here may
+assume otherwise:</p><ul><li>NO DELIVERY. A <code class="inline">send</code> to a dead process silently succeeds. Nothing here
+promises a message arrives, and no typed op sequences on arrival.</li><li>ORDERING IS PAIRWISE ONLY. Signals from the SAME sender to the SAME
+target arrive in order — messages and exit signals alike. Order between
+DIFFERENT senders is unspecified.</li></ul><p>(Bereczky/Horpácsi/Thompson, <em>A Formalisation of Core Erlang</em>, Thm. 2 and Ex. 3;
+verified against AtomVM in
+<a rel="nofollow" href="https://github.com/cure-lang/cure-otp/tree/main/docs/research/process-types/raw-algebra-conformance-checklist.md.">https://github.com/cure-lang/cure-otp/tree/main/docs/research/process-types/raw-algebra-conformance-checklist.md.</a>)</p><p>Messages and replies are POLYMORPHIC, not <code class="inline">Any</code>: the type variable is the
+narrow point where <a href="Cure.Std.Otp.html"><code class="inline">Std.Otp</code></a> supplies the message-set code <code class="inline">m</code>. Payloads must
+be first-order serialisable data (the BEAM copies messages); the typed layer
+enforces that.</p><p>Process creation receives a function, never a bare <code class="inline">Effect</code> value. The
+function boundary is the honest raw representation of a fresh BEAM
+process; typed wrappers choose the indexed handle exposed to callers.</p><p>Which BEAM protocol a process handle speaks — a PHANTOM TAG, carried as <code class="inline">RawPid</code>'s
+third type argument. A plain process answers only raw sends; a <code class="inline">gen_server</code>
+additionally answers <code class="inline">call</code>/<code class="inline">cast</code>/<code class="inline">stop</code>. Neither tag has values and neither
+reaches the BEAM: the distinction is erased entirely.</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Otp.Raw</span><span class="w">
+
+</span><span class="kd">let</span><span class="w"> </span><span class="n">boxed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">raw_term</span><span class="p" data-group-id="group-1">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="group-2">%[</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="ss">:raw_term</span><span class="p" data-group-id="group-2">]</span><span class="p" data-group-id="group-1">)</span><span class="w">
+</span><span class="nf">raw_term_is_atom</span><span class="p" data-group-id="group-3">(</span><span class="n">boxed</span><span class="p" data-group-id="group-3">)</span><span class="w">                  </span><span class="c1"># =&gt; true</span><span class="w">
+</span><span class="nf">raw_term_is_integer</span><span class="p" data-group-id="group-4">(</span><span class="n">boxed</span><span class="p" data-group-id="group-4">)</span><span class="w">               </span><span class="c1"># =&gt; false</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:BarePid/0" data-no-tooltip="" translate="no">type BarePid</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A process handle with NO message-type claim — what a registry lookup can honestly
+give you. Supervisable (<code class="inline">link</code>/<code class="inline">monitor</code>/<code class="inline">exit</code>/<code class="inline">is_alive</code> never cared about the
+message type) but not sendable. Recovering a TYPED handle from a name needs a
+name-to-code association nothing builds yet; that is F-1 (see the audit, §6).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:NoMessage/0" data-no-tooltip="" translate="no">enum NoMessage</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>An uninhabited message type. <code class="inline">BarePid</code> carries it, which is what makes a pid
+recovered from the registry UNSENDABLE: <code class="inline">tell</code> would demand a <code class="inline">NoMessage</code> value and
+no constructor produces one.</p></div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_actor_server/5" data-no-tooltip="" translate="no">raw_actor_server(m: Type, q: Type, r: Type, index: Int, checked: Tuple(BarePid, Atom)) -&gt; RawServerPid(m, q, r)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Attach erased actor protocol indices to an already PID-validated carrier.
+This is the construction trust point used by Std.Otp.start_actor; it does
+not accept an arbitrary BeamTerm.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_call/4" data-no-tooltip="" translate="no">raw_call(q: Type, r: Type, server: RawPid(q, r, Server), req: q) -&gt; Effect(r)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Synchronous <code class="inline">gen_server</code> call — the typed <a href="Cure.Std.Otp.html"><code class="inline">Std.Otp</code></a> surface narrows this raw,
+return-polymorphic boundary.
+<code class="inline">Server</code>-only: calling a plain process blocks the caller for 5s and then exits it.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_call_dep/5" data-no-tooltip="" translate="no">raw_call_dep(q: Type, kr: Type, res: Type, server: RawPid(q, kr, Server), req: q) -&gt; Effect(res)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Dependent-reply variant of <code class="inline">raw_call</code>: the server's reply-index slot <code class="inline">kr</code> and the RESULT <code class="inline">res</code> are
+DECOUPLED, so the caller may choose <code class="inline">res = ReplyOf(request)</code> — a function of the EXPLICIT request. Same BIF
+(<code class="inline">gen_server:call/2</code>), same partiality/trust as <code class="inline">raw_call</code>; <code class="inline">Std.Otp.call_dep</code> threads it.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_cancel_timer/1" data-no-tooltip="" translate="no">raw_cancel_timer(ref: TimerRef) -&gt; Effect(Int | Bool)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Cancel a timer. <code class="inline">erlang:cancel_timer/1</code> returns the REMAINING MILLISECONDS, or
+<code class="inline">false</code> once the timer has already fired or been cancelled. It is not <code class="inline">Unit</code> and
+never was — the sharpest of the <code class="inline">Effect(Unit)</code> lies.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_cast/4" data-no-tooltip="" translate="no">raw_cast(q: Type, r: Type, server: RawPid(q, r, Server), msg: q) -&gt; Effect(Atom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Asynchronous <code class="inline">gen_server</code> cast — no reply. <code class="inline">Server</code>-only: a plain process does
+not implement the gen_server protocol. Returns the atom <code class="inline">ok</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_demonitor/1" data-no-tooltip="" translate="no">raw_demonitor(ref: Ref) -&gt; Effect(Bool)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Remove a monitor. Returns <code class="inline">true</code>. Honest over the bare <code class="inline">Ref</code> — <code class="inline">erlang:demonitor/1</code>
+accepts any reference — and drives no typed wrapper: the typed <code class="inline">demonitor</code> flushes.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_demonitor_flush/2" data-no-tooltip="" translate="no">raw_demonitor_flush(ref: MonitorRef, opts: List(Atom)) -&gt; Effect(Bool)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">erlang:demonitor/2</code> with <code class="inline">[flush]</code> — removes the monitor AND discards a <code class="inline">DOWN</code> that
+has already been delivered. The option list is a real parameter, not baked in. With
+<code class="inline">flush</code> and no <code class="inline">info</code>, the BIF always returns <code class="inline">true</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_dep_actor_base/5" data-no-tooltip="" translate="no">raw_dep_actor_base(m: Type, q: Type, rep: Function(q, Type), index: Int, checked: Tuple(RawDepServerPid(m, q, rep), Atom)) -&gt; RawServerPid(m, q, Unit)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Project a <code class="inline">RawDepServerPid</code> back to its underlying <code class="inline">RawServerPid</code> carrier.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_dep_actor_server/5" data-no-tooltip="" translate="no">raw_dep_actor_server(m: Type, q: Type, rep: Function(q, Type), index: Int, checked: Tuple(RawServerPid(m, q, Unit), Atom)) -&gt; RawDepServerPid(m, q, rep)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Re-index a <code class="inline">RawServerPid</code> with a dependent request-indexed reply family <code class="inline">rep</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_exit/6" data-no-tooltip="" translate="no">raw_exit(m: Type, r: Type, k: Type, x: Type, pid: RawPid(m, r, k), reason: x) -&gt; Effect(Bool)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Send an exit signal and query process liveness. <code class="inline">erlang:exit/2</code> returns <code class="inline">true</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_fsm_pid/5" data-no-tooltip="" translate="no">raw_fsm_pid(event: Type, state: Type, data: Type, index: Int, checked: Tuple(BarePid, Atom)) -&gt; RawFsmPid(event, state, data)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Attach erased FSM event/state/data indices to a validated <code class="inline">BarePid</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_is_alive/4" data-no-tooltip="" translate="no">raw_is_alive(m: Type, r: Type, k: Type, pid: RawPid(m, r, k)) -&gt; Effect(Bool)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Check whether <code class="inline">pid</code> is alive on the local node (<code class="inline">:erlang.is_process_alive/1</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_link/4" data-no-tooltip="" translate="no">raw_link(m: Type, r: Type, k: Type, pid: RawPid(m, r, k)) -&gt; Effect(Bool)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Link and unlink the current process to a target. Both return <code class="inline">true</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_monitor/5" data-no-tooltip="" translate="no">raw_monitor(m: Type, r: Type, k: Type, kind: Atom, pid: RawPid(m, r, k)) -&gt; Effect(MonitorRef)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Establish a monitor on <code class="inline">pid</code>; the returned <code class="inline">MonitorRef</code> tags the <code class="inline">DOWN</code> message.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_name_register/3" data-no-tooltip="" translate="no">raw_name_register(m: Type, name: Atom, pid: RawPid(m, m, Plain)) -&gt; Effect(Bool)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>── Name: typed process registration (the F-1 typed name → handle) ──</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_name_unregister/1" data-no-tooltip="" translate="no">raw_name_unregister(name: Atom) -&gt; Effect(Bool)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Unregister <code class="inline">name</code>, returning <code class="inline">true</code> if it was registered and <code class="inline">false</code> otherwise.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_name_whereis/2" data-no-tooltip="" translate="no">raw_name_whereis(m: Type, name: Atom) -&gt; Effect(Option(RawPid(m, m, Plain)))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Look up <code class="inline">name</code> in the local registry as a typed <code class="inline">Option(RawPid(m, m, Plain))</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_register/5" data-no-tooltip="" translate="no">raw_register(m: Type, r: Type, k: Type, name: Atom, pid: RawPid(m, r, k)) -&gt; Effect(Bool)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The registry operations deliberately remain raw and effect-typed. A
+higher layer may expose a name-indexed handle without asserting that a
+dynamic registry lookup is always successful.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_reply/3" data-no-tooltip="" translate="no">raw_reply(r: Type, from: Tuple(RawPid(NoMessage, NoMessage, Plain), Ref), value: r) -&gt; Effect(Atom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Reply explicitly to a <code class="inline">gen_server</code> caller. The public wrapper gives the
+callback-side <code class="inline">from</code> value a linear binder before consuming it.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_selector_new/1" data-no-tooltip="" translate="no">raw_selector_new(p: Type) -&gt; Selector(p)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Create an empty <code class="inline">Selector(p)</code> with no registered subject handlers.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_selector_receive/3" data-no-tooltip="" translate="no">raw_selector_receive(p: Type, selector: Selector(p), timeout: Int) -&gt; Effect(Option(p))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Receive from whichever subject registered on <code class="inline">selector</code> delivers first within
+<code class="inline">timeout</code> ms, or <code class="inline">None</code> on timeout.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_selector_select_map/5" data-no-tooltip="" translate="no">raw_selector_select_map(p: Type, m: Type, selector: Selector(p), subject: Tuple(RawPid(m, m, Plain), Ref), transform: Function(m, p)) -&gt; Selector(p)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Register <code class="inline">subject</code> on <code class="inline">selector</code>, mapping received messages via <code class="inline">transform</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_self/1" data-no-tooltip="" translate="no">raw_self(m: Type) -&gt; Effect(RawPid(m, m, Plain))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The calling process's own pid. A process the VM spawned for us speaks no
+gen_server protocol, so the handle is <code class="inline">Plain</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_send/5" data-no-tooltip="" translate="no">raw_send(m: Type, r: Type, k: Type, dest: RawPid(m, r, k), msg: m) -&gt; Effect(m)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Send <code class="inline">msg</code> to <code class="inline">dest</code>. Fire-and-forget; the effect is performing the send.
+Tag-polymorphic: a raw send to a gen_server is legitimate — it lands in
+<code class="inline">handle_info</code>. <code class="inline">erlang:send/2</code> returns the MESSAGE, not <code class="inline">ok</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_send_after/6" data-no-tooltip="" translate="no">raw_send_after(m: Type, r: Type, k: Type, delay: Int, pid: RawPid(m, r, k), msg: m) -&gt; Effect(TimerRef)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Schedule a message for a process and receive an opaque timer reference.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_server_call/5" data-no-tooltip="" translate="no">raw_server_call(m: Type, q: Type, r: Type, server: RawServerPid(m, q, r), req: q) -&gt; Effect(r)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Synchronous call against a <code class="inline">RawServerPid</code> actor via <code class="inline">:gen_server.call/2</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_server_call_dep/6" data-no-tooltip="" translate="no">raw_server_call_dep(m: Type, q: Type, kr: Type, res: Type, server: RawServerPid(m, q, kr), req: q) -&gt; Effect(res)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Dependent-reply synchronous call against a <code class="inline">RawServerPid</code> via <code class="inline">:gen_server.call/2</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_server_cast/5" data-no-tooltip="" translate="no">raw_server_cast(m: Type, q: Type, r: Type, server: RawServerPid(m, q, r), msg: m) -&gt; Effect(Atom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Asynchronously cast <code class="inline">msg</code> to a <code class="inline">RawServerPid</code> actor via <code class="inline">:gen_server.cast/2</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_server_stop/4" data-no-tooltip="" translate="no">raw_server_stop(m: Type, q: Type, r: Type, pid: RawServerPid(m, q, r)) -&gt; Effect(Atom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Stop a <code class="inline">RawServerPid</code> actor via <code class="inline">:gen_server.stop/1</code>. Returns <code class="inline">:ok</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_spawn/2" data-no-tooltip="" translate="no">raw_spawn(m: Type, thunk: Function(Unit)) -&gt; Effect(RawPid(m, m, Plain))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Spawn a new unlinked BEAM process executing <code class="inline">thunk</code> (<code class="inline">:erlang.spawn/1</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_spawn_link/2" data-no-tooltip="" translate="no">raw_spawn_link(m: Type, thunk: Function(Unit)) -&gt; Effect(RawPid(m, m, Plain))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Spawn a new BEAM process linked to the caller (<code class="inline">:erlang.spawn_link/1</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_start_link/5" data-no-tooltip="" translate="no">raw_start_link(a: Type, name: Tuple(Atom, Atom), module: Atom, args: a, opts: List(Atom)) -&gt; Effect(Tuple)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Start a gen_server through its standard callback module. The raw return is
+deliberately the OTP <code class="inline">{ok, pid}</code>/error tuple; a behavior-specific wrapper
+narrows that contract after the callback context is established.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_start_link_term/4" data-no-tooltip="" translate="no">raw_start_link_term(a: Type, module: Atom, args: a, opts: List(Atom)) -&gt; Effect(RawTerm)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Honest inbound form: unlike the compatibility Tuple signature, this admits
+every OTP outcome (<code class="inline">{:ok,pid}</code>, <code class="inline">{:error,reason}</code>, or <code class="inline">:ignore</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_start_link_unnamed/4" data-no-tooltip="" translate="no">raw_start_link_unnamed(a: Type, module: Atom, args: a, opts: List(Atom)) -&gt; Effect(Tuple)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Start an unnamed <code class="inline">gen_server</code> via <code class="inline">:gen_server.start_link/3</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_statem_cast/5" data-no-tooltip="" translate="no">raw_statem_cast(event: Type, state: Type, data: Type, server: RawFsmPid(event, state, data), value: event) -&gt; Effect(Atom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Asynchronously cast <code class="inline">value</code> to a <code class="inline">gen_statem</code> (<code class="inline">:gen_statem.cast/2</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_statem_start_link/5" data-no-tooltip="" translate="no">raw_statem_start_link(a: Type, name: Tuple(Atom, Atom), module: Atom, args: a, opts: List(Atom)) -&gt; Effect(Tuple)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Start a gen_statem through its standard callback module. The raw return is
+deliberately the OTP <code class="inline">{ok, pid}</code>/error tuple; the transparent FSM macro
+supplies the behavior-specific callback contract.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_statem_start_link_term/4" data-no-tooltip="" translate="no">raw_statem_start_link_term(a: Type, module: Atom, args: a, opts: List(Atom)) -&gt; Effect(RawTerm)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Start an unnamed <code class="inline">gen_statem</code> and return the raw OTP outcome as a <code class="inline">RawTerm</code>,
+admitting <code class="inline">{:ok, pid}</code>, <code class="inline">{:error, reason}</code>, and <code class="inline">:ignore</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_statem_start_link_unnamed/4" data-no-tooltip="" translate="no">raw_statem_start_link_unnamed(a: Type, module: Atom, args: a, opts: List(Atom)) -&gt; Effect(Tuple)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Start an unnamed <code class="inline">gen_statem</code> via <code class="inline">:gen_statem.start_link/3</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_stop/3" data-no-tooltip="" translate="no">raw_stop(q: Type, r: Type, pid: RawPid(q, r, Server)) -&gt; Effect(Atom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Stop a generic OTP process. The reason is intentionally polymorphic at
+this raw boundary; typed lifecycle wrappers choose the narrower reason
+type required by their behavior. <code class="inline">Server</code>-only, like the rest of the
+gen_server protocol. Returns the atom <code class="inline">ok</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_subject_new/1" data-no-tooltip="" translate="no">raw_subject_new(m: Type) -&gt; Effect(Tuple(RawPid(m, m, Plain), Ref))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>── Subject: a typed message ADDRESS <code class="inline">{owner_pid, tag_ref}</code> (Gleam-style, F-1 addressing) ──</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_subject_receive/3" data-no-tooltip="" translate="no">raw_subject_receive(m: Type, subject: Tuple(RawPid(m, m, Plain), Ref), timeout: Int) -&gt; Effect(Option(m))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Receive the next message tagged for <code class="inline">subject</code> within <code class="inline">timeout</code> ms, or <code class="inline">None</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_subject_send/3" data-no-tooltip="" translate="no">raw_subject_send(m: Type, subject: Tuple(RawPid(m, m, Plain), Ref), message: m) -&gt; Effect(Atom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Send a tagged <code class="inline">message</code> to <code class="inline">subject</code> via <code class="inline">Cure.Otp.Builtins.subject_send/2</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_supervisor_pid/2" data-no-tooltip="" translate="no">raw_supervisor_pid(index: Int, checked: Tuple(BarePid, Atom)) -&gt; RawSupervisorPid</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Promote a validated <code class="inline">BarePid</code> to a <code class="inline">RawSupervisorPid</code> carrier.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_supervisor_start_link/4" data-no-tooltip="" translate="no">raw_supervisor_start_link(a: Type, name: Tuple(Atom, Atom), module: Atom, args: List(a)) -&gt; Effect(Tuple)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Start a named OTP supervisor via <code class="inline">:supervisor.start_link/3</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_supervisor_start_link_term/4" data-no-tooltip="" translate="no">raw_supervisor_start_link_term(a: Type, name: Tuple(Atom, Atom), module: Atom, args: List(a)) -&gt; Effect(RawTerm)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Honest supervisor startup result, including OTP's bare <code class="inline">ignore</code> outcome.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_supervisor_stop/3" data-no-tooltip="" translate="no">raw_supervisor_stop(pid: RawSupervisorPid, reason: Atom, timeout: Int) -&gt; Effect(Atom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Stop a running supervisor via <code class="inline">:gen_server.stop/3</code> with <code class="inline">reason</code> and <code class="inline">timeout</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_term/3" data-no-tooltip="" translate="no">raw_term(a: Type, index: Int, boxed: Tuple(a, Atom)) -&gt; RawTerm</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Erase a statically typed value into a <code class="inline">RawTerm</code> by projecting it out of a
+tagged box via <code class="inline">:erlang.element/2</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_term_atom/2" data-no-tooltip="" translate="no">raw_term_atom(index: Int, checked: Tuple(RawTerm, Atom)) -&gt; Atom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Extract an <code class="inline">Atom</code> from a <code class="inline">RawTerm</code> after <code class="inline">raw_term_is_atom</code> succeeds.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_term_binary/2" data-no-tooltip="" translate="no">raw_term_binary(index: Int, checked: Tuple(RawTerm, Atom)) -&gt; Binary</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The guard that admits this extraction is <code class="inline">raw_term_is_binary</code>, so what comes
+out is a <code class="inline">Binary</code> — not a Cure <code class="inline">String</code>, which is nominal and erases to
+<code class="inline">{String, code_points}</code>. <code class="inline">Std.Beam.decode_string</code> decodes the binary.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_term_boolean/2" data-no-tooltip="" translate="no">raw_term_boolean(index: Int, checked: Tuple(RawTerm, Atom)) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Extract a <code class="inline">Bool</code> from a <code class="inline">RawTerm</code> after <code class="inline">raw_term_is_boolean</code> succeeds.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_term_float/2" data-no-tooltip="" translate="no">raw_term_float(index: Int, checked: Tuple(RawTerm, Atom)) -&gt; Float</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Extract a <code class="inline">Float</code> from a <code class="inline">RawTerm</code> after <code class="inline">raw_term_is_float</code> succeeds.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_term_integer/2" data-no-tooltip="" translate="no">raw_term_integer(index: Int, checked: Tuple(RawTerm, Atom)) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Extract an <code class="inline">Int</code> from a <code class="inline">RawTerm</code> after <code class="inline">raw_term_is_integer</code> succeeds.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_term_is_atom/1" data-no-tooltip="" translate="no">raw_term_is_atom(term: RawTerm) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Safe inbound observation floor. Predicates never refine by themselves;
+the representation-preserving projections below are used only after the
+corresponding predicate succeeds in Std.Beam.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_term_is_binary/1" data-no-tooltip="" translate="no">raw_term_is_binary(term: RawTerm) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if the erased <code class="inline">RawTerm</code> is a binary (<code class="inline">:erlang.is_binary/1</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_term_is_boolean/1" data-no-tooltip="" translate="no">raw_term_is_boolean(term: RawTerm) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if the erased <code class="inline">RawTerm</code> is a boolean (<code class="inline">:erlang.is_boolean/1</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_term_is_float/1" data-no-tooltip="" translate="no">raw_term_is_float(term: RawTerm) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if the erased <code class="inline">RawTerm</code> is a float (<code class="inline">:erlang.is_float/1</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_term_is_integer/1" data-no-tooltip="" translate="no">raw_term_is_integer(term: RawTerm) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if the erased <code class="inline">RawTerm</code> is an integer (<code class="inline">:erlang.is_integer/1</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_term_is_pid/1" data-no-tooltip="" translate="no">raw_term_is_pid(term: RawTerm) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if the erased <code class="inline">RawTerm</code> is a BEAM PID (<code class="inline">:erlang.is_pid/1</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_term_is_tuple/1" data-no-tooltip="" translate="no">raw_term_is_tuple(term: RawTerm) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if the erased <code class="inline">RawTerm</code> is a BEAM tuple (<code class="inline">:erlang.is_tuple/1</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_term_pid/2" data-no-tooltip="" translate="no">raw_term_pid(index: Int, checked: Tuple(RawTerm, Atom)) -&gt; BarePid</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Extract a <code class="inline">BarePid</code> from a <code class="inline">RawTerm</code> after <code class="inline">raw_term_is_pid</code> succeeds.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_term_tuple_element/2" data-no-tooltip="" translate="no">raw_term_tuple_element(index: Int, term: RawTerm) -&gt; RawTerm</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Project the 1-based <code class="inline">index</code>-th element from a checked tuple <code class="inline">RawTerm</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_term_tuple_size/1" data-no-tooltip="" translate="no">raw_term_tuple_size(term: RawTerm) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return the arity of a <code class="inline">RawTerm</code> previously checked with <code class="inline">raw_term_is_tuple</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_unlink/4" data-no-tooltip="" translate="no">raw_unlink(m: Type, r: Type, k: Type, pid: RawPid(m, r, k)) -&gt; Effect(Bool)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Remove a link between the calling process and <code class="inline">pid</code> (<code class="inline">:erlang.unlink/1</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_unregister/1" data-no-tooltip="" translate="no">raw_unregister(name: Atom) -&gt; Effect(Bool)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Remove the local registration for <code class="inline">name</code> (<code class="inline">:erlang.unregister/1</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_whereis/1" data-no-tooltip="" translate="no">raw_whereis(name: Atom) -&gt; Effect(BarePid | :undefined)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">whereis</code> returns the bare atom <code class="inline">undefined</code> when the name is not registered — that
+is the BIF's real contract, and typing it as a pid would let a well-typed handle BE
+the atom <code class="inline">undefined</code>. The FFI boundary re-tags the union: <code class="inline">:undefined</code> by exact
+value, the pid by the <code class="inline">is_pid</code> guard <code class="inline">@erases(:pid)</code> declares. <code class="inline">Std.Otp.whereis</code>
+turns that into an <code class="inline">Option</code>.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:BarePid/0">
+
+  <div class="detail-header">
+    <a href="#t:BarePid/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type BarePid</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L92" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">BarePid</span></code></pre>
+
+      </div>
+
+<p>A process handle with NO message-type claim — what a registry lookup can honestly
+give you. Supervisable (<code class="inline">link</code>/<code class="inline">monitor</code>/<code class="inline">exit</code>/<code class="inline">is_alive</code> never cared about the
+message type) but not sendable. Recovering a TYPED handle from a name needs a
+name-to-code association nothing builds yet; that is F-1 (see the audit, §6).</p>
+  </section>
+</section>
+<section class="detail" id="t:NoMessage/0">
+
+  <div class="detail-header">
+    <a href="#t:NoMessage/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum NoMessage</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L86" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">NoMessage</span></code></pre>
+
+      </div>
+
+<p>An uninhabited message type. <code class="inline">BarePid</code> carries it, which is what makes a pid
+recovered from the registry UNSENDABLE: <code class="inline">tell</code> would demand a <code class="inline">NoMessage</code> value and
+no constructor produces one.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="raw_actor_server/5">
+
+  <div class="detail-header">
+    <a href="#raw_actor_server/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_actor_server(m: Type, q: Type, r: Type, index: Int, checked: Tuple(BarePid, Atom)) -&gt; RawServerPid(m, q, r)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L187" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_actor_server</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">checked</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-2">(</span><span class="nc">BarePid</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">RawServerPid</span><span class="p" data-group-id="group-3">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Attach erased actor protocol indices to an already PID-validated carrier.
+This is the construction trust point used by Std.Otp.start_actor; it does
+not accept an arbitrary BeamTerm.</p>
+  </section>
+</section>
+<section class="detail" id="raw_call/4">
+
+  <div class="detail-header">
+    <a href="#raw_call/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_call(q: Type, r: Type, server: RawPid(q, r, Server), req: q) -&gt; Effect(r)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L294" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_call</span><span class="p" data-group-id="group-1">(</span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">RawPid</span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="nc">Server</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">req</span><span class="p">:</span><span class="w"> </span><span class="n">q</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="n">r</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Synchronous <code class="inline">gen_server</code> call — the typed <a href="Cure.Std.Otp.html"><code class="inline">Std.Otp</code></a> surface narrows this raw,
+return-polymorphic boundary.
+<code class="inline">Server</code>-only: calling a plain process blocks the caller for 5s and then exits it.</p><p>⚠ PARTIAL. On timeout (default 5000 ms) or server death the CALLER EXITS. No value is
+returned at the wrong type — there is simply no continuation — so <code class="inline">Effect(r)</code> is sound
+but not total. A <code class="inline">try_call</code> that reifies the failure needs a try/catch shim and is
+deferred (audit §6).</p>
+  </section>
+</section>
+<section class="detail" id="raw_call_dep/5">
+
+  <div class="detail-header">
+    <a href="#raw_call_dep/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_call_dep(q: Type, kr: Type, res: Type, server: RawPid(q, kr, Server), req: q) -&gt; Effect(res)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L308" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_call_dep</span><span class="p" data-group-id="group-1">(</span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">kr</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">res</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">RawPid</span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">kr</span><span class="p">,</span><span class="w"> </span><span class="nc">Server</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">req</span><span class="p">:</span><span class="w"> </span><span class="n">q</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="n">res</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Dependent-reply variant of <code class="inline">raw_call</code>: the server's reply-index slot <code class="inline">kr</code> and the RESULT <code class="inline">res</code> are
+DECOUPLED, so the caller may choose <code class="inline">res = ReplyOf(request)</code> — a function of the EXPLICIT request. Same BIF
+(<code class="inline">gen_server:call/2</code>), same partiality/trust as <code class="inline">raw_call</code>; <code class="inline">Std.Otp.call_dep</code> threads it.</p>
+  </section>
+</section>
+<section class="detail" id="raw_cancel_timer/1">
+
+  <div class="detail-header">
+    <a href="#raw_cancel_timer/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_cancel_timer(ref: TimerRef) -&gt; Effect(Int | Bool)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L338" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_cancel_timer</span><span class="p" data-group-id="group-1">(</span><span class="n">ref</span><span class="p">:</span><span class="w"> </span><span class="nc">TimerRef</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Cancel a timer. <code class="inline">erlang:cancel_timer/1</code> returns the REMAINING MILLISECONDS, or
+<code class="inline">false</code> once the timer has already fired or been cancelled. It is not <code class="inline">Unit</code> and
+never was — the sharpest of the <code class="inline">Effect(Unit)</code> lies.</p>
+  </section>
+</section>
+<section class="detail" id="raw_cast/4">
+
+  <div class="detail-header">
+    <a href="#raw_cast/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_cast(q: Type, r: Type, server: RawPid(q, r, Server), msg: q) -&gt; Effect(Atom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L279" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_cast</span><span class="p" data-group-id="group-1">(</span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">RawPid</span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="nc">Server</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">:</span><span class="w"> </span><span class="n">q</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Asynchronous <code class="inline">gen_server</code> cast — no reply. <code class="inline">Server</code>-only: a plain process does
+not implement the gen_server protocol. Returns the atom <code class="inline">ok</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_demonitor/1">
+
+  <div class="detail-header">
+    <a href="#raw_demonitor/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_demonitor(ref: Ref) -&gt; Effect(Bool)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L343" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_demonitor</span><span class="p" data-group-id="group-1">(</span><span class="n">ref</span><span class="p">:</span><span class="w"> </span><span class="nc">Ref</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-2">(</span><span class="nc">Bool</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Remove a monitor. Returns <code class="inline">true</code>. Honest over the bare <code class="inline">Ref</code> — <code class="inline">erlang:demonitor/1</code>
+accepts any reference — and drives no typed wrapper: the typed <code class="inline">demonitor</code> flushes.</p>
+  </section>
+</section>
+<section class="detail" id="raw_demonitor_flush/2">
+
+  <div class="detail-header">
+    <a href="#raw_demonitor_flush/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_demonitor_flush(ref: MonitorRef, opts: List(Atom)) -&gt; Effect(Bool)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L349" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_demonitor_flush</span><span class="p" data-group-id="group-1">(</span><span class="n">ref</span><span class="p">:</span><span class="w"> </span><span class="nc">MonitorRef</span><span class="p">,</span><span class="w"> </span><span class="n">opts</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p><code class="inline">erlang:demonitor/2</code> with <code class="inline">[flush]</code> — removes the monitor AND discards a <code class="inline">DOWN</code> that
+has already been delivered. The option list is a real parameter, not baked in. With
+<code class="inline">flush</code> and no <code class="inline">info</code>, the BIF always returns <code class="inline">true</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_dep_actor_base/5">
+
+  <div class="detail-header">
+    <a href="#raw_dep_actor_base/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_dep_actor_base(m: Type, q: Type, rep: Function(q, Type), index: Int, checked: Tuple(RawDepServerPid(m, q, rep), Atom)) -&gt; RawServerPid(m, q, Unit)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L203" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_dep_actor_base</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">checked</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-3">(</span><span class="nc">RawDepServerPid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">RawServerPid</span><span class="p" data-group-id="group-5">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Unit</span><span class="p" data-group-id="group-5">)</span></code></pre>
+
+      </div>
+
+<p>Project a <code class="inline">RawDepServerPid</code> back to its underlying <code class="inline">RawServerPid</code> carrier.</p>
+  </section>
+</section>
+<section class="detail" id="raw_dep_actor_server/5">
+
+  <div class="detail-header">
+    <a href="#raw_dep_actor_server/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_dep_actor_server(m: Type, q: Type, rep: Function(q, Type), index: Int, checked: Tuple(RawServerPid(m, q, Unit), Atom)) -&gt; RawDepServerPid(m, q, rep)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L199" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_dep_actor_server</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">checked</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-3">(</span><span class="nc">RawServerPid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Unit</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">RawDepServerPid</span><span class="p" data-group-id="group-5">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-5">)</span></code></pre>
+
+      </div>
+
+<p>Re-index a <code class="inline">RawServerPid</code> with a dependent request-indexed reply family <code class="inline">rep</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_exit/6">
+
+  <div class="detail-header">
+    <a href="#raw_exit/6" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_exit(m: Type, r: Type, k: Type, x: Type, pid: RawPid(m, r, k), reason: x) -&gt; Effect(Bool)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L361" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_exit</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">pid</span><span class="p">:</span><span class="w"> </span><span class="nc">RawPid</span><span class="p" data-group-id="group-2">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">reason</span><span class="p">:</span><span class="w"> </span><span class="n">x</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Send an exit signal and query process liveness. <code class="inline">erlang:exit/2</code> returns <code class="inline">true</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_fsm_pid/5">
+
+  <div class="detail-header">
+    <a href="#raw_fsm_pid/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_fsm_pid(event: Type, state: Type, data: Type, index: Int, checked: Tuple(BarePid, Atom)) -&gt; RawFsmPid(event, state, data)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L191" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_fsm_pid</span><span class="p" data-group-id="group-1">(</span><span class="n">event</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">checked</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-2">(</span><span class="nc">BarePid</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">RawFsmPid</span><span class="p" data-group-id="group-3">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Attach erased FSM event/state/data indices to a validated <code class="inline">BarePid</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_is_alive/4">
+
+  <div class="detail-header">
+    <a href="#raw_is_alive/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_is_alive(m: Type, r: Type, k: Type, pid: RawPid(m, r, k)) -&gt; Effect(Bool)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L365" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_is_alive</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">pid</span><span class="p">:</span><span class="w"> </span><span class="nc">RawPid</span><span class="p" data-group-id="group-2">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Check whether <code class="inline">pid</code> is alive on the local node (<code class="inline">:erlang.is_process_alive/1</code>).</p>
+  </section>
+</section>
+<section class="detail" id="raw_link/4">
+
+  <div class="detail-header">
+    <a href="#raw_link/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_link(m: Type, r: Type, k: Type, pid: RawPid(m, r, k)) -&gt; Effect(Bool)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L353" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_link</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">pid</span><span class="p">:</span><span class="w"> </span><span class="nc">RawPid</span><span class="p" data-group-id="group-2">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Link and unlink the current process to a target. Both return <code class="inline">true</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_monitor/5">
+
+  <div class="detail-header">
+    <a href="#raw_monitor/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_monitor(m: Type, r: Type, k: Type, kind: Atom, pid: RawPid(m, r, k)) -&gt; Effect(MonitorRef)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L317" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_monitor</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">kind</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">pid</span><span class="p">:</span><span class="w"> </span><span class="nc">RawPid</span><span class="p" data-group-id="group-2">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">MonitorRef</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Establish a monitor on <code class="inline">pid</code>; the returned <code class="inline">MonitorRef</code> tags the <code class="inline">DOWN</code> message.</p>
+  </section>
+</section>
+<section class="detail" id="raw_name_register/3">
+
+  <div class="detail-header">
+    <a href="#raw_name_register/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_name_register(m: Type, name: Atom, pid: RawPid(m, m, Plain)) -&gt; Effect(Bool)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L434" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_name_register</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">pid</span><span class="p">:</span><span class="w"> </span><span class="nc">RawPid</span><span class="p" data-group-id="group-2">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="nc">Plain</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>── Name: typed process registration (the F-1 typed name → handle) ──</p><p><code class="inline">name_whereis</code> returns a TYPED <code class="inline">Option(RawPid(m,m,Plain))</code> — a sendable handle — instead of the untyped bare
+pid <code class="inline">raw_whereis</code> gives, closing F-1: the message type <code class="inline">m</code> rides on the caller's <code class="inline">Std.Otp.Name(m)</code> (the trust
+point, as in Gleam's <code class="inline">Name(message)</code>). Register/unregister are Bool-safe via the helper. AtomVM caveat:
+needs <code class="inline">erlang:register/whereis</code>; confirm support before relying on it there (host OTP is fine).</p>
+  </section>
+</section>
+<section class="detail" id="raw_name_unregister/1">
+
+  <div class="detail-header">
+    <a href="#raw_name_unregister/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_name_unregister(name: Atom) -&gt; Effect(Bool)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L442" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_name_unregister</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-2">(</span><span class="nc">Bool</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Unregister <code class="inline">name</code>, returning <code class="inline">true</code> if it was registered and <code class="inline">false</code> otherwise.</p>
+  </section>
+</section>
+<section class="detail" id="raw_name_whereis/2">
+
+  <div class="detail-header">
+    <a href="#raw_name_whereis/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_name_whereis(m: Type, name: Atom) -&gt; Effect(Option(RawPid(m, m, Plain)))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L438" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_name_whereis</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-2">(</span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="nc">RawPid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="nc">Plain</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Look up <code class="inline">name</code> in the local registry as a typed <code class="inline">Option(RawPid(m, m, Plain))</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_register/5">
+
+  <div class="detail-header">
+    <a href="#raw_register/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_register(m: Type, r: Type, k: Type, name: Atom, pid: RawPid(m, r, k)) -&gt; Effect(Bool)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L374" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_register</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">pid</span><span class="p">:</span><span class="w"> </span><span class="nc">RawPid</span><span class="p" data-group-id="group-2">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>The registry operations deliberately remain raw and effect-typed. A
+higher layer may expose a name-indexed handle without asserting that a
+dynamic registry lookup is always successful.</p><p><code class="inline">register</code>/<code class="inline">unregister</code> both answer the constant atom <code class="inline">true</code> — there is no
+failure they report by value (they raise instead).</p>
+  </section>
+</section>
+<section class="detail" id="raw_reply/3">
+
+  <div class="detail-header">
+    <a href="#raw_reply/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_reply(r: Type, from: Tuple(RawPid(NoMessage, NoMessage, Plain), Ref), value: r) -&gt; Effect(Atom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L313" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_reply</span><span class="p" data-group-id="group-1">(</span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">from</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-2">(</span><span class="nc">RawPid</span><span class="p" data-group-id="group-3">(</span><span class="nc">NoMessage</span><span class="p">,</span><span class="w"> </span><span class="nc">NoMessage</span><span class="p">,</span><span class="w"> </span><span class="nc">Plain</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Ref</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="n">r</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-4">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Reply explicitly to a <code class="inline">gen_server</code> caller. The public wrapper gives the
+callback-side <code class="inline">from</code> value a linear binder before consuming it.</p>
+  </section>
+</section>
+<section class="detail" id="raw_selector_new/1">
+
+  <div class="detail-header">
+    <a href="#raw_selector_new/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_selector_new(p: Type) -&gt; Selector(p)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L416" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_selector_new</span><span class="p" data-group-id="group-1">(</span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Selector</span><span class="p" data-group-id="group-2">(</span><span class="n">p</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Create an empty <code class="inline">Selector(p)</code> with no registered subject handlers.</p>
+  </section>
+</section>
+<section class="detail" id="raw_selector_receive/3">
+
+  <div class="detail-header">
+    <a href="#raw_selector_receive/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_selector_receive(p: Type, selector: Selector(p), timeout: Int) -&gt; Effect(Option(p))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L425" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_selector_receive</span><span class="p" data-group-id="group-1">(</span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">selector</span><span class="p">:</span><span class="w"> </span><span class="nc">Selector</span><span class="p" data-group-id="group-2">(</span><span class="n">p</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">timeout</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">Option</span><span class="p" data-group-id="group-4">(</span><span class="n">p</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Receive from whichever subject registered on <code class="inline">selector</code> delivers first within
+<code class="inline">timeout</code> ms, or <code class="inline">None</code> on timeout.</p>
+  </section>
+</section>
+<section class="detail" id="raw_selector_select_map/5">
+
+  <div class="detail-header">
+    <a href="#raw_selector_select_map/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_selector_select_map(p: Type, m: Type, selector: Selector(p), subject: Tuple(RawPid(m, m, Plain), Ref), transform: Function(m, p)) -&gt; Selector(p)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L420" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_selector_select_map</span><span class="p" data-group-id="group-1">(</span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">selector</span><span class="p">:</span><span class="w"> </span><span class="nc">Selector</span><span class="p" data-group-id="group-2">(</span><span class="n">p</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">subject</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-3">(</span><span class="nc">RawPid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="nc">Plain</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Ref</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">transform</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-5">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Selector</span><span class="p" data-group-id="group-6">(</span><span class="n">p</span><span class="p" data-group-id="group-6">)</span></code></pre>
+
+      </div>
+
+<p>Register <code class="inline">subject</code> on <code class="inline">selector</code>, mapping received messages via <code class="inline">transform</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_self/1">
+
+  <div class="detail-header">
+    <a href="#raw_self/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_self(m: Type) -&gt; Effect(RawPid(m, m, Plain))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L208" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_self</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-2">(</span><span class="nc">RawPid</span><span class="p" data-group-id="group-3">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="nc">Plain</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>The calling process's own pid. A process the VM spawned for us speaks no
+gen_server protocol, so the handle is <code class="inline">Plain</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_send/5">
+
+  <div class="detail-header">
+    <a href="#raw_send/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_send(m: Type, r: Type, k: Type, dest: RawPid(m, r, k), msg: m) -&gt; Effect(m)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L274" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_send</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">dest</span><span class="p">:</span><span class="w"> </span><span class="nc">RawPid</span><span class="p" data-group-id="group-2">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">:</span><span class="w"> </span><span class="n">m</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="n">m</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Send <code class="inline">msg</code> to <code class="inline">dest</code>. Fire-and-forget; the effect is performing the send.
+Tag-polymorphic: a raw send to a gen_server is legitimate — it lands in
+<code class="inline">handle_info</code>. <code class="inline">erlang:send/2</code> returns the MESSAGE, not <code class="inline">ok</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_send_after/6">
+
+  <div class="detail-header">
+    <a href="#raw_send_after/6" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_send_after(m: Type, r: Type, k: Type, delay: Int, pid: RawPid(m, r, k), msg: m) -&gt; Effect(TimerRef)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L332" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_send_after</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">delay</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">pid</span><span class="p">:</span><span class="w"> </span><span class="nc">RawPid</span><span class="p" data-group-id="group-2">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">:</span><span class="w"> </span><span class="n">m</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">TimerRef</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Schedule a message for a process and receive an opaque timer reference.</p>
+  </section>
+</section>
+<section class="detail" id="raw_server_call/5">
+
+  <div class="detail-header">
+    <a href="#raw_server_call/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_server_call(m: Type, q: Type, r: Type, server: RawServerPid(m, q, r), req: q) -&gt; Effect(r)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L298" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_server_call</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">RawServerPid</span><span class="p" data-group-id="group-2">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">req</span><span class="p">:</span><span class="w"> </span><span class="n">q</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="n">r</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Synchronous call against a <code class="inline">RawServerPid</code> actor via <code class="inline">:gen_server.call/2</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_server_call_dep/6">
+
+  <div class="detail-header">
+    <a href="#raw_server_call_dep/6" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_server_call_dep(m: Type, q: Type, kr: Type, res: Type, server: RawServerPid(m, q, kr), req: q) -&gt; Effect(res)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L302" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_server_call_dep</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">kr</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">res</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">RawServerPid</span><span class="p" data-group-id="group-2">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">kr</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">req</span><span class="p">:</span><span class="w"> </span><span class="n">q</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="n">res</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Dependent-reply synchronous call against a <code class="inline">RawServerPid</code> via <code class="inline">:gen_server.call/2</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_server_cast/5">
+
+  <div class="detail-header">
+    <a href="#raw_server_cast/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_server_cast(m: Type, q: Type, r: Type, server: RawServerPid(m, q, r), msg: m) -&gt; Effect(Atom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L283" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_server_cast</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">RawServerPid</span><span class="p" data-group-id="group-2">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">:</span><span class="w"> </span><span class="n">m</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Asynchronously cast <code class="inline">msg</code> to a <code class="inline">RawServerPid</code> actor via <code class="inline">:gen_server.cast/2</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_server_stop/4">
+
+  <div class="detail-header">
+    <a href="#raw_server_stop/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_server_stop(m: Type, q: Type, r: Type, pid: RawServerPid(m, q, r)) -&gt; Effect(Atom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L328" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_server_stop</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">pid</span><span class="p">:</span><span class="w"> </span><span class="nc">RawServerPid</span><span class="p" data-group-id="group-2">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Stop a <code class="inline">RawServerPid</code> actor via <code class="inline">:gen_server.stop/1</code>. Returns <code class="inline">:ok</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_spawn/2">
+
+  <div class="detail-header">
+    <a href="#raw_spawn/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_spawn(m: Type, thunk: Function(Unit)) -&gt; Effect(RawPid(m, m, Plain))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L212" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_spawn</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">thunk</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">RawPid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="nc">Plain</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Spawn a new unlinked BEAM process executing <code class="inline">thunk</code> (<code class="inline">:erlang.spawn/1</code>).</p>
+  </section>
+</section>
+<section class="detail" id="raw_spawn_link/2">
+
+  <div class="detail-header">
+    <a href="#raw_spawn_link/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_spawn_link(m: Type, thunk: Function(Unit)) -&gt; Effect(RawPid(m, m, Plain))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L216" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_spawn_link</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">thunk</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">RawPid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="nc">Plain</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Spawn a new BEAM process linked to the caller (<code class="inline">:erlang.spawn_link/1</code>).</p>
+  </section>
+</section>
+<section class="detail" id="raw_start_link/5">
+
+  <div class="detail-header">
+    <a href="#raw_start_link/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_start_link(a: Type, name: Tuple(Atom, Atom), module: Atom, args: a, opts: List(Atom)) -&gt; Effect(Tuple)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L228" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_start_link</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">module</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">opts</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-4">(</span><span class="nc">Tuple</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Start a gen_server through its standard callback module. The raw return is
+deliberately the OTP <code class="inline">{ok, pid}</code>/error tuple; a behavior-specific wrapper
+narrows that contract after the callback context is established.</p><p>⚠ The return is typed <code class="inline">Effect(Tuple)</code>, which is honest on AtomVM (whose gen_server init
+result is <code class="inline">{ok, State} | {stop, Reason}</code>) but NOT on OTP, where an <code class="inline">init/1</code> returning
+<code class="inline">ignore</code> makes <code class="inline">start_link</code> return the BARE ATOM <code class="inline">ignore</code>. Typing that honestly means
+producing a TYPED handle from an untyped BEAM tuple — the same unfounded assertion as
+F-1, and deferred with it (audit §6). This applies to every op in the family below.</p>
+  </section>
+</section>
+<section class="detail" id="raw_start_link_term/4">
+
+  <div class="detail-header">
+    <a href="#raw_start_link_term/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_start_link_term(a: Type, module: Atom, args: a, opts: List(Atom)) -&gt; Effect(RawTerm)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L237" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_start_link_term</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">module</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">opts</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">RawTerm</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Honest inbound form: unlike the compatibility Tuple signature, this admits
+every OTP outcome (<code class="inline">{:ok,pid}</code>, <code class="inline">{:error,reason}</code>, or <code class="inline">:ignore</code>).</p>
+  </section>
+</section>
+<section class="detail" id="raw_start_link_unnamed/4">
+
+  <div class="detail-header">
+    <a href="#raw_start_link_unnamed/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_start_link_unnamed(a: Type, module: Atom, args: a, opts: List(Atom)) -&gt; Effect(Tuple)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L232" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_start_link_unnamed</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">module</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">opts</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">Tuple</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Start an unnamed <code class="inline">gen_server</code> via <code class="inline">:gen_server.start_link/3</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_statem_cast/5">
+
+  <div class="detail-header">
+    <a href="#raw_statem_cast/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_statem_cast(event: Type, state: Type, data: Type, server: RawFsmPid(event, state, data), value: event) -&gt; Effect(Atom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L256" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_statem_cast</span><span class="p" data-group-id="group-1">(</span><span class="n">event</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">RawFsmPid</span><span class="p" data-group-id="group-2">(</span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="n">event</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Asynchronously cast <code class="inline">value</code> to a <code class="inline">gen_statem</code> (<code class="inline">:gen_statem.cast/2</code>).</p>
+  </section>
+</section>
+<section class="detail" id="raw_statem_start_link/5">
+
+  <div class="detail-header">
+    <a href="#raw_statem_start_link/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_statem_start_link(a: Type, name: Tuple(Atom, Atom), module: Atom, args: a, opts: List(Atom)) -&gt; Effect(Tuple)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L243" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_statem_start_link</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">module</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">opts</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-4">(</span><span class="nc">Tuple</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Start a gen_statem through its standard callback module. The raw return is
+deliberately the OTP <code class="inline">{ok, pid}</code>/error tuple; the transparent FSM macro
+supplies the behavior-specific callback contract.</p>
+  </section>
+</section>
+<section class="detail" id="raw_statem_start_link_term/4">
+
+  <div class="detail-header">
+    <a href="#raw_statem_start_link_term/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_statem_start_link_term(a: Type, module: Atom, args: a, opts: List(Atom)) -&gt; Effect(RawTerm)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L252" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_statem_start_link_term</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">module</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">opts</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">RawTerm</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Start an unnamed <code class="inline">gen_statem</code> and return the raw OTP outcome as a <code class="inline">RawTerm</code>,
+admitting <code class="inline">{:ok, pid}</code>, <code class="inline">{:error, reason}</code>, and <code class="inline">:ignore</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_statem_start_link_unnamed/4">
+
+  <div class="detail-header">
+    <a href="#raw_statem_start_link_unnamed/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_statem_start_link_unnamed(a: Type, module: Atom, args: a, opts: List(Atom)) -&gt; Effect(Tuple)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L247" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_statem_start_link_unnamed</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">module</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">opts</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">Tuple</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Start an unnamed <code class="inline">gen_statem</code> via <code class="inline">:gen_statem.start_link/3</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_stop/3">
+
+  <div class="detail-header">
+    <a href="#raw_stop/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_stop(q: Type, r: Type, pid: RawPid(q, r, Server)) -&gt; Effect(Atom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L324" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_stop</span><span class="p" data-group-id="group-1">(</span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">pid</span><span class="p">:</span><span class="w"> </span><span class="nc">RawPid</span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="nc">Server</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Stop a generic OTP process. The reason is intentionally polymorphic at
+this raw boundary; typed lifecycle wrappers choose the narrower reason
+type required by their behavior. <code class="inline">Server</code>-only, like the rest of the
+gen_server protocol. Returns the atom <code class="inline">ok</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_subject_new/1">
+
+  <div class="detail-header">
+    <a href="#raw_subject_new/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_subject_new(m: Type) -&gt; Effect(Tuple(RawPid(m, m, Plain), Ref))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L396" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_subject_new</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-2">(</span><span class="nc">Tuple</span><span class="p" data-group-id="group-3">(</span><span class="nc">RawPid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="nc">Plain</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Ref</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>── Subject: a typed message ADDRESS <code class="inline">{owner_pid, tag_ref}</code> (Gleam-style, F-1 addressing) ──</p><p>A subject is a fresh <code class="inline">(pid, unique reference)</code> pair. A send delivers <code class="inline">{tag, message}</code> to the owner's mailbox
+and a receive matches THAT tag, so one process may own several subjects of different message types and
+receive each independently — the decoupling <code class="inline">Pid(m)</code> (one message type per process) cannot give. The tagged
+<code class="inline">receive … after … end</code> is not a BIF, so these route through the <code class="inline">Cure.Otp.Builtins</code> runtime helper;
+<a href="Cure.Std.Otp.html"><code class="inline">Std.Otp</code></a> narrows them into the typed <code class="inline">Subject(m)</code> surface. Ordinary effect discipline (each op is <code class="inline">Effect</code>).</p>
+  </section>
+</section>
+<section class="detail" id="raw_subject_receive/3">
+
+  <div class="detail-header">
+    <a href="#raw_subject_receive/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_subject_receive(m: Type, subject: Tuple(RawPid(m, m, Plain), Ref), timeout: Int) -&gt; Effect(Option(m))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L404" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_subject_receive</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">subject</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-2">(</span><span class="nc">RawPid</span><span class="p" data-group-id="group-3">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="nc">Plain</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Ref</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">timeout</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-4">(</span><span class="nc">Option</span><span class="p" data-group-id="group-5">(</span><span class="n">m</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Receive the next message tagged for <code class="inline">subject</code> within <code class="inline">timeout</code> ms, or <code class="inline">None</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_subject_send/3">
+
+  <div class="detail-header">
+    <a href="#raw_subject_send/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_subject_send(m: Type, subject: Tuple(RawPid(m, m, Plain), Ref), message: m) -&gt; Effect(Atom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L400" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_subject_send</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">subject</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-2">(</span><span class="nc">RawPid</span><span class="p" data-group-id="group-3">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="nc">Plain</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Ref</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">message</span><span class="p">:</span><span class="w"> </span><span class="n">m</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-4">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Send a tagged <code class="inline">message</code> to <code class="inline">subject</code> via <code class="inline">Cure.Otp.Builtins.subject_send/2</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_supervisor_pid/2">
+
+  <div class="detail-header">
+    <a href="#raw_supervisor_pid/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_supervisor_pid(index: Int, checked: Tuple(BarePid, Atom)) -&gt; RawSupervisorPid</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L195" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_supervisor_pid</span><span class="p" data-group-id="group-1">(</span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">checked</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-2">(</span><span class="nc">BarePid</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">RawSupervisorPid</span></code></pre>
+
+      </div>
+
+<p>Promote a validated <code class="inline">BarePid</code> to a <code class="inline">RawSupervisorPid</code> carrier.</p>
+  </section>
+</section>
+<section class="detail" id="raw_supervisor_start_link/4">
+
+  <div class="detail-header">
+    <a href="#raw_supervisor_start_link/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_supervisor_start_link(a: Type, name: Tuple(Atom, Atom), module: Atom, args: List(a)) -&gt; Effect(Tuple)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L260" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_supervisor_start_link</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">module</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="n">a</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-4">(</span><span class="nc">Tuple</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Start a named OTP supervisor via <code class="inline">:supervisor.start_link/3</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_supervisor_start_link_term/4">
+
+  <div class="detail-header">
+    <a href="#raw_supervisor_start_link_term/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_supervisor_start_link_term(a: Type, name: Tuple(Atom, Atom), module: Atom, args: List(a)) -&gt; Effect(RawTerm)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L264" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_supervisor_start_link_term</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">module</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="n">a</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-4">(</span><span class="nc">RawTerm</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Honest supervisor startup result, including OTP's bare <code class="inline">ignore</code> outcome.</p>
+  </section>
+</section>
+<section class="detail" id="raw_supervisor_stop/3">
+
+  <div class="detail-header">
+    <a href="#raw_supervisor_stop/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_supervisor_stop(pid: RawSupervisorPid, reason: Atom, timeout: Int) -&gt; Effect(Atom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L268" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_supervisor_stop</span><span class="p" data-group-id="group-1">(</span><span class="n">pid</span><span class="p">:</span><span class="w"> </span><span class="nc">RawSupervisorPid</span><span class="p">,</span><span class="w"> </span><span class="n">reason</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">timeout</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Stop a running supervisor via <code class="inline">:gen_server.stop/3</code> with <code class="inline">reason</code> and <code class="inline">timeout</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_term/3">
+
+  <div class="detail-header">
+    <a href="#raw_term/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_term(a: Type, index: Int, boxed: Tuple(a, Atom)) -&gt; RawTerm</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L117" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_term</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">boxed</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-2">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">RawTerm</span></code></pre>
+
+      </div>
+
+<p>Erase a statically typed value into a <code class="inline">RawTerm</code> by projecting it out of a
+tagged box via <code class="inline">:erlang.element/2</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_term_atom/2">
+
+  <div class="detail-header">
+    <a href="#raw_term_atom/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_term_atom(index: Int, checked: Tuple(RawTerm, Atom)) -&gt; Atom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L159" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_term_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">checked</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-2">(</span><span class="nc">RawTerm</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Atom</span></code></pre>
+
+      </div>
+
+<p>Extract an <code class="inline">Atom</code> from a <code class="inline">RawTerm</code> after <code class="inline">raw_term_is_atom</code> succeeds.</p>
+  </section>
+</section>
+<section class="detail" id="raw_term_binary/2">
+
+  <div class="detail-header">
+    <a href="#raw_term_binary/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_term_binary(index: Int, checked: Tuple(RawTerm, Atom)) -&gt; Binary</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L181" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_term_binary</span><span class="p" data-group-id="group-1">(</span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">checked</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-2">(</span><span class="nc">RawTerm</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Binary</span></code></pre>
+
+      </div>
+
+<p>The guard that admits this extraction is <code class="inline">raw_term_is_binary</code>, so what comes
+out is a <code class="inline">Binary</code> — not a Cure <code class="inline">String</code>, which is nominal and erases to
+<code class="inline">{String, code_points}</code>. <code class="inline">Std.Beam.decode_string</code> decodes the binary.</p>
+  </section>
+</section>
+<section class="detail" id="raw_term_boolean/2">
+
+  <div class="detail-header">
+    <a href="#raw_term_boolean/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_term_boolean(index: Int, checked: Tuple(RawTerm, Atom)) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L175" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_term_boolean</span><span class="p" data-group-id="group-1">(</span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">checked</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-2">(</span><span class="nc">RawTerm</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Extract a <code class="inline">Bool</code> from a <code class="inline">RawTerm</code> after <code class="inline">raw_term_is_boolean</code> succeeds.</p>
+  </section>
+</section>
+<section class="detail" id="raw_term_float/2">
+
+  <div class="detail-header">
+    <a href="#raw_term_float/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_term_float(index: Int, checked: Tuple(RawTerm, Atom)) -&gt; Float</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L171" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_term_float</span><span class="p" data-group-id="group-1">(</span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">checked</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-2">(</span><span class="nc">RawTerm</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Float</span></code></pre>
+
+      </div>
+
+<p>Extract a <code class="inline">Float</code> from a <code class="inline">RawTerm</code> after <code class="inline">raw_term_is_float</code> succeeds.</p>
+  </section>
+</section>
+<section class="detail" id="raw_term_integer/2">
+
+  <div class="detail-header">
+    <a href="#raw_term_integer/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_term_integer(index: Int, checked: Tuple(RawTerm, Atom)) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L167" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_term_integer</span><span class="p" data-group-id="group-1">(</span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">checked</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-2">(</span><span class="nc">RawTerm</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Extract an <code class="inline">Int</code> from a <code class="inline">RawTerm</code> after <code class="inline">raw_term_is_integer</code> succeeds.</p>
+  </section>
+</section>
+<section class="detail" id="raw_term_is_atom/1">
+
+  <div class="detail-header">
+    <a href="#raw_term_is_atom/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_term_is_atom(term: RawTerm) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L123" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_term_is_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">RawTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Safe inbound observation floor. Predicates never refine by themselves;
+the representation-preserving projections below are used only after the
+corresponding predicate succeeds in Std.Beam.</p>
+  </section>
+</section>
+<section class="detail" id="raw_term_is_binary/1">
+
+  <div class="detail-header">
+    <a href="#raw_term_is_binary/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_term_is_binary(term: RawTerm) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L147" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_term_is_binary</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">RawTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if the erased <code class="inline">RawTerm</code> is a binary (<code class="inline">:erlang.is_binary/1</code>).</p>
+  </section>
+</section>
+<section class="detail" id="raw_term_is_boolean/1">
+
+  <div class="detail-header">
+    <a href="#raw_term_is_boolean/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_term_is_boolean(term: RawTerm) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L143" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_term_is_boolean</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">RawTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if the erased <code class="inline">RawTerm</code> is a boolean (<code class="inline">:erlang.is_boolean/1</code>).</p>
+  </section>
+</section>
+<section class="detail" id="raw_term_is_float/1">
+
+  <div class="detail-header">
+    <a href="#raw_term_is_float/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_term_is_float(term: RawTerm) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L139" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_term_is_float</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">RawTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if the erased <code class="inline">RawTerm</code> is a float (<code class="inline">:erlang.is_float/1</code>).</p>
+  </section>
+</section>
+<section class="detail" id="raw_term_is_integer/1">
+
+  <div class="detail-header">
+    <a href="#raw_term_is_integer/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_term_is_integer(term: RawTerm) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L135" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_term_is_integer</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">RawTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if the erased <code class="inline">RawTerm</code> is an integer (<code class="inline">:erlang.is_integer/1</code>).</p>
+  </section>
+</section>
+<section class="detail" id="raw_term_is_pid/1">
+
+  <div class="detail-header">
+    <a href="#raw_term_is_pid/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_term_is_pid(term: RawTerm) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L127" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_term_is_pid</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">RawTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if the erased <code class="inline">RawTerm</code> is a BEAM PID (<code class="inline">:erlang.is_pid/1</code>).</p>
+  </section>
+</section>
+<section class="detail" id="raw_term_is_tuple/1">
+
+  <div class="detail-header">
+    <a href="#raw_term_is_tuple/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_term_is_tuple(term: RawTerm) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L131" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_term_is_tuple</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">RawTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if the erased <code class="inline">RawTerm</code> is a BEAM tuple (<code class="inline">:erlang.is_tuple/1</code>).</p>
+  </section>
+</section>
+<section class="detail" id="raw_term_pid/2">
+
+  <div class="detail-header">
+    <a href="#raw_term_pid/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_term_pid(index: Int, checked: Tuple(RawTerm, Atom)) -&gt; BarePid</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L163" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_term_pid</span><span class="p" data-group-id="group-1">(</span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">checked</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-2">(</span><span class="nc">RawTerm</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">BarePid</span></code></pre>
+
+      </div>
+
+<p>Extract a <code class="inline">BarePid</code> from a <code class="inline">RawTerm</code> after <code class="inline">raw_term_is_pid</code> succeeds.</p>
+  </section>
+</section>
+<section class="detail" id="raw_term_tuple_element/2">
+
+  <div class="detail-header">
+    <a href="#raw_term_tuple_element/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_term_tuple_element(index: Int, term: RawTerm) -&gt; RawTerm</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L155" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_term_tuple_element</span><span class="p" data-group-id="group-1">(</span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">RawTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">RawTerm</span></code></pre>
+
+      </div>
+
+<p>Project the 1-based <code class="inline">index</code>-th element from a checked tuple <code class="inline">RawTerm</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_term_tuple_size/1">
+
+  <div class="detail-header">
+    <a href="#raw_term_tuple_size/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_term_tuple_size(term: RawTerm) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L151" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_term_tuple_size</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">RawTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Return the arity of a <code class="inline">RawTerm</code> previously checked with <code class="inline">raw_term_is_tuple</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_unlink/4">
+
+  <div class="detail-header">
+    <a href="#raw_unlink/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_unlink(m: Type, r: Type, k: Type, pid: RawPid(m, r, k)) -&gt; Effect(Bool)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L357" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_unlink</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">pid</span><span class="p">:</span><span class="w"> </span><span class="nc">RawPid</span><span class="p" data-group-id="group-2">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Remove a link between the calling process and <code class="inline">pid</code> (<code class="inline">:erlang.unlink/1</code>).</p>
+  </section>
+</section>
+<section class="detail" id="raw_unregister/1">
+
+  <div class="detail-header">
+    <a href="#raw_unregister/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_unregister(name: Atom) -&gt; Effect(Bool)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L378" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_unregister</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-2">(</span><span class="nc">Bool</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Remove the local registration for <code class="inline">name</code> (<code class="inline">:erlang.unregister/1</code>).</p>
+  </section>
+</section>
+<section class="detail" id="raw_whereis/1">
+
+  <div class="detail-header">
+    <a href="#raw_whereis/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_whereis(name: Atom) -&gt; Effect(BarePid | :undefined)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/otp_raw.cure#L386" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_whereis</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-2">(</span><span class="nc">BarePid</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="ss">:undefined</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p><code class="inline">whereis</code> returns the bare atom <code class="inline">undefined</code> when the name is not registered — that
+is the BIF's real contract, and typing it as a pid would let a well-typed handle BE
+the atom <code class="inline">undefined</code>. The FFI boundary re-tags the union: <code class="inline">:undefined</code> by exact
+value, the pid by the <code class="inline">is_pid</code> guard <code class="inline">@erases(:pid)</code> declares. <code class="inline">Std.Otp.whereis</code>
+turns that into an <code class="inline">Option</code>.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

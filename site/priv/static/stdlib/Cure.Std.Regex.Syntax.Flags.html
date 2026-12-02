@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.37.2">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Std.Regex.Syntax.Flags — Cure Standard Library v0.37.2</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Regex.Syntax.Flags.html" />
+
+    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.37.2
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Std.<wbr />Regex.<wbr />Syntax.<wbr />Flags</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/regex_syntax_flags.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Parser helpers for regex literal modifiers such as <code class="inline">i</code>, <code class="inline">m</code>, and <code class="inline">u</code>.</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Regex.Syntax.Model</span><span class="w">
+</span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Regex.Syntax.Flags</span><span class="w">
+
+</span><span class="nf">parse_literal_flags</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-2">[</span><span class="sc">&#39;i&#39;</span><span class="p">,</span><span class="w"> </span><span class="sc">&#39;m&#39;</span><span class="p" data-group-id="group-2">]</span><span class="p">,</span><span class="w"> </span><span class="nf">literal_default_options</span><span class="p" data-group-id="group-3">(</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w">
+</span><span class="nf">literal_extended_space</span><span class="p" data-group-id="group-4">(</span><span class="sc">&#39; &#39;</span><span class="p" data-group-id="group-4">)</span><span class="w">             </span><span class="c1"># =&gt; true</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#literal_extended_space/1" data-no-tooltip="" translate="no">literal_extended_space(char: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">char</code> is an ASCII whitespace character ignored in
+extended (<code class="inline">x</code>) mode.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#map_literal_source/2" data-no-tooltip="" translate="no">map_literal_source(input: List(Char), position: Nat) -&gt; LiteralSourceMap</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Pair each character of <code class="inline">input</code> with its sequential source position starting
+from <code class="inline">position</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#parse_literal_flags/2" data-no-tooltip="" translate="no">parse_literal_flags(flags: List(Char), options: LiteralRegexOptions) -&gt; LiteralFlags</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Parse regex literal modifier characters into a <code class="inline">LiteralFlags</code> result,
+updating <code class="inline">options</code> for each recognized flag (<code class="inline">i</code>, <code class="inline">m</code>, <code class="inline">s</code>, <code class="inline">x</code>, <code class="inline">u</code>, <code class="inline">f</code>,
+<code class="inline">U</code>, <code class="inline">E</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#prepare_literal/2" data-no-tooltip="" translate="no">prepare_literal(pattern: List(Char), options: LiteralRegexOptions) -&gt; LiteralPrepared</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Prepare a raw regex literal character list for parsing, stripping extended
+whitespace and comments when <code class="inline">ExtendedModifier</code> is enabled while recording
+original source positions.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#prepend_literal_source/3" data-no-tooltip="" translate="no">prepend_literal_source(char: Char, position: Nat, mapped: LiteralSourceMap) -&gt; LiteralSourceMap</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Prepend a character and its original source offset onto a <code class="inline">LiteralSourceMap</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#strip_extended/2" data-no-tooltip="" translate="no">strip_extended(input: List(Char), position: Nat) -&gt; LiteralSourceMap</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Strip unescaped whitespace and <code class="inline">#</code>-to-newline comments under extended (<code class="inline">x</code>)
+mode while preserving character classes and source positions.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#strip_extended_class/2" data-no-tooltip="" translate="no">strip_extended_class(input: List(Char), position: Nat) -&gt; LiteralSourceMap</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Preserve characters verbatim inside a <code class="inline">[...]</code> character class under
+extended (<code class="inline">x</code>) mode until the closing <code class="inline">]</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#strip_extended_class_escaped/2" data-no-tooltip="" translate="no">strip_extended_class_escaped(input: List(Char), position: Nat) -&gt; LiteralSourceMap</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Preserve the character immediately following a backslash inside a character
+class under extended (<code class="inline">x</code>) mode.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#strip_extended_comment/2" data-no-tooltip="" translate="no">strip_extended_comment(input: List(Char), position: Nat) -&gt; LiteralSourceMap</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Discard characters in an extended (<code class="inline">x</code>) mode <code class="inline">#</code> comment up to and
+including the terminating newline.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#strip_extended_escaped/2" data-no-tooltip="" translate="no">strip_extended_escaped(input: List(Char), position: Nat) -&gt; LiteralSourceMap</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Preserve the character immediately following a backslash in extended (<code class="inline">x</code>)
+mode and resume stripping the remainder.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="literal_extended_space/1">
+
+  <div class="detail-header">
+    <a href="#literal_extended_space/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">literal_extended_space(char: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/regex_syntax_flags.cure#L64" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">literal_extended_space</span><span class="p" data-group-id="group-1">(</span><span class="n">char</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">char</code> is an ASCII whitespace character ignored in
+extended (<code class="inline">x</code>) mode.</p>
+  </section>
+</section>
+<section class="detail" id="map_literal_source/2">
+
+  <div class="detail-header">
+    <a href="#map_literal_source/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">map_literal_source(input: List(Char), position: Nat) -&gt; LiteralSourceMap</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/regex_syntax_flags.cure#L47" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">map_literal_source</span><span class="p" data-group-id="group-1">(</span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">position</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">LiteralSourceMap</span></code></pre>
+
+      </div>
+
+<p>Pair each character of <code class="inline">input</code> with its sequential source position starting
+from <code class="inline">position</code>.</p>
+  </section>
+</section>
+<section class="detail" id="parse_literal_flags/2">
+
+  <div class="detail-header">
+    <a href="#parse_literal_flags/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">parse_literal_flags(flags: List(Char), options: LiteralRegexOptions) -&gt; LiteralFlags</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/regex_syntax_flags.cure#L19" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">parse_literal_flags</span><span class="p" data-group-id="group-1">(</span><span class="n">flags</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">options</span><span class="p">:</span><span class="w"> </span><span class="nc">LiteralRegexOptions</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">LiteralFlags</span></code></pre>
+
+      </div>
+
+<p>Parse regex literal modifier characters into a <code class="inline">LiteralFlags</code> result,
+updating <code class="inline">options</code> for each recognized flag (<code class="inline">i</code>, <code class="inline">m</code>, <code class="inline">s</code>, <code class="inline">x</code>, <code class="inline">u</code>, <code class="inline">f</code>,
+<code class="inline">U</code>, <code class="inline">E</code>).</p>
+  </section>
+</section>
+<section class="detail" id="prepare_literal/2">
+
+  <div class="detail-header">
+    <a href="#prepare_literal/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">prepare_literal(pattern: List(Char), options: LiteralRegexOptions) -&gt; LiteralPrepared</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/regex_syntax_flags.cure#L34" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">prepare_literal</span><span class="p" data-group-id="group-1">(</span><span class="n">pattern</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">options</span><span class="p">:</span><span class="w"> </span><span class="nc">LiteralRegexOptions</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">LiteralPrepared</span></code></pre>
+
+      </div>
+
+<p>Prepare a raw regex literal character list for parsing, stripping extended
+whitespace and comments when <code class="inline">ExtendedModifier</code> is enabled while recording
+original source positions.</p>
+  </section>
+</section>
+<section class="detail" id="prepend_literal_source/3">
+
+  <div class="detail-header">
+    <a href="#prepend_literal_source/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">prepend_literal_source(char: Char, position: Nat, mapped: LiteralSourceMap) -&gt; LiteralSourceMap</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/regex_syntax_flags.cure#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">prepend_literal_source</span><span class="p" data-group-id="group-1">(</span><span class="n">char</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p">,</span><span class="w"> </span><span class="n">position</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">mapped</span><span class="p">:</span><span class="w"> </span><span class="nc">LiteralSourceMap</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">LiteralSourceMap</span></code></pre>
+
+      </div>
+
+<p>Prepend a character and its original source offset onto a <code class="inline">LiteralSourceMap</code>.</p>
+  </section>
+</section>
+<section class="detail" id="strip_extended/2">
+
+  <div class="detail-header">
+    <a href="#strip_extended/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">strip_extended(input: List(Char), position: Nat) -&gt; LiteralSourceMap</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/regex_syntax_flags.cure#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">strip_extended</span><span class="p" data-group-id="group-1">(</span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">position</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">LiteralSourceMap</span></code></pre>
+
+      </div>
+
+<p>Strip unescaped whitespace and <code class="inline">#</code>-to-newline comments under extended (<code class="inline">x</code>)
+mode while preserving character classes and source positions.</p>
+  </section>
+</section>
+<section class="detail" id="strip_extended_class/2">
+
+  <div class="detail-header">
+    <a href="#strip_extended_class/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">strip_extended_class(input: List(Char), position: Nat) -&gt; LiteralSourceMap</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/regex_syntax_flags.cure#L76" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">strip_extended_class</span><span class="p" data-group-id="group-1">(</span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">position</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">LiteralSourceMap</span></code></pre>
+
+      </div>
+
+<p>Preserve characters verbatim inside a <code class="inline">[...]</code> character class under
+extended (<code class="inline">x</code>) mode until the closing <code class="inline">]</code>.</p>
+  </section>
+</section>
+<section class="detail" id="strip_extended_class_escaped/2">
+
+  <div class="detail-header">
+    <a href="#strip_extended_class_escaped/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">strip_extended_class_escaped(input: List(Char), position: Nat) -&gt; LiteralSourceMap</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/regex_syntax_flags.cure#L85" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">strip_extended_class_escaped</span><span class="p" data-group-id="group-1">(</span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">position</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">LiteralSourceMap</span></code></pre>
+
+      </div>
+
+<p>Preserve the character immediately following a backslash inside a character
+class under extended (<code class="inline">x</code>) mode.</p>
+  </section>
+</section>
+<section class="detail" id="strip_extended_comment/2">
+
+  <div class="detail-header">
+    <a href="#strip_extended_comment/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">strip_extended_comment(input: List(Char), position: Nat) -&gt; LiteralSourceMap</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/regex_syntax_flags.cure#L91" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">strip_extended_comment</span><span class="p" data-group-id="group-1">(</span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">position</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">LiteralSourceMap</span></code></pre>
+
+      </div>
+
+<p>Discard characters in an extended (<code class="inline">x</code>) mode <code class="inline">#</code> comment up to and
+including the terminating newline.</p>
+  </section>
+</section>
+<section class="detail" id="strip_extended_escaped/2">
+
+  <div class="detail-header">
+    <a href="#strip_extended_escaped/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">strip_extended_escaped(input: List(Char), position: Nat) -&gt; LiteralSourceMap</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/regex_syntax_flags.cure#L70" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">strip_extended_escaped</span><span class="p" data-group-id="group-1">(</span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">position</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">LiteralSourceMap</span></code></pre>
+
+      </div>
+
+<p>Preserve the character immediately following a backslash in extended (<code class="inline">x</code>)
+mode and resume stripping the remainder.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

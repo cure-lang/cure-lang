@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.37.2">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Std.Tactic — Cure Standard Library v0.37.2</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Tactic.html" />
+
+    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.37.2
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Std.<wbr />Tactic</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Goal inspection for computed proof tactics.</p><p>This is the goal analogue of <a href="Cure.Std.Syntax.html"><code class="inline">Std.Syntax</code></a>. A <code class="inline">tactic ... computed by</code>
+expander written over this module receives a <em>goal value</em> and can decide
+what to do from what it sees, instead of expanding captures into a fixed
+script.</p><h2 id="module-what-a-goal-value-is" class="section-heading"><a href="#module-what-a-goal-value-is" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">What a goal value is</span></h2><p><code class="inline">Goal</code> carries the current proof state in a form ordinary Cure code can
+inspect: the target proposition, the local hypotheses in scope, and an
+opaque <code class="inline">state</code> handle that ties the value to the elaborator's checked goal.
+The handle is not a proof and carries no evidence; it is only a key.
+Every operation below is therefore a <em>request</em>, never a proof step.</p><h2 id="module-the-firewall" class="section-heading"><a href="#module-the-firewall" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">The firewall</span></h2><p>Nothing here produces evidence. Each operation names an existing checked
+proof command (<code class="inline">simplify</code>, <code class="inline">rewrite using e</code>, <code class="inline">by search</code>, ...); the
+elaborator runs that command against the goal the handle names and
+kernel-checks the resulting evidence at the ORIGINAL goal. A tactic that
+asks for the wrong thing gets a diagnostic, not a proof. <code class="inline">reject_goal</code>
+exists so an expander can refuse in its own words.</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">MyTactics</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Tactic</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Syntax</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Bool</span><span class="w">
+
+  </span><span class="kd">macro</span><span class="w"> </span><span class="nc">Tactics</span><span class="w">
+    </span><span class="n">tactic</span><span class="w"> </span><span class="n">close</span><span class="w"> </span><span class="k">computed</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">close_goal</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">close_goal</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">MacroResult</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">match</span><span class="w"> </span><span class="nf">is_equality</span><span class="p" data-group-id="group-2">(</span><span class="n">g</span><span class="p" data-group-id="group-2">)</span><span class="w">
+    </span><span class="nc">True</span><span class="p" data-group-id="group-3">(</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nf">expand</span><span class="p" data-group-id="group-4">(</span><span class="nc">Std.Tactic</span><span class="p">.</span><span class="k">simplify</span><span class="p" data-group-id="group-5">(</span><span class="n">g</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span><span class="w">
+    </span><span class="nc">False</span><span class="p" data-group-id="group-6">(</span><span class="p" data-group-id="group-6">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nf">expand</span><span class="p" data-group-id="group-7">(</span><span class="nc">Std.Tactic</span><span class="p">.</span><span class="nf">search</span><span class="p" data-group-id="group-8">(</span><span class="n">g</span><span class="p" data-group-id="group-8">)</span><span class="p" data-group-id="group-7">)</span><span class="w">
+</span><span class="k">end</span></code></pre><h2 id="module-limits" class="section-heading"><a href="#module-limits" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Limits</span></h2><p>A goal value exposes its target and hypotheses as quoted <code class="inline">Syntax</code>, which is
+what an expander can pattern-match on. It does not expose a kernel term, a
+proof object, or a way to build evidence directly: those would be a second,
+unchecked path into the kernel. Operations run in the order the expander
+emits them, and a failed operation fails the whole expansion.</p><h2 id="module-structural-inspection-schema" class="section-heading"><a href="#module-structural-inspection-schema" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Structural inspection schema</span></h2><p>Family and constructor applications are <code class="inline">Node(short_name, attrs, children)</code>.
+<code class="inline">attrs</code> includes <code class="inline">KV(:name, SAtom(qualified_name))</code>; family applications
+additionally carry <code class="inline">KV(:parameters, SInt(parameter_count))</code>, and children
+are parameters followed by indices. Thus <code class="inline">Equivalent(Int, x, y)</code> has tag
+<code class="inline">:Equivalent</code> and three children. Qualified identity stays available in
+<code class="inline">:name</code>; short head matching is an inspection convenience, not evidence.
+A local variable is <code class="inline">Leaf(:variable, [KV(:index, SInt(index))], SStr(name))</code>,
+using its authored context name. Globals are <code class="inline">Leaf(:global, attrs, SAtom(name))</code>.
+Other Core forms are Nodes tagged with their form (<code class="inline">:app</code>, <code class="inline">:pi</code>, <code class="inline">:lam</code>,
+<code class="inline">:let</code>, <code class="inline">:case</code>, literal form, or effect form), with structural children;
+scalar children use Raw literals and lists use <code class="inline">Node(:list, [], children)</code>.
+Pi/lambda/let and case-branch bodies introduce the synthetic inspection
+name <code class="inline">$binder</code>. Case nodes hold scrutinee, motive, then <code class="inline">:branch</code> Nodes
+carrying <code class="inline">:name</code> and <code class="inline">:arity</code> attributes and their body child.
+This is an inspection schema, not parser syntax to use as proof evidence.</p><p>A callback takes one Syntax argument per capture, in declaration order,
+followed by a typed Goal. Return <code class="inline">expand(operation)</code> or
+<code class="inline">expand(Node(:list, [], operations))</code>. MacroResult is already unwrapped by
+the executor; <code class="inline">reject_goal</code> preserves author diagnostics. Every operation
+must retain the supplied Goal's state handle, including custom requests
+made with <code class="inline">operation</code>. State handles from other invocations are refused.
+At most 256 requests may be returned. Operation arguments cannot generate
+another deferred computed use: compose ordinary checked commands instead.</p><p>Invoke a rule in a <code class="inline">because</code> block, or use <code class="inline">by close</code> as a checked function
+body. Qualify <code class="inline">Std.Tactic.simplify(g)</code> to distinguish the helper function
+from the contextual proof command. <code class="inline">apply</code> can open ordered premises;
+following operations focus the first one, and dependent domains become
+available after their earlier witnesses close. Unresolved implicit
+witnesses are explicit typed obligations, not automatic proof search.
+An imported bare callback reference requires a single-module provider file.
+Multi-module homes must use an explicitly qualified callback reference;
+an unavailable or ambiguous canonical provider is refused, never guessed.</p>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:Goal/0" data-no-tooltip="" translate="no">struct Goal</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A goal value: the target, its local hypotheses, and the opaque handle the
+elaborator uses to find the checked goal this value describes.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:Hypothesis/0" data-no-tooltip="" translate="no">struct Hypothesis</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>One local hypothesis: the name the author can refer to, and its type.</p></div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#apply/2" data-no-tooltip="" translate="no">apply(g: Goal, proof: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">apply proof</code> at <code class="inline">g</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#assumption/1" data-no-tooltip="" translate="no">assumption(g: Goal) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">by assumption</code> at <code class="inline">g</code>: close with a local hypothesis whose type is the
+goal. Deliberately narrower than <code class="inline">search</code> -- it consults no lemmas and no
+projections, so its outcome is predictable from the goal state alone.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#atom_eq/2" data-no-tooltip="" translate="no">atom_eq(left: Atom, right: Atom) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Structural equality on <code class="inline">Atom</code> values.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#characters/1" data-no-tooltip="" translate="no">characters(value: String) -&gt; List(Char)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Unwrap the underlying character list from a <code class="inline">String</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#characters_eq/2" data-no-tooltip="" translate="no">characters_eq(left: List(Char), right: List(Char)) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Structural elementwise equality on two character lists.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#count/1" data-no-tooltip="" translate="no">count(values: List(a)) -&gt; Nat</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>-- Small helpers --------------------------------------------------------</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decide/1" data-no-tooltip="" translate="no">decide(g: Goal) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">by decide</code> at <code class="inline">g</code>: infer the certified Boolean-equality decider.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decide_using/2" data-no-tooltip="" translate="no">decide_using(g: Goal, decision: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">by decide using decision</code> at <code class="inline">g</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#exact/2" data-no-tooltip="" translate="no">exact(g: Goal, proof: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">exact proof</code> at <code class="inline">g</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#ext/1" data-no-tooltip="" translate="no">ext(g: Goal) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">by ext</code> at <code class="inline">g</code>: structural constructor congruence and registered <code class="inline">@ext</code> lemmas.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#goal_hypotheses/1" data-no-tooltip="" translate="no">goal_hypotheses(g: Goal) -&gt; List(Hypothesis)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The local hypotheses of <code class="inline">g</code>, most recent first.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#goal_target/1" data-no-tooltip="" translate="no">goal_target(g: Goal) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The target proposition of <code class="inline">g</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#has_hypothesis/2" data-no-tooltip="" translate="no">has_hypothesis(g: Goal, name: String) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Whether a local hypothesis with exactly this name is in scope.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#has_hypothesis_in/2" data-no-tooltip="" translate="no">has_hypothesis_in(hypotheses: List(Hypothesis), name: String) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Check whether a list of hypotheses contains one with the given <code class="inline">name</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#hypothesis_count/1" data-no-tooltip="" translate="no">hypothesis_count(g: Goal) -&gt; Nat</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>How many local hypotheses are in scope.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#hypothesis_is/3" data-no-tooltip="" translate="no">hypothesis_is(g: Goal, hypothesis: String, name: Atom) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Whether the named hypothesis's type has head constructor <code class="inline">name</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#hypothesis_name/1" data-no-tooltip="" translate="no">hypothesis_name(h: Hypothesis) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The name of a hypothesis.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#hypothesis_type/1" data-no-tooltip="" translate="no">hypothesis_type(h: Hypothesis) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The type of a hypothesis.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#hypothesis_type_of/2" data-no-tooltip="" translate="no">hypothesis_type_of(g: Goal, name: String) -&gt; Option(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The type of the named hypothesis, when it is in scope.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_equality/1" data-no-tooltip="" translate="no">is_equality(g: Goal) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Whether the goal is a propositional equality (<code class="inline">Equivalent</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_head/2" data-no-tooltip="" translate="no">is_head(g: Goal, name: Atom) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Whether the target's head constructor is named <code class="inline">name</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#lookup_hypothesis/2" data-no-tooltip="" translate="no">lookup_hypothesis(hypotheses: List(Hypothesis), name: String) -&gt; Option(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Find the type of the first hypothesis in <code class="inline">hypotheses</code> matching <code class="inline">name</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#omega/1" data-no-tooltip="" translate="no">omega(g: Goal) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">by omega</code> at <code class="inline">g</code>: the bounded, checked IntOrder and Nat order fragments.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#operation/3" data-no-tooltip="" translate="no">operation(kind: Atom, g: Goal, arguments: List(Syntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Build the operation request node. The elaborator validates the name against
+its own closed vocabulary; an unknown name is a diagnostic, never a silent
+no-op.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#positivity/1" data-no-tooltip="" translate="no">positivity(g: Goal) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">by positivity</code> at <code class="inline">g</code>: the curated natural-number sign fragment.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#reject_goal/1" data-no-tooltip="" translate="no">reject_goal(reason: String) -&gt; MacroResult</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Refuse the goal with a diagnostic of the expander's own making.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#reject_with/2" data-no-tooltip="" translate="no">reject_with(reason: String, hint: String) -&gt; MacroResult</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Refuse the goal with a reason and a repair hint.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#rewrite/2" data-no-tooltip="" translate="no">rewrite(g: Goal, proof: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">rewrite using proof</code> at <code class="inline">g</code> (forward, single occurrence).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#rewrite_all/2" data-no-tooltip="" translate="no">rewrite_all(g: Goal, proof: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">rewrite using proof all</code> at <code class="inline">g</code>: every original occurrence.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#rewrite_backwards/2" data-no-tooltip="" translate="no">rewrite_backwards(g: Goal, proof: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">rewrite backwards using proof</code> at <code class="inline">g</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#ring/1" data-no-tooltip="" translate="no">ring(g: Goal) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">by ring</code> at <code class="inline">g</code>: commutative-semiring normalization over <a href="Cure.Std.Nat.html"><code class="inline">Std.Nat</code></a> equalities.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#search/1" data-no-tooltip="" translate="no">search(g: Goal) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">by search</code> at <code class="inline">g</code>: local evidence, checked projections, tagged lemmas.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#simplify/1" data-no-tooltip="" translate="no">simplify(g: Goal) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>-- Operations -----------------------------------------------------------</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#simplify_using/2" data-no-tooltip="" translate="no">simplify_using(g: Goal, rules: List(Syntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">simplify using [rules]</code> at <code class="inline">g</code>, with the rules named by the expander.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#string_eq/2" data-no-tooltip="" translate="no">string_eq(left: String, right: String) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>String equality through the structural primitive, so <a href="Cure.Std.Tactic.html"><code class="inline">Std.Tactic</code></a> needs no
+<code class="inline">Equatable</code> instance in scope at the expander's use site. <code class="inline">String</code> is
+nominally a character list, so the comparison is on its characters -- the
+same lowering <a href="Cure.Std.String.html"><code class="inline">Std.String</code></a>'s own <code class="inline">Equatable</code> instance uses.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:Goal/0">
+
+  <div class="detail-header">
+    <a href="#t:Goal/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">struct Goal</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L94" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">struct</span><span class="w"> </span><span class="nc">Goal</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="bp">?</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="bp">?</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="bp">?</span></code></pre>
+
+      </div>
+
+<p>A goal value: the target, its local hypotheses, and the opaque handle the
+elaborator uses to find the checked goal this value describes.</p>
+  </section>
+</section>
+<section class="detail" id="t:Hypothesis/0">
+
+  <div class="detail-header">
+    <a href="#t:Hypothesis/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">struct Hypothesis</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L100" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">struct</span><span class="w"> </span><span class="nc">Hypothesis</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="bp">?</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="bp">?</span></code></pre>
+
+      </div>
+
+<p>One local hypothesis: the name the author can refer to, and its type.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="apply/2">
+
+  <div class="detail-header">
+    <a href="#apply/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">apply(g: Goal, proof: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L174" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">apply</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p">,</span><span class="w"> </span><span class="kd">proof</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p><code class="inline">apply proof</code> at <code class="inline">g</code>.</p>
+  </section>
+</section>
+<section class="detail" id="assumption/1">
+
+  <div class="detail-header">
+    <a href="#assumption/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">assumption(g: Goal) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L182" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">assumption</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p><code class="inline">by assumption</code> at <code class="inline">g</code>: close with a local hypothesis whose type is the
+goal. Deliberately narrower than <code class="inline">search</code> -- it consults no lemmas and no
+projections, so its outcome is predictable from the goal state alone.</p>
+  </section>
+</section>
+<section class="detail" id="atom_eq/2">
+
+  <div class="detail-header">
+    <a href="#atom_eq/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">atom_eq(left: Atom, right: Atom) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L229" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">atom_eq</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Structural equality on <code class="inline">Atom</code> values.</p>
+  </section>
+</section>
+<section class="detail" id="characters/1">
+
+  <div class="detail-header">
+    <a href="#characters/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">characters(value: String) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L265" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">characters</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Unwrap the underlying character list from a <code class="inline">String</code>.</p>
+  </section>
+</section>
+<section class="detail" id="characters_eq/2">
+
+  <div class="detail-header">
+    <a href="#characters_eq/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">characters_eq(left: List(Char), right: List(Char)) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L254" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">characters_eq</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Structural elementwise equality on two character lists.</p>
+  </section>
+</section>
+<section class="detail" id="count/1">
+
+  <div class="detail-header">
+    <a href="#count/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">count(values: List(a)) -&gt; Nat</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L224" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">count</span><span class="p" data-group-id="group-1">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">a</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Nat</span></code></pre>
+
+      </div>
+
+<p>-- Small helpers --------------------------------------------------------</p><p>Count the elements of a list as a <code class="inline">Nat</code>.</p>
+  </section>
+</section>
+<section class="detail" id="decide/1">
+
+  <div class="detail-header">
+    <a href="#decide/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decide(g: Goal) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L188" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decide</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p><code class="inline">by decide</code> at <code class="inline">g</code>: infer the certified Boolean-equality decider.</p>
+  </section>
+</section>
+<section class="detail" id="decide_using/2">
+
+  <div class="detail-header">
+    <a href="#decide_using/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decide_using(g: Goal, decision: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L191" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decide_using</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p">,</span><span class="w"> </span><span class="n">decision</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p><code class="inline">by decide using decision</code> at <code class="inline">g</code>.</p>
+  </section>
+</section>
+<section class="detail" id="exact/2">
+
+  <div class="detail-header">
+    <a href="#exact/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">exact(g: Goal, proof: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L171" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">exact</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p">,</span><span class="w"> </span><span class="kd">proof</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p><code class="inline">exact proof</code> at <code class="inline">g</code>.</p>
+  </section>
+</section>
+<section class="detail" id="ext/1">
+
+  <div class="detail-header">
+    <a href="#ext/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">ext(g: Goal) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L201" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">ext</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p><code class="inline">by ext</code> at <code class="inline">g</code>: structural constructor congruence and registered <code class="inline">@ext</code> lemmas.</p>
+  </section>
+</section>
+<section class="detail" id="goal_hypotheses/1">
+
+  <div class="detail-header">
+    <a href="#goal_hypotheses/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">goal_hypotheses(g: Goal) -&gt; List(Hypothesis)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L108" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">goal_hypotheses</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Hypothesis</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>The local hypotheses of <code class="inline">g</code>, most recent first.</p>
+  </section>
+</section>
+<section class="detail" id="goal_target/1">
+
+  <div class="detail-header">
+    <a href="#goal_target/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">goal_target(g: Goal) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L105" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">goal_target</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>The target proposition of <code class="inline">g</code>.</p>
+  </section>
+</section>
+<section class="detail" id="has_hypothesis/2">
+
+  <div class="detail-header">
+    <a href="#has_hypothesis/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">has_hypothesis(g: Goal, name: String) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L132" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">has_hypothesis</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Whether a local hypothesis with exactly this name is in scope.</p>
+  </section>
+</section>
+<section class="detail" id="has_hypothesis_in/2">
+
+  <div class="detail-header">
+    <a href="#has_hypothesis_in/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">has_hypothesis_in(hypotheses: List(Hypothesis), name: String) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L232" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">has_hypothesis_in</span><span class="p" data-group-id="group-1">(</span><span class="n">hypotheses</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Hypothesis</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Check whether a list of hypotheses contains one with the given <code class="inline">name</code>.</p>
+  </section>
+</section>
+<section class="detail" id="hypothesis_count/1">
+
+  <div class="detail-header">
+    <a href="#hypothesis_count/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">hypothesis_count(g: Goal) -&gt; Nat</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L129" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">hypothesis_count</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Nat</span></code></pre>
+
+      </div>
+
+<p>How many local hypotheses are in scope.</p>
+  </section>
+</section>
+<section class="detail" id="hypothesis_is/3">
+
+  <div class="detail-header">
+    <a href="#hypothesis_is/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">hypothesis_is(g: Goal, hypothesis: String, name: Atom) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L140" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">hypothesis_is</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p">,</span><span class="w"> </span><span class="n">hypothesis</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Whether the named hypothesis's type has head constructor <code class="inline">name</code>.</p>
+  </section>
+</section>
+<section class="detail" id="hypothesis_name/1">
+
+  <div class="detail-header">
+    <a href="#hypothesis_name/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">hypothesis_name(h: Hypothesis) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L111" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">hypothesis_name</span><span class="p" data-group-id="group-1">(</span><span class="n">h</span><span class="p">:</span><span class="w"> </span><span class="nc">Hypothesis</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>The name of a hypothesis.</p>
+  </section>
+</section>
+<section class="detail" id="hypothesis_type/1">
+
+  <div class="detail-header">
+    <a href="#hypothesis_type/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">hypothesis_type(h: Hypothesis) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L114" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">hypothesis_type</span><span class="p" data-group-id="group-1">(</span><span class="n">h</span><span class="p">:</span><span class="w"> </span><span class="nc">Hypothesis</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>The type of a hypothesis.</p>
+  </section>
+</section>
+<section class="detail" id="hypothesis_type_of/2">
+
+  <div class="detail-header">
+    <a href="#hypothesis_type_of/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">hypothesis_type_of(g: Goal, name: String) -&gt; Option(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L136" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">hypothesis_type_of</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>The type of the named hypothesis, when it is in scope.</p>
+  </section>
+</section>
+<section class="detail" id="is_equality/1">
+
+  <div class="detail-header">
+    <a href="#is_equality/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_equality(g: Goal) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L126" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_equality</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Whether the goal is a propositional equality (<code class="inline">Equivalent</code>).</p>
+  </section>
+</section>
+<section class="detail" id="is_head/2">
+
+  <div class="detail-header">
+    <a href="#is_head/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_head(g: Goal, name: Atom) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L121" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_head</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Whether the target's head constructor is named <code class="inline">name</code>.</p><p>The comparison is on the target's own head tag, so <code class="inline">is_head(g, :Equivalent)</code>
+holds exactly when the goal is an <code class="inline">Equivalent(…)</code> proposition. A target that
+is a variable or a literal has no head and answers <code class="inline">False()</code>.</p>
+  </section>
+</section>
+<section class="detail" id="lookup_hypothesis/2">
+
+  <div class="detail-header">
+    <a href="#lookup_hypothesis/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">lookup_hypothesis(hypotheses: List(Hypothesis), name: String) -&gt; Option(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L239" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">lookup_hypothesis</span><span class="p" data-group-id="group-1">(</span><span class="n">hypotheses</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Hypothesis</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Find the type of the first hypothesis in <code class="inline">hypotheses</code> matching <code class="inline">name</code>.</p>
+  </section>
+</section>
+<section class="detail" id="omega/1">
+
+  <div class="detail-header">
+    <a href="#omega/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">omega(g: Goal) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L195" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">omega</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p><code class="inline">by omega</code> at <code class="inline">g</code>: the bounded, checked IntOrder and Nat order fragments.</p>
+  </section>
+</section>
+<section class="detail" id="operation/3">
+
+  <div class="detail-header">
+    <a href="#operation/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">operation(kind: Atom, g: Goal, arguments: List(Syntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L214" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">operation</span><span class="p" data-group-id="group-1">(</span><span class="n">kind</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p">,</span><span class="w"> </span><span class="n">arguments</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Build the operation request node. The elaborator validates the name against
+its own closed vocabulary; an unknown name is a diagnostic, never a silent
+no-op.</p>
+  </section>
+</section>
+<section class="detail" id="positivity/1">
+
+  <div class="detail-header">
+    <a href="#positivity/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">positivity(g: Goal) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L185" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">positivity</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p><code class="inline">by positivity</code> at <code class="inline">g</code>: the curated natural-number sign fragment.</p>
+  </section>
+</section>
+<section class="detail" id="reject_goal/1">
+
+  <div class="detail-header">
+    <a href="#reject_goal/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">reject_goal(reason: String) -&gt; MacroResult</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L204" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">reject_goal</span><span class="p" data-group-id="group-1">(</span><span class="n">reason</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">MacroResult</span></code></pre>
+
+      </div>
+
+<p>Refuse the goal with a diagnostic of the expander's own making.</p>
+  </section>
+</section>
+<section class="detail" id="reject_with/2">
+
+  <div class="detail-header">
+    <a href="#reject_with/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">reject_with(reason: String, hint: String) -&gt; MacroResult</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L208" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">reject_with</span><span class="p" data-group-id="group-1">(</span><span class="n">reason</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">hint</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">MacroResult</span></code></pre>
+
+      </div>
+
+<p>Refuse the goal with a reason and a repair hint.</p>
+  </section>
+</section>
+<section class="detail" id="rewrite/2">
+
+  <div class="detail-header">
+    <a href="#rewrite/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">rewrite(g: Goal, proof: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L161" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="k">rewrite</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p">,</span><span class="w"> </span><span class="kd">proof</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p><code class="inline">rewrite using proof</code> at <code class="inline">g</code> (forward, single occurrence).</p>
+  </section>
+</section>
+<section class="detail" id="rewrite_all/2">
+
+  <div class="detail-header">
+    <a href="#rewrite_all/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">rewrite_all(g: Goal, proof: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L168" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">rewrite_all</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p">,</span><span class="w"> </span><span class="kd">proof</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p><code class="inline">rewrite using proof all</code> at <code class="inline">g</code>: every original occurrence.</p>
+  </section>
+</section>
+<section class="detail" id="rewrite_backwards/2">
+
+  <div class="detail-header">
+    <a href="#rewrite_backwards/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">rewrite_backwards(g: Goal, proof: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L164" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">rewrite_backwards</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p">,</span><span class="w"> </span><span class="kd">proof</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p><code class="inline">rewrite backwards using proof</code> at <code class="inline">g</code>.</p>
+  </section>
+</section>
+<section class="detail" id="ring/1">
+
+  <div class="detail-header">
+    <a href="#ring/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">ring(g: Goal) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L198" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">ring</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p><code class="inline">by ring</code> at <code class="inline">g</code>: commutative-semiring normalization over <a href="Cure.Std.Nat.html"><code class="inline">Std.Nat</code></a> equalities.</p>
+  </section>
+</section>
+<section class="detail" id="search/1">
+
+  <div class="detail-header">
+    <a href="#search/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">search(g: Goal) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L177" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">search</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p><code class="inline">by search</code> at <code class="inline">g</code>: local evidence, checked projections, tagged lemmas.</p>
+  </section>
+</section>
+<section class="detail" id="simplify/1">
+
+  <div class="detail-header">
+    <a href="#simplify/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">simplify(g: Goal) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L154" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="k">simplify</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>-- Operations -----------------------------------------------------------</p><p>Each operation names one existing checked proof command. The elaborator
+runs it against <code class="inline">g</code> and kernel-checks the result at the original goal.</p><p><code class="inline">simplify</code> at <code class="inline">g</code>: beta, iota, zeta, certified delta, and the ambient
+<code class="inline">@simp</code> set.</p>
+  </section>
+</section>
+<section class="detail" id="simplify_using/2">
+
+  <div class="detail-header">
+    <a href="#simplify_using/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">simplify_using(g: Goal, rules: List(Syntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L157" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">simplify_using</span><span class="p" data-group-id="group-1">(</span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Goal</span><span class="p">,</span><span class="w"> </span><span class="n">rules</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p><code class="inline">simplify using [rules]</code> at <code class="inline">g</code>, with the rules named by the expander.</p>
+  </section>
+</section>
+<section class="detail" id="string_eq/2">
+
+  <div class="detail-header">
+    <a href="#string_eq/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">string_eq(left: String, right: String) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/tactic.cure#L250" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">string_eq</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>String equality through the structural primitive, so <a href="Cure.Std.Tactic.html"><code class="inline">Std.Tactic</code></a> needs no
+<code class="inline">Equatable</code> instance in scope at the expander's use site. <code class="inline">String</code> is
+nominally a character list, so the comparison is on its characters -- the
+same lowering <a href="Cure.Std.String.html"><code class="inline">Std.String</code></a>'s own <code class="inline">Equatable</code> instance uses.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

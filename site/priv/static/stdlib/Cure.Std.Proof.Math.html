@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.37.2">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Std.Proof.Math — Cure Standard Library v0.37.2</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Proof.Math.html" />
+
+    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.37.2
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Std.<wbr />Proof.<wbr />Math</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Proof-carrying mathematics used by refinements and ordinary Cure programs.</p><p>This module deliberately contains no trusted arithmetic oracle. Operations
+are total Cure functions and every law is an ordinary dependent proof term
+checked by the kernel. Future refinement automation may search for these
+theorems, but it does not get to bypass them.</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Nat</span><span class="w">
+</span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Proof.Math</span><span class="w">
+
+</span><span class="nf">multiply</span><span class="p" data-group-id="group-1">(</span><span class="nc">S</span><span class="p" data-group-id="group-2">(</span><span class="nc">S</span><span class="p" data-group-id="group-3">(</span><span class="nc">Z</span><span class="p" data-group-id="group-4">(</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="nc">S</span><span class="p" data-group-id="group-5">(</span><span class="nc">S</span><span class="p" data-group-id="group-6">(</span><span class="nc">S</span><span class="p" data-group-id="group-7">(</span><span class="nc">Z</span><span class="p" data-group-id="group-8">(</span><span class="p" data-group-id="group-8">)</span><span class="p" data-group-id="group-7">)</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-1">)</span><span class="w">
+</span><span class="nf">decide_is_less_than</span><span class="p" data-group-id="group-9">(</span><span class="nc">Z</span><span class="p" data-group-id="group-10">(</span><span class="p" data-group-id="group-10">)</span><span class="p">,</span><span class="w"> </span><span class="nc">S</span><span class="p" data-group-id="group-11">(</span><span class="nc">Z</span><span class="p" data-group-id="group-12">(</span><span class="p" data-group-id="group-12">)</span><span class="p" data-group-id="group-11">)</span><span class="p" data-group-id="group-9">)</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:IsLessThan/0" data-no-tooltip="" translate="no">type IsLessThan indices (left: Nat, right: Nat)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Evidence that one natural number is strictly less than another.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:IsLessThanOrEqual/0" data-no-tooltip="" translate="no">type IsLessThanOrEqual indices (left: Nat, right: Nat)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Evidence that one natural number is less than or equal to another.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:IsPositive/0" data-no-tooltip="" translate="no">type IsPositive indices (value: Nat)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Evidence that a natural number is strictly positive.</p></div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#adding_a_positive_number_is_positive/3" data-no-tooltip="" translate="no">adding_a_positive_number_is_positive(natural: Nat, positive: Nat, proof: IsPositive(positive)) -&gt; IsPositive(plus(natural, positive))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Adding a positive right operand to any natural number remains positive.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#adding_the_same_number_preserves_less_than/4" data-no-tooltip="" translate="no">adding_the_same_number_preserves_less_than(addend: Nat, left: Nat, right: Nat, proof: IsLessThan(left, right)) -&gt; IsLessThan(plus(addend, left), plus(addend, right))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Adding the same number to both sides preserves strict less-than.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#adding_the_same_number_preserves_less_than_or_equal/4" data-no-tooltip="" translate="no">adding_the_same_number_preserves_less_than_or_equal(addend: Nat, left: Nat, right: Nat, proof: IsLessThanOrEqual(left, right)) -&gt; IsLessThanOrEqual(plus(addend, left), plus(addend, right))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Adding the same number to both sides preserves less-than-or-equal.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#adding_to_a_positive_number_is_positive/3" data-no-tooltip="" translate="no">adding_to_a_positive_number_is_positive(positive: Nat, other: Nat, proof: IsPositive(positive)) -&gt; IsPositive(plus(positive, other))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Adding anything to a positive left operand remains positive.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#boolean_comparison_is_true_when_less_than_holds/3" data-no-tooltip="" translate="no">boolean_comparison_is_true_when_less_than_holds(left: Nat, right: Nat, proof: IsLessThan(left, right)) -&gt; IsTrue(natural_is_less_than(left, right))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Soundness direction for <code class="inline">&lt;</code> reflection: inductive <code class="inline">IsLessThan</code> evidence
+implies <code class="inline">natural_is_less_than(left, right)</code> is <code class="inline">True</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#boolean_comparison_is_true_when_less_than_or_equal_holds/3" data-no-tooltip="" translate="no">boolean_comparison_is_true_when_less_than_or_equal_holds(left: Nat, right: Nat, proof: IsLessThanOrEqual(left, right)) -&gt; IsTrue(natural_is_less_than_or_equal(left, right))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Soundness direction for <code class="inline">&lt;=</code> reflection: inductive <code class="inline">IsLessThanOrEqual</code>
+evidence implies <code class="inline">natural_is_less_than_or_equal(left, right)</code> is <code class="inline">True</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#boolean_comparison_is_true_when_positive_holds/2" data-no-tooltip="" translate="no">boolean_comparison_is_true_when_positive_holds(value: Nat, proof: IsPositive(value)) -&gt; IsTrue(natural_is_positive(value))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Soundness direction for positivity reflection: <code class="inline">IsPositive(value)</code> implies
+<code class="inline">natural_is_positive(value)</code> is <code class="inline">True</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decide_is_less_than/2" data-no-tooltip="" translate="no">decide_is_less_than(left: Nat, right: Nat) -&gt; Decision(IsLessThan(left, right))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Decide strict less-than with checked evidence in either branch.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decide_is_less_than_or_equal/2" data-no-tooltip="" translate="no">decide_is_less_than_or_equal(left: Nat, right: Nat) -&gt; Decision(IsLessThanOrEqual(left, right))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Decide less-than-or-equal with checked evidence in either branch.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decide_is_positive/1" data-no-tooltip="" translate="no">decide_is_positive(value: Nat) -&gt; Decision(IsPositive(value))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Decide positivity while carrying either a proof or a disproof.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#less_than_holds_when_boolean_comparison_is_true/3" data-no-tooltip="" translate="no">less_than_holds_when_boolean_comparison_is_true(left: Nat, right: Nat, evidence: IsTrue(natural_is_less_than(left, right))) -&gt; IsLessThan(left, right)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Reflect <code class="inline">IsTrue(natural_is_less_than(left, right))</code> into <code class="inline">IsLessThan(left, right)</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#less_than_or_equal_holds_when_boolean_comparison_is_true/3" data-no-tooltip="" translate="no">less_than_or_equal_holds_when_boolean_comparison_is_true(left: Nat, right: Nat, evidence: IsTrue(natural_is_less_than_or_equal(left, right))) -&gt; IsLessThanOrEqual(left, right)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Reflection: the boolean comparison being true carries the same information as
+the inductive relation. Proved by induction, mirroring the boolean function's
+own match structure; uninhabited arms discharge by empty match on <code class="inline">evidence</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#less_than_or_equal_is_reflexive/1" data-no-tooltip="" translate="no">less_than_or_equal_is_reflexive(value: Nat) -&gt; IsLessThanOrEqual(value, value)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Every natural number is less than or equal to itself.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#less_than_or_equal_is_transitive/5" data-no-tooltip="" translate="no">less_than_or_equal_is_transitive(left: Nat, middle: Nat, right: Nat, left_to_middle: IsLessThanOrEqual(left, middle), middle_to_right: IsLessThanOrEqual(middle, right)) -&gt; IsLessThanOrEqual(left, right)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Less-than-or-equal evidence composes transitively.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#multiply/2" data-no-tooltip="" translate="no">multiply(left: Nat, right: Nat) -&gt; Nat</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Natural-number multiplication, defined structurally on the left operand.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#multiply_assoc/3" data-no-tooltip="" translate="no">multiply_assoc(a: Nat, b: Nat, c: Nat) -&gt; Equivalent(Nat, multiply(multiply(a, b), c), multiply(a, multiply(b, c)))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Associativity of multiplication, <code class="inline">(a * b) * c = a * (b * c)</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#multiply_comm/2" data-no-tooltip="" translate="no">multiply_comm(m: Nat, n: Nat) -&gt; Equivalent(Nat, multiply(m, n), multiply(n, m))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Commutativity of multiplication, <code class="inline">m * n = n * m</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#multiply_cong/6" data-no-tooltip="" translate="no">multiply_cong(a1: Nat, a2: Nat, b1: Nat, b2: Nat, p: Equivalent(Nat, a1, a2), q: Equivalent(Nat, b1, b2)) -&gt; Equivalent(Nat, multiply(a1, b1), multiply(a2, b2))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Binary congruence for <code class="inline">Nat</code> multiplication.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#multiply_left_comm/3" data-no-tooltip="" translate="no">multiply_left_comm(a: Nat, b: Nat, c: Nat) -&gt; Equivalent(Nat, multiply(a, multiply(b, c)), multiply(b, multiply(a, c)))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Left-commutativity of multiplication, <code class="inline">a * (b * c) = b * (a * c)</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#multiply_one_right/1" data-no-tooltip="" translate="no">multiply_one_right(n: Nat) -&gt; Equivalent(Nat, multiply(n, S(Z)), n)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">n * 1 = n</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#multiply_plus_left/3" data-no-tooltip="" translate="no">multiply_plus_left(a: Nat, b: Nat, c: Nat) -&gt; Equivalent(Nat, multiply(a, plus(b, c)), plus(multiply(a, b), multiply(a, c)))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Left distributivity, <code class="inline">a * (b + c) = a * b + a * c</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#multiply_plus_right/3" data-no-tooltip="" translate="no">multiply_plus_right(a: Nat, b: Nat, c: Nat) -&gt; Equivalent(Nat, multiply(plus(a, b), c), plus(multiply(a, c), multiply(b, c)))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Right distributivity, <code class="inline">(a + b) * c = a * c + b * c</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#multiply_succ_right/2" data-no-tooltip="" translate="no">multiply_succ_right(m: Nat, n: Nat) -&gt; Equivalent(Nat, multiply(m, S(n)), plus(m, multiply(m, n)))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">m * S(n) = m + m * n</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#multiply_zero_right/1" data-no-tooltip="" translate="no">multiply_zero_right(n: Nat) -&gt; Equivalent(Nat, multiply(n, Z), Z)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">n * 0 = 0</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#multiplying_positive_numbers_is_positive/4" data-no-tooltip="" translate="no">multiplying_positive_numbers_is_positive(left: Nat, right: Nat, left_is_positive: IsPositive(left), right_is_positive: IsPositive(right)) -&gt; IsPositive(multiply(left, right))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The product of two positive natural numbers is positive.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#natural_is_less_than/2" data-no-tooltip="" translate="no">natural_is_less_than(left: Nat, right: Nat) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Boolean-valued strict &quot;less than&quot;.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#natural_is_less_than_or_equal/2" data-no-tooltip="" translate="no">natural_is_less_than_or_equal(left: Nat, right: Nat) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Boolean-valued &quot;less than or equal&quot;, structural on both operands.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#natural_is_positive/1" data-no-tooltip="" translate="no">natural_is_positive(value: Nat) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Boolean-valued positivity.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#positive_holds_when_boolean_comparison_is_true/2" data-no-tooltip="" translate="no">positive_holds_when_boolean_comparison_is_true(value: Nat, evidence: IsTrue(natural_is_positive(value))) -&gt; IsPositive(value)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Reflect <code class="inline">IsTrue(natural_is_positive(value))</code> into <code class="inline">IsPositive(value)</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#positive_means_zero_is_less_than/2" data-no-tooltip="" translate="no">positive_means_zero_is_less_than(value: Nat, proof: IsPositive(value)) -&gt; IsLessThan(Z, value)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Positivity is the same proposition as zero being strictly less than a value.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#successor_is_not_less_than_or_equal_to_zero/2" data-no-tooltip="" translate="no">successor_is_not_less_than_or_equal_to_zero(predecessor: Nat, proof: IsLessThanOrEqual(S(predecessor), Z)) -&gt; Empty</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>No successor natural number is less than or equal to zero.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#successor_is_not_less_than_zero/2" data-no-tooltip="" translate="no">successor_is_not_less_than_zero(predecessor: Nat, proof: IsLessThan(S(predecessor), Z)) -&gt; Empty</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>No successor natural number is strictly less than zero.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#successor_is_positive/1" data-no-tooltip="" translate="no">successor_is_positive(predecessor: Nat) -&gt; IsPositive(S(predecessor))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Every successor natural number is positive.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#successors_preserve_less_than_disproof/4" data-no-tooltip="" translate="no">successors_preserve_less_than_disproof(left: Nat, right: Nat, disproof: Function(IsLessThan(left, right), Empty), proof: IsLessThan(S(left), S(right))) -&gt; Empty</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Lift a disproof of <code class="inline">left &lt; right</code> to a disproof of <code class="inline">S(left) &lt; S(right)</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#successors_preserve_less_than_or_equal_disproof/4" data-no-tooltip="" translate="no">successors_preserve_less_than_or_equal_disproof(left: Nat, right: Nat, disproof: Function(IsLessThanOrEqual(left, right), Empty), proof: IsLessThanOrEqual(S(left), S(right))) -&gt; Empty</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Lift a disproof of <code class="inline">left &lt;= right</code> to a disproof of <code class="inline">S(left) &lt;= S(right)</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#zero_is_less_than_means_positive/2" data-no-tooltip="" translate="no">zero_is_less_than_means_positive(value: Nat, proof: IsLessThan(Z, value)) -&gt; IsPositive(value)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Strictly exceeding zero is evidence of positivity.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#zero_is_not_less_than_zero/1" data-no-tooltip="" translate="no">zero_is_not_less_than_zero(proof: IsLessThan(Z, Z)) -&gt; Empty</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Zero is not strictly less than zero.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#zero_is_not_positive/1" data-no-tooltip="" translate="no">zero_is_not_positive(proof: IsPositive(Z)) -&gt; Empty</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Zero cannot carry evidence of strict positivity.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:IsLessThan/0">
+
+  <div class="detail-header">
+    <a href="#t:IsLessThan/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type IsLessThan indices (left: Nat, right: Nat)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L37" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">IsLessThan</span><span class="w"> </span><span class="kd">indices</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">ZeroIsLessThanSuccessor</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-1">(</span><span class="nc">Z</span><span class="p">,</span><span class="w"> </span><span class="nc">S</span><span class="p" data-group-id="group-2">(</span><span class="n">right</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">SuccessorsAreLessThan</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-2">(</span><span class="nc">S</span><span class="p" data-group-id="group-3">(</span><span class="n">left</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">S</span><span class="p" data-group-id="group-4">(</span><span class="n">right</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Evidence that one natural number is strictly less than another.</p>
+  </section>
+</section>
+<section class="detail" id="t:IsLessThanOrEqual/0">
+
+  <div class="detail-header">
+    <a href="#t:IsLessThanOrEqual/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type IsLessThanOrEqual indices (left: Nat, right: Nat)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L32" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">IsLessThanOrEqual</span><span class="w"> </span><span class="kd">indices</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">ZeroIsLessThanOrEqual</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-1">(</span><span class="nc">Z</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">SuccessorsAreLessThanOrEqual</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-2">(</span><span class="nc">S</span><span class="p" data-group-id="group-3">(</span><span class="n">left</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">S</span><span class="p" data-group-id="group-4">(</span><span class="n">right</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Evidence that one natural number is less than or equal to another.</p>
+  </section>
+</section>
+<section class="detail" id="t:IsPositive/0">
+
+  <div class="detail-header">
+    <a href="#t:IsPositive/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type IsPositive indices (value: Nat)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L28" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">IsPositive</span><span class="w"> </span><span class="kd">indices</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">PositiveSuccessor</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">IsPositive</span><span class="p" data-group-id="group-1">(</span><span class="nc">S</span><span class="p" data-group-id="group-2">(</span><span class="n">predecessor</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+      </div>
+
+<p>Evidence that a natural number is strictly positive.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="adding_a_positive_number_is_positive/3">
+
+  <div class="detail-header">
+    <a href="#adding_a_positive_number_is_positive/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">adding_a_positive_number_is_positive(natural: Nat, positive: Nat, proof: IsPositive(positive)) -&gt; IsPositive(plus(natural, positive))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L118" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">adding_a_positive_number_is_positive</span><span class="p" data-group-id="group-1">(</span><span class="n">natural</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">positive</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="kd">proof</span><span class="p">:</span><span class="w"> </span><span class="nc">IsPositive</span><span class="p" data-group-id="group-2">(</span><span class="n">positive</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsPositive</span><span class="p" data-group-id="group-3">(</span><span class="nf">plus</span><span class="p" data-group-id="group-4">(</span><span class="n">natural</span><span class="p">,</span><span class="w"> </span><span class="n">positive</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Adding a positive right operand to any natural number remains positive.</p>
+  </section>
+</section>
+<section class="detail" id="adding_the_same_number_preserves_less_than/4">
+
+  <div class="detail-header">
+    <a href="#adding_the_same_number_preserves_less_than/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">adding_the_same_number_preserves_less_than(addend: Nat, left: Nat, right: Nat, proof: IsLessThan(left, right)) -&gt; IsLessThan(plus(addend, left), plus(addend, right))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L166" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">adding_the_same_number_preserves_less_than</span><span class="p" data-group-id="group-1">(</span><span class="n">addend</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="kd">proof</span><span class="p">:</span><span class="w"> </span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-2">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-3">(</span><span class="nf">plus</span><span class="p" data-group-id="group-4">(</span><span class="n">addend</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nf">plus</span><span class="p" data-group-id="group-5">(</span><span class="n">addend</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Adding the same number to both sides preserves strict less-than.</p>
+  </section>
+</section>
+<section class="detail" id="adding_the_same_number_preserves_less_than_or_equal/4">
+
+  <div class="detail-header">
+    <a href="#adding_the_same_number_preserves_less_than_or_equal/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">adding_the_same_number_preserves_less_than_or_equal(addend: Nat, left: Nat, right: Nat, proof: IsLessThanOrEqual(left, right)) -&gt; IsLessThanOrEqual(plus(addend, left), plus(addend, right))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L161" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">adding_the_same_number_preserves_less_than_or_equal</span><span class="p" data-group-id="group-1">(</span><span class="n">addend</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="kd">proof</span><span class="p">:</span><span class="w"> </span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-2">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-3">(</span><span class="nf">plus</span><span class="p" data-group-id="group-4">(</span><span class="n">addend</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nf">plus</span><span class="p" data-group-id="group-5">(</span><span class="n">addend</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Adding the same number to both sides preserves less-than-or-equal.</p>
+  </section>
+</section>
+<section class="detail" id="adding_to_a_positive_number_is_positive/3">
+
+  <div class="detail-header">
+    <a href="#adding_to_a_positive_number_is_positive/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">adding_to_a_positive_number_is_positive(positive: Nat, other: Nat, proof: IsPositive(positive)) -&gt; IsPositive(plus(positive, other))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L110" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">adding_to_a_positive_number_is_positive</span><span class="p" data-group-id="group-1">(</span><span class="n">positive</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">other</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="kd">proof</span><span class="p">:</span><span class="w"> </span><span class="nc">IsPositive</span><span class="p" data-group-id="group-2">(</span><span class="n">positive</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsPositive</span><span class="p" data-group-id="group-3">(</span><span class="nf">plus</span><span class="p" data-group-id="group-4">(</span><span class="n">positive</span><span class="p">,</span><span class="w"> </span><span class="n">other</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Adding anything to a positive left operand remains positive.</p>
+  </section>
+</section>
+<section class="detail" id="boolean_comparison_is_true_when_less_than_holds/3">
+
+  <div class="detail-header">
+    <a href="#boolean_comparison_is_true_when_less_than_holds/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">boolean_comparison_is_true_when_less_than_holds(left: Nat, right: Nat, proof: IsLessThan(left, right)) -&gt; IsTrue(natural_is_less_than(left, right))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L224" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">boolean_comparison_is_true_when_less_than_holds</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="kd">proof</span><span class="p">:</span><span class="w"> </span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-2">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsTrue</span><span class="p" data-group-id="group-3">(</span><span class="nf">natural_is_less_than</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Soundness direction for <code class="inline">&lt;</code> reflection: inductive <code class="inline">IsLessThan</code> evidence
+implies <code class="inline">natural_is_less_than(left, right)</code> is <code class="inline">True</code>.</p>
+  </section>
+</section>
+<section class="detail" id="boolean_comparison_is_true_when_less_than_or_equal_holds/3">
+
+  <div class="detail-header">
+    <a href="#boolean_comparison_is_true_when_less_than_or_equal_holds/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">boolean_comparison_is_true_when_less_than_or_equal_holds(left: Nat, right: Nat, proof: IsLessThanOrEqual(left, right)) -&gt; IsTrue(natural_is_less_than_or_equal(left, right))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L202" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">boolean_comparison_is_true_when_less_than_or_equal_holds</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="kd">proof</span><span class="p">:</span><span class="w"> </span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-2">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsTrue</span><span class="p" data-group-id="group-3">(</span><span class="nf">natural_is_less_than_or_equal</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Soundness direction for <code class="inline">&lt;=</code> reflection: inductive <code class="inline">IsLessThanOrEqual</code>
+evidence implies <code class="inline">natural_is_less_than_or_equal(left, right)</code> is <code class="inline">True</code>.</p>
+  </section>
+</section>
+<section class="detail" id="boolean_comparison_is_true_when_positive_holds/2">
+
+  <div class="detail-header">
+    <a href="#boolean_comparison_is_true_when_positive_holds/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">boolean_comparison_is_true_when_positive_holds(value: Nat, proof: IsPositive(value)) -&gt; IsTrue(natural_is_positive(value))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L243" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">boolean_comparison_is_true_when_positive_holds</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="kd">proof</span><span class="p">:</span><span class="w"> </span><span class="nc">IsPositive</span><span class="p" data-group-id="group-2">(</span><span class="n">value</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsTrue</span><span class="p" data-group-id="group-3">(</span><span class="nf">natural_is_positive</span><span class="p" data-group-id="group-4">(</span><span class="n">value</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Soundness direction for positivity reflection: <code class="inline">IsPositive(value)</code> implies
+<code class="inline">natural_is_positive(value)</code> is <code class="inline">True</code>.</p>
+  </section>
+</section>
+<section class="detail" id="decide_is_less_than/2">
+
+  <div class="detail-header">
+    <a href="#decide_is_less_than/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decide_is_less_than(left: Nat, right: Nat) -&gt; Decision(IsLessThan(left, right))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L85" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decide_is_less_than</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Decision</span><span class="p" data-group-id="group-2">(</span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-3">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Decide strict less-than with checked evidence in either branch.</p>
+  </section>
+</section>
+<section class="detail" id="decide_is_less_than_or_equal/2">
+
+  <div class="detail-header">
+    <a href="#decide_is_less_than_or_equal/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decide_is_less_than_or_equal(left: Nat, right: Nat) -&gt; Decision(IsLessThanOrEqual(left, right))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L66" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decide_is_less_than_or_equal</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Decision</span><span class="p" data-group-id="group-2">(</span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-3">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Decide less-than-or-equal with checked evidence in either branch.</p>
+  </section>
+</section>
+<section class="detail" id="decide_is_positive/1">
+
+  <div class="detail-header">
+    <a href="#decide_is_positive/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decide_is_positive(value: Nat) -&gt; Decision(IsPositive(value))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L54" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decide_is_positive</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Decision</span><span class="p" data-group-id="group-2">(</span><span class="nc">IsPositive</span><span class="p" data-group-id="group-3">(</span><span class="n">value</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Decide positivity while carrying either a proof or a disproof.</p>
+  </section>
+</section>
+<section class="detail" id="less_than_holds_when_boolean_comparison_is_true/3">
+
+  <div class="detail-header">
+    <a href="#less_than_holds_when_boolean_comparison_is_true/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">less_than_holds_when_boolean_comparison_is_true(left: Nat, right: Nat, evidence: IsTrue(natural_is_less_than(left, right))) -&gt; IsLessThan(left, right)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L212" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">less_than_holds_when_boolean_comparison_is_true</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">evidence</span><span class="p">:</span><span class="w"> </span><span class="nc">IsTrue</span><span class="p" data-group-id="group-2">(</span><span class="nf">natural_is_less_than</span><span class="p" data-group-id="group-3">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Reflect <code class="inline">IsTrue(natural_is_less_than(left, right))</code> into <code class="inline">IsLessThan(left, right)</code>.</p>
+  </section>
+</section>
+<section class="detail" id="less_than_or_equal_holds_when_boolean_comparison_is_true/3">
+
+  <div class="detail-header">
+    <a href="#less_than_or_equal_holds_when_boolean_comparison_is_true/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">less_than_or_equal_holds_when_boolean_comparison_is_true(left: Nat, right: Nat, evidence: IsTrue(natural_is_less_than_or_equal(left, right))) -&gt; IsLessThanOrEqual(left, right)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L190" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">less_than_or_equal_holds_when_boolean_comparison_is_true</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">evidence</span><span class="p">:</span><span class="w"> </span><span class="nc">IsTrue</span><span class="p" data-group-id="group-2">(</span><span class="nf">natural_is_less_than_or_equal</span><span class="p" data-group-id="group-3">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Reflection: the boolean comparison being true carries the same information as
+the inductive relation. Proved by induction, mirroring the boolean function's
+own match structure; uninhabited arms discharge by empty match on <code class="inline">evidence</code>.</p>
+  </section>
+</section>
+<section class="detail" id="less_than_or_equal_is_reflexive/1">
+
+  <div class="detail-header">
+    <a href="#less_than_or_equal_is_reflexive/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">less_than_or_equal_is_reflexive(value: Nat) -&gt; IsLessThanOrEqual(value, value)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L141" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">less_than_or_equal_is_reflexive</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-2">(</span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Every natural number is less than or equal to itself.</p>
+  </section>
+</section>
+<section class="detail" id="less_than_or_equal_is_transitive/5">
+
+  <div class="detail-header">
+    <a href="#less_than_or_equal_is_transitive/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">less_than_or_equal_is_transitive(left: Nat, middle: Nat, right: Nat, left_to_middle: IsLessThanOrEqual(left, middle), middle_to_right: IsLessThanOrEqual(middle, right)) -&gt; IsLessThanOrEqual(left, right)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L146" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">less_than_or_equal_is_transitive</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">middle</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">left_to_middle</span><span class="p">:</span><span class="w"> </span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-2">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">middle</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">middle_to_right</span><span class="p">:</span><span class="w"> </span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-3">(</span><span class="n">middle</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Less-than-or-equal evidence composes transitively.</p>
+  </section>
+</section>
+<section class="detail" id="multiply/2">
+
+  <div class="detail-header">
+    <a href="#multiply/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">multiply(left: Nat, right: Nat) -&gt; Nat</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">multiply</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Nat</span></code></pre>
+
+      </div>
+
+<p>Natural-number multiplication, defined structurally on the left operand.</p>
+  </section>
+</section>
+<section class="detail" id="multiply_assoc/3">
+
+  <div class="detail-header">
+    <a href="#multiply_assoc/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">multiply_assoc(a: Nat, b: Nat, c: Nat) -&gt; Equivalent(Nat, multiply(multiply(a, b), c), multiply(a, multiply(b, c)))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L279" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">multiply_assoc</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Equivalent</span><span class="p" data-group-id="group-2">(</span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="nf">multiply</span><span class="p" data-group-id="group-3">(</span><span class="nf">multiply</span><span class="p" data-group-id="group-4">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nf">multiply</span><span class="p" data-group-id="group-5">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nf">multiply</span><span class="p" data-group-id="group-6">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Associativity of multiplication, <code class="inline">(a * b) * c = a * (b * c)</code>.</p>
+  </section>
+</section>
+<section class="detail" id="multiply_comm/2">
+
+  <div class="detail-header">
+    <a href="#multiply_comm/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">multiply_comm(m: Nat, n: Nat) -&gt; Equivalent(Nat, multiply(m, n), multiply(n, m))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L265" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">multiply_comm</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Equivalent</span><span class="p" data-group-id="group-2">(</span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="nf">multiply</span><span class="p" data-group-id="group-3">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nf">multiply</span><span class="p" data-group-id="group-4">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Commutativity of multiplication, <code class="inline">m * n = n * m</code>.</p>
+  </section>
+</section>
+<section class="detail" id="multiply_cong/6">
+
+  <div class="detail-header">
+    <a href="#multiply_cong/6" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">multiply_cong(a1: Nat, a2: Nat, b1: Nat, b2: Nat, p: Equivalent(Nat, a1, a2), q: Equivalent(Nat, b1, b2)) -&gt; Equivalent(Nat, multiply(a1, b1), multiply(a2, b2))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L288" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">multiply_cong</span><span class="p" data-group-id="group-1">(</span><span class="n">a1</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">a2</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">b1</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">b2</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="nc">Equivalent</span><span class="p" data-group-id="group-2">(</span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">a1</span><span class="p">,</span><span class="w"> </span><span class="n">a2</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Equivalent</span><span class="p" data-group-id="group-3">(</span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">b1</span><span class="p">,</span><span class="w"> </span><span class="n">b2</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Equivalent</span><span class="p" data-group-id="group-4">(</span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="nf">multiply</span><span class="p" data-group-id="group-5">(</span><span class="n">a1</span><span class="p">,</span><span class="w"> </span><span class="n">b1</span><span class="p" data-group-id="group-5">)</span><span class="p">,</span><span class="w"> </span><span class="nf">multiply</span><span class="p" data-group-id="group-6">(</span><span class="n">a2</span><span class="p">,</span><span class="w"> </span><span class="n">b2</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Binary congruence for <code class="inline">Nat</code> multiplication.</p>
+  </section>
+</section>
+<section class="detail" id="multiply_left_comm/3">
+
+  <div class="detail-header">
+    <a href="#multiply_left_comm/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">multiply_left_comm(a: Nat, b: Nat, c: Nat) -&gt; Equivalent(Nat, multiply(a, multiply(b, c)), multiply(b, multiply(a, c)))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L284" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">multiply_left_comm</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Equivalent</span><span class="p" data-group-id="group-2">(</span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="nf">multiply</span><span class="p" data-group-id="group-3">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nf">multiply</span><span class="p" data-group-id="group-4">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nf">multiply</span><span class="p" data-group-id="group-5">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="nf">multiply</span><span class="p" data-group-id="group-6">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Left-commutativity of multiplication, <code class="inline">a * (b * c) = b * (a * c)</code>.</p>
+  </section>
+</section>
+<section class="detail" id="multiply_one_right/1">
+
+  <div class="detail-header">
+    <a href="#multiply_one_right/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">multiply_one_right(n: Nat) -&gt; Equivalent(Nat, multiply(n, S(Z)), n)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L260" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">multiply_one_right</span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Equivalent</span><span class="p" data-group-id="group-2">(</span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="nf">multiply</span><span class="p" data-group-id="group-3">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="nc">S</span><span class="p" data-group-id="group-4">(</span><span class="nc">Z</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p><code class="inline">n * 1 = n</code>.</p>
+  </section>
+</section>
+<section class="detail" id="multiply_plus_left/3">
+
+  <div class="detail-header">
+    <a href="#multiply_plus_left/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">multiply_plus_left(a: Nat, b: Nat, c: Nat) -&gt; Equivalent(Nat, multiply(a, plus(b, c)), plus(multiply(a, b), multiply(a, c)))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L275" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">multiply_plus_left</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Equivalent</span><span class="p" data-group-id="group-2">(</span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="nf">multiply</span><span class="p" data-group-id="group-3">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nf">plus</span><span class="p" data-group-id="group-4">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nf">plus</span><span class="p" data-group-id="group-5">(</span><span class="nf">multiply</span><span class="p" data-group-id="group-6">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p" data-group-id="group-6">)</span><span class="p">,</span><span class="w"> </span><span class="nf">multiply</span><span class="p" data-group-id="group-7">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p" data-group-id="group-7">)</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Left distributivity, <code class="inline">a * (b + c) = a * b + a * c</code>.</p>
+  </section>
+</section>
+<section class="detail" id="multiply_plus_right/3">
+
+  <div class="detail-header">
+    <a href="#multiply_plus_right/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">multiply_plus_right(a: Nat, b: Nat, c: Nat) -&gt; Equivalent(Nat, multiply(plus(a, b), c), plus(multiply(a, c), multiply(b, c)))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L270" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">multiply_plus_right</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Equivalent</span><span class="p" data-group-id="group-2">(</span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="nf">multiply</span><span class="p" data-group-id="group-3">(</span><span class="nf">plus</span><span class="p" data-group-id="group-4">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nf">plus</span><span class="p" data-group-id="group-5">(</span><span class="nf">multiply</span><span class="p" data-group-id="group-6">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p" data-group-id="group-6">)</span><span class="p">,</span><span class="w"> </span><span class="nf">multiply</span><span class="p" data-group-id="group-7">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p" data-group-id="group-7">)</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Right distributivity, <code class="inline">(a + b) * c = a * c + b * c</code>.</p>
+  </section>
+</section>
+<section class="detail" id="multiply_succ_right/2">
+
+  <div class="detail-header">
+    <a href="#multiply_succ_right/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">multiply_succ_right(m: Nat, n: Nat) -&gt; Equivalent(Nat, multiply(m, S(n)), plus(m, multiply(m, n)))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L255" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">multiply_succ_right</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Equivalent</span><span class="p" data-group-id="group-2">(</span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="nf">multiply</span><span class="p" data-group-id="group-3">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="nc">S</span><span class="p" data-group-id="group-4">(</span><span class="n">n</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nf">plus</span><span class="p" data-group-id="group-5">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="nf">multiply</span><span class="p" data-group-id="group-6">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p><code class="inline">m * S(n) = m + m * n</code>.</p>
+  </section>
+</section>
+<section class="detail" id="multiply_zero_right/1">
+
+  <div class="detail-header">
+    <a href="#multiply_zero_right/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">multiply_zero_right(n: Nat) -&gt; Equivalent(Nat, multiply(n, Z), Z)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L250" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">multiply_zero_right</span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Equivalent</span><span class="p" data-group-id="group-2">(</span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="nf">multiply</span><span class="p" data-group-id="group-3">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="nc">Z</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Z</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p><code class="inline">n * 0 = 0</code>.</p>
+  </section>
+</section>
+<section class="detail" id="multiplying_positive_numbers_is_positive/4">
+
+  <div class="detail-header">
+    <a href="#multiplying_positive_numbers_is_positive/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">multiplying_positive_numbers_is_positive(left: Nat, right: Nat, left_is_positive: IsPositive(left), right_is_positive: IsPositive(right)) -&gt; IsPositive(multiply(left, right))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L132" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">multiplying_positive_numbers_is_positive</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">left_is_positive</span><span class="p">:</span><span class="w"> </span><span class="nc">IsPositive</span><span class="p" data-group-id="group-2">(</span><span class="n">left</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">right_is_positive</span><span class="p">:</span><span class="w"> </span><span class="nc">IsPositive</span><span class="p" data-group-id="group-3">(</span><span class="n">right</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsPositive</span><span class="p" data-group-id="group-4">(</span><span class="nf">multiply</span><span class="p" data-group-id="group-5">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>The product of two positive natural numbers is positive.</p><p>Matching the left proof refines <code class="inline">left</code> to a successor. Multiplication then
+reduces to <code class="inline">right + multiply(predecessor, right)</code>, whose positivity follows
+directly from the proof that <code class="inline">right</code> is positive.</p>
+  </section>
+</section>
+<section class="detail" id="natural_is_less_than/2">
+
+  <div class="detail-header">
+    <a href="#natural_is_less_than/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">natural_is_less_than(left: Nat, right: Nat) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L178" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">natural_is_less_than</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Boolean-valued strict &quot;less than&quot;.</p>
+  </section>
+</section>
+<section class="detail" id="natural_is_less_than_or_equal/2">
+
+  <div class="detail-header">
+    <a href="#natural_is_less_than_or_equal/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">natural_is_less_than_or_equal(left: Nat, right: Nat) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L171" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">natural_is_less_than_or_equal</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Boolean-valued &quot;less than or equal&quot;, structural on both operands.</p>
+  </section>
+</section>
+<section class="detail" id="natural_is_positive/1">
+
+  <div class="detail-header">
+    <a href="#natural_is_positive/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">natural_is_positive(value: Nat) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L182" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">natural_is_positive</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Boolean-valued positivity.</p>
+  </section>
+</section>
+<section class="detail" id="positive_holds_when_boolean_comparison_is_true/2">
+
+  <div class="detail-header">
+    <a href="#positive_holds_when_boolean_comparison_is_true/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">positive_holds_when_boolean_comparison_is_true(value: Nat, evidence: IsTrue(natural_is_positive(value))) -&gt; IsPositive(value)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L234" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">positive_holds_when_boolean_comparison_is_true</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">evidence</span><span class="p">:</span><span class="w"> </span><span class="nc">IsTrue</span><span class="p" data-group-id="group-2">(</span><span class="nf">natural_is_positive</span><span class="p" data-group-id="group-3">(</span><span class="n">value</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsPositive</span><span class="p" data-group-id="group-4">(</span><span class="n">value</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Reflect <code class="inline">IsTrue(natural_is_positive(value))</code> into <code class="inline">IsPositive(value)</code>.</p>
+  </section>
+</section>
+<section class="detail" id="positive_means_zero_is_less_than/2">
+
+  <div class="detail-header">
+    <a href="#positive_means_zero_is_less_than/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">positive_means_zero_is_less_than(value: Nat, proof: IsPositive(value)) -&gt; IsLessThan(Z, value)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L96" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">positive_means_zero_is_less_than</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="kd">proof</span><span class="p">:</span><span class="w"> </span><span class="nc">IsPositive</span><span class="p" data-group-id="group-2">(</span><span class="n">value</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-3">(</span><span class="nc">Z</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Positivity is the same proposition as zero being strictly less than a value.</p>
+  </section>
+</section>
+<section class="detail" id="successor_is_not_less_than_or_equal_to_zero/2">
+
+  <div class="detail-header">
+    <a href="#successor_is_not_less_than_or_equal_to_zero/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">successor_is_not_less_than_or_equal_to_zero(predecessor: Nat, proof: IsLessThanOrEqual(S(predecessor), Z)) -&gt; Empty</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L59" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">successor_is_not_less_than_or_equal_to_zero</span><span class="p" data-group-id="group-1">(</span><span class="n">predecessor</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="kd">proof</span><span class="p">:</span><span class="w"> </span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-2">(</span><span class="nc">S</span><span class="p" data-group-id="group-3">(</span><span class="n">predecessor</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Z</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Empty</span></code></pre>
+
+      </div>
+
+<p>No successor natural number is less than or equal to zero.</p>
+  </section>
+</section>
+<section class="detail" id="successor_is_not_less_than_zero/2">
+
+  <div class="detail-header">
+    <a href="#successor_is_not_less_than_zero/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">successor_is_not_less_than_zero(predecessor: Nat, proof: IsLessThan(S(predecessor), Z)) -&gt; Empty</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L78" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">successor_is_not_less_than_zero</span><span class="p" data-group-id="group-1">(</span><span class="n">predecessor</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="kd">proof</span><span class="p">:</span><span class="w"> </span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-2">(</span><span class="nc">S</span><span class="p" data-group-id="group-3">(</span><span class="n">predecessor</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Z</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Empty</span></code></pre>
+
+      </div>
+
+<p>No successor natural number is strictly less than zero.</p>
+  </section>
+</section>
+<section class="detail" id="successor_is_positive/1">
+
+  <div class="detail-header">
+    <a href="#successor_is_positive/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">successor_is_positive(predecessor: Nat) -&gt; IsPositive(S(predecessor))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L51" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">successor_is_positive</span><span class="p" data-group-id="group-1">(</span><span class="n">predecessor</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsPositive</span><span class="p" data-group-id="group-2">(</span><span class="nc">S</span><span class="p" data-group-id="group-3">(</span><span class="n">predecessor</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Every successor natural number is positive.</p>
+  </section>
+</section>
+<section class="detail" id="successors_preserve_less_than_disproof/4">
+
+  <div class="detail-header">
+    <a href="#successors_preserve_less_than_disproof/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">successors_preserve_less_than_disproof(left: Nat, right: Nat, disproof: Function(IsLessThan(left, right), Empty), proof: IsLessThan(S(left), S(right))) -&gt; Empty</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L81" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">successors_preserve_less_than_disproof</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">disproof</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-3">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Empty</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="kd">proof</span><span class="p">:</span><span class="w"> </span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-4">(</span><span class="nc">S</span><span class="p" data-group-id="group-5">(</span><span class="n">left</span><span class="p" data-group-id="group-5">)</span><span class="p">,</span><span class="w"> </span><span class="nc">S</span><span class="p" data-group-id="group-6">(</span><span class="n">right</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Empty</span></code></pre>
+
+      </div>
+
+<p>Lift a disproof of <code class="inline">left &lt; right</code> to a disproof of <code class="inline">S(left) &lt; S(right)</code>.</p>
+  </section>
+</section>
+<section class="detail" id="successors_preserve_less_than_or_equal_disproof/4">
+
+  <div class="detail-header">
+    <a href="#successors_preserve_less_than_or_equal_disproof/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">successors_preserve_less_than_or_equal_disproof(left: Nat, right: Nat, disproof: Function(IsLessThanOrEqual(left, right), Empty), proof: IsLessThanOrEqual(S(left), S(right))) -&gt; Empty</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L62" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">successors_preserve_less_than_or_equal_disproof</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">disproof</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-3">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Empty</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="kd">proof</span><span class="p">:</span><span class="w"> </span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-4">(</span><span class="nc">S</span><span class="p" data-group-id="group-5">(</span><span class="n">left</span><span class="p" data-group-id="group-5">)</span><span class="p">,</span><span class="w"> </span><span class="nc">S</span><span class="p" data-group-id="group-6">(</span><span class="n">right</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Empty</span></code></pre>
+
+      </div>
+
+<p>Lift a disproof of <code class="inline">left &lt;= right</code> to a disproof of <code class="inline">S(left) &lt;= S(right)</code>.</p>
+  </section>
+</section>
+<section class="detail" id="zero_is_less_than_means_positive/2">
+
+  <div class="detail-header">
+    <a href="#zero_is_less_than_means_positive/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">zero_is_less_than_means_positive(value: Nat, proof: IsLessThan(Z, value)) -&gt; IsPositive(value)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L103" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">zero_is_less_than_means_positive</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="kd">proof</span><span class="p">:</span><span class="w"> </span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-2">(</span><span class="nc">Z</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsPositive</span><span class="p" data-group-id="group-3">(</span><span class="n">value</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Strictly exceeding zero is evidence of positivity.</p>
+  </section>
+</section>
+<section class="detail" id="zero_is_not_less_than_zero/1">
+
+  <div class="detail-header">
+    <a href="#zero_is_not_less_than_zero/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">zero_is_not_less_than_zero(proof: IsLessThan(Z, Z)) -&gt; Empty</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L75" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">zero_is_not_less_than_zero</span><span class="p" data-group-id="group-1">(</span><span class="kd">proof</span><span class="p">:</span><span class="w"> </span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-2">(</span><span class="nc">Z</span><span class="p">,</span><span class="w"> </span><span class="nc">Z</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Empty</span></code></pre>
+
+      </div>
+
+<p>Zero is not strictly less than zero.</p>
+  </section>
+</section>
+<section class="detail" id="zero_is_not_positive/1">
+
+  <div class="detail-header">
+    <a href="#zero_is_not_positive/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">zero_is_not_positive(proof: IsPositive(Z)) -&gt; Empty</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_math.cure#L47" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">zero_is_not_positive</span><span class="p" data-group-id="group-1">(</span><span class="kd">proof</span><span class="p">:</span><span class="w"> </span><span class="nc">IsPositive</span><span class="p" data-group-id="group-2">(</span><span class="nc">Z</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Empty</span></code></pre>
+
+      </div>
+
+<p>Zero cannot carry evidence of strict positivity.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

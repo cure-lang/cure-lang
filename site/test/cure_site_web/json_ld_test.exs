@@ -208,22 +208,11 @@ defmodule CureSiteWeb.JsonLdTest do
       assert "TechArticle" in types
     end
 
-    test "stdlib module page emits an APIReference schema", %{conn: conn} do
+    test "stdlib module route redirects to the ExDoc module page", %{conn: conn} do
       mod = Stdlib.modules() |> List.first()
 
-      body =
-        conn
-        |> get(~p"/stdlib/#{mod.module}")
-        |> html_response(200)
-
-      types =
-        ~r{<script type="application/ld\+json">\s*(.+?)\s*</script>}s
-        |> Regex.scan(body, capture: :all_but_first)
-        |> List.flatten()
-        |> Enum.map(&Jason.decode!/1)
-        |> Enum.map(& &1["@type"])
-
-      assert "APIReference" in types
+      conn = get(conn, ~p"/stdlib/#{mod.module}")
+      assert redirected_to(conn, 302) == "/stdlib/Cure.#{mod.module}.html"
     end
   end
 

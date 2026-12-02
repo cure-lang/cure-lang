@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.37.2">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Std.Match — Cure Standard Library v0.37.2</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Match.html" />
+
+    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.37.2
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Std.<wbr />Match</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/match.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Convenience helpers built on top of v0.18.0 deep destructuring.</p><p>Every function here is implemented with nested patterns and
+serves as a smoke test for the pattern engine. They also double
+as lightweight convenience utilities when you want a single-call
+<code class="inline">fst</code>/<code class="inline">snd</code>, <code class="inline">uncons</code>, etc.</p><p>Tuples are the parameterised <code class="inline">Tuple(...)</code> of <a href="Cure.Std.Tuple.html"><code class="inline">Std.Tuple</code></a>: a pair
+is <code class="inline">Tuple(a, b)</code>, so <code class="inline">fst</code>/<code class="inline">snd</code> are total projections at their
+true component types. List splitters that can fail on a short list
+return an <code class="inline">Option</code> rather than a padded tuple, matching the
+Haskell-style <code class="inline">uncons</code>.</p><h2 id="module-extractor-naming" class="section-heading"><a href="#module-extractor-naming" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Extractor naming</span></h2><p>The stdlib uses one extractor convention: <code class="inline">unwrap</code> for the <code class="inline">Option</code>
+happy path, <code class="inline">unwrap_ok</code> / <code class="inline">unwrap_error</code> for the two <code class="inline">Result</code> arms,
+and <code class="inline">unwrap_some</code> as an explicit synonym for <code class="inline">unwrap</code>. The helpers
+below follow it: <code class="inline">unwrap_ok</code>, <code class="inline">unwrap_error</code>, and <code class="inline">unwrap_some</code>.</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Match</span><span class="w">
+
+</span><span class="nf">fst</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-2">%[</span><span class="mi">42</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;x&quot;</span><span class="p" data-group-id="group-2">]</span><span class="p" data-group-id="group-1">)</span><span class="w">                         </span><span class="c1"># =&gt; 42</span><span class="w">
+</span><span class="nf">uncons</span><span class="p" data-group-id="group-3">(</span><span class="p" data-group-id="group-4">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p" data-group-id="group-4">]</span><span class="p" data-group-id="group-3">)</span><span class="w">                       </span><span class="c1"># =&gt; Some(%[1, [2, 3]])</span><span class="w">
+</span><span class="nf">uncons</span><span class="p" data-group-id="group-5">(</span><span class="p" data-group-id="group-6">[</span><span class="p" data-group-id="group-6">]</span><span class="p" data-group-id="group-5">)</span><span class="w">                              </span><span class="c1"># =&gt; None()</span><span class="w">
+</span><span class="nf">first_two</span><span class="p" data-group-id="group-7">(</span><span class="p" data-group-id="group-8">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p" data-group-id="group-8">]</span><span class="p" data-group-id="group-7">)</span><span class="w">                 </span><span class="c1"># =&gt; Some(%[1, 2, [3, 4]])</span></code></pre><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Match</span><span class="w">
+
+</span><span class="nf">unwrap_ok</span><span class="p" data-group-id="group-1">(</span><span class="nc">Ok</span><span class="p" data-group-id="group-2">(</span><span class="mi">42</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p" data-group-id="group-1">)</span><span class="w">                    </span><span class="c1"># =&gt; 42</span><span class="w">
+</span><span class="nf">unwrap_some</span><span class="p" data-group-id="group-3">(</span><span class="nc">Some</span><span class="p" data-group-id="group-4">(</span><span class="s">&quot;ok&quot;</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;fallback&quot;</span><span class="p" data-group-id="group-3">)</span><span class="w">     </span><span class="c1"># =&gt; &quot;ok&quot;</span><span class="w">
+</span><span class="nf">unwrap_some</span><span class="p" data-group-id="group-5">(</span><span class="nc">None</span><span class="p" data-group-id="group-6">(</span><span class="p" data-group-id="group-6">)</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;fallback&quot;</span><span class="p" data-group-id="group-5">)</span><span class="w">         </span><span class="c1"># =&gt; &quot;fallback&quot;</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#first_two/1" data-no-tooltip="" translate="no">first_two(list: List(a)) -&gt; Option(Tuple(a, a, List(a)))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">Some(%[h1, h2, rest])</code> with the first two elements of <code class="inline">list</code> and
+the remainder; <code class="inline">None()</code> when the list has fewer than two.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#fst/1" data-no-tooltip="" translate="no">fst(t: Tuple(a, b)) -&gt; a</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>First component of a pair.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#head_tail/2" data-no-tooltip="" translate="no">head_tail(list: List(a), default: a) -&gt; Tuple(a, List(a))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Split <code class="inline">list</code> into <code class="inline">%[head, tail]</code>, falling back to
+<code class="inline">%[default, []]</code> for an empty list.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#snd/1" data-no-tooltip="" translate="no">snd(t: Tuple(a, b)) -&gt; b</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Second component of a pair.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#uncons/1" data-no-tooltip="" translate="no">uncons(list: List(a)) -&gt; Option(Tuple(a, List(a)))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">Some(%[head, tail])</code> for a non-empty list; <code class="inline">None()</code> when empty.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#unpack_pair/1" data-no-tooltip="" translate="no">unpack_pair(t: Tuple(a, b)) -&gt; Tuple(a, b)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return a pair unchanged (identity destructure of a <code class="inline">Tuple(a, b)</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#unwrap_error/2" data-no-tooltip="" translate="no">unwrap_error(r: Result(t, e), default: e) -&gt; e</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Extract the reason from an <code class="inline">Error</code>; falls back to <code class="inline">default</code> on <code class="inline">Ok</code>.
+Mirror of <code class="inline">unwrap_ok</code> for the error arm.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#unwrap_ok/2" data-no-tooltip="" translate="no">unwrap_ok(r: Result(a, e), default: a) -&gt; a</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Extract the value from an <code class="inline">Ok</code>; falls back to <code class="inline">default</code> on <code class="inline">Error</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#unwrap_some/2" data-no-tooltip="" translate="no">unwrap_some(o: Option(a), default: a) -&gt; a</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Extract the value from a <code class="inline">Some</code>; falls back to <code class="inline">default</code> on <code class="inline">None</code>.
+Synonym for <code class="inline">Std.Option.unwrap</code>, named to mirror <code class="inline">unwrap_ok</code>.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="first_two/1">
+
+  <div class="detail-header">
+    <a href="#first_two/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">first_two(list: List(a)) -&gt; Option(Tuple(a, a, List(a)))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/match.cure#L81" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">first_two</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">a</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="nc">Tuple</span><span class="p" data-group-id="group-4">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-5">(</span><span class="n">a</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p><code class="inline">Some(%[h1, h2, rest])</code> with the first two elements of <code class="inline">list</code> and
+the remainder; <code class="inline">None()</code> when the list has fewer than two.</p>
+  </section>
+</section>
+<section class="detail" id="fst/1">
+
+  <div class="detail-header">
+    <a href="#fst/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">fst(t: Tuple(a, b)) -&gt; a</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/match.cure#L55" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">fst</span><span class="p" data-group-id="group-1">(</span><span class="n">t</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-2">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">a</span></code></pre>
+
+      </div>
+
+<p>First component of a pair.</p>
+  </section>
+</section>
+<section class="detail" id="head_tail/2">
+
+  <div class="detail-header">
+    <a href="#head_tail/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">head_tail(list: List(a), default: a) -&gt; Tuple(a, List(a))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/match.cure#L68" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">head_tail</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">a</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">default</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-3">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="n">a</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Split <code class="inline">list</code> into <code class="inline">%[head, tail]</code>, falling back to
+<code class="inline">%[default, []]</code> for an empty list.</p>
+  </section>
+</section>
+<section class="detail" id="snd/1">
+
+  <div class="detail-header">
+    <a href="#snd/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">snd(t: Tuple(a, b)) -&gt; b</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/match.cure#L60" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">snd</span><span class="p" data-group-id="group-1">(</span><span class="n">t</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-2">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">b</span></code></pre>
+
+      </div>
+
+<p>Second component of a pair.</p>
+  </section>
+</section>
+<section class="detail" id="uncons/1">
+
+  <div class="detail-header">
+    <a href="#uncons/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">uncons(list: List(a)) -&gt; Option(Tuple(a, List(a)))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/match.cure#L74" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">uncons</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">a</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="nc">Tuple</span><span class="p" data-group-id="group-4">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-5">(</span><span class="n">a</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p><code class="inline">Some(%[head, tail])</code> for a non-empty list; <code class="inline">None()</code> when empty.</p>
+  </section>
+</section>
+<section class="detail" id="unpack_pair/1">
+
+  <div class="detail-header">
+    <a href="#unpack_pair/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">unpack_pair(t: Tuple(a, b)) -&gt; Tuple(a, b)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/match.cure#L50" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">unpack_pair</span><span class="p" data-group-id="group-1">(</span><span class="n">t</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-2">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-3">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Return a pair unchanged (identity destructure of a <code class="inline">Tuple(a, b)</code>).</p>
+  </section>
+</section>
+<section class="detail" id="unwrap_error/2">
+
+  <div class="detail-header">
+    <a href="#unwrap_error/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">unwrap_error(r: Result(t, e), default: e) -&gt; e</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/match.cure#L106" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">unwrap_error</span><span class="p" data-group-id="group-1">(</span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">default</span><span class="p">:</span><span class="w"> </span><span class="n">e</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">e</span></code></pre>
+
+      </div>
+
+<p>Extract the reason from an <code class="inline">Error</code>; falls back to <code class="inline">default</code> on <code class="inline">Ok</code>.
+Mirror of <code class="inline">unwrap_ok</code> for the error arm.</p>
+  </section>
+</section>
+<section class="detail" id="unwrap_ok/2">
+
+  <div class="detail-header">
+    <a href="#unwrap_ok/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">unwrap_ok(r: Result(a, e), default: a) -&gt; a</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/match.cure#L92" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">unwrap_ok</span><span class="p" data-group-id="group-1">(</span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">default</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">a</span></code></pre>
+
+      </div>
+
+<p>Extract the value from an <code class="inline">Ok</code>; falls back to <code class="inline">default</code> on <code class="inline">Error</code>.</p>
+  </section>
+</section>
+<section class="detail" id="unwrap_some/2">
+
+  <div class="detail-header">
+    <a href="#unwrap_some/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">unwrap_some(o: Option(a), default: a) -&gt; a</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/match.cure#L99" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">unwrap_some</span><span class="p" data-group-id="group-1">(</span><span class="n">o</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="n">a</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">default</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">a</span></code></pre>
+
+      </div>
+
+<p>Extract the value from a <code class="inline">Some</code>; falls back to <code class="inline">default</code> on <code class="inline">None</code>.
+Synonym for <code class="inline">Std.Option.unwrap</code>, named to mirror <code class="inline">unwrap_ok</code>.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

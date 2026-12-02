@@ -4,11 +4,43 @@ All notable changes to Cure are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.37.2] -- EEP-48 Docs, ExDoc Stdlib, `Cure.toml` Entry Points & Direct REPL -- 2026-12-02
 
 ### Added
 
-- **`[entry]` table in `Cure.toml`**: declare the project entry point with `file = "lib/main.cure"` or `module = "Main"`, and run it with a bare `cure run`. An explicit `cure run <file>` still takes precedence; declaring both `file` and `module` is a usage error.
+#### EEP-48 Docs Chunks, ExDoc Integration & 100% Stdlib Documentation
+
+- **EEP-48 `Docs` chunks in compiled BEAMs (`Cure.Doc.Chunk`, `Cure.Compiler.BeamWriter`, `Cure.Compiler.ModulePipeline.Emission`)**:
+  - Every compiled `.beam` (including all 84 `Cure.Std.*.beam` modules) now embeds a spec-compliant EEP-48 `Docs` chunk (`:docs_v1`, `:cure`, `"text/markdown"`, localized `%{"en" => ...}` maps, `:erl_anno` line annotations, rendered signatures, and `:extern` / `:clauses` metadata), readable via `Code.fetch_docs/1`, `:beam_lib.chunks/2`, and `Cure.Doc.Chunk.from_beam/1`.
+- **ExDoc language adapter & standalone stdlib ExDoc site (`Cure.Doc.ExDoc.Language`, `Cure.Doc.ExDoc.Theme`, `Cure.Doc.StdlibGroups`, `vendor/ex_doc`, `mix docs`, `mix docs.stdlib`)**:
+  - Implemented `@behaviour ExDoc.Language` for Cure with `Makeup.Lexers.CureLexer` syntax highlighting, Cure cross-reference autolinking against `ExDoc.Refs`, and Makeup-highlighted `.specs` blocks (including ADT constructors).
+  - Vendored `ex_doc` 0.40.4 (`vendor/ex_doc`) with the single `get(:cure, _)` clause in `ExDoc.Language` and added `mix cure.docs.stage_stdlib` so `mix docs` includes all 84 `Cure.Std.*` modules alongside curated `groups_for_extras`.
+  - Added `mix docs.stdlib` (`mix cure.docs.stdlib`) to generate a standalone ExDoc site for the 84 `Cure.Std.*` modules only, styled with Cure's warm orange palette (light and dark modes), Cure keyword highlighting in signatures, and 12 curated sidebar groups (`Cure.Doc.StdlibGroups`).
+- **Cross-reference linking & docstring coverage gate (`Cure.Doc.Refs`, `Cure.Doc.Coverage`, `mix cure.check.docs`)**:
+  - Added `Cure.Doc.Refs` to resolve inline-code references (e.g. `` `Std.Core` ``, `` `map_ok/2` ``) into Markdown links across both ExDoc and `cure doc` (`Cure.Doc.HTMLGenerator`).
+  - Added `Cure.Doc.Coverage` and the shrinking `.cure-doc-allowlist` ratchet to `mix cure.check.docs` (plus `--report`), enforcing module docs, `## Examples`, and per-function docstrings for every public function in `lib/std/` and `lib/std_deps/regex/`.
+  - Completed 100% documentation coverage across all 73 `lib/std/*.cure` modules and all 11 `lib/std_deps/regex/*.cure` modules, clearing `.cure-doc-allowlist` to 0 remaining entries.
+- **Website ExDoc stdlib & versioned docs routes (`site/`)**:
+  - Served the built ExDoc-powered standard library documentation directly at `/stdlib` (`https://cure-lang.org/stdlib`), with clean redirects from `/stdlib/:module` bookmarks to their ExDoc module pages.
+  - Added `/docs/latest` and `/docs/:version` redirects to HexDocs and advertised the API reference in `llms.txt` (`CureSiteWeb.LlmsController`).
+
+#### Project Tooling & REPL
+
+- **`[entry]` table in `Cure.toml`**: declare the project entry point with `file = "lib/main.cure"` or `module = "Main"`, and run it with a bare `cure run`. An explicit `cure run <file>` still takes precedence; declaring both `file` and `module`, targeting a stdlib module, or failing to load `Cure.toml` reports clear errors.
+- **REPL direct evaluation & project loading (`Cure.REPL.DirectEval`, `Cure.REPL`, `Cure.REPL.Session`, `Cure.REPL.Completer`, `Cure.REPL.Docs`)**:
+  - Added `Cure.REPL.DirectEval` fast-path evaluator for primitive literals, literal lists/tuples, and direct calls to loaded Cure BEAM modules, active `Repl.Session` exports, and imported modules without synthesizing and compiling a temporary `Repl.M<N>` wrapper module.
+  - Added automatic project module loading on REPL startup when launched in a `Cure.toml` project, `source_roots` propagation across `:load`, `:reload`, `Session.compile/2`, and `:doc`, and expanded tab completion (`Cure.REPL.Completer`) to include loaded `Cure.*` stdlib and project modules (excluding internal `Repl.*`).
+
+### Changed
+
+- **Website stdlib metadata (`site/lib/cure_site/stdlib.ex`)**: migrated `CureSite.Stdlib` from compile-time `.cure` lexing/parsing to reading EEP-48 `Docs` chunks from `priv/ebin/` via `Cure.Doc.Chunk.from_beam/1`, and unified stdlib Markdown rendering on `Cure.Doc.Markdown` (`:md`).
+- **Dialyzer configuration (`mix.exs`)**: added `:ex_doc` to `plt_add_apps`, ignored `:cure` in the PLT, and excluded Cure-compiled BEAMs (`/Cure\..*\.beam`) lacking Core Erlang `debug_info`.
+
+### Fixed
+
+- **Doc extractor & printer completeness (`Cure.Doc.Extractor`, `Cure.Compiler.Printer`)**: fixed `Cure.Doc.Extractor` to capture `:indexed_type` (ADTs), `:interface`, and `:container`/`:struct` declarations with source lines, signatures, type parameters, indices, and constructor signatures; added top-level `Cure.Compiler.Printer.to_string/3` clauses for `:named_dom` and `:implicit_dom` binders.
+- **Prelude interface hash preservation (`Cure.Elab.Program`)**: preserved dependency interface hashes when reusing `:persistent_term`-cached default prelude slices (`record_prelude_interface_hashes/1`).
+- **Test suite stability**: allowed optional comment/doc-comment lines before function headers in `test/cure/stdlib/dependent_regex_evidence_test.exs` and stabilized macOS parser scaling and printer totality tests.
 
 ## [0.37.0] -- Proof Automation, Well-Founded Recursion, Proof-Carrying Releases & Agda G2/G3 -- 2026-11-29
 

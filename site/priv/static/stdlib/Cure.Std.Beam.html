@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.37.2">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Std.Beam — Cure Standard Library v0.37.2</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Beam.html" />
+
+    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.37.2
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Std.<wbr />Beam</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Opaque native term at the foreign boundary. It can be passed to trusted
+primitives, but ordinary Cure code cannot inspect it or claim a type for it.</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Beam</span><span class="w">
+
+</span><span class="kd">let</span><span class="w"> </span><span class="n">encoded</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">to_beam</span><span class="p" data-group-id="group-1">(</span><span class="mi">42</span><span class="p" data-group-id="group-1">)</span><span class="w">
+</span><span class="nf">decode_int</span><span class="p" data-group-id="group-2">(</span><span class="n">encoded</span><span class="p" data-group-id="group-2">)</span><span class="w">                    </span><span class="c1"># =&gt; Ok(42)</span><span class="w">
+</span><span class="nf">adt_tag</span><span class="p" data-group-id="group-3">(</span><span class="nf">to_beam</span><span class="p" data-group-id="group-4">(</span><span class="ss">:ok</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="w">                  </span><span class="c1"># =&gt; Some(:ok)</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:BarePid/0" data-no-tooltip="" translate="no">type BarePid</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:BeamDecodeError/0" data-no-tooltip="" translate="no">type BeamDecodeError</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Why an inbound BEAM term could not be validated as the requested Cure type.
+Decoding is deliberately separate from encoding: outbound conversion is
+total, while a foreign term may have any tag or payload shape.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:BeamTerm/0" data-no-tooltip="" translate="no">type BeamTerm</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:EncodedTerm/0" data-no-tooltip="" translate="no">type EncodedTerm</a>
+
+      </div>
+
+    </div>
+
+</div>
+<div class="summary-callbacks summary">
+  <h3>
+    <a href="#callbacks">Callbacks</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#c:BeamDecode/1" data-no-tooltip="" translate="no">interface BeamDecode(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Fallible validation of an opaque foreign term. Implementations are explicit
+until structural decoder derivation can prove every field recursively.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#c:BeamEncode/1" data-no-tooltip="" translate="no">interface BeamEncode(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Total translation of a typed Cure value to its native BEAM representation.
+ADTs receive an automatically-derived implementation unless their owner
+supplies a hand-written implementation.</p></div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#adt_arity/1" data-no-tooltip="" translate="no">adt_arity(term: BeamTerm) -&gt; Option(Int)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return the constructor field count of an ADT-shaped BEAM term (<code class="inline">0</code> for a
+nullary atom, <code class="inline">size - 1</code> for a tagged tuple), or <code class="inline">None()</code> otherwise.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#adt_tag/1" data-no-tooltip="" translate="no">adt_tag(term: BeamTerm) -&gt; Option(Atom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Native ADTs use an atom for a nullary constructor and a tuple whose first
+element is the constructor atom otherwise. These observations expose only
+the validated tag and field count; structural decoders still validate and
+reconstruct every field before producing a typed value.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#atom/1" data-no-tooltip="" translate="no">atom(term: BeamTerm) -&gt; Option(Atom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Total inbound observations. A projection is performed only after its BEAM
+guard succeeds, so no unvalidated RawTerm is claimed as a Cure value.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decode_atom/1" data-no-tooltip="" translate="no">decode_atom(term: BeamTerm) -&gt; Result(Atom, BeamDecodeError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Validate <code class="inline">term</code> as a BEAM atom, returning <code class="inline">Error(InvalidBeamTerm())</code> otherwise.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decode_bool/1" data-no-tooltip="" translate="no">decode_bool(term: BeamTerm) -&gt; Result(Bool, BeamDecodeError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Validate <code class="inline">term</code> as a BEAM boolean, returning <code class="inline">Error(InvalidBeamTerm())</code> otherwise.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decode_float/1" data-no-tooltip="" translate="no">decode_float(term: BeamTerm) -&gt; Result(Float, BeamDecodeError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Validate <code class="inline">term</code> as a BEAM float, returning <code class="inline">Error(InvalidBeamTerm())</code> otherwise.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decode_int/1" data-no-tooltip="" translate="no">decode_int(term: BeamTerm) -&gt; Result(Int, BeamDecodeError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Validate <code class="inline">term</code> as a BEAM integer, returning <code class="inline">Error(InvalidBeamTerm())</code> otherwise.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decode_pid/1" data-no-tooltip="" translate="no">decode_pid(term: BeamTerm) -&gt; Result(BarePid, BeamDecodeError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Validate <code class="inline">term</code> as a BEAM PID, returning <code class="inline">Error(InvalidBeamTerm())</code> otherwise.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decode_string/1" data-no-tooltip="" translate="no">decode_string(term: BeamTerm) -&gt; Result(String, BeamDecodeError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A BEAM binary is not a Cure <code class="inline">String</code>: <code class="inline">String</code> is nominal and erases to
+<code class="inline">{String, code_points}</code>. Decode the UTF-8 binary into its code points and
+rebuild the nominal value, rather than relabelling the binary.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#forget/2" data-no-tooltip="" translate="no">forget(a: Type, value: a) -&gt; BeamTerm</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The primitive boundary used by derived and hand-written encoders. <code class="inline">raw_term</code>
+is an erasing identity at runtime; the tuple merely prevents an unconstrained
+polymorphic extern from manufacturing <code class="inline">RawTerm</code> in Core.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#from_beam/1" data-no-tooltip="" translate="no">from_beam(term: BeamTerm) -&gt; Result(t, BeamDecodeError)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#pid/1" data-no-tooltip="" translate="no">pid(term: BeamTerm) -&gt; Option(BarePid)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Extract a <code class="inline">BarePid</code> from <code class="inline">term</code> if it is a BEAM PID, or <code class="inline">None()</code> otherwise.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#to_beam/1" data-no-tooltip="" translate="no">to_beam(value: t) -&gt; EncodedTerm</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#tuple_arity/1" data-no-tooltip="" translate="no">tuple_arity(term: BeamTerm) -&gt; Option(Int)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">Some(size)</code> if <code class="inline">term</code> is a BEAM tuple, or <code class="inline">None()</code> otherwise.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#tuple_element/2" data-no-tooltip="" translate="no">tuple_element(term: BeamTerm, index: Int) -&gt; Option(BeamTerm)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Zero-based checked tuple access for Cure callers; Erlang's element/2 is
+one-based. Negative and out-of-range indices return None.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:BarePid/0">
+
+  <div class="detail-header">
+    <a href="#t:BarePid/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type BarePid</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">BarePid</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:BeamDecodeError/0">
+
+  <div class="detail-header">
+    <a href="#t:BeamDecodeError/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type BeamDecodeError</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L26" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">BeamDecodeError</span></code></pre>
+
+      </div>
+
+<p>Why an inbound BEAM term could not be validated as the requested Cure type.
+Decoding is deliberately separate from encoding: outbound conversion is
+total, while a foreign term may have any tag or payload shape.</p>
+  </section>
+</section>
+<section class="detail" id="t:BeamTerm/0">
+
+  <div class="detail-header">
+    <a href="#t:BeamTerm/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type BeamTerm</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L19" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">BeamTerm</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:EncodedTerm/0">
+
+  <div class="detail-header">
+    <a href="#t:EncodedTerm/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type EncodedTerm</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L20" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">EncodedTerm</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="callbacks" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#callbacks">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Callbacks</span>
+    </h2>
+
+    <div class="callbacks-list">
+<section class="detail" id="c:BeamDecode/1">
+
+  <div class="detail-header">
+    <a href="#c:BeamDecode/1" class="detail-link" data-no-tooltip="" aria-label="Link to this callback">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">interface BeamDecode(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L36" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">interface</span><span class="w"> </span><span class="nc">BeamDecode</span><span class="p" data-group-id="group-1">(</span><span class="n">t</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+      </div>
+
+<p>Fallible validation of an opaque foreign term. Implementations are explicit
+until structural decoder derivation can prove every field recursively.</p>
+  </section>
+</section>
+<section class="detail" id="c:BeamEncode/1">
+
+  <div class="detail-header">
+    <a href="#c:BeamEncode/1" class="detail-link" data-no-tooltip="" aria-label="Link to this callback">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">interface BeamEncode(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L31" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">interface</span><span class="w"> </span><span class="nc">BeamEncode</span><span class="p" data-group-id="group-1">(</span><span class="n">t</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+      </div>
+
+<p>Total translation of a typed Cure value to its native BEAM representation.
+ADTs receive an automatically-derived implementation unless their owner
+supplies a hand-written implementation.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="adt_arity/1">
+
+  <div class="detail-header">
+    <a href="#adt_arity/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">adt_arity(term: BeamTerm) -&gt; Option(Int)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L113" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">adt_arity</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Return the constructor field count of an ADT-shaped BEAM term (<code class="inline">0</code> for a
+nullary atom, <code class="inline">size - 1</code> for a tagged tuple), or <code class="inline">None()</code> otherwise.</p>
+  </section>
+</section>
+<section class="detail" id="adt_tag/1">
+
+  <div class="detail-header">
+    <a href="#adt_tag/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">adt_tag(term: BeamTerm) -&gt; Option(Atom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L105" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">adt_tag</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Native ADTs use an atom for a nullary constructor and a tuple whose first
+element is the constructor atom otherwise. These observations expose only
+the validated tag and field count; structural decoders still validate and
+reconstruct every field before producing a typed value.</p>
+  </section>
+</section>
+<section class="detail" id="atom/1">
+
+  <div class="detail-header">
+    <a href="#atom/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">atom(term: BeamTerm) -&gt; Option(Atom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L77" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">atom</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Total inbound observations. A projection is performed only after its BEAM
+guard succeeds, so no unvalidated RawTerm is claimed as a Cure value.</p>
+  </section>
+</section>
+<section class="detail" id="decode_atom/1">
+
+  <div class="detail-header">
+    <a href="#decode_atom/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decode_atom(term: BeamTerm) -&gt; Result(Atom, BeamDecodeError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L120" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decode_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="nc">BeamDecodeError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Validate <code class="inline">term</code> as a BEAM atom, returning <code class="inline">Error(InvalidBeamTerm())</code> otherwise.</p>
+  </section>
+</section>
+<section class="detail" id="decode_bool/1">
+
+  <div class="detail-header">
+    <a href="#decode_bool/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decode_bool(term: BeamTerm) -&gt; Result(Bool, BeamDecodeError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L140" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decode_bool</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Bool</span><span class="p">,</span><span class="w"> </span><span class="nc">BeamDecodeError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Validate <code class="inline">term</code> as a BEAM boolean, returning <code class="inline">Error(InvalidBeamTerm())</code> otherwise.</p>
+  </section>
+</section>
+<section class="detail" id="decode_float/1">
+
+  <div class="detail-header">
+    <a href="#decode_float/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decode_float(term: BeamTerm) -&gt; Result(Float, BeamDecodeError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L135" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decode_float</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Float</span><span class="p">,</span><span class="w"> </span><span class="nc">BeamDecodeError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Validate <code class="inline">term</code> as a BEAM float, returning <code class="inline">Error(InvalidBeamTerm())</code> otherwise.</p>
+  </section>
+</section>
+<section class="detail" id="decode_int/1">
+
+  <div class="detail-header">
+    <a href="#decode_int/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decode_int(term: BeamTerm) -&gt; Result(Int, BeamDecodeError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L130" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decode_int</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="nc">BeamDecodeError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Validate <code class="inline">term</code> as a BEAM integer, returning <code class="inline">Error(InvalidBeamTerm())</code> otherwise.</p>
+  </section>
+</section>
+<section class="detail" id="decode_pid/1">
+
+  <div class="detail-header">
+    <a href="#decode_pid/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decode_pid(term: BeamTerm) -&gt; Result(BarePid, BeamDecodeError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L125" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decode_pid</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">BarePid</span><span class="p">,</span><span class="w"> </span><span class="nc">BeamDecodeError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Validate <code class="inline">term</code> as a BEAM PID, returning <code class="inline">Error(InvalidBeamTerm())</code> otherwise.</p>
+  </section>
+</section>
+<section class="detail" id="decode_string/1">
+
+  <div class="detail-header">
+    <a href="#decode_string/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decode_string(term: BeamTerm) -&gt; Result(String, BeamDecodeError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L147" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decode_string</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="nc">BeamDecodeError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>A BEAM binary is not a Cure <code class="inline">String</code>: <code class="inline">String</code> is nominal and erases to
+<code class="inline">{String, code_points}</code>. Decode the UTF-8 binary into its code points and
+rebuild the nominal value, rather than relabelling the binary.</p>
+  </section>
+</section>
+<section class="detail" id="forget/2">
+
+  <div class="detail-header">
+    <a href="#forget/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">forget(a: Type, value: a) -&gt; BeamTerm</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">forget</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">BeamTerm</span></code></pre>
+
+      </div>
+
+<p>The primitive boundary used by derived and hand-written encoders. <code class="inline">raw_term</code>
+is an erasing identity at runtime; the tuple merely prevents an unconstrained
+polymorphic extern from manufacturing <code class="inline">RawTerm</code> in Core.</p>
+  </section>
+</section>
+<section class="detail" id="from_beam/1">
+
+  <div class="detail-header">
+    <a href="#from_beam/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">from_beam(term: BeamTerm) -&gt; Result(t, BeamDecodeError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L37" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">from_beam</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">BeamDecodeError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="pid/1">
+
+  <div class="detail-header">
+    <a href="#pid/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">pid(term: BeamTerm) -&gt; Option(BarePid)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L82" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">pid</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">BarePid</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Extract a <code class="inline">BarePid</code> from <code class="inline">term</code> if it is a BEAM PID, or <code class="inline">None()</code> otherwise.</p>
+  </section>
+</section>
+<section class="detail" id="to_beam/1">
+
+  <div class="detail-header">
+    <a href="#to_beam/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">to_beam(value: t) -&gt; EncodedTerm</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L32" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">to_beam</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">EncodedTerm</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="tuple_arity/1">
+
+  <div class="detail-header">
+    <a href="#tuple_arity/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">tuple_arity(term: BeamTerm) -&gt; Option(Int)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L87" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">tuple_arity</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">Some(size)</code> if <code class="inline">term</code> is a BEAM tuple, or <code class="inline">None()</code> otherwise.</p>
+  </section>
+</section>
+<section class="detail" id="tuple_element/2">
+
+  <div class="detail-header">
+    <a href="#tuple_element/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">tuple_element(term: BeamTerm, index: Int) -&gt; Option(BeamTerm)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/beam.cure#L93" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">tuple_element</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">BeamTerm</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">BeamTerm</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Zero-based checked tuple access for Cure callers; Erlang's element/2 is
+one-based. Negative and out-of-range indices return None.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

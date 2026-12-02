@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.37.2">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Std.Bounded — Cure Standard Library v0.37.2</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Bounded.html" />
+
+    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.37.2
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Std.<wbr />Bounded</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Bounded natural indices.</p><p><code class="inline">Bounded(n)</code> is inhabited by values strictly less than <code class="inline">n</code>. It is the
+stdlib replacement for the traditional <code class="inline">Fin(n)</code> name and is used for
+length-safe indexing into <a href="Cure.Std.Vector.html"><code class="inline">Std.Vector</code></a>.</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Bounded</span><span class="w">
+</span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Nat</span><span class="w">
+
+</span><span class="kd">let</span><span class="w"> </span><span class="n">idx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">assert_type</span><span class="w"> </span><span class="nc">First</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-2">(</span><span class="nc">S</span><span class="p" data-group-id="group-3">(</span><span class="nc">Z</span><span class="p" data-group-id="group-4">(</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="w">
+</span><span class="kd">let</span><span class="w"> </span><span class="n">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">inject_right</span><span class="p" data-group-id="group-5">(</span><span class="nc">S</span><span class="p" data-group-id="group-6">(</span><span class="nc">Z</span><span class="p" data-group-id="group-7">(</span><span class="p" data-group-id="group-7">)</span><span class="p" data-group-id="group-6">)</span><span class="p">,</span><span class="w"> </span><span class="n">idx</span><span class="p" data-group-id="group-5">)</span><span class="w">
+</span><span class="nf">split_sum</span><span class="p" data-group-id="group-8">(</span><span class="nc">S</span><span class="p" data-group-id="group-9">(</span><span class="nc">Z</span><span class="p" data-group-id="group-10">(</span><span class="p" data-group-id="group-10">)</span><span class="p" data-group-id="group-9">)</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-8">)</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:Bounded/0" data-no-tooltip="" translate="no">type Bounded indices (n: Nat)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:BoundedSum/0" data-no-tooltip="" translate="no">type BoundedSum indices (left: Nat, right: Nat)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Structural view of a value in a disjoint <code class="inline">n + m</code> state space. This is the
+elimination counterpart to <code class="inline">inject_left</code>/<code class="inline">inject_right</code>: callers learn
+which side owns the value and recover a value with that side's exact bound,
+without converting through an unchecked Nat.</p></div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#bounded_left_at/3" data-no-tooltip="" translate="no">bounded_left_at(left: Nat, right: Nat, value: Bounded(left)) -&gt; BoundedSum(left, right)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Wrap a left-side bounded value in <code class="inline">BoundedSum</code> with explicit erased bounds.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#bounded_right_at/3" data-no-tooltip="" translate="no">bounded_right_at(left: Nat, right: Nat, value: Bounded(right)) -&gt; BoundedSum(left, right)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Wrap a right-side bounded value in <code class="inline">BoundedSum</code> with explicit erased bounds.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#fold_sum/6" data-no-tooltip="" translate="no">fold_sum(left: Nat, right: Nat, a: Type, side: BoundedSum(left, right), on_left: Function(Bounded(left), a), on_right: Function(Bounded(right), a)) -&gt; a</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Eliminate a <code class="inline">BoundedSum</code> by applying <code class="inline">on_left</code> to a left value or
+<code class="inline">on_right</code> to a right value.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#inject_left/3" data-no-tooltip="" translate="no">inject_left(n: Nat, m: Nat, value: Bounded(n)) -&gt; Bounded(plus(n, m))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Embed the left side of a disjoint <code class="inline">n + m</code> state space.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#inject_left_at/3" data-no-tooltip="" translate="no">inject_left_at(left: Nat, right: Nat, value: Bounded(left)) -&gt; Bounded(plus(left, right))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Embed a value from the left bound into a disjoint <code class="inline">left + right</code> space
+with explicit erased bounds.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#inject_right/3" data-no-tooltip="" translate="no">inject_right(n: Nat, m: Nat, value: Bounded(m)) -&gt; Bounded(plus(n, m))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Embed the right side of a disjoint <code class="inline">n + m</code> state space. Each constructor
+in the left bound shifts the right value once, making the two images
+disjoint by construction.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#inject_right_at/3" data-no-tooltip="" translate="no">inject_right_at(left: Nat, right: Nat, value: Bounded(right)) -&gt; Bounded(plus(left, right))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Embed a value from the right bound into a disjoint <code class="inline">left + right</code> space
+with an explicit erased right bound.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#lift_bounded_sum/3" data-no-tooltip="" translate="no">lift_bounded_sum(left: Nat, right: Nat, side: BoundedSum(left, right)) -&gt; BoundedSum(S(left), right)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Increment the left bound of a <code class="inline">BoundedSum</code>, shifting left values by <code class="inline">Next</code>
+and leaving right values unchanged.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#lift_bounded_sum_equivalent/5" data-no-tooltip="" translate="no">lift_bounded_sum_equivalent(left: Nat, right: Nat, source: BoundedSum(left, right), target: BoundedSum(left, right), equality: Equivalent(BoundedSum(left, right), source, target)) -&gt; Equivalent(BoundedSum(S(left), right), lift_bounded_sum(left, right, source), lift_bounded_sum(left, right, target))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Congruence lemma lifting an equivalence of <code class="inline">BoundedSum</code> values through
+<code class="inline">lift_bounded_sum</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#split_injected_left/3" data-no-tooltip="" translate="no">split_injected_left(left: Nat, right: Nat, value: Bounded(left)) -&gt; Equivalent(BoundedSum(left, right), split_sum(left, inject_left_at(left, right, value)), bounded_left_at(left, right, value))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The structural splitter is a left inverse of both disjoint injections.
+These equations are the elimination laws needed by dependent consumers:
+once a combined state is already known to come from one side, matching the
+proof reduces <code class="inline">split_sum</code> to that exact side and value.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#split_injected_left_at/3" data-no-tooltip="" translate="no">split_injected_left_at(left: Nat, right: Nat, value: Bounded(left)) -&gt; Equivalent(BoundedSum(left, right), split_sum(left, inject_left_at(left, right, value)), bounded_left_at(left, right, value))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Proof that <code class="inline">split_sum</code> recovers the original value after <code class="inline">inject_left_at</code>,
+taking an explicit erased right bound.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#split_injected_right/3" data-no-tooltip="" translate="no">split_injected_right(left: Nat, right: Nat, value: Bounded(right)) -&gt; Equivalent(BoundedSum(left, right), split_sum(left, inject_right_at(left, right, value)), bounded_right_at(left, right, value))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Proof that <code class="inline">split_sum</code> recovers the original value after <code class="inline">inject_right_at</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#split_sum/3" data-no-tooltip="" translate="no">split_sum(left: Nat, right: Nat, value: Bounded(plus(left, right))) -&gt; BoundedSum(left, right)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Split a bounded value in <code class="inline">left + right</code> into either <code class="inline">BoundedLeft</code> or
+<code class="inline">BoundedRight</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#widen/3" data-no-tooltip="" translate="no">widen(n: Nat, extra: Nat, value: Bounded(n)) -&gt; Bounded(plus(n, extra))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Preserve a bounded value while extending its upper bound on the right.
+The recursion follows the value itself, so no unchecked conversion from
+<code class="inline">Nat</code> is involved.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:Bounded/0">
+
+  <div class="detail-header">
+    <a href="#t:Bounded/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type Bounded indices (n: Nat)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L25" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">Bounded</span><span class="w"> </span><span class="kd">indices</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">First</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-1">(</span><span class="nc">S</span><span class="p" data-group-id="group-2">(</span><span class="n">m</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Next</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-2">(</span><span class="nc">S</span><span class="p" data-group-id="group-3">(</span><span class="n">m</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:BoundedSum/0">
+
+  <div class="detail-header">
+    <a href="#t:BoundedSum/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type BoundedSum indices (left: Nat, right: Nat)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L64" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">BoundedSum</span><span class="w"> </span><span class="kd">indices</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">BoundedLeft</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">BoundedSum</span><span class="p" data-group-id="group-2">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">BoundedRight</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-1">(</span><span class="n">right</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">BoundedSum</span><span class="p" data-group-id="group-2">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Structural view of a value in a disjoint <code class="inline">n + m</code> state space. This is the
+elimination counterpart to <code class="inline">inject_left</code>/<code class="inline">inject_right</code>: callers learn
+which side owns the value and recover a value with that side's exact bound,
+without converting through an unchecked Nat.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="bounded_left_at/3">
+
+  <div class="detail-header">
+    <a href="#bounded_left_at/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">bounded_left_at(left: Nat, right: Nat, value: Bounded(left)) -&gt; BoundedSum(left, right)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L70" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">bounded_left_at</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-2">(</span><span class="n">left</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">BoundedSum</span><span class="p" data-group-id="group-3">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Wrap a left-side bounded value in <code class="inline">BoundedSum</code> with explicit erased bounds.</p>
+  </section>
+</section>
+<section class="detail" id="bounded_right_at/3">
+
+  <div class="detail-header">
+    <a href="#bounded_right_at/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">bounded_right_at(left: Nat, right: Nat, value: Bounded(right)) -&gt; BoundedSum(left, right)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L74" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">bounded_right_at</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-2">(</span><span class="n">right</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">BoundedSum</span><span class="p" data-group-id="group-3">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Wrap a right-side bounded value in <code class="inline">BoundedSum</code> with explicit erased bounds.</p>
+  </section>
+</section>
+<section class="detail" id="fold_sum/6">
+
+  <div class="detail-header">
+    <a href="#fold_sum/6" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">fold_sum(left: Nat, right: Nat, a: Type, side: BoundedSum(left, right), on_left: Function(Bounded(left), a), on_right: Function(Bounded(right), a)) -&gt; a</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L119" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">fold_sum</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">side</span><span class="p">:</span><span class="w"> </span><span class="nc">BoundedSum</span><span class="p" data-group-id="group-2">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">on_left</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="nc">Bounded</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">on_right</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-5">(</span><span class="nc">Bounded</span><span class="p" data-group-id="group-6">(</span><span class="n">right</span><span class="p" data-group-id="group-6">)</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">a</span></code></pre>
+
+      </div>
+
+<p>Eliminate a <code class="inline">BoundedSum</code> by applying <code class="inline">on_left</code> to a left value or
+<code class="inline">on_right</code> to a right value.</p>
+  </section>
+</section>
+<section class="detail" id="inject_left/3">
+
+  <div class="detail-header">
+    <a href="#inject_left/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">inject_left(n: Nat, m: Nat, value: Bounded(n)) -&gt; Bounded(plus(n, m))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L39" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">inject_left</span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-2">(</span><span class="n">n</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-3">(</span><span class="nf">plus</span><span class="p" data-group-id="group-4">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Embed the left side of a disjoint <code class="inline">n + m</code> state space.</p>
+  </section>
+</section>
+<section class="detail" id="inject_left_at/3">
+
+  <div class="detail-header">
+    <a href="#inject_left_at/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">inject_left_at(left: Nat, right: Nat, value: Bounded(left)) -&gt; Bounded(plus(left, right))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">inject_left_at</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-2">(</span><span class="n">left</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-3">(</span><span class="nf">plus</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Embed a value from the left bound into a disjoint <code class="inline">left + right</code> space
+with explicit erased bounds.</p>
+  </section>
+</section>
+<section class="detail" id="inject_right/3">
+
+  <div class="detail-header">
+    <a href="#inject_right/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">inject_right(n: Nat, m: Nat, value: Bounded(m)) -&gt; Bounded(plus(n, m))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L46" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">inject_right</span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-2">(</span><span class="n">m</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-3">(</span><span class="nf">plus</span><span class="p" data-group-id="group-4">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Embed the right side of a disjoint <code class="inline">n + m</code> state space. Each constructor
+in the left bound shifts the right value once, making the two images
+disjoint by construction.</p>
+  </section>
+</section>
+<section class="detail" id="inject_right_at/3">
+
+  <div class="detail-header">
+    <a href="#inject_right_at/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">inject_right_at(left: Nat, right: Nat, value: Bounded(right)) -&gt; Bounded(plus(left, right))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L58" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">inject_right_at</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-2">(</span><span class="n">right</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-3">(</span><span class="nf">plus</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Embed a value from the right bound into a disjoint <code class="inline">left + right</code> space
+with an explicit erased right bound.</p>
+  </section>
+</section>
+<section class="detail" id="lift_bounded_sum/3">
+
+  <div class="detail-header">
+    <a href="#lift_bounded_sum/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">lift_bounded_sum(left: Nat, right: Nat, side: BoundedSum(left, right)) -&gt; BoundedSum(S(left), right)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L79" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">lift_bounded_sum</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">side</span><span class="p">:</span><span class="w"> </span><span class="nc">BoundedSum</span><span class="p" data-group-id="group-2">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">BoundedSum</span><span class="p" data-group-id="group-3">(</span><span class="nc">S</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Increment the left bound of a <code class="inline">BoundedSum</code>, shifting left values by <code class="inline">Next</code>
+and leaving right values unchanged.</p>
+  </section>
+</section>
+<section class="detail" id="lift_bounded_sum_equivalent/5">
+
+  <div class="detail-header">
+    <a href="#lift_bounded_sum_equivalent/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">lift_bounded_sum_equivalent(left: Nat, right: Nat, source: BoundedSum(left, right), target: BoundedSum(left, right), equality: Equivalent(BoundedSum(left, right), source, target)) -&gt; Equivalent(BoundedSum(S(left), right), lift_bounded_sum(left, right, source), lift_bounded_sum(left, right, target))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L85" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">lift_bounded_sum_equivalent</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="nc">BoundedSum</span><span class="p" data-group-id="group-2">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">target</span><span class="p">:</span><span class="w"> </span><span class="nc">BoundedSum</span><span class="p" data-group-id="group-3">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">equality</span><span class="p">:</span><span class="w"> </span><span class="nc">Equivalent</span><span class="p" data-group-id="group-4">(</span><span class="nc">BoundedSum</span><span class="p" data-group-id="group-5">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-5">)</span><span class="p">,</span><span class="w"> </span><span class="n">source</span><span class="p">,</span><span class="w"> </span><span class="n">target</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Equivalent</span><span class="p" data-group-id="group-6">(</span><span class="nc">BoundedSum</span><span class="p" data-group-id="group-7">(</span><span class="nc">S</span><span class="p" data-group-id="group-8">(</span><span class="n">left</span><span class="p" data-group-id="group-8">)</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-7">)</span><span class="p">,</span><span class="w"> </span><span class="nf">lift_bounded_sum</span><span class="p" data-group-id="group-9">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">,</span><span class="w"> </span><span class="n">source</span><span class="p" data-group-id="group-9">)</span><span class="p">,</span><span class="w"> </span><span class="nf">lift_bounded_sum</span><span class="p" data-group-id="group-10">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">,</span><span class="w"> </span><span class="n">target</span><span class="p" data-group-id="group-10">)</span><span class="p" data-group-id="group-6">)</span></code></pre>
+
+      </div>
+
+<p>Congruence lemma lifting an equivalence of <code class="inline">BoundedSum</code> values through
+<code class="inline">lift_bounded_sum</code>.</p>
+  </section>
+</section>
+<section class="detail" id="split_injected_left/3">
+
+  <div class="detail-header">
+    <a href="#split_injected_left/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">split_injected_left(left: Nat, right: Nat, value: Bounded(left)) -&gt; Equivalent(BoundedSum(left, right), split_sum(left, inject_left_at(left, right, value)), bounded_left_at(left, right, value))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L103" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">split_injected_left</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-2">(</span><span class="n">left</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Equivalent</span><span class="p" data-group-id="group-3">(</span><span class="nc">BoundedSum</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nf">split_sum</span><span class="p" data-group-id="group-5">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="nf">inject_left_at</span><span class="p" data-group-id="group-6">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span><span class="p">,</span><span class="w"> </span><span class="nf">bounded_left_at</span><span class="p" data-group-id="group-7">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p" data-group-id="group-7">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>The structural splitter is a left inverse of both disjoint injections.
+These equations are the elimination laws needed by dependent consumers:
+once a combined state is already known to come from one side, matching the
+proof reduces <code class="inline">split_sum</code> to that exact side and value.</p>
+  </section>
+</section>
+<section class="detail" id="split_injected_left_at/3">
+
+  <div class="detail-header">
+    <a href="#split_injected_left_at/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">split_injected_left_at(left: Nat, right: Nat, value: Bounded(left)) -&gt; Equivalent(BoundedSum(left, right), split_sum(left, inject_left_at(left, right, value)), bounded_left_at(left, right, value))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L107" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">split_injected_left_at</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-2">(</span><span class="n">left</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Equivalent</span><span class="p" data-group-id="group-3">(</span><span class="nc">BoundedSum</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nf">split_sum</span><span class="p" data-group-id="group-5">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="nf">inject_left_at</span><span class="p" data-group-id="group-6">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span><span class="p">,</span><span class="w"> </span><span class="nf">bounded_left_at</span><span class="p" data-group-id="group-7">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p" data-group-id="group-7">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Proof that <code class="inline">split_sum</code> recovers the original value after <code class="inline">inject_left_at</code>,
+taking an explicit erased right bound.</p>
+  </section>
+</section>
+<section class="detail" id="split_injected_right/3">
+
+  <div class="detail-header">
+    <a href="#split_injected_right/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">split_injected_right(left: Nat, right: Nat, value: Bounded(right)) -&gt; Equivalent(BoundedSum(left, right), split_sum(left, inject_right_at(left, right, value)), bounded_right_at(left, right, value))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L112" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">split_injected_right</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-2">(</span><span class="n">right</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Equivalent</span><span class="p" data-group-id="group-3">(</span><span class="nc">BoundedSum</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nf">split_sum</span><span class="p" data-group-id="group-5">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="nf">inject_right_at</span><span class="p" data-group-id="group-6">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span><span class="p">,</span><span class="w"> </span><span class="nf">bounded_right_at</span><span class="p" data-group-id="group-7">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p" data-group-id="group-7">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Proof that <code class="inline">split_sum</code> recovers the original value after <code class="inline">inject_right_at</code>.</p>
+  </section>
+</section>
+<section class="detail" id="split_sum/3">
+
+  <div class="detail-header">
+    <a href="#split_sum/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">split_sum(left: Nat, right: Nat, value: Bounded(plus(left, right))) -&gt; BoundedSum(left, right)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L91" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">split_sum</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-2">(</span><span class="nf">plus</span><span class="p" data-group-id="group-3">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">BoundedSum</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Split a bounded value in <code class="inline">left + right</code> into either <code class="inline">BoundedLeft</code> or
+<code class="inline">BoundedRight</code>.</p>
+  </section>
+</section>
+<section class="detail" id="widen/3">
+
+  <div class="detail-header">
+    <a href="#widen/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">widen(n: Nat, extra: Nat, value: Bounded(n)) -&gt; Bounded(plus(n, extra))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L33" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">widen</span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">extra</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-2">(</span><span class="n">n</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bounded</span><span class="p" data-group-id="group-3">(</span><span class="nf">plus</span><span class="p" data-group-id="group-4">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">extra</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Preserve a bounded value while extending its upper bound on the right.
+The recursion follows the value itself, so no unchecked conversion from
+<code class="inline">Nat</code> is involved.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

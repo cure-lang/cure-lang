@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.37.2">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Std.Proof.LinearArithmetic — Cure Standard Library v0.37.2</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Proof.LinearArithmetic.html" />
+
+    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.37.2
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Std.<wbr />Proof.<wbr />LinearArithmetic</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Executable affine syntax and Boolean candidate checking for LIA. This module is total
+and deliberately rejects malformed dimensions instead of inheriting
+List.zip_with's truncating semantics.</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Bool</span><span class="w">
+</span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Int</span><span class="w">
+</span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Proof.IntOrder</span><span class="w">
+</span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Proof.LinearArithmetic</span><span class="w">
+
+</span><span class="kd">fn</span><span class="w"> </span><span class="nf">eval_example</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="w"> </span><span class="o">=</span><span class="w">
+  </span><span class="kd">let</span><span class="w"> </span><span class="n">atom</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">linear_atom</span><span class="p" data-group-id="group-2">(</span><span class="p" data-group-id="group-3">[</span><span class="nf">int_one</span><span class="p" data-group-id="group-4">(</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">]</span><span class="p">,</span><span class="w"> </span><span class="nf">int_zero</span><span class="p" data-group-id="group-5">(</span><span class="p" data-group-id="group-5">)</span><span class="p">,</span><span class="w"> </span><span class="nc">LessThan</span><span class="p" data-group-id="group-6">(</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-2">)</span><span class="w">
+  </span><span class="nf">evaluate_atom</span><span class="p" data-group-id="group-7">(</span><span class="n">atom</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="group-8">[</span><span class="nf">int_negative_one</span><span class="p" data-group-id="group-9">(</span><span class="p" data-group-id="group-9">)</span><span class="p" data-group-id="group-8">]</span><span class="p" data-group-id="group-7">)</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:FarkasWitness/0" data-no-tooltip="" translate="no">type FarkasWitness</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:Hypotheses/0" data-no-tooltip="" translate="no">type Hypotheses</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:LinearAtom/0" data-no-tooltip="" translate="no">struct LinearAtom</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:Relation/0" data-no-tooltip="" translate="no">enum Relation</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:Valuation/0" data-no-tooltip="" translate="no">type Valuation</a>
+
+      </div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#add_atoms/2" data-no-tooltip="" translate="no">add_atoms(left: LinearAtom, right: LinearAtom) -&gt; Option(LinearAtom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Normalize and add two <code class="inline">LinearAtom</code> inequalities, returning <code class="inline">None()</code> on a dimension mismatch.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#add_coefficients/2" data-no-tooltip="" translate="no">add_coefficients(left: List(Int), right: List(Int)) -&gt; Option(List(Int))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Pointwise sum of two coefficient lists, returning <code class="inline">None()</code> if their lengths differ.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#all_zero/1" data-no-tooltip="" translate="no">all_zero(coefficients: List(Int)) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">True()</code> when every coefficient in <code class="inline">coefficients</code> is zero.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#append_goal/2" data-no-tooltip="" translate="no">append_goal(hypotheses: Hypotheses, goal: LinearAtom) -&gt; List(LinearAtom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Append the negated <code class="inline">goal</code> to <code class="inline">hypotheses</code> to form the refutation system.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#atoms_match_dimension/2" data-no-tooltip="" translate="no">atoms_match_dimension(atoms: List(LinearAtom), dimension: Nat) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Check whether every atom in <code class="inline">atoms</code> has coefficient length equal to <code class="inline">dimension</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#check_lia_candidate/3" data-no-tooltip="" translate="no">check_lia_candidate(hypotheses: Hypotheses, goal: LinearAtom, witness: FarkasWitness) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Executable candidate check only. A general proof-relevant certificate and
+checker-to-goal soundness theorem remain separate, unfinished work.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#coefficients_match_dimension/2" data-no-tooltip="" translate="no">coefficients_match_dimension(coefficients: List(Int), dimension: Nat) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Check whether <code class="inline">coefficients</code> has length equal to <code class="inline">dimension</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#combine/3" data-no-tooltip="" translate="no">combine(dimension: Nat, atoms: List(LinearAtom), witness: FarkasWitness) -&gt; Option(LinearAtom)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Compute the weighted nonnegative linear combination of <code class="inline">atoms</code> using <code class="inline">witness</code>,
+returning <code class="inline">None()</code> on any length or dimension mismatch.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#dot/2" data-no-tooltip="" translate="no">dot(coefficients: List(Int), valuation: List(Int)) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Integer dot product of a coefficient list and a valuation list.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#dot_cons/4" data-no-tooltip="" translate="no">dot_cons(coefficient: Int, coefficients: List(Int), value: Int, valuation: List(Int)) -&gt; Equivalent(Int, dot(Cons(coefficient, coefficients), Cons(value, valuation)), add_int(multiply_int(coefficient, value), dot(coefficients, valuation)))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Defining equation for <code class="inline">dot</code> on non-empty coefficient and valuation lists.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#dot_empty/1" data-no-tooltip="" translate="no">dot_empty(valuation: List(Int)) -&gt; Equivalent(Int, dot(Nil(), valuation), int_zero())</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Public defining equations: downstream proof modules consume these instead
+of relying on eager δ-unfolding of the recursive global on open terms.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#evaluate_atom/2" data-no-tooltip="" translate="no">evaluate_atom(atom: LinearAtom, valuation: Valuation) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Evaluate a <code class="inline">LinearAtom</code> at <code class="inline">valuation</code> without checking dimension alignment.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#evaluate_atom_checked/2" data-no-tooltip="" translate="no">evaluate_atom_checked(atom: LinearAtom, valuation: Valuation) -&gt; Option(Bool)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Evaluate a <code class="inline">LinearAtom</code> at <code class="inline">valuation</code>, returning <code class="inline">None()</code> on a dimension mismatch.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#evaluate_normalized_relation/3" data-no-tooltip="" translate="no">evaluate_normalized_relation(relation: Relation, left: Int, right: Int) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Evaluate a <code class="inline">Relation</code> in normalized <code class="inline">&lt;=</code> form (<code class="inline">left &lt; right</code> as <code class="inline">left &lt;= pred_int(right)</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#evaluate_relation/3" data-no-tooltip="" translate="no">evaluate_relation(relation: Relation, left: Int, right: Int) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Evaluate a <code class="inline">Relation</code> (<code class="inline">&lt;=</code> or <code class="inline">&lt;</code>) on two integers.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_manifest_contradiction/1" data-no-tooltip="" translate="no">is_manifest_contradiction(atom: LinearAtom) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">True()</code> when <code class="inline">atom</code> has the form <code class="inline">0 &lt;= c</code> with <code class="inline">c &lt; 0</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#linear_atom/3" data-no-tooltip="" translate="no">linear_atom(coefficients: List(Int), constant: Int, relation: Relation) -&gt; LinearAtom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Construct a <code class="inline">LinearAtom</code> from its coefficient vector, right-hand constant, and relation.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#nat_equal/2" data-no-tooltip="" translate="no">nat_equal(left: Nat, right: Nat) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Total structural Boolean equality on inductive <code class="inline">Nat</code> values.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#nat_length/2" data-no-tooltip="" translate="no">nat_length(a: Type, values: List(a)) -&gt; Nat</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Total length of a list as an inductive <code class="inline">Nat</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#negate_atom/1" data-no-tooltip="" translate="no">negate_atom(atom: LinearAtom) -&gt; LinearAtom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Negating lhs&lt;=c gives -lhs &lt; -c; negating lhs&lt;c gives -lhs &lt;= -c.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#negate_coefficients/1" data-no-tooltip="" translate="no">negate_coefficients(coefficients: List(Int)) -&gt; List(Int)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Negate every integer in a coefficient list.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#normalize_atom/1" data-no-tooltip="" translate="no">normalize_atom(atom: LinearAtom) -&gt; LinearAtom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Discrete-integer normalization: lhs&lt;c iff lhs&lt;=pred(c).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#normalize_relation_preserves_evaluation/3" data-no-tooltip="" translate="no">normalize_relation_preserves_evaluation(relation: Relation, left: Int, right: Int) -&gt; Equivalent(Bool, evaluate_normalized_relation(relation, left, right), evaluate_relation(relation, left, right))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Normalized relation evaluation equals direct relation evaluation for all integers.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#scale_atom/2" data-no-tooltip="" translate="no">scale_atom(scalar: Nat, atom: LinearAtom) -&gt; LinearAtom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Normalize <code class="inline">atom</code> to <code class="inline">&lt;=</code> form and scale its coefficients and constant by <code class="inline">scalar</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#scale_coefficients/2" data-no-tooltip="" translate="no">scale_coefficients(scalar: Nat, coefficients: List(Int)) -&gt; List(Int)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Multiply every coefficient in <code class="inline">coefficients</code> by the nonnegative <code class="inline">scalar</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#zero_atom/1" data-no-tooltip="" translate="no">zero_atom(dimension: Nat) -&gt; LinearAtom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Build the trivial <code class="inline">0 &lt;= 0</code> atom of length <code class="inline">dimension</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#zeros/1" data-no-tooltip="" translate="no">zeros(dimension: Nat) -&gt; List(Int)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Build a coefficient list of <code class="inline">dimension</code> zeros.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:FarkasWitness/0">
+
+  <div class="detail-header">
+    <a href="#t:FarkasWitness/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type FarkasWitness</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L37" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">FarkasWitness</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:Hypotheses/0">
+
+  <div class="detail-header">
+    <a href="#t:Hypotheses/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type Hypotheses</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L36" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">Hypotheses</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:LinearAtom/0">
+
+  <div class="detail-header">
+    <a href="#t:LinearAtom/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">struct LinearAtom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L31" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">struct</span><span class="w"> </span><span class="nc">LinearAtom</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="bp">?</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="bp">?</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="bp">?</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:Relation/0">
+
+  <div class="detail-header">
+    <a href="#t:Relation/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum Relation</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L29" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">Relation</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">LessOrEqual</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">LessThan</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:Valuation/0">
+
+  <div class="detail-header">
+    <a href="#t:Valuation/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type Valuation</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L38" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">Valuation</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="add_atoms/2">
+
+  <div class="detail-header">
+    <a href="#add_atoms/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">add_atoms(left: LinearAtom, right: LinearAtom) -&gt; Option(LinearAtom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L173" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">add_atoms</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">LinearAtom</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">LinearAtom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">LinearAtom</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Normalize and add two <code class="inline">LinearAtom</code> inequalities, returning <code class="inline">None()</code> on a dimension mismatch.</p>
+  </section>
+</section>
+<section class="detail" id="add_coefficients/2">
+
+  <div class="detail-header">
+    <a href="#add_coefficients/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">add_coefficients(left: List(Int), right: List(Int)) -&gt; Option(List(Int))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L161" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">add_coefficients</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Int</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-4">(</span><span class="nc">List</span><span class="p" data-group-id="group-5">(</span><span class="nc">Int</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Pointwise sum of two coefficient lists, returning <code class="inline">None()</code> if their lengths differ.</p>
+  </section>
+</section>
+<section class="detail" id="all_zero/1">
+
+  <div class="detail-header">
+    <a href="#all_zero/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">all_zero(coefficients: List(Int)) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L207" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">all_zero</span><span class="p" data-group-id="group-1">(</span><span class="n">coefficients</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">True()</code> when every coefficient in <code class="inline">coefficients</code> is zero.</p>
+  </section>
+</section>
+<section class="detail" id="append_goal/2">
+
+  <div class="detail-header">
+    <a href="#append_goal/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">append_goal(hypotheses: Hypotheses, goal: LinearAtom) -&gt; List(LinearAtom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L203" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">append_goal</span><span class="p" data-group-id="group-1">(</span><span class="n">hypotheses</span><span class="p">:</span><span class="w"> </span><span class="nc">Hypotheses</span><span class="p">,</span><span class="w"> </span><span class="n">goal</span><span class="p">:</span><span class="w"> </span><span class="nc">LinearAtom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">LinearAtom</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Append the negated <code class="inline">goal</code> to <code class="inline">hypotheses</code> to form the refutation system.</p>
+  </section>
+</section>
+<section class="detail" id="atoms_match_dimension/2">
+
+  <div class="detail-header">
+    <a href="#atoms_match_dimension/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">atoms_match_dimension(atoms: List(LinearAtom), dimension: Nat) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L68" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">atoms_match_dimension</span><span class="p" data-group-id="group-1">(</span><span class="n">atoms</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">LinearAtom</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">dimension</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Check whether every atom in <code class="inline">atoms</code> has coefficient length equal to <code class="inline">dimension</code>.</p>
+  </section>
+</section>
+<section class="detail" id="check_lia_candidate/3">
+
+  <div class="detail-header">
+    <a href="#check_lia_candidate/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">check_lia_candidate(hypotheses: Hypotheses, goal: LinearAtom, witness: FarkasWitness) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L231" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">check_lia_candidate</span><span class="p" data-group-id="group-1">(</span><span class="n">hypotheses</span><span class="p">:</span><span class="w"> </span><span class="nc">Hypotheses</span><span class="p">,</span><span class="w"> </span><span class="n">goal</span><span class="p">:</span><span class="w"> </span><span class="nc">LinearAtom</span><span class="p">,</span><span class="w"> </span><span class="n">witness</span><span class="p">:</span><span class="w"> </span><span class="nc">FarkasWitness</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Executable candidate check only. A general proof-relevant certificate and
+checker-to-goal soundness theorem remain separate, unfinished work.</p><p><code class="inline">@reducible</code> publishes the body for certified candidate validation, not an
+unchecked route from a Bool to a goal. Certification is still required.
+<code class="inline">by omega</code> also reconstructs actual evidence from checked order lemmas.</p>
+  </section>
+</section>
+<section class="detail" id="coefficients_match_dimension/2">
+
+  <div class="detail-header">
+    <a href="#coefficients_match_dimension/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">coefficients_match_dimension(coefficients: List(Int), dimension: Nat) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L64" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">coefficients_match_dimension</span><span class="p" data-group-id="group-1">(</span><span class="n">coefficients</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">dimension</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Check whether <code class="inline">coefficients</code> has length equal to <code class="inline">dimension</code>.</p>
+  </section>
+</section>
+<section class="detail" id="combine/3">
+
+  <div class="detail-header">
+    <a href="#combine/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">combine(dimension: Nat, atoms: List(LinearAtom), witness: FarkasWitness) -&gt; Option(LinearAtom)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L191" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">combine</span><span class="p" data-group-id="group-1">(</span><span class="n">dimension</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">atoms</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">LinearAtom</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">witness</span><span class="p">:</span><span class="w"> </span><span class="nc">FarkasWitness</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="nc">LinearAtom</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Compute the weighted nonnegative linear combination of <code class="inline">atoms</code> using <code class="inline">witness</code>,
+returning <code class="inline">None()</code> on any length or dimension mismatch.</p>
+  </section>
+</section>
+<section class="detail" id="dot/2">
+
+  <div class="detail-header">
+    <a href="#dot/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">dot(coefficients: List(Int), valuation: List(Int)) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L77" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">dot</span><span class="p" data-group-id="group-1">(</span><span class="n">coefficients</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">valuation</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Int</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Integer dot product of a coefficient list and a valuation list.</p>
+  </section>
+</section>
+<section class="detail" id="dot_cons/4">
+
+  <div class="detail-header">
+    <a href="#dot_cons/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">dot_cons(coefficient: Int, coefficients: List(Int), value: Int, valuation: List(Int)) -&gt; Equivalent(Int, dot(Cons(coefficient, coefficients), Cons(value, valuation)), add_int(multiply_int(coefficient, value), dot(coefficients, valuation)))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L92" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">dot_cons</span><span class="p" data-group-id="group-1">(</span><span class="n">coefficient</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">coefficients</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">valuation</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Int</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Equivalent</span><span class="p" data-group-id="group-4">(</span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="nf">dot</span><span class="p" data-group-id="group-5">(</span><span class="nc">Cons</span><span class="p" data-group-id="group-6">(</span><span class="n">coefficient</span><span class="p">,</span><span class="w"> </span><span class="n">coefficients</span><span class="p" data-group-id="group-6">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Cons</span><span class="p" data-group-id="group-7">(</span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="n">valuation</span><span class="p" data-group-id="group-7">)</span><span class="p" data-group-id="group-5">)</span><span class="p">,</span><span class="w"> </span><span class="nf">add_int</span><span class="p" data-group-id="group-8">(</span><span class="nf">multiply_int</span><span class="p" data-group-id="group-9">(</span><span class="n">coefficient</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p" data-group-id="group-9">)</span><span class="p">,</span><span class="w"> </span><span class="nf">dot</span><span class="p" data-group-id="group-10">(</span><span class="n">coefficients</span><span class="p">,</span><span class="w"> </span><span class="n">valuation</span><span class="p" data-group-id="group-10">)</span><span class="p" data-group-id="group-8">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Defining equation for <code class="inline">dot</code> on non-empty coefficient and valuation lists.</p>
+  </section>
+</section>
+<section class="detail" id="dot_empty/1">
+
+  <div class="detail-header">
+    <a href="#dot_empty/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">dot_empty(valuation: List(Int)) -&gt; Equivalent(Int, dot(Nil(), valuation), int_zero())</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L88" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">dot_empty</span><span class="p" data-group-id="group-1">(</span><span class="n">valuation</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Equivalent</span><span class="p" data-group-id="group-3">(</span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="nf">dot</span><span class="p" data-group-id="group-4">(</span><span class="nc">Nil</span><span class="p" data-group-id="group-5">(</span><span class="p" data-group-id="group-5">)</span><span class="p">,</span><span class="w"> </span><span class="n">valuation</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nf">int_zero</span><span class="p" data-group-id="group-6">(</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Public defining equations: downstream proof modules consume these instead
+of relying on eager δ-unfolding of the recursive global on open terms.</p>
+  </section>
+</section>
+<section class="detail" id="evaluate_atom/2">
+
+  <div class="detail-header">
+    <a href="#evaluate_atom/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">evaluate_atom(atom: LinearAtom, valuation: Valuation) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L121" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">evaluate_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">atom</span><span class="p">:</span><span class="w"> </span><span class="nc">LinearAtom</span><span class="p">,</span><span class="w"> </span><span class="n">valuation</span><span class="p">:</span><span class="w"> </span><span class="nc">Valuation</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Evaluate a <code class="inline">LinearAtom</code> at <code class="inline">valuation</code> without checking dimension alignment.</p>
+  </section>
+</section>
+<section class="detail" id="evaluate_atom_checked/2">
+
+  <div class="detail-header">
+    <a href="#evaluate_atom_checked/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">evaluate_atom_checked(atom: LinearAtom, valuation: Valuation) -&gt; Option(Bool)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L125" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">evaluate_atom_checked</span><span class="p" data-group-id="group-1">(</span><span class="n">atom</span><span class="p">:</span><span class="w"> </span><span class="nc">LinearAtom</span><span class="p">,</span><span class="w"> </span><span class="n">valuation</span><span class="p">:</span><span class="w"> </span><span class="nc">Valuation</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Bool</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Evaluate a <code class="inline">LinearAtom</code> at <code class="inline">valuation</code>, returning <code class="inline">None()</code> on a dimension mismatch.</p>
+  </section>
+</section>
+<section class="detail" id="evaluate_normalized_relation/3">
+
+  <div class="detail-header">
+    <a href="#evaluate_normalized_relation/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">evaluate_normalized_relation(relation: Relation, left: Int, right: Int) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L104" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">evaluate_normalized_relation</span><span class="p" data-group-id="group-1">(</span><span class="n">relation</span><span class="p">:</span><span class="w"> </span><span class="nc">Relation</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Evaluate a <code class="inline">Relation</code> in normalized <code class="inline">&lt;=</code> form (<code class="inline">left &lt; right</code> as <code class="inline">left &lt;= pred_int(right)</code>).</p>
+  </section>
+</section>
+<section class="detail" id="evaluate_relation/3">
+
+  <div class="detail-header">
+    <a href="#evaluate_relation/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">evaluate_relation(relation: Relation, left: Int, right: Int) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L98" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">evaluate_relation</span><span class="p" data-group-id="group-1">(</span><span class="n">relation</span><span class="p">:</span><span class="w"> </span><span class="nc">Relation</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Evaluate a <code class="inline">Relation</code> (<code class="inline">&lt;=</code> or <code class="inline">&lt;</code>) on two integers.</p>
+  </section>
+</section>
+<section class="detail" id="is_manifest_contradiction/1">
+
+  <div class="detail-header">
+    <a href="#is_manifest_contradiction/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_manifest_contradiction(atom: LinearAtom) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L217" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_manifest_contradiction</span><span class="p" data-group-id="group-1">(</span><span class="n">atom</span><span class="p">:</span><span class="w"> </span><span class="nc">LinearAtom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">True()</code> when <code class="inline">atom</code> has the form <code class="inline">0 &lt;= c</code> with <code class="inline">c &lt; 0</code>.</p>
+  </section>
+</section>
+<section class="detail" id="linear_atom/3">
+
+  <div class="detail-header">
+    <a href="#linear_atom/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">linear_atom(coefficients: List(Int), constant: Int, relation: Relation) -&gt; LinearAtom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">linear_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">coefficients</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">constant</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">relation</span><span class="p">:</span><span class="w"> </span><span class="nc">Relation</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">LinearAtom</span></code></pre>
+
+      </div>
+
+<p>Construct a <code class="inline">LinearAtom</code> from its coefficient vector, right-hand constant, and relation.</p>
+  </section>
+</section>
+<section class="detail" id="nat_equal/2">
+
+  <div class="detail-header">
+    <a href="#nat_equal/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">nat_equal(left: Nat, right: Nat) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L54" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">nat_equal</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Total structural Boolean equality on inductive <code class="inline">Nat</code> values.</p>
+  </section>
+</section>
+<section class="detail" id="nat_length/2">
+
+  <div class="detail-header">
+    <a href="#nat_length/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">nat_length(a: Type, values: List(a)) -&gt; Nat</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L48" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">nat_length</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">a</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Nat</span></code></pre>
+
+      </div>
+
+<p>Total length of a list as an inductive <code class="inline">Nat</code>.</p>
+  </section>
+</section>
+<section class="detail" id="negate_atom/1">
+
+  <div class="detail-header">
+    <a href="#negate_atom/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">negate_atom(atom: LinearAtom) -&gt; LinearAtom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L137" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">negate_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">atom</span><span class="p">:</span><span class="w"> </span><span class="nc">LinearAtom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">LinearAtom</span></code></pre>
+
+      </div>
+
+<p>Negating lhs&lt;=c gives -lhs &lt; -c; negating lhs&lt;c gives -lhs &lt;= -c.</p>
+  </section>
+</section>
+<section class="detail" id="negate_coefficients/1">
+
+  <div class="detail-header">
+    <a href="#negate_coefficients/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">negate_coefficients(coefficients: List(Int)) -&gt; List(Int)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L131" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">negate_coefficients</span><span class="p" data-group-id="group-1">(</span><span class="n">coefficients</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Int</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Negate every integer in a coefficient list.</p>
+  </section>
+</section>
+<section class="detail" id="normalize_atom/1">
+
+  <div class="detail-header">
+    <a href="#normalize_atom/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">normalize_atom(atom: LinearAtom) -&gt; LinearAtom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L144" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">normalize_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">atom</span><span class="p">:</span><span class="w"> </span><span class="nc">LinearAtom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">LinearAtom</span></code></pre>
+
+      </div>
+
+<p>Discrete-integer normalization: lhs&lt;c iff lhs&lt;=pred(c).</p>
+  </section>
+</section>
+<section class="detail" id="normalize_relation_preserves_evaluation/3">
+
+  <div class="detail-header">
+    <a href="#normalize_relation_preserves_evaluation/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">normalize_relation_preserves_evaluation(relation: Relation, left: Int, right: Int) -&gt; Equivalent(Bool, evaluate_normalized_relation(relation, left, right), evaluate_relation(relation, left, right))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L110" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">normalize_relation_preserves_evaluation</span><span class="p" data-group-id="group-1">(</span><span class="n">relation</span><span class="p">:</span><span class="w"> </span><span class="nc">Relation</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Equivalent</span><span class="p" data-group-id="group-2">(</span><span class="nc">Bool</span><span class="p">,</span><span class="w"> </span><span class="nf">evaluate_normalized_relation</span><span class="p" data-group-id="group-3">(</span><span class="n">relation</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nf">evaluate_relation</span><span class="p" data-group-id="group-4">(</span><span class="n">relation</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Normalized relation evaluation equals direct relation evaluation for all integers.</p>
+  </section>
+</section>
+<section class="detail" id="scale_atom/2">
+
+  <div class="detail-header">
+    <a href="#scale_atom/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">scale_atom(scalar: Nat, atom: LinearAtom) -&gt; LinearAtom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L156" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">scale_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">scalar</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">atom</span><span class="p">:</span><span class="w"> </span><span class="nc">LinearAtom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">LinearAtom</span></code></pre>
+
+      </div>
+
+<p>Normalize <code class="inline">atom</code> to <code class="inline">&lt;=</code> form and scale its coefficients and constant by <code class="inline">scalar</code>.</p>
+  </section>
+</section>
+<section class="detail" id="scale_coefficients/2">
+
+  <div class="detail-header">
+    <a href="#scale_coefficients/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">scale_coefficients(scalar: Nat, coefficients: List(Int)) -&gt; List(Int)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L150" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">scale_coefficients</span><span class="p" data-group-id="group-1">(</span><span class="n">scalar</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">coefficients</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Int</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Multiply every coefficient in <code class="inline">coefficients</code> by the nonnegative <code class="inline">scalar</code>.</p>
+  </section>
+</section>
+<section class="detail" id="zero_atom/1">
+
+  <div class="detail-header">
+    <a href="#zero_atom/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">zero_atom(dimension: Nat) -&gt; LinearAtom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L187" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">zero_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">dimension</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">LinearAtom</span></code></pre>
+
+      </div>
+
+<p>Build the trivial <code class="inline">0 &lt;= 0</code> atom of length <code class="inline">dimension</code>.</p>
+  </section>
+</section>
+<section class="detail" id="zeros/1">
+
+  <div class="detail-header">
+    <a href="#zeros/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">zeros(dimension: Nat) -&gt; List(Int)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_linear_arithmetic.cure#L181" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">zeros</span><span class="p" data-group-id="group-1">(</span><span class="n">dimension</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Build a coefficient list of <code class="inline">dimension</code> zeros.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

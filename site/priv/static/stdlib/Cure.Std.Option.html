@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.37.2">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Std.Option — Cure Standard Library v0.37.2</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Option.html" />
+
+    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.37.2
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Std.<wbr />Option</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/option.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Standalone <code class="inline">Option(T)</code> helpers.</p><p>Parallel to the Option half of <a href="Cure.Std.Core.html"><code class="inline">Std.Core</code></a>, kept separate so that
+callers can <code class="inline">use Std.Option</code> without pulling in the rest of the
+core combinators. <code class="inline">Some(v)</code> lowers to <code class="inline">{:some, v}</code> and the nullary
+<code class="inline">None()</code> to the bare atom <code class="inline">:none</code> on the BEAM — the OTP-conventional
+shape Erlang, Elixir, and AtomVM FFI expect.</p><h2 id="module-extractor-naming" class="section-heading"><a href="#module-extractor-naming" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Extractor naming</span></h2><p>The stdlib uses one extractor convention: <code class="inline">unwrap</code> for the <code class="inline">Option</code>
+happy path, <code class="inline">unwrap_ok</code> / <code class="inline">unwrap_error</code> for the two <code class="inline">Result</code> arms,
+and <code class="inline">unwrap_some</code> as an explicit synonym for <code class="inline">unwrap</code> when a call site
+wants to name the <code class="inline">Some</code> arm for symmetry with <code class="inline">unwrap_ok</code>. All four
+take the value and a default, and never raise.</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Option</span><span class="w">
+
+</span><span class="nf">map</span><span class="p" data-group-id="group-1">(</span><span class="nc">Some</span><span class="p" data-group-id="group-2">(</span><span class="mi">3</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="kd">fn</span><span class="p" data-group-id="group-3">(</span><span class="n">x</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p" data-group-id="group-1">)</span><span class="w">            </span><span class="c1"># =&gt; Some(6)</span><span class="w">
+</span><span class="nf">unwrap</span><span class="p" data-group-id="group-4">(</span><span class="nc">None</span><span class="p" data-group-id="group-5">(</span><span class="p" data-group-id="group-5">)</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p" data-group-id="group-4">)</span><span class="w">                       </span><span class="c1"># =&gt; 0</span><span class="w">
+</span><span class="nf">filter</span><span class="p" data-group-id="group-6">(</span><span class="nc">Some</span><span class="p" data-group-id="group-7">(</span><span class="mi">3</span><span class="p" data-group-id="group-7">)</span><span class="p">,</span><span class="w"> </span><span class="kd">fn</span><span class="p" data-group-id="group-8">(</span><span class="n">x</span><span class="p" data-group-id="group-8">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5</span><span class="p" data-group-id="group-6">)</span><span class="w">         </span><span class="c1"># =&gt; None()</span></code></pre><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Option</span><span class="w">
+
+</span><span class="c1"># Chain two Options into one.</span><span class="w">
+</span><span class="nf">zip</span><span class="p" data-group-id="group-1">(</span><span class="nc">Some</span><span class="p" data-group-id="group-2">(</span><span class="s">&quot;Ada&quot;</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Some</span><span class="p" data-group-id="group-3">(</span><span class="mi">1815</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w">            </span><span class="c1"># =&gt; Some(%[&quot;Ada&quot;, 1815])</span><span class="w">
+</span><span class="nf">zip</span><span class="p" data-group-id="group-4">(</span><span class="nc">Some</span><span class="p" data-group-id="group-5">(</span><span class="s">&quot;Ada&quot;</span><span class="p" data-group-id="group-5">)</span><span class="p">,</span><span class="w"> </span><span class="nc">None</span><span class="p" data-group-id="group-6">(</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-4">)</span><span class="w">                </span><span class="c1"># =&gt; None()</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:Option/2" data-no-tooltip="" translate="no">type Option(l, t) indices ()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Group tag consumed by <code class="inline">Cure.Stdlib.Preload</code>.
+An optional value: either present (<code class="inline">Some</code>) or absent (<code class="inline">None</code>). <code class="inline">Some(v)</code>
+erases to <code class="inline">{:some, v}</code> and the nullary <code class="inline">None()</code> to the bare atom <code class="inline">:none</code>
+on the BEAM.</p></div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#filter/2" data-no-tooltip="" translate="no">filter(opt: Option(t), pred: Function(t, Bool)) -&gt; Option(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Keep the value only when <code class="inline">pred</code> accepts it; otherwise drop to
+<code class="inline">None</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#flat_map/2" data-no-tooltip="" translate="no">flat_map(opt: Option(t), f: Function(t, Option(u))) -&gt; Option(u)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Monadic bind; short-circuits on <code class="inline">None</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_none/1" data-no-tooltip="" translate="no">is_none(opt: Option(t)) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">true</code> when the option is empty.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_some/1" data-no-tooltip="" translate="no">is_some(opt: Option(t)) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">true</code> when the option holds a value.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#map/2" data-no-tooltip="" translate="no">map(opt: Option(t), f: Function(t, u)) -&gt; Option(u)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Functorial map; preserves <code class="inline">None</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#or_else/2" data-no-tooltip="" translate="no">or_else(opt: Option(t), default: t) -&gt; t</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Unwrap-or-default. Useful as a pipeline terminal.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#unwrap/2" data-no-tooltip="" translate="no">unwrap(opt: Option(t), default: t) -&gt; t</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Extract the value; returns <code class="inline">default</code> on <code class="inline">None</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#unwrap_some/2" data-no-tooltip="" translate="no">unwrap_some(opt: Option(t), default: t) -&gt; t</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Explicit synonym for <code class="inline">unwrap</code> that names the <code class="inline">Some</code> arm, for symmetry
+with <code class="inline">unwrap_ok</code>/<code class="inline">unwrap_error</code> on <code class="inline">Result</code>. Returns <code class="inline">default</code> on <code class="inline">None</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#zip/2" data-no-tooltip="" translate="no">zip(a: Option(t), b: Option(u)) -&gt; Option(Tuple(t, u))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Pair two Options. Returns <code class="inline">Some(%[va, vb])</code> when both sides are
+<code class="inline">Some</code>, <code class="inline">None</code> otherwise.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:Option/2">
+
+  <div class="detail-header">
+    <a href="#t:Option/2" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type Option(l, t) indices ()</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/option.cure#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-1">(</span><span class="n">l</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="kd">indices</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Some</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-1">(</span><span class="n">l</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">None</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-1">(</span><span class="n">l</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span></code></pre>
+
+      </div>
+
+<p>Group tag consumed by <code class="inline">Cure.Stdlib.Preload</code>.
+An optional value: either present (<code class="inline">Some</code>) or absent (<code class="inline">None</code>). <code class="inline">Some(v)</code>
+erases to <code class="inline">{:some, v}</code> and the nullary <code class="inline">None()</code> to the bare atom <code class="inline">:none</code>
+on the BEAM.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="filter/2">
+
+  <div class="detail-header">
+    <a href="#filter/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">filter(opt: Option(t), pred: Function(t, Bool)) -&gt; Option(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/option.cure#L91" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">filter</span><span class="p" data-group-id="group-1">(</span><span class="n">opt</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Keep the value only when <code class="inline">pred</code> accepts it; otherwise drop to
+<code class="inline">None</code>.</p>
+  </section>
+</section>
+<section class="detail" id="flat_map/2">
+
+  <div class="detail-header">
+    <a href="#flat_map/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">flat_map(opt: Option(t), f: Function(t, Option(u))) -&gt; Option(u)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/option.cure#L78" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">flat_map</span><span class="p" data-group-id="group-1">(</span><span class="n">opt</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-4">(</span><span class="n">u</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-5">(</span><span class="n">u</span><span class="p" data-group-id="group-5">)</span></code></pre>
+
+      </div>
+
+<p>Monadic bind; short-circuits on <code class="inline">None</code>.</p>
+  </section>
+</section>
+<section class="detail" id="is_none/1">
+
+  <div class="detail-header">
+    <a href="#is_none/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_none(opt: Option(t)) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/option.cure#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_none</span><span class="p" data-group-id="group-1">(</span><span class="n">opt</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p><code class="inline">true</code> when the option is empty.</p>
+  </section>
+</section>
+<section class="detail" id="is_some/1">
+
+  <div class="detail-header">
+    <a href="#is_some/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_some(opt: Option(t)) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/option.cure#L47" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_some</span><span class="p" data-group-id="group-1">(</span><span class="n">opt</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p><code class="inline">true</code> when the option holds a value.</p>
+  </section>
+</section>
+<section class="detail" id="map/2">
+
+  <div class="detail-header">
+    <a href="#map/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">map(opt: Option(t), f: Function(t, u)) -&gt; Option(u)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/option.cure#L72" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">map</span><span class="p" data-group-id="group-1">(</span><span class="n">opt</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-4">(</span><span class="n">u</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Functorial map; preserves <code class="inline">None</code>.</p>
+  </section>
+</section>
+<section class="detail" id="or_else/2">
+
+  <div class="detail-header">
+    <a href="#or_else/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">or_else(opt: Option(t), default: t) -&gt; t</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/option.cure#L84" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">or_else</span><span class="p" data-group-id="group-1">(</span><span class="n">opt</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">default</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span></code></pre>
+
+      </div>
+
+<p>Unwrap-or-default. Useful as a pipeline terminal.</p>
+  </section>
+</section>
+<section class="detail" id="unwrap/2">
+
+  <div class="detail-header">
+    <a href="#unwrap/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">unwrap(opt: Option(t), default: t) -&gt; t</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/option.cure#L59" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">unwrap</span><span class="p" data-group-id="group-1">(</span><span class="n">opt</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">default</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span></code></pre>
+
+      </div>
+
+<p>Extract the value; returns <code class="inline">default</code> on <code class="inline">None</code>.</p>
+  </section>
+</section>
+<section class="detail" id="unwrap_some/2">
+
+  <div class="detail-header">
+    <a href="#unwrap_some/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">unwrap_some(opt: Option(t), default: t) -&gt; t</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/option.cure#L66" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">unwrap_some</span><span class="p" data-group-id="group-1">(</span><span class="n">opt</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">default</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span></code></pre>
+
+      </div>
+
+<p>Explicit synonym for <code class="inline">unwrap</code> that names the <code class="inline">Some</code> arm, for symmetry
+with <code class="inline">unwrap_ok</code>/<code class="inline">unwrap_error</code> on <code class="inline">Result</code>. Returns <code class="inline">default</code> on <code class="inline">None</code>.</p>
+  </section>
+</section>
+<section class="detail" id="zip/2">
+
+  <div class="detail-header">
+    <a href="#zip/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">zip(a: Option(t), b: Option(u)) -&gt; Option(Tuple(t, u))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/option.cure#L101" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">zip</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="n">u</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-4">(</span><span class="nc">Tuple</span><span class="p" data-group-id="group-5">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Pair two Options. Returns <code class="inline">Some(%[va, vb])</code> when both sides are
+<code class="inline">Some</code>, <code class="inline">None</code> otherwise.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

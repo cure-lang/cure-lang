@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.37.2">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Std.Sigma — Cure Standard Library v0.37.2</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Sigma.html" />
+
+    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.37.2
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Std.<wbr />Sigma</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>The dependent pair (Σ-type) — <code class="inline">Sigma(a, b)</code> packages a value <code class="inline">x : a</code> together
+with a value of type <code class="inline">b(x)</code>, where the second component's type may depend on
+the first. This is the library inductive that the compiler wires the surface
+sugar to: <code class="inline">%[x, y]</code> builds one, <code class="inline">.1</code>/<code class="inline">.2</code> project, and <code class="inline">Sigma(x: T, U)</code> is the
+type syntax (spec 2026-07-09-sigma-retirement).</p><p>(Do not confuse this with <code class="inline">Std.Pair</code>, the non-dependent 2-tuple helpers.
+<code class="inline">Sigma</code> is the dependently-typed form checked by the kernel; both share the
+bare BEAM 2-tuple representation.)</p><p>The <code class="inline">sigma_first</code>/<code class="inline">sigma_second</code> projection globals that <code class="inline">.1</code>/<code class="inline">.2</code> lower to are
+added in D2 T2, once the surface <code class="inline">Sigma(x: T, U)</code> type lowers to this inductive
+(before that, a <code class="inline">match</code> on a <code class="inline">Sigma</code>-typed value cannot be typed against the
+<code class="inline">mk_pair</code> constructor).</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Sigma</span><span class="w">
+
+</span><span class="kd">let</span><span class="w"> </span><span class="n">pair</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p" data-group-id="group-1">%[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;one&quot;</span><span class="p" data-group-id="group-1">]</span><span class="w">
+</span><span class="nf">sigma_first</span><span class="p" data-group-id="group-2">(</span><span class="n">pair</span><span class="p" data-group-id="group-2">)</span><span class="w">                        </span><span class="c1"># =&gt; 1</span><span class="w">
+</span><span class="nf">sigma_second</span><span class="p" data-group-id="group-3">(</span><span class="n">pair</span><span class="p" data-group-id="group-3">)</span><span class="w">                       </span><span class="c1"># =&gt; &quot;one&quot;</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:Sigma/4" data-no-tooltip="" translate="no">type Sigma(la, lb, a, b) indices ()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Group tag consumed by <code class="inline">Cure.Stdlib.Preload</code>.
+The dependent-pair type. The <code class="inline">@builtin(:sigma)</code> decorator binds this
+declaration to the kernel's canonical Sigma family, so <code class="inline">Sigma</code>/<code class="inline">mk_pair</code> are
+ordinary, go-to-definition-able names even though the compiler lowers the
+<code class="inline">%[..]</code>/<code class="inline">.1</code>/<code class="inline">.2</code> surface sugar onto them. <code class="inline">mk_pair(x, y) : Sigma(a, b)</code> is the
+sole constructor.</p></div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#sigma_first/5" data-no-tooltip="" translate="no">sigma_first(la: UniverseLevel, lb: UniverseLevel, a: Type(la), b: Function(a, Type(lb)), p: Sigma(x: a, b(x))) -&gt; a</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>First projection: the witness. Surface users write <code class="inline">p.1</code>; the compiler lowers
+it to this global (inlined to <code class="inline">element(1, p)</code> at codegen, keeping the bare
+2-tuple ABI). <code class="inline">la</code>/<code class="inline">lb</code>/<code class="inline">a</code>/<code class="inline">b</code> are erased at runtime.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#sigma_second/5" data-no-tooltip="" translate="no">sigma_second(la: UniverseLevel, lb: UniverseLevel, a: Type(la), b: Function(a, Type(lb)), p: Sigma(x: a, b(x))) -&gt; b(sigma_first(p))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Second projection: the dependent payload, at type <code class="inline">b(sigma_first(p))</code>. Surface
+users write <code class="inline">p.2</code>; lowered to this global (inlined to <code class="inline">element(2, p)</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#tproj2/4" data-no-tooltip="" translate="no">tproj2(a: Type, b: Type, r: Type, p: Sigma(x1: a, Sigma(x2: b, r))) -&gt; b</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>--- flat-telescope positional projections <code class="inline">tproj2 … tproj8</code> ---------------</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#tproj3/5" data-no-tooltip="" translate="no">tproj3(a: Type, b: Type, c: Type, r: Type, p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, r)))) -&gt; c</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Project the 3rd component of a flat tuple telescope (inlined to <code class="inline">element(3, p)</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#tproj4/6" data-no-tooltip="" translate="no">tproj4(a: Type, b: Type, c: Type, d: Type, r: Type, p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, Sigma(x4: d, r))))) -&gt; d</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Project the 4th component of a flat tuple telescope (inlined to <code class="inline">element(4, p)</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#tproj5/7" data-no-tooltip="" translate="no">tproj5(a: Type, b: Type, c: Type, d: Type, e: Type, r: Type, p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, Sigma(x4: d, Sigma(x5: e, r)))))) -&gt; e</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Project the 5th component of a flat tuple telescope (inlined to <code class="inline">element(5, p)</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#tproj6/8" data-no-tooltip="" translate="no">tproj6(a: Type, b: Type, c: Type, d: Type, e: Type, f: Type, r: Type, p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, Sigma(x4: d, Sigma(x5: e, Sigma(x6: f, r))))))) -&gt; f</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Project the 6th component of a flat tuple telescope (inlined to <code class="inline">element(6, p)</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#tproj7/9" data-no-tooltip="" translate="no">tproj7(a: Type, b: Type, c: Type, d: Type, e: Type, f: Type, g: Type, r: Type, p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, Sigma(x4: d, Sigma(x5: e, Sigma(x6: f, Sigma(x7: g, r)))))))) -&gt; g</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Project the 7th component of a flat tuple telescope (inlined to <code class="inline">element(7, p)</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#tproj8/10" data-no-tooltip="" translate="no">tproj8(a: Type, b: Type, c: Type, d: Type, e: Type, f: Type, g: Type, h: Type, r: Type, p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, Sigma(x4: d, Sigma(x5: e, Sigma(x6: f, Sigma(x7: g, Sigma(x8: h, r))))))))) -&gt; h</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Project the 8th component of a flat tuple telescope (inlined to <code class="inline">element(8, p)</code>).</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:Sigma/4">
+
+  <div class="detail-header">
+    <a href="#t:Sigma/4" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type Sigma(la, lb, a, b) indices ()</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L36" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-1">(</span><span class="n">la</span><span class="p">,</span><span class="w"> </span><span class="n">lb</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="kd">indices</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="n">mk_pair</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-1">(</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nf">b</span><span class="p" data-group-id="group-2">(</span><span class="n">x</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-3">(</span><span class="n">la</span><span class="p">,</span><span class="w"> </span><span class="n">lb</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Group tag consumed by <code class="inline">Cure.Stdlib.Preload</code>.
+The dependent-pair type. The <code class="inline">@builtin(:sigma)</code> decorator binds this
+declaration to the kernel's canonical Sigma family, so <code class="inline">Sigma</code>/<code class="inline">mk_pair</code> are
+ordinary, go-to-definition-able names even though the compiler lowers the
+<code class="inline">%[..]</code>/<code class="inline">.1</code>/<code class="inline">.2</code> surface sugar onto them. <code class="inline">mk_pair(x, y) : Sigma(a, b)</code> is the
+sole constructor.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="sigma_first/5">
+
+  <div class="detail-header">
+    <a href="#sigma_first/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">sigma_first(la: UniverseLevel, lb: UniverseLevel, a: Type(la), b: Function(a, Type(lb)), p: Sigma(x: a, b(x))) -&gt; a</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L43" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">sigma_first</span><span class="p" data-group-id="group-1">(</span><span class="n">la</span><span class="p">:</span><span class="w"> </span><span class="nc">UniverseLevel</span><span class="p">,</span><span class="w"> </span><span class="n">lb</span><span class="p">:</span><span class="w"> </span><span class="nc">UniverseLevel</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-2">(</span><span class="n">la</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-4">(</span><span class="n">lb</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-5">(</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nf">b</span><span class="p" data-group-id="group-6">(</span><span class="n">x</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">a</span></code></pre>
+
+      </div>
+
+<p>First projection: the witness. Surface users write <code class="inline">p.1</code>; the compiler lowers
+it to this global (inlined to <code class="inline">element(1, p)</code> at codegen, keeping the bare
+2-tuple ABI). <code class="inline">la</code>/<code class="inline">lb</code>/<code class="inline">a</code>/<code class="inline">b</code> are erased at runtime.</p>
+  </section>
+</section>
+<section class="detail" id="sigma_second/5">
+
+  <div class="detail-header">
+    <a href="#sigma_second/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">sigma_second(la: UniverseLevel, lb: UniverseLevel, a: Type(la), b: Function(a, Type(lb)), p: Sigma(x: a, b(x))) -&gt; b(sigma_first(p))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L49" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">sigma_second</span><span class="p" data-group-id="group-1">(</span><span class="n">la</span><span class="p">:</span><span class="w"> </span><span class="nc">UniverseLevel</span><span class="p">,</span><span class="w"> </span><span class="n">lb</span><span class="p">:</span><span class="w"> </span><span class="nc">UniverseLevel</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-2">(</span><span class="n">la</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-4">(</span><span class="n">lb</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-5">(</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nf">b</span><span class="p" data-group-id="group-6">(</span><span class="n">x</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nf">b</span><span class="p" data-group-id="group-7">(</span><span class="nf">sigma_first</span><span class="p" data-group-id="group-8">(</span><span class="n">p</span><span class="p" data-group-id="group-8">)</span><span class="p" data-group-id="group-7">)</span></code></pre>
+
+      </div>
+
+<p>Second projection: the dependent payload, at type <code class="inline">b(sigma_first(p))</code>. Surface
+users write <code class="inline">p.2</code>; lowered to this global (inlined to <code class="inline">element(2, p)</code>).</p>
+  </section>
+</section>
+<section class="detail" id="tproj2/4">
+
+  <div class="detail-header">
+    <a href="#tproj2/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">tproj2(a: Type, b: Type, r: Type, p: Sigma(x1: a, Sigma(x2: b, r))) -&gt; b</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L69" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">tproj2</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-2">(</span><span class="n">x1</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-3">(</span><span class="n">x2</span><span class="p">:</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">b</span></code></pre>
+
+      </div>
+
+<p>--- flat-telescope positional projections <code class="inline">tproj2 … tproj8</code> ---------------</p><p>A flat n-ary tuple <code class="inline">Tuple(T1, …, Tn)</code> is the unit-terminated telescope
+<code class="inline">Sigma(T1, … Sigma(Tn, Unit))</code> and lowers to a FLAT BEAM tuple <code class="inline">{e1, …, en}</code>.
+Its intermediate tails have no contiguous runtime representation (only leaf
+<code class="inline">element(i)</code> slots do), so <code class="inline">.i</code> (for <code class="inline">i ≥ 2</code>) cannot go through
+<code class="inline">sigma_second</code> — that projects the TAIL, whose type is a shorter telescope,
+not the i-th component. These globals give the i-th component its true type
+<code class="inline">Ti</code> (the body is the well-typed <code class="inline">sigma_first ∘ sigma_second^(i-1)</code>
+composition, checked but never run) while INLINING at codegen to
+<code class="inline">element(i, p)</code> — the same trick <code class="inline">sigma_first</code>/<code class="inline">sigma_second</code> use to stay
+zero-cost on the BEAM tuple ABI. The prefix <code class="inline">{r: Type}</code> absorbs the tail, so
+<code class="inline">tproj_i</code> accepts any telescope of arity ≥ i (<code class="inline">.2</code> on an arity-5 tuple binds
+<code class="inline">r := Sigma(T3, … Unit)</code>). Arity ≥ 3 telescopes are non-dependent products,
+so the component types do not depend on earlier elements. <code class="inline">.1</code> stays
+<code class="inline">sigma_first</code> (already correct for any telescope); <code class="inline">Tuple</code> arity caps at 8.</p>
+  </section>
+</section>
+<section class="detail" id="tproj3/5">
+
+  <div class="detail-header">
+    <a href="#tproj3/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">tproj3(a: Type, b: Type, c: Type, r: Type, p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, r)))) -&gt; c</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L75" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">tproj3</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-2">(</span><span class="n">x1</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-3">(</span><span class="n">x2</span><span class="p">:</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-4">(</span><span class="n">x3</span><span class="p">:</span><span class="w"> </span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">c</span></code></pre>
+
+      </div>
+
+<p>Project the 3rd component of a flat tuple telescope (inlined to <code class="inline">element(3, p)</code>).</p>
+  </section>
+</section>
+<section class="detail" id="tproj4/6">
+
+  <div class="detail-header">
+    <a href="#tproj4/6" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">tproj4(a: Type, b: Type, c: Type, d: Type, r: Type, p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, Sigma(x4: d, r))))) -&gt; d</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L81" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">tproj4</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-2">(</span><span class="n">x1</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-3">(</span><span class="n">x2</span><span class="p">:</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-4">(</span><span class="n">x3</span><span class="p">:</span><span class="w"> </span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-5">(</span><span class="n">x4</span><span class="p">:</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">d</span></code></pre>
+
+      </div>
+
+<p>Project the 4th component of a flat tuple telescope (inlined to <code class="inline">element(4, p)</code>).</p>
+  </section>
+</section>
+<section class="detail" id="tproj5/7">
+
+  <div class="detail-header">
+    <a href="#tproj5/7" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">tproj5(a: Type, b: Type, c: Type, d: Type, e: Type, r: Type, p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, Sigma(x4: d, Sigma(x5: e, r)))))) -&gt; e</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L87" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">tproj5</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-2">(</span><span class="n">x1</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-3">(</span><span class="n">x2</span><span class="p">:</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-4">(</span><span class="n">x3</span><span class="p">:</span><span class="w"> </span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-5">(</span><span class="n">x4</span><span class="p">:</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-6">(</span><span class="n">x5</span><span class="p">:</span><span class="w"> </span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">e</span></code></pre>
+
+      </div>
+
+<p>Project the 5th component of a flat tuple telescope (inlined to <code class="inline">element(5, p)</code>).</p>
+  </section>
+</section>
+<section class="detail" id="tproj6/8">
+
+  <div class="detail-header">
+    <a href="#tproj6/8" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">tproj6(a: Type, b: Type, c: Type, d: Type, e: Type, f: Type, r: Type, p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, Sigma(x4: d, Sigma(x5: e, Sigma(x6: f, r))))))) -&gt; f</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L93" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">tproj6</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-2">(</span><span class="n">x1</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-3">(</span><span class="n">x2</span><span class="p">:</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-4">(</span><span class="n">x3</span><span class="p">:</span><span class="w"> </span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-5">(</span><span class="n">x4</span><span class="p">:</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-6">(</span><span class="n">x5</span><span class="p">:</span><span class="w"> </span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-7">(</span><span class="n">x6</span><span class="p">:</span><span class="w"> </span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p" data-group-id="group-7">)</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">f</span></code></pre>
+
+      </div>
+
+<p>Project the 6th component of a flat tuple telescope (inlined to <code class="inline">element(6, p)</code>).</p>
+  </section>
+</section>
+<section class="detail" id="tproj7/9">
+
+  <div class="detail-header">
+    <a href="#tproj7/9" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">tproj7(a: Type, b: Type, c: Type, d: Type, e: Type, f: Type, g: Type, r: Type, p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, Sigma(x4: d, Sigma(x5: e, Sigma(x6: f, Sigma(x7: g, r)))))))) -&gt; g</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L99" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">tproj7</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-2">(</span><span class="n">x1</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-3">(</span><span class="n">x2</span><span class="p">:</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-4">(</span><span class="n">x3</span><span class="p">:</span><span class="w"> </span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-5">(</span><span class="n">x4</span><span class="p">:</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-6">(</span><span class="n">x5</span><span class="p">:</span><span class="w"> </span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-7">(</span><span class="n">x6</span><span class="p">:</span><span class="w"> </span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-8">(</span><span class="n">x7</span><span class="p">:</span><span class="w"> </span><span class="n">g</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p" data-group-id="group-8">)</span><span class="p" data-group-id="group-7">)</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">g</span></code></pre>
+
+      </div>
+
+<p>Project the 7th component of a flat tuple telescope (inlined to <code class="inline">element(7, p)</code>).</p>
+  </section>
+</section>
+<section class="detail" id="tproj8/10">
+
+  <div class="detail-header">
+    <a href="#tproj8/10" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">tproj8(a: Type, b: Type, c: Type, d: Type, e: Type, f: Type, g: Type, h: Type, r: Type, p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, Sigma(x4: d, Sigma(x5: e, Sigma(x6: f, Sigma(x7: g, Sigma(x8: h, r))))))))) -&gt; h</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L105" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">tproj8</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">h</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-2">(</span><span class="n">x1</span><span class="p">:</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-3">(</span><span class="n">x2</span><span class="p">:</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-4">(</span><span class="n">x3</span><span class="p">:</span><span class="w"> </span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-5">(</span><span class="n">x4</span><span class="p">:</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-6">(</span><span class="n">x5</span><span class="p">:</span><span class="w"> </span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-7">(</span><span class="n">x6</span><span class="p">:</span><span class="w"> </span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-8">(</span><span class="n">x7</span><span class="p">:</span><span class="w"> </span><span class="n">g</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-9">(</span><span class="n">x8</span><span class="p">:</span><span class="w"> </span><span class="n">h</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p" data-group-id="group-9">)</span><span class="p" data-group-id="group-8">)</span><span class="p" data-group-id="group-7">)</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">h</span></code></pre>
+
+      </div>
+
+<p>Project the 8th component of a flat tuple telescope (inlined to <code class="inline">element(8, p)</code>).</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

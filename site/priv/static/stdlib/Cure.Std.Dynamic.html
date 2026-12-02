@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.37.2">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Std.Dynamic — Cure Standard Library v0.37.2</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Dynamic.html" />
+
+    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.37.2
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Std.<wbr />Dynamic</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/dynamic.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>A typed, honest stand-in for a dynamically-shaped value — the well-typed
+replacement for <code class="inline">Any</code>.</p><p><code class="inline">Dynamic</code> is a single homogeneous tagged sum over Cure's real BEAM value
+shapes: an atom, an integer, a float, a string, a list of <code class="inline">Dynamic</code>, a tuple
+(as a list of <code class="inline">Dynamic</code>), or a map from <code class="inline">Dynamic</code> to <code class="inline">Dynamic</code>. Because every
+leaf is itself a <code class="inline">Dynamic</code>, an arbitrarily-nested document — a decoded JSON
+blob, a heterogeneous config — has one static type, and you narrow to a
+concrete shape by pattern-matching a constructor rather than by an unchecked
+runtime <code class="inline">is_map</code>/<code class="inline">is_tuple</code> guess.</p><p>This module knows nothing about optics: it is an ordinary stdlib citizen,
+usable on its own by anyone who wants a typed <code class="inline">Any</code>. <a href="Cure.Std.Optic.html"><code class="inline">Std.Optic</code></a> imports it to
+offer per-constructor &quot;case affines&quot; (<code class="inline">dyn_str : Affine(Dynamic, String)</code>, …),
+but the dependency is one-way — <a href="Cure.Std.Dynamic.html"><code class="inline">Std.Dynamic</code></a> never imports <a href="Cure.Std.Optic.html"><code class="inline">Std.Optic</code></a>.</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Dynamic</span><span class="w">
+
+</span><span class="nc">Int</span><span class="p" data-group-id="group-1">(</span><span class="mi">3</span><span class="p" data-group-id="group-1">)</span><span class="w">                                   </span><span class="c1"># =&gt; Int(3)</span><span class="w">
+</span><span class="k">match</span><span class="w"> </span><span class="nc">Str</span><span class="p" data-group-id="group-2">(</span><span class="s">&quot;hi&quot;</span><span class="p" data-group-id="group-2">)</span><span class="w">                          </span><span class="c1"># =&gt; true</span><span class="w">
+  </span><span class="nc">Str</span><span class="p" data-group-id="group-3">(</span><span class="n">s</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="kc">true</span><span class="w">
+  </span><span class="n">other</span><span class="w">  </span><span class="o">-&gt;</span><span class="w"> </span><span class="kc">false</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:Dynamic/0" data-no-tooltip="" translate="no">enum Dynamic</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A dynamically-shaped value. One constructor per BEAM value shape; the
+container shapes (<code class="inline">List</code>, <code class="inline">Tuple</code>, <code class="inline">Map</code>) recurse through <code class="inline">Dynamic</code>, so the
+whole thing is one type no matter how deeply nested the data is.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:DynamicEntry/0" data-no-tooltip="" translate="no">enum DynamicEntry</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>One key/value entry of a <code class="inline">Map</code>. A dynamic map is an association list of these
+rather than an opaque <code class="inline">Map(Dynamic, Dynamic)</code>: <code class="inline">Dynamic</code> in the <em>key</em> position
+of an opaque map is not provably strictly positive (an opaque map could be
+function-backed, making the key contravariant), so the kernel rejects it —
+exactly as Idris/Agda reject a recursive occurrence through an abstract type.
+An explicit product whose definition the positivity checker can see is strictly
+positive in both fields, so the mutual recursion <code class="inline">Dynamic</code>/<code class="inline">DynamicEntry</code> is
+accepted.</p></div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#entries/1" data-no-tooltip="" translate="no">entries(d: Dynamic) -&gt; List(DynamicEntry)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The entries of a <code class="inline">Map</code>, or the empty list for any other shape. Total: it
+never crashes on a mis-shaped value, it just yields no entries.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#entry/2" data-no-tooltip="" translate="no">entry(k: Dynamic, v: Dynamic) -&gt; DynamicEntry</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Build one association-list entry of a <code class="inline">Map</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#entry_key/1" data-no-tooltip="" translate="no">entry_key(e: DynamicEntry) -&gt; Dynamic</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Projections of a <code class="inline">DynamicEntry</code> into its key and value halves.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#entry_value/1" data-no-tooltip="" translate="no">entry_value(e: DynamicEntry) -&gt; Dynamic</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The value half of an association-list entry.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#of_atom/1" data-no-tooltip="" translate="no">of_atom(a: Atom) -&gt; Dynamic</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Smart constructors: inject a native BEAM value into <code class="inline">Dynamic</code>. These are the
+public way to build a dynamic value — prefer them over naming the raw
+constructors so callers do not depend on constructor spelling.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#of_float/1" data-no-tooltip="" translate="no">of_float(x: Float) -&gt; Dynamic</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Wrap a float.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#of_int/1" data-no-tooltip="" translate="no">of_int(n: Int) -&gt; Dynamic</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Wrap an integer.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#of_list/1" data-no-tooltip="" translate="no">of_list(xs: List(Dynamic)) -&gt; Dynamic</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Wrap a list of already-dynamic elements.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#of_map/1" data-no-tooltip="" translate="no">of_map(es: List(DynamicEntry)) -&gt; Dynamic</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Wrap association-list entries as a map.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#of_str/1" data-no-tooltip="" translate="no">of_str(s: String) -&gt; Dynamic</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Wrap a string.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#of_tuple/1" data-no-tooltip="" translate="no">of_tuple(xs: List(Dynamic)) -&gt; Dynamic</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Wrap a list of already-dynamic elements as a tuple.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#tag/1" data-no-tooltip="" translate="no">tag(d: Dynamic) -&gt; Atom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The shape tag of a dynamic value — a total discriminator, one atom per
+constructor. Use it to branch before narrowing with a <code class="inline">match</code>.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:Dynamic/0">
+
+  <div class="detail-header">
+    <a href="#t:Dynamic/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum Dynamic</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/dynamic.cure#L37" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">Dynamic</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Atom</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Int</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Float</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Str</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">List</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Tuple</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Map</span></code></pre>
+
+      </div>
+
+<p>A dynamically-shaped value. One constructor per BEAM value shape; the
+container shapes (<code class="inline">List</code>, <code class="inline">Tuple</code>, <code class="inline">Map</code>) recurse through <code class="inline">Dynamic</code>, so the
+whole thing is one type no matter how deeply nested the data is.</p>
+  </section>
+</section>
+<section class="detail" id="t:DynamicEntry/0">
+
+  <div class="detail-header">
+    <a href="#t:DynamicEntry/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum DynamicEntry</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/dynamic.cure#L47" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">DynamicEntry</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Entry</span></code></pre>
+
+      </div>
+
+<p>One key/value entry of a <code class="inline">Map</code>. A dynamic map is an association list of these
+rather than an opaque <code class="inline">Map(Dynamic, Dynamic)</code>: <code class="inline">Dynamic</code> in the <em>key</em> position
+of an opaque map is not provably strictly positive (an opaque map could be
+function-backed, making the key contravariant), so the kernel rejects it —
+exactly as Idris/Agda reject a recursive occurrence through an abstract type.
+An explicit product whose definition the positivity checker can see is strictly
+positive in both fields, so the mutual recursion <code class="inline">Dynamic</code>/<code class="inline">DynamicEntry</code> is
+accepted.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="entries/1">
+
+  <div class="detail-header">
+    <a href="#entries/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">entries(d: Dynamic) -&gt; List(DynamicEntry)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/dynamic.cure#L84" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">entries</span><span class="p" data-group-id="group-1">(</span><span class="n">d</span><span class="p">:</span><span class="w"> </span><span class="nc">Dynamic</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">DynamicEntry</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>The entries of a <code class="inline">Map</code>, or the empty list for any other shape. Total: it
+never crashes on a mis-shaped value, it just yields no entries.</p>
+  </section>
+</section>
+<section class="detail" id="entry/2">
+
+  <div class="detail-header">
+    <a href="#entry/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">entry(k: Dynamic, v: Dynamic) -&gt; DynamicEntry</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/dynamic.cure#L69" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">entry</span><span class="p" data-group-id="group-1">(</span><span class="n">k</span><span class="p">:</span><span class="w"> </span><span class="nc">Dynamic</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="nc">Dynamic</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">DynamicEntry</span></code></pre>
+
+      </div>
+
+<p>Build one association-list entry of a <code class="inline">Map</code>.</p>
+  </section>
+</section>
+<section class="detail" id="entry_key/1">
+
+  <div class="detail-header">
+    <a href="#entry_key/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">entry_key(e: DynamicEntry) -&gt; Dynamic</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/dynamic.cure#L91" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">entry_key</span><span class="p" data-group-id="group-1">(</span><span class="n">e</span><span class="p">:</span><span class="w"> </span><span class="nc">DynamicEntry</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Dynamic</span></code></pre>
+
+      </div>
+
+<p>Projections of a <code class="inline">DynamicEntry</code> into its key and value halves.</p><p>The key half of an association-list entry.</p>
+  </section>
+</section>
+<section class="detail" id="entry_value/1">
+
+  <div class="detail-header">
+    <a href="#entry_value/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">entry_value(e: DynamicEntry) -&gt; Dynamic</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/dynamic.cure#L95" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">entry_value</span><span class="p" data-group-id="group-1">(</span><span class="n">e</span><span class="p">:</span><span class="w"> </span><span class="nc">DynamicEntry</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Dynamic</span></code></pre>
+
+      </div>
+
+<p>The value half of an association-list entry.</p>
+  </section>
+</section>
+<section class="detail" id="of_atom/1">
+
+  <div class="detail-header">
+    <a href="#of_atom/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">of_atom(a: Atom) -&gt; Dynamic</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/dynamic.cure#L54" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">of_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Dynamic</span></code></pre>
+
+      </div>
+
+<p>Smart constructors: inject a native BEAM value into <code class="inline">Dynamic</code>. These are the
+public way to build a dynamic value — prefer them over naming the raw
+constructors so callers do not depend on constructor spelling.</p><p>Wrap an atom.</p>
+  </section>
+</section>
+<section class="detail" id="of_float/1">
+
+  <div class="detail-header">
+    <a href="#of_float/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">of_float(x: Float) -&gt; Dynamic</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/dynamic.cure#L58" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">of_float</span><span class="p" data-group-id="group-1">(</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="nc">Float</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Dynamic</span></code></pre>
+
+      </div>
+
+<p>Wrap a float.</p>
+  </section>
+</section>
+<section class="detail" id="of_int/1">
+
+  <div class="detail-header">
+    <a href="#of_int/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">of_int(n: Int) -&gt; Dynamic</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/dynamic.cure#L56" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">of_int</span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Dynamic</span></code></pre>
+
+      </div>
+
+<p>Wrap an integer.</p>
+  </section>
+</section>
+<section class="detail" id="of_list/1">
+
+  <div class="detail-header">
+    <a href="#of_list/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">of_list(xs: List(Dynamic)) -&gt; Dynamic</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/dynamic.cure#L62" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">of_list</span><span class="p" data-group-id="group-1">(</span><span class="n">xs</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Dynamic</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Dynamic</span></code></pre>
+
+      </div>
+
+<p>Wrap a list of already-dynamic elements.</p>
+  </section>
+</section>
+<section class="detail" id="of_map/1">
+
+  <div class="detail-header">
+    <a href="#of_map/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">of_map(es: List(DynamicEntry)) -&gt; Dynamic</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/dynamic.cure#L66" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">of_map</span><span class="p" data-group-id="group-1">(</span><span class="n">es</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">DynamicEntry</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Dynamic</span></code></pre>
+
+      </div>
+
+<p>Wrap association-list entries as a map.</p>
+  </section>
+</section>
+<section class="detail" id="of_str/1">
+
+  <div class="detail-header">
+    <a href="#of_str/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">of_str(s: String) -&gt; Dynamic</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/dynamic.cure#L60" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">of_str</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Dynamic</span></code></pre>
+
+      </div>
+
+<p>Wrap a string.</p>
+  </section>
+</section>
+<section class="detail" id="of_tuple/1">
+
+  <div class="detail-header">
+    <a href="#of_tuple/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">of_tuple(xs: List(Dynamic)) -&gt; Dynamic</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/dynamic.cure#L64" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">of_tuple</span><span class="p" data-group-id="group-1">(</span><span class="n">xs</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Dynamic</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Dynamic</span></code></pre>
+
+      </div>
+
+<p>Wrap a list of already-dynamic elements as a tuple.</p>
+  </section>
+</section>
+<section class="detail" id="tag/1">
+
+  <div class="detail-header">
+    <a href="#tag/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">tag(d: Dynamic) -&gt; Atom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/dynamic.cure#L73" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">tag</span><span class="p" data-group-id="group-1">(</span><span class="n">d</span><span class="p">:</span><span class="w"> </span><span class="nc">Dynamic</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Atom</span></code></pre>
+
+      </div>
+
+<p>The shape tag of a dynamic value — a total discriminator, one atom per
+constructor. Use it to branch before narrowing with a <code class="inline">match</code>.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

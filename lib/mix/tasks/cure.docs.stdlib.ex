@@ -55,7 +55,7 @@ defmodule Mix.Tasks.Cure.Docs.Stdlib do
       formatters: ["html"],
       source_url: @source_url,
       source_ref: "v#{version}",
-      canonical: "https://hexdocs.pm/cure",
+      canonical: "https://cure-lang.org/stdlib",
       authors: ["Aleksei Matiushkin"],
       groups_for_modules: StdlibGroups.ex_doc_groups(),
       before_closing_head_tag: &Theme.head_html/1,

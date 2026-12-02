@@ -1,0 +1,3030 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.37.2">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Std.Actor — Cure Standard Library v0.37.2</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Actor.html" />
+
+    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.37.2
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Std.<wbr />Actor</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>The structured actor and dependent-reply behavior macro surface.</p><p>Provides the source-defined <code class="inline">actor</code> and <code class="inline">behavior</code> syntax families along
+with the compile-time derivation helpers that lower them into typed OTP
+<code class="inline">gen_server</code> modules.</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Actor</span><span class="w">
+
+</span><span class="kd">actor</span><span class="w"> </span><span class="nc">Counter</span><span class="w">
+  </span><span class="n">state</span><span class="w"> </span><span class="nc">Int</span><span class="w">
+  </span><span class="n">initial</span><span class="w"> </span><span class="mi">0</span><span class="w">
+  </span><span class="n">on_message</span><span class="w">
+    </span><span class="nc">Inc</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">state</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w">
+    </span><span class="nc">Reset</span><span class="p" data-group-id="group-2">(</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">0</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:ActorInitSpec/0" data-no-tooltip="" translate="no">struct ActorInitSpec</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The structured family has three initialization modes. The default keeps
+the ordinary GenServer argument as the state; <code class="inline">initial</code> and <code class="inline">init</code> make
+the generated starter nullary and use Unit only as the OTP callback's
+transport argument. The state expression/body remains ordinary generated
+Cure code and is checked by the normal callback type.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:ReplyInference/0" data-no-tooltip="" translate="no">enum ReplyInference</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:ReplyTypeInference/0" data-no-tooltip="" translate="no">enum ReplyTypeInference</a>
+
+      </div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_call_handler/1" data-no-tooltip="" translate="no">actor_call_handler(body: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Rewrite a synchronous call <code class="inline">:pattern_match</code> body so each arm replies via
+<code class="inline">Std.Otp.reply</code> and returns <code class="inline">%[:noreply, state]</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_call_handler_arm/1" data-no-tooltip="" translate="no">actor_call_handler_arm(arm: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Rewrite a single <code class="inline">:match_arm</code> to send a reply with <code class="inline">Std.Otp.reply</code> and keep state.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_call_handler_arm_node/2" data-no-tooltip="" translate="no">actor_call_handler_arm_node(values: List(Attr), children: List(Syntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Construct the rewritten call <code class="inline">:match_arm</code> node invoking <code class="inline">Std.Otp.reply(from, body)</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_call_handler_arms/1" data-no-tooltip="" translate="no">actor_call_handler_arms(arms: List(Syntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Map <code class="inline">actor_call_handler_arm</code> across a list of call match arms.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_call_handler_node/2" data-no-tooltip="" translate="no">actor_call_handler_node(values: List(Attr), children: List(Syntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Rewrite a <code class="inline">:pattern_match</code> node by transforming each call match arm.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_code_change_handler/1" data-no-tooltip="" translate="no">actor_code_change_handler(body: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Normalize an optional <code class="inline">code_change</code> callback body, defaulting to <code class="inline">%[:ok, state]</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_handler/1" data-no-tooltip="" translate="no">actor_handler(body: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Adapt the state-valued body of an inferred actor handler to the ordinary
+GenServer callback result. This remains in the actor macro module: it is
+domain-specific syntax construction, not part of the generic reflection
+vocabulary.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_handler_arm/1" data-no-tooltip="" translate="no">actor_handler_arm(arm: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Wrap a single <code class="inline">:match_arm</code> body in a <code class="inline">:noreply</code> GenServer tuple.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_handler_arm_node/2" data-no-tooltip="" translate="no">actor_handler_arm_node(values: List(Attr), children: List(Syntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Construct the rewritten <code class="inline">:match_arm</code> node whose body returns <code class="inline">%[:noreply, body]</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_handler_arms/1" data-no-tooltip="" translate="no">actor_handler_arms(arms: List(Syntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Map <code class="inline">actor_handler_arm</code> across a list of match arms.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_handler_node/2" data-no-tooltip="" translate="no">actor_handler_node(values: List(Attr), children: List(Syntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Rewrite a <code class="inline">:pattern_match</code> node by wrapping every arm body in <code class="inline">:noreply</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_info_handler/1" data-no-tooltip="" translate="no">actor_info_handler(info_body: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Lower an <code class="inline">on_info</code> body into a GenServer <code class="inline">handle_info</code> expression, defaulting
+to <code class="inline">%[:noreply, state]</code> when no info clauses are provided.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_query_adapter_parameters/1" data-no-tooltip="" translate="no">actor_query_adapter_parameters(parameters: List(Syntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Build typed parameter declarations for a generated <code class="inline">on_call</code> client adapter.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_query_adapters/2" data-no-tooltip="" translate="no">actor_query_adapters(queries: List(ActorQueryDefinitionSyntax), handle_type: Syntax) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generate typed client helper functions (one per <code class="inline">on_call</code> query) that build
+the request value and invoke <code class="inline">request(actor, ...)</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_query_argument_values/1" data-no-tooltip="" translate="no">actor_query_argument_values(parameters: List(Syntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Build variable references for forwarding <code class="inline">on_call</code> adapter arguments into
+the request constructor.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_query_arm/1" data-no-tooltip="" translate="no">actor_query_arm(query: ActorQueryDefinitionSyntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Lower a single <code class="inline">on_call</code> query into a <code class="inline">:match_arm</code> carrying its reply
+expression and next-state metadata.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_query_arms/1" data-no-tooltip="" translate="no">actor_query_arms(queries: List(ActorQueryDefinitionSyntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Lower a list of <code class="inline">on_call</code> query definitions into match arms.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_query_body/1" data-no-tooltip="" translate="no">actor_query_body(queries: List(ActorQueryDefinitionSyntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Build the <code class="inline">match request</code> expression dispatching all <code class="inline">on_call</code> queries, or
+<code class="inline">Raw(SOpaque)</code> when the actor declares no queries.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_query_parameter_patterns/1" data-no-tooltip="" translate="no">actor_query_parameter_patterns(parameters: List(Syntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Extract variable patterns from captured <code class="inline">on_call</code> query parameters.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_query_parameter_types/1" data-no-tooltip="" translate="no">actor_query_parameter_types(parameters: List(Syntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Extract the type syntax of each captured <code class="inline">on_call</code> query parameter.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_query_pattern/1" data-no-tooltip="" translate="no">actor_query_pattern(query: ActorQueryDefinitionSyntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Build the constructor match pattern for an <code class="inline">on_call</code> query request.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_query_variants/1" data-no-tooltip="" translate="no">actor_query_variants(queries: List(ActorQueryDefinitionSyntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Convert <code class="inline">on_call</code> queries into enum variant declarations for <code class="inline">ActorRequest</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_reply_family/1" data-no-tooltip="" translate="no">actor_reply_family(queries: List(ActorQueryDefinitionSyntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generate the type-level <code class="inline">ReplyOf(request: ActorRequest) -&gt; Type</code> family
+mapping each query constructor to its declared reply type.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_reply_type_arms/1" data-no-tooltip="" translate="no">actor_reply_type_arms(queries: List(ActorQueryDefinitionSyntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Generate the match arms of <code class="inline">ReplyOf</code> from <code class="inline">on_call</code> query definitions.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_start_adapter_args/1" data-no-tooltip="" translate="no">actor_start_adapter_args(parameters: List(Syntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return the argument list forwarded from <code class="inline">start</code> to <code class="inline">start_base</code> based on
+whether the actor takes an explicit initial state parameter.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_start_body/2" data-no-tooltip="" translate="no">actor_start_body(initial_state: Syntax, on_start: Option(Syntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Build the <code class="inline">init/1</code> return expression, running an optional <code class="inline">on_start</code>
+transformation with <code class="inline">state</code> bound to <code class="inline">initial_state</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#actor_terminate_handler/1" data-no-tooltip="" translate="no">actor_terminate_handler(body: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Normalize an optional <code class="inline">terminate</code> callback body, defaulting to <code class="inline">:ok</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#behavior_reply_apply/1" data-no-tooltip="" translate="no">behavior_reply_apply(reply_fn: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Build <code class="inline">reply(request)</code> — the request's own reply type — from the captured <code class="inline">reply</code> family name applied to the
+<code class="inline">request</code> binder, the dependent middle of the <code class="inline">%[:reply, _, state]</code> result tuple.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#behavior_reply_arm/1" data-no-tooltip="" translate="no">behavior_reply_arm(arm: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Wrap a single <code class="inline">:match_arm</code> reply body into a <code class="inline">%[:reply, value, next_state]</code> tuple.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#behavior_reply_arm_node/2" data-no-tooltip="" translate="no">behavior_reply_arm_node(values: List(Attr), children: List(Syntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Construct the rewritten <code class="inline">:match_arm</code> node using the arm's <code class="inline">:actor_query_state</code>
+metadata if present, or keeping <code class="inline">state</code> unchanged otherwise.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#behavior_reply_arms/1" data-no-tooltip="" translate="no">behavior_reply_arms(arms: List(Syntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Wrap each <code class="inline">handle</code> arm's reply VALUE into the OTP call result tuple <code class="inline">%[:reply, &lt;value&gt;, state]</code>, so the user
+writes only the answer and the macro supplies the protocol shape and the (unchanged) state.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#cast_handler_for/2" data-no-tooltip="" translate="no">cast_handler_for(cast_body: Syntax, raw_body: Bool) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Select the cast/info body transform for the emitter. The raw branch splices
+the user's full GenServer result verbatim; the Cases branch wraps each arm
+in <code class="inline">:noreply</code> via <code class="inline">actor_handler</code>. Kept as tail-position helpers (not an
+inline <code class="inline">let</code>-RHS match) because a bool-literal match in <code class="inline">let</code>-RHS position
+mis-lowers through the effect-bind path (§1e wall 4).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#default_actor_handle_call/1" data-no-tooltip="" translate="no">default_actor_handle_call(state_type: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A cast-only actor still claims the complete <code class="inline">gen_server</code> behaviour. Keep
+that claim honest with an unreachable-through-the-typed-API call floor:
+its request is polymorphic and its reply is Unit, while the actor state is
+preserved. Raw BEAM callers therefore receive a total reply instead of
+crashing the server, and the generated module carries no missing-callback
+warning.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#default_actor_init/1" data-no-tooltip="" translate="no">default_actor_init(state_type: Syntax) -&gt; ActorInitSpec</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Build the default <code class="inline">ActorInitSpec</code> that accepts an initial <code class="inline">State</code> value
+directly and returns <code class="inline">%[:ok, initial]</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#default_actor_init_poly/0" data-no-tooltip="" translate="no">default_actor_init_poly() -&gt; ActorInitSpec</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>State-polymorphic default init for stateless actor forms. Mirrors
+<code class="inline">default_actor_init</code> but binds the state to a free type var <code class="inline">p</code> instead of the
+<code class="inline">State</code> alias (which stateless modules don't emit): <code class="inline">init(initial: p) = %[:ok, initial]</code> with a unary <code class="inline">start_link(initial: p)</code> seeding the state.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#dependent_actor_call_body/1" data-no-tooltip="" translate="no">dependent_actor_call_body(call_body: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Rewrite a query match expression so each arm produces a <code class="inline">%[:reply, value, next_state]</code> tuple.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#derive_actor_family/2" data-no-tooltip="" translate="no">derive_actor_family(name: ModuleNameSyntax, definition: ActorDefinitionSyntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Entry point for the <code class="inline">actor</code> macro family. Dispatches to the derived cases
+emitter when <code class="inline">on_message</code> or <code class="inline">on_cast</code> is provided, and falls back to the
+raw GenServer callback emitter otherwise.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#derive_actor_family_cases/3" data-no-tooltip="" translate="no">derive_actor_family_cases(name: ModuleNameSyntax, definition: ActorDefinitionSyntax, cast_cases: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The derived (Cases) branch of the family: <code class="inline">on_cast</code> arms are reflected into
+a message type and each arm body is wrapped in the GenServer <code class="inline">:noreply</code>
+result. Byte-identical to the pre-1e emitter — this path feeds the
+GDerived/GStructuredCall/GLifecycle byte-identical goldens.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#derive_actor_family_raw/2" data-no-tooltip="" translate="no">derive_actor_family_raw(name: ModuleNameSyntax, definition: ActorDefinitionSyntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The Tier-0 raw branch of the family: <code class="inline">handle_cast</code>/<code class="inline">handle_info</code> bodies are
+full GenServer callback results spliced verbatim (no <code class="inline">:noreply</code> wrapping,
+no message-type derivation). Value-equality dispatch, <code class="inline">pickup</code>/<code class="inline">else</code>, and
+guards that the Cases surface cannot express live here. All raw positional
+rules can funnel into this one emitter instead of re-spelling a module.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#derive_actor_family_raw_queries/10" data-no-tooltip="" translate="no">derive_actor_family_raw_queries(module_name: SynLit, module_expr: Syntax, definition: ActorDefinitionSyntax, init_spec: ActorInitSpec, cast_body: Syntax, info_body: Syntax, terminate_body: Syntax, code_change_body: Syntax, extra_declarations: List(Syntax), queries: List(ActorQueryDefinitionSyntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The raw branch's query dispatch, mirroring the Cases branch's own
+<code class="inline">match definition.queries</code>. Without this an actor whose only synchronous
+surface is <code class="inline">on_call</code> -- no <code class="inline">on_message</code>, no <code class="inline">on_cast</code>, so it lands here --
+had its queries dropped in silence: no <code class="inline">handle_call/3</code>, no <code class="inline">Handle</code>, no
+adapters, and a module that still compiled clean.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#derive_actor_family_raw_stateless/2" data-no-tooltip="" translate="no">derive_actor_family_raw_stateless(name: ModuleNameSyntax, definition: ActorDefinitionSyntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>State-polymorphic sibling of <code class="inline">derive_actor_family_raw</code> for STATELESS actor
+forms. Structurally identical, but the state stays polymorphic: it uses
+<code class="inline">derive_actor_init_poly</code> (free <code class="inline">p</code> default init) and routes through
+<code class="inline">emit_actor_parts_poly_state</code>, which emits NO <code class="inline">typealias State</code>. Stateless
+templates never carry a <code class="inline">messages</code> annotation, so the message type is always
+polymorphic here; <code class="inline">definition.state</code> is ignored (the callbacks are <code class="inline">p</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#derive_actor_init/4" data-no-tooltip="" translate="no">derive_actor_init(state_type: Syntax, initial: Option(Syntax), init: Option(Syntax), on_start: Option(Syntax)) -&gt; ActorInitSpec</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Derive an <code class="inline">ActorInitSpec</code> from optional <code class="inline">initial</code>, <code class="inline">init</code>, and <code class="inline">on_start</code>
+clauses of an <code class="inline">actor</code> definition.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#derive_actor_init_poly/2" data-no-tooltip="" translate="no">derive_actor_init_poly(initial: Option(Syntax), init: Option(Syntax)) -&gt; ActorInitSpec</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>State-polymorphic counterpart of <code class="inline">derive_actor_init</code>. The <code class="inline">initial:</code>/<code class="inline">init:</code>
+seed cases are identical (they pin the state to a concrete value, so they need
+no <code class="inline">State</code> type); only the default falls through to the poly <code class="inline">p</code> init.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#derive_actor_stop/2" data-no-tooltip="" translate="no">derive_actor_stop(on_stop: Option(Syntax), raw_terminate: Option(Syntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Derive the <code class="inline">terminate/2</code> body from an optional <code class="inline">on_stop</code> hook (converting
+the exit reason via <code class="inline">Std.ExitReason.from_atom</code>) or a raw <code class="inline">terminate</code> block.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#derive_behavior_family/2" data-no-tooltip="" translate="no">derive_behavior_family(name: ModuleNameSyntax, definition: BehaviorDefinitionSyntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Expand the <code class="inline">behavior</code> macro family into a dependent-reply <code class="inline">gen_server</code> module
+with a synthesized <code class="inline">reply_for</code> helper and standard OTP callbacks.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#derive_reply_contract/2" data-no-tooltip="" translate="no">derive_reply_contract(call_body: Syntax, state_type: Syntax) -&gt; ReplyInference</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Infer the request constructors and uniform reply type for a synchronous
+call handler body.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#emit_actor_call_parts/15" data-no-tooltip="" translate="no">emit_actor_call_parts(module_name: SynLit, module_expr: Syntax, state_type: Syntax, init_spec: ActorInitSpec, message_type: Syntax, message_declarations: List(Syntax), cast_body: Syntax, call_body: Syntax, info_body: Syntax, terminate_body: Syntax, code_change_body: Syntax, message_heads: List(Syntax), request_heads: List(Syntax), reply_type: Syntax, extra_declarations: List(Syntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Emit a <code class="inline">gen_server</code> module supporting uniform-reply synchronous calls via
+linear <code class="inline">Reply(reply_type)</code> handles along with the typed client API.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#emit_actor_dep_call_parts/14" data-no-tooltip="" translate="no">emit_actor_dep_call_parts(module_name: SynLit, module_expr: Syntax, state_type: Syntax, init_spec: ActorInitSpec, message_type: Syntax, message_declarations: List(Syntax), cast_body: Syntax, call_body: Syntax, info_body: Syntax, terminate_body: Syntax, code_change_body: Syntax, request_heads: List(Syntax), reply_fn: Syntax, extra_declarations: List(Syntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Emit a <code class="inline">gen_server</code> module supporting per-request dependent reply types via
+<code class="inline">Std.Otp.DepActorServer</code> and a synthesized <code class="inline">reply_for</code> helper.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#emit_actor_parts/14" data-no-tooltip="" translate="no">emit_actor_parts(module_name: SynLit, module_expr: Syntax, state_type: Syntax, init_spec: ActorInitSpec, message_type: Syntax, message_declarations: List(Syntax), cast_body: Syntax, info_body: Syntax, terminate_body: Syntax, code_change_body: Syntax, heads: List(Syntax), extra_declarations: List(Syntax), message_aliased: Bool, raw_body: Bool) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">message_aliased</code> selects how the <code class="inline">handle_cast</code>/<code class="inline">handle_info</code> message type is
+expressed. When true (a <code class="inline">messages</code> type or a derived enum is supplied), the
+type is a module-level <code class="inline">typealias Message = &lt;type&gt;</code> referenced by both
+callbacks — the byte-identical pre-1e shape (<code class="inline">emit_actor_parts_aliased</code>).
+When false (a raw actor with no <code class="inline">messages</code>), the message is polymorphic: NO
+module-level alias is emitted (a free <code class="inline">m</code> there has no binder and fails as
+<code class="inline">:unknown_global</code>); instead each callback carries an inline free type var,
+auto-generalized per function (<code class="inline">emit_actor_parts_poly</code>). The two branches are
+separate functions so the aliased list literal — and thus its compiled bytes
+— stays untouched.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#emit_actor_parts_aliased/12" data-no-tooltip="" translate="no">emit_actor_parts_aliased(module_name: SynLit, module_expr: Syntax, state_type: Syntax, init_spec: ActorInitSpec, message_type: Syntax, message_declarations: List(Syntax), cast_body: Syntax, info_body: Syntax, terminate_body: Syntax, code_change_body: Syntax, extra_declarations: List(Syntax), raw_body: Bool) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Emit a cast-only <code class="inline">gen_server</code> module with a module-level <code class="inline">Message</code> alias
+and the typed <code class="inline">start</code>/<code class="inline">send</code>/<code class="inline">stop</code> client API.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#emit_actor_parts_aliased_raw/11" data-no-tooltip="" translate="no">emit_actor_parts_aliased_raw(module_name: SynLit, module_expr: Syntax, state_type: Syntax, init_spec: ActorInitSpec, message_type: Syntax, message_declarations: List(Syntax), cast_body: Syntax, info_body: Syntax, terminate_body: Syntax, code_change_body: Syntax, extra_declarations: List(Syntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Emit a raw <code class="inline">gen_server</code> module with a <code class="inline">Message</code> alias, splicing the user's
+<code class="inline">handle_cast</code> and <code class="inline">handle_info</code> bodies verbatim.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#emit_actor_parts_poly/11" data-no-tooltip="" translate="no">emit_actor_parts_poly(module_name: SynLit, module_expr: Syntax, state_type: Syntax, init_spec: ActorInitSpec, message_declarations: List(Syntax), cast_body: Syntax, info_body: Syntax, terminate_body: Syntax, code_change_body: Syntax, extra_declarations: List(Syntax), raw_body: Bool) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Emit a <code class="inline">gen_server</code> module whose cast and info callbacks are polymorphic in
+their message types (omitting a module-level <code class="inline">Message</code> alias).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#emit_actor_parts_poly_state/10" data-no-tooltip="" translate="no">emit_actor_parts_poly_state(module_name: SynLit, module_expr: Syntax, init_spec: ActorInitSpec, message_declarations: List(Syntax), cast_body: Syntax, info_body: Syntax, terminate_body: Syntax, code_change_body: Syntax, extra_declarations: List(Syntax), raw_body: Bool) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>State-polymorphic emitter for stateless actor forms. Unlike
+<code class="inline">emit_actor_parts_poly</code> (which references a <code class="inline">State</code> alias emitted by
+<code class="inline">gen_server_module</code>), every callback here carries a free state type var <code class="inline">p</code>
+and the module is built with <code class="inline">gen_server_module_raw</code> — NO <code class="inline">typealias State</code>.
+Both the message (<code class="inline">m</code>/<code class="inline">i</code>) and state (<code class="inline">p</code>) type vars auto-generalize per
+callback, exactly as the hand-written stateless templates did.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#gen_server_module/3" data-no-tooltip="" translate="no">gen_server_module(module_name: SynLit, state_type: Syntax, declarations: List(Syntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Shared transparent declaration bundle for generated GenServer modules.
+Domain-specific builders supply only aliases and callback overrides; the
+common import and state plumbing live in one ordinary Cure function.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#gen_server_module_raw/2" data-no-tooltip="" translate="no">gen_server_module_raw(module_name: SynLit, declarations: List(Syntax)) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>State-alias-free variant of <code class="inline">gen_server_module</code>. Stateless actor forms keep
+the state polymorphic (a free <code class="inline">p</code> on every callback), so they must NOT emit a
+<code class="inline">typealias State = p</code> — a free <code class="inline">p</code> at module scope elaborates to
+:unknown_global. <code class="inline">gen_server_module</code> is defined in terms of this by prepending
+the State alias, so the aliased path stays byte-identical (append is
+associative: [use_module] ++ ([alias] ++ decls) = [use_module, alias, ...decls]).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#infer_reply_arms/2" data-no-tooltip="" translate="no">infer_reply_arms(arms: List(Syntax), state_type: Syntax) -&gt; ReplyTypeInference</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Infer the reply type from the first arm and verify all remaining arms agree.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#infer_reply_tail/4" data-no-tooltip="" translate="no">infer_reply_tail(arms: List(Syntax), state_type: Syntax, reply_type: Syntax, reply_key: Atom) -&gt; ReplyTypeInference</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Verify that every remaining call arm has a reply type matching <code class="inline">reply_key</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#infer_reply_type/2" data-no-tooltip="" translate="no">infer_reply_type(body: Syntax, state_type: Syntax) -&gt; ReplyTypeInference</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Infer a uniform reply type across all arms of a call <code class="inline">:pattern_match</code> node.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#info_handler_for/2" data-no-tooltip="" translate="no">info_handler_for(info_body: Syntax, raw_body: Bool) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Select the <code class="inline">handle_info</code> body transform: raw bodies are spliced verbatim,
+while derived cases are wrapped via <code class="inline">actor_info_handler</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#literal_reply_type/1" data-no-tooltip="" translate="no">literal_reply_type(values: List(Attr)) -&gt; ReplyTypeInference</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Map a literal node's <code class="inline">:subtype</code> attribute to its corresponding Cure type syntax.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#optional_declarations/1" data-no-tooltip="" translate="no">optional_declarations(value: Option(Syntax)) -&gt; List(Syntax)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Unwrap an optional <code class="inline">body</code> declaration block into its child declaration list.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_info_handler/1" data-no-tooltip="" translate="no">raw_info_handler(info_body: Syntax) -&gt; Syntax</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The raw-branch counterpart of <code class="inline">actor_info_handler</code>. An absent (<code class="inline">:raw</code>) info
+body still defaults to the passthrough <code class="inline">%[:noreply, state]</code>, but a present
+body is a full GenServer result spliced VERBATIM — never routed through
+<code class="inline">actor_handler</code>, which would re-wrap a <code class="inline">match</code> body's arms in a second
+<code class="inline">:noreply</code> (the raw/Cases double-wrap defect, §1e wall 4).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#reply_arm_type/2" data-no-tooltip="" translate="no">reply_arm_type(arm: Syntax, state_type: Syntax) -&gt; ReplyTypeInference</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Infer the reply type of a single call match arm, unwrapping a single-expression block.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#reply_expr_type/2" data-no-tooltip="" translate="no">reply_expr_type(expr: Syntax, state_type: Syntax) -&gt; ReplyTypeInference</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Infer the reply type of a simple expression (<code class="inline">state</code>, literal, or tuple).</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:ActorInitSpec/0">
+
+  <div class="detail-header">
+    <a href="#t:ActorInitSpec/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">struct ActorInitSpec</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L353" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">struct</span><span class="w"> </span><span class="nc">ActorInitSpec</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="bp">?</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="bp">?</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="bp">?</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="bp">?</span></code></pre>
+
+      </div>
+
+<p>The structured family has three initialization modes. The default keeps
+the ordinary GenServer argument as the state; <code class="inline">initial</code> and <code class="inline">init</code> make
+the generated starter nullary and use Unit only as the OTP callback's
+transport argument. The state expression/body remains ordinary generated
+Cure code and is checked by the normal callback type.</p>
+  </section>
+</section>
+<section class="detail" id="t:ReplyInference/0">
+
+  <div class="detail-header">
+    <a href="#t:ReplyInference/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum ReplyInference</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L345" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">ReplyInference</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">NoCall</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">CallContract</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">InvalidCall</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="t:ReplyTypeInference/0">
+
+  <div class="detail-header">
+    <a href="#t:ReplyTypeInference/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum ReplyTypeInference</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L346" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">ReplyTypeInference</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">ReplyType</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">InvalidReply</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="actor_call_handler/1">
+
+  <div class="detail-header">
+    <a href="#actor_call_handler/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_call_handler(body: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L715" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_call_handler</span><span class="p" data-group-id="group-1">(</span><span class="n">body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Rewrite a synchronous call <code class="inline">:pattern_match</code> body so each arm replies via
+<code class="inline">Std.Otp.reply</code> and returns <code class="inline">%[:noreply, state]</code>.</p>
+  </section>
+</section>
+<section class="detail" id="actor_call_handler_arm/1">
+
+  <div class="detail-header">
+    <a href="#actor_call_handler_arm/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_call_handler_arm(arm: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L730" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_call_handler_arm</span><span class="p" data-group-id="group-1">(</span><span class="n">arm</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Rewrite a single <code class="inline">:match_arm</code> to send a reply with <code class="inline">Std.Otp.reply</code> and keep state.</p>
+  </section>
+</section>
+<section class="detail" id="actor_call_handler_arm_node/2">
+
+  <div class="detail-header">
+    <a href="#actor_call_handler_arm_node/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_call_handler_arm_node(values: List(Attr), children: List(Syntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L735" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_call_handler_arm_node</span><span class="p" data-group-id="group-1">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Attr</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">children</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Construct the rewritten call <code class="inline">:match_arm</code> node invoking <code class="inline">Std.Otp.reply(from, body)</code>.</p>
+  </section>
+</section>
+<section class="detail" id="actor_call_handler_arms/1">
+
+  <div class="detail-header">
+    <a href="#actor_call_handler_arms/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_call_handler_arms(arms: List(Syntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L725" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_call_handler_arms</span><span class="p" data-group-id="group-1">(</span><span class="n">arms</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Map <code class="inline">actor_call_handler_arm</code> across a list of call match arms.</p>
+  </section>
+</section>
+<section class="detail" id="actor_call_handler_node/2">
+
+  <div class="detail-header">
+    <a href="#actor_call_handler_node/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_call_handler_node(values: List(Attr), children: List(Syntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L720" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_call_handler_node</span><span class="p" data-group-id="group-1">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Attr</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">children</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Rewrite a <code class="inline">:pattern_match</code> node by transforming each call match arm.</p>
+  </section>
+</section>
+<section class="detail" id="actor_code_change_handler/1">
+
+  <div class="detail-header">
+    <a href="#actor_code_change_handler/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_code_change_handler(body: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L225" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_code_change_handler</span><span class="p" data-group-id="group-1">(</span><span class="n">body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Normalize an optional <code class="inline">code_change</code> callback body, defaulting to <code class="inline">%[:ok, state]</code>.</p>
+  </section>
+</section>
+<section class="detail" id="actor_handler/1">
+
+  <div class="detail-header">
+    <a href="#actor_handler/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_handler(body: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L234" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_handler</span><span class="p" data-group-id="group-1">(</span><span class="n">body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Adapt the state-valued body of an inferred actor handler to the ordinary
+GenServer callback result. This remains in the actor macro module: it is
+domain-specific syntax construction, not part of the generic reflection
+vocabulary.</p>
+  </section>
+</section>
+<section class="detail" id="actor_handler_arm/1">
+
+  <div class="detail-header">
+    <a href="#actor_handler_arm/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_handler_arm(arm: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L249" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_handler_arm</span><span class="p" data-group-id="group-1">(</span><span class="n">arm</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Wrap a single <code class="inline">:match_arm</code> body in a <code class="inline">:noreply</code> GenServer tuple.</p>
+  </section>
+</section>
+<section class="detail" id="actor_handler_arm_node/2">
+
+  <div class="detail-header">
+    <a href="#actor_handler_arm_node/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_handler_arm_node(values: List(Attr), children: List(Syntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L254" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_handler_arm_node</span><span class="p" data-group-id="group-1">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Attr</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">children</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Construct the rewritten <code class="inline">:match_arm</code> node whose body returns <code class="inline">%[:noreply, body]</code>.</p>
+  </section>
+</section>
+<section class="detail" id="actor_handler_arms/1">
+
+  <div class="detail-header">
+    <a href="#actor_handler_arms/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_handler_arms(arms: List(Syntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L244" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_handler_arms</span><span class="p" data-group-id="group-1">(</span><span class="n">arms</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Map <code class="inline">actor_handler_arm</code> across a list of match arms.</p>
+  </section>
+</section>
+<section class="detail" id="actor_handler_node/2">
+
+  <div class="detail-header">
+    <a href="#actor_handler_node/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_handler_node(values: List(Attr), children: List(Syntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L239" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_handler_node</span><span class="p" data-group-id="group-1">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Attr</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">children</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Rewrite a <code class="inline">:pattern_match</code> node by wrapping every arm body in <code class="inline">:noreply</code>.</p>
+  </section>
+</section>
+<section class="detail" id="actor_info_handler/1">
+
+  <div class="detail-header">
+    <a href="#actor_info_handler/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_info_handler(info_body: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L191" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_info_handler</span><span class="p" data-group-id="group-1">(</span><span class="n">info_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Lower an <code class="inline">on_info</code> body into a GenServer <code class="inline">handle_info</code> expression, defaulting
+to <code class="inline">%[:noreply, state]</code> when no info clauses are provided.</p>
+  </section>
+</section>
+<section class="detail" id="actor_query_adapter_parameters/1">
+
+  <div class="detail-header">
+    <a href="#actor_query_adapter_parameters/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_query_adapter_parameters(parameters: List(Syntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L308" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_query_adapter_parameters</span><span class="p" data-group-id="group-1">(</span><span class="n">parameters</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Build typed parameter declarations for a generated <code class="inline">on_call</code> client adapter.</p>
+  </section>
+</section>
+<section class="detail" id="actor_query_adapters/2">
+
+  <div class="detail-header">
+    <a href="#actor_query_adapters/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_query_adapters(queries: List(ActorQueryDefinitionSyntax), handle_type: Syntax) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L335" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_query_adapters</span><span class="p" data-group-id="group-1">(</span><span class="n">queries</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">ActorQueryDefinitionSyntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">handle_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Generate typed client helper functions (one per <code class="inline">on_call</code> query) that build
+the request value and invoke <code class="inline">request(actor, ...)</code>.</p>
+  </section>
+</section>
+<section class="detail" id="actor_query_argument_values/1">
+
+  <div class="detail-header">
+    <a href="#actor_query_argument_values/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_query_argument_values(parameters: List(Syntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L301" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_query_argument_values</span><span class="p" data-group-id="group-1">(</span><span class="n">parameters</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Build variable references for forwarding <code class="inline">on_call</code> adapter arguments into
+the request constructor.</p>
+  </section>
+</section>
+<section class="detail" id="actor_query_arm/1">
+
+  <div class="detail-header">
+    <a href="#actor_query_arm/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_query_arm(query: ActorQueryDefinitionSyntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L271" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_query_arm</span><span class="p" data-group-id="group-1">(</span><span class="n">query</span><span class="p">:</span><span class="w"> </span><span class="nc">ActorQueryDefinitionSyntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Lower a single <code class="inline">on_call</code> query into a <code class="inline">:match_arm</code> carrying its reply
+expression and next-state metadata.</p>
+  </section>
+</section>
+<section class="detail" id="actor_query_arms/1">
+
+  <div class="detail-header">
+    <a href="#actor_query_arms/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_query_arms(queries: List(ActorQueryDefinitionSyntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L265" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_query_arms</span><span class="p" data-group-id="group-1">(</span><span class="n">queries</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">ActorQueryDefinitionSyntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Lower a list of <code class="inline">on_call</code> query definitions into match arms.</p>
+  </section>
+</section>
+<section class="detail" id="actor_query_body/1">
+
+  <div class="detail-header">
+    <a href="#actor_query_body/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_query_body(queries: List(ActorQueryDefinitionSyntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L260" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_query_body</span><span class="p" data-group-id="group-1">(</span><span class="n">queries</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">ActorQueryDefinitionSyntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Build the <code class="inline">match request</code> expression dispatching all <code class="inline">on_call</code> queries, or
+<code class="inline">Raw(SOpaque)</code> when the actor declares no queries.</p>
+  </section>
+</section>
+<section class="detail" id="actor_query_parameter_patterns/1">
+
+  <div class="detail-header">
+    <a href="#actor_query_parameter_patterns/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_query_parameter_patterns(parameters: List(Syntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L286" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_query_parameter_patterns</span><span class="p" data-group-id="group-1">(</span><span class="n">parameters</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Extract variable patterns from captured <code class="inline">on_call</code> query parameters.</p>
+  </section>
+</section>
+<section class="detail" id="actor_query_parameter_types/1">
+
+  <div class="detail-header">
+    <a href="#actor_query_parameter_types/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_query_parameter_types(parameters: List(Syntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L293" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_query_parameter_types</span><span class="p" data-group-id="group-1">(</span><span class="n">parameters</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Extract the type syntax of each captured <code class="inline">on_call</code> query parameter.</p>
+  </section>
+</section>
+<section class="detail" id="actor_query_pattern/1">
+
+  <div class="detail-header">
+    <a href="#actor_query_pattern/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_query_pattern(query: ActorQueryDefinitionSyntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L281" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_query_pattern</span><span class="p" data-group-id="group-1">(</span><span class="n">query</span><span class="p">:</span><span class="w"> </span><span class="nc">ActorQueryDefinitionSyntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Build the constructor match pattern for an <code class="inline">on_call</code> query request.</p>
+  </section>
+</section>
+<section class="detail" id="actor_query_variants/1">
+
+  <div class="detail-header">
+    <a href="#actor_query_variants/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_query_variants(queries: List(ActorQueryDefinitionSyntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L317" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_query_variants</span><span class="p" data-group-id="group-1">(</span><span class="n">queries</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">ActorQueryDefinitionSyntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Convert <code class="inline">on_call</code> queries into enum variant declarations for <code class="inline">ActorRequest</code>.</p>
+  </section>
+</section>
+<section class="detail" id="actor_reply_family/1">
+
+  <div class="detail-header">
+    <a href="#actor_reply_family/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_reply_family(queries: List(ActorQueryDefinitionSyntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L325" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_reply_family</span><span class="p" data-group-id="group-1">(</span><span class="n">queries</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">ActorQueryDefinitionSyntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Generate the type-level <code class="inline">ReplyOf(request: ActorRequest) -&gt; Type</code> family
+mapping each query constructor to its declared reply type.</p>
+  </section>
+</section>
+<section class="detail" id="actor_reply_type_arms/1">
+
+  <div class="detail-header">
+    <a href="#actor_reply_type_arms/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_reply_type_arms(queries: List(ActorQueryDefinitionSyntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L329" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_reply_type_arms</span><span class="p" data-group-id="group-1">(</span><span class="n">queries</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">ActorQueryDefinitionSyntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Generate the match arms of <code class="inline">ReplyOf</code> from <code class="inline">on_call</code> query definitions.</p>
+  </section>
+</section>
+<section class="detail" id="actor_start_adapter_args/1">
+
+  <div class="detail-header">
+    <a href="#actor_start_adapter_args/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_start_adapter_args(parameters: List(Syntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L694" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_start_adapter_args</span><span class="p" data-group-id="group-1">(</span><span class="n">parameters</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Return the argument list forwarded from <code class="inline">start</code> to <code class="inline">start_base</code> based on
+whether the actor takes an explicit initial state parameter.</p>
+  </section>
+</section>
+<section class="detail" id="actor_start_body/2">
+
+  <div class="detail-header">
+    <a href="#actor_start_body/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_start_body(initial_state: Syntax, on_start: Option(Syntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L377" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_start_body</span><span class="p" data-group-id="group-1">(</span><span class="n">initial_state</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">on_start</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Build the <code class="inline">init/1</code> return expression, running an optional <code class="inline">on_start</code>
+transformation with <code class="inline">state</code> bound to <code class="inline">initial_state</code>.</p>
+  </section>
+</section>
+<section class="detail" id="actor_terminate_handler/1">
+
+  <div class="detail-header">
+    <a href="#actor_terminate_handler/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">actor_terminate_handler(body: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L220" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_terminate_handler</span><span class="p" data-group-id="group-1">(</span><span class="n">body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Normalize an optional <code class="inline">terminate</code> callback body, defaulting to <code class="inline">:ok</code>.</p>
+  </section>
+</section>
+<section class="detail" id="behavior_reply_apply/1">
+
+  <div class="detail-header">
+    <a href="#behavior_reply_apply/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">behavior_reply_apply(reply_fn: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L818" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">behavior_reply_apply</span><span class="p" data-group-id="group-1">(</span><span class="n">reply_fn</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Build <code class="inline">reply(request)</code> — the request's own reply type — from the captured <code class="inline">reply</code> family name applied to the
+<code class="inline">request</code> binder, the dependent middle of the <code class="inline">%[:reply, _, state]</code> result tuple.</p>
+  </section>
+</section>
+<section class="detail" id="behavior_reply_arm/1">
+
+  <div class="detail-header">
+    <a href="#behavior_reply_arm/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">behavior_reply_arm(arm: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L804" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">behavior_reply_arm</span><span class="p" data-group-id="group-1">(</span><span class="n">arm</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Wrap a single <code class="inline">:match_arm</code> reply body into a <code class="inline">%[:reply, value, next_state]</code> tuple.</p>
+  </section>
+</section>
+<section class="detail" id="behavior_reply_arm_node/2">
+
+  <div class="detail-header">
+    <a href="#behavior_reply_arm_node/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">behavior_reply_arm_node(values: List(Attr), children: List(Syntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L810" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">behavior_reply_arm_node</span><span class="p" data-group-id="group-1">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Attr</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">children</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Construct the rewritten <code class="inline">:match_arm</code> node using the arm's <code class="inline">:actor_query_state</code>
+metadata if present, or keeping <code class="inline">state</code> unchanged otherwise.</p>
+  </section>
+</section>
+<section class="detail" id="behavior_reply_arms/1">
+
+  <div class="detail-header">
+    <a href="#behavior_reply_arms/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">behavior_reply_arms(arms: List(Syntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L799" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">behavior_reply_arms</span><span class="p" data-group-id="group-1">(</span><span class="n">arms</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Wrap each <code class="inline">handle</code> arm's reply VALUE into the OTP call result tuple <code class="inline">%[:reply, &lt;value&gt;, state]</code>, so the user
+writes only the answer and the macro supplies the protocol shape and the (unchanged) state.</p>
+  </section>
+</section>
+<section class="detail" id="cast_handler_for/2">
+
+  <div class="detail-header">
+    <a href="#cast_handler_for/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">cast_handler_for(cast_body: Syntax, raw_body: Bool) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L209" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">cast_handler_for</span><span class="p" data-group-id="group-1">(</span><span class="n">cast_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">raw_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Select the cast/info body transform for the emitter. The raw branch splices
+the user's full GenServer result verbatim; the Cases branch wraps each arm
+in <code class="inline">:noreply</code> via <code class="inline">actor_handler</code>. Kept as tail-position helpers (not an
+inline <code class="inline">let</code>-RHS match) because a bool-literal match in <code class="inline">let</code>-RHS position
+mis-lowers through the effect-bind path (§1e wall 4).</p>
+  </section>
+</section>
+<section class="detail" id="default_actor_handle_call/1">
+
+  <div class="detail-header">
+    <a href="#default_actor_handle_call/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">default_actor_handle_call(state_type: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L507" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">default_actor_handle_call</span><span class="p" data-group-id="group-1">(</span><span class="n">state_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>A cast-only actor still claims the complete <code class="inline">gen_server</code> behaviour. Keep
+that claim honest with an unreachable-through-the-typed-API call floor:
+its request is polymorphic and its reply is Unit, while the actor state is
+preserved. Raw BEAM callers therefore receive a total reply instead of
+crashing the server, and the generated module carries no missing-callback
+warning.</p>
+  </section>
+</section>
+<section class="detail" id="default_actor_init/1">
+
+  <div class="detail-header">
+    <a href="#default_actor_init/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">default_actor_init(state_type: Syntax) -&gt; ActorInitSpec</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L361" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">default_actor_init</span><span class="p" data-group-id="group-1">(</span><span class="n">state_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ActorInitSpec</span></code></pre>
+
+      </div>
+
+<p>Build the default <code class="inline">ActorInitSpec</code> that accepts an initial <code class="inline">State</code> value
+directly and returns <code class="inline">%[:ok, initial]</code>.</p>
+  </section>
+</section>
+<section class="detail" id="default_actor_init_poly/0">
+
+  <div class="detail-header">
+    <a href="#default_actor_init_poly/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">default_actor_init_poly() -&gt; ActorInitSpec</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L400" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">default_actor_init_poly</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ActorInitSpec</span></code></pre>
+
+      </div>
+
+<p>State-polymorphic default init for stateless actor forms. Mirrors
+<code class="inline">default_actor_init</code> but binds the state to a free type var <code class="inline">p</code> instead of the
+<code class="inline">State</code> alias (which stateless modules don't emit): <code class="inline">init(initial: p) = %[:ok, initial]</code> with a unary <code class="inline">start_link(initial: p)</code> seeding the state.</p>
+  </section>
+</section>
+<section class="detail" id="dependent_actor_call_body/1">
+
+  <div class="detail-header">
+    <a href="#dependent_actor_call_body/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">dependent_actor_call_body(call_body: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L688" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">dependent_actor_call_body</span><span class="p" data-group-id="group-1">(</span><span class="n">call_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Rewrite a query match expression so each arm produces a <code class="inline">%[:reply, value, next_state]</code> tuple.</p>
+  </section>
+</section>
+<section class="detail" id="derive_actor_family/2">
+
+  <div class="detail-header">
+    <a href="#derive_actor_family/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">derive_actor_family(name: ModuleNameSyntax, definition: ActorDefinitionSyntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L55" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">derive_actor_family</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">ModuleNameSyntax</span><span class="p">,</span><span class="w"> </span><span class="n">definition</span><span class="p">:</span><span class="w"> </span><span class="nc">ActorDefinitionSyntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Entry point for the <code class="inline">actor</code> macro family. Dispatches to the derived cases
+emitter when <code class="inline">on_message</code> or <code class="inline">on_cast</code> is provided, and falls back to the
+raw GenServer callback emitter otherwise.</p>
+  </section>
+</section>
+<section class="detail" id="derive_actor_family_cases/3">
+
+  <div class="detail-header">
+    <a href="#derive_actor_family_cases/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">derive_actor_family_cases(name: ModuleNameSyntax, definition: ActorDefinitionSyntax, cast_cases: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L65" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">derive_actor_family_cases</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">ModuleNameSyntax</span><span class="p">,</span><span class="w"> </span><span class="n">definition</span><span class="p">:</span><span class="w"> </span><span class="nc">ActorDefinitionSyntax</span><span class="p">,</span><span class="w"> </span><span class="n">cast_cases</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>The derived (Cases) branch of the family: <code class="inline">on_cast</code> arms are reflected into
+a message type and each arm body is wrapped in the GenServer <code class="inline">:noreply</code>
+result. Byte-identical to the pre-1e emitter — this path feeds the
+GDerived/GStructuredCall/GLifecycle byte-identical goldens.</p>
+  </section>
+</section>
+<section class="detail" id="derive_actor_family_raw/2">
+
+  <div class="detail-header">
+    <a href="#derive_actor_family_raw/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">derive_actor_family_raw(name: ModuleNameSyntax, definition: ActorDefinitionSyntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L107" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">derive_actor_family_raw</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">ModuleNameSyntax</span><span class="p">,</span><span class="w"> </span><span class="n">definition</span><span class="p">:</span><span class="w"> </span><span class="nc">ActorDefinitionSyntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>The Tier-0 raw branch of the family: <code class="inline">handle_cast</code>/<code class="inline">handle_info</code> bodies are
+full GenServer callback results spliced verbatim (no <code class="inline">:noreply</code> wrapping,
+no message-type derivation). Value-equality dispatch, <code class="inline">pickup</code>/<code class="inline">else</code>, and
+guards that the Cases surface cannot express live here. All raw positional
+rules can funnel into this one emitter instead of re-spelling a module.</p>
+  </section>
+</section>
+<section class="detail" id="derive_actor_family_raw_queries/10">
+
+  <div class="detail-header">
+    <a href="#derive_actor_family_raw_queries/10" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">derive_actor_family_raw_queries(module_name: SynLit, module_expr: Syntax, definition: ActorDefinitionSyntax, init_spec: ActorInitSpec, cast_body: Syntax, info_body: Syntax, terminate_body: Syntax, code_change_body: Syntax, extra_declarations: List(Syntax), queries: List(ActorQueryDefinitionSyntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L148" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">derive_actor_family_raw_queries</span><span class="p" data-group-id="group-1">(</span><span class="n">module_name</span><span class="p">:</span><span class="w"> </span><span class="nc">SynLit</span><span class="p">,</span><span class="w"> </span><span class="n">module_expr</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">definition</span><span class="p">:</span><span class="w"> </span><span class="nc">ActorDefinitionSyntax</span><span class="p">,</span><span class="w"> </span><span class="n">init_spec</span><span class="p">:</span><span class="w"> </span><span class="nc">ActorInitSpec</span><span class="p">,</span><span class="w"> </span><span class="n">cast_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">info_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">code_change_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">extra_declarations</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">queries</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">ActorQueryDefinitionSyntax</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>The raw branch's query dispatch, mirroring the Cases branch's own
+<code class="inline">match definition.queries</code>. Without this an actor whose only synchronous
+surface is <code class="inline">on_call</code> -- no <code class="inline">on_message</code>, no <code class="inline">on_cast</code>, so it lands here --
+had its queries dropped in silence: no <code class="inline">handle_call/3</code>, no <code class="inline">Handle</code>, no
+adapters, and a module that still compiled clean.</p><p><code class="inline">Message</code> is <code class="inline">Unit</code> rather than the raw branch's free <code class="inline">m</code> because the
+dependent emitter aliases the message type at module scope, where a free
+type variable elaborates to :unknown_global. An actor that declares no cast
+surface accepts no casts, which is exactly what <code class="inline">Unit</code> says; a raw
+<code class="inline">handle_cast</code> alongside queries should name its inbox with <code class="inline">messages</code>.</p>
+  </section>
+</section>
+<section class="detail" id="derive_actor_family_raw_stateless/2">
+
+  <div class="detail-header">
+    <a href="#derive_actor_family_raw_stateless/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">derive_actor_family_raw_stateless(name: ModuleNameSyntax, definition: ActorDefinitionSyntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L165" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">derive_actor_family_raw_stateless</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">ModuleNameSyntax</span><span class="p">,</span><span class="w"> </span><span class="n">definition</span><span class="p">:</span><span class="w"> </span><span class="nc">ActorDefinitionSyntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>State-polymorphic sibling of <code class="inline">derive_actor_family_raw</code> for STATELESS actor
+forms. Structurally identical, but the state stays polymorphic: it uses
+<code class="inline">derive_actor_init_poly</code> (free <code class="inline">p</code> default init) and routes through
+<code class="inline">emit_actor_parts_poly_state</code>, which emits NO <code class="inline">typealias State</code>. Stateless
+templates never carry a <code class="inline">messages</code> annotation, so the message type is always
+polymorphic here; <code class="inline">definition.state</code> is ignored (the callbacks are <code class="inline">p</code>).</p>
+  </section>
+</section>
+<section class="detail" id="derive_actor_init/4">
+
+  <div class="detail-header">
+    <a href="#derive_actor_init/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">derive_actor_init(state_type: Syntax, initial: Option(Syntax), init: Option(Syntax), on_start: Option(Syntax)) -&gt; ActorInitSpec</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L366" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">derive_actor_init</span><span class="p" data-group-id="group-1">(</span><span class="n">state_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">initial</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">init</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">on_start</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-4">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ActorInitSpec</span></code></pre>
+
+      </div>
+
+<p>Derive an <code class="inline">ActorInitSpec</code> from optional <code class="inline">initial</code>, <code class="inline">init</code>, and <code class="inline">on_start</code>
+clauses of an <code class="inline">actor</code> definition.</p>
+  </section>
+</section>
+<section class="detail" id="derive_actor_init_poly/2">
+
+  <div class="detail-header">
+    <a href="#derive_actor_init_poly/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">derive_actor_init_poly(initial: Option(Syntax), init: Option(Syntax)) -&gt; ActorInitSpec</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L406" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">derive_actor_init_poly</span><span class="p" data-group-id="group-1">(</span><span class="n">initial</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">init</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ActorInitSpec</span></code></pre>
+
+      </div>
+
+<p>State-polymorphic counterpart of <code class="inline">derive_actor_init</code>. The <code class="inline">initial:</code>/<code class="inline">init:</code>
+seed cases are identical (they pin the state to a concrete value, so they need
+no <code class="inline">State</code> type); only the default falls through to the poly <code class="inline">p</code> init.</p>
+  </section>
+</section>
+<section class="detail" id="derive_actor_stop/2">
+
+  <div class="detail-header">
+    <a href="#derive_actor_stop/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">derive_actor_stop(on_stop: Option(Syntax), raw_terminate: Option(Syntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L386" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">derive_actor_stop</span><span class="p" data-group-id="group-1">(</span><span class="n">on_stop</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">raw_terminate</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Derive the <code class="inline">terminate/2</code> body from an optional <code class="inline">on_stop</code> hook (converting
+the exit reason via <code class="inline">Std.ExitReason.from_atom</code>) or a raw <code class="inline">terminate</code> block.</p>
+  </section>
+</section>
+<section class="detail" id="derive_behavior_family/2">
+
+  <div class="detail-header">
+    <a href="#derive_behavior_family/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">derive_behavior_family(name: ModuleNameSyntax, definition: BehaviorDefinitionSyntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L776" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">derive_behavior_family</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">ModuleNameSyntax</span><span class="p">,</span><span class="w"> </span><span class="n">definition</span><span class="p">:</span><span class="w"> </span><span class="nc">BehaviorDefinitionSyntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Expand the <code class="inline">behavior</code> macro family into a dependent-reply <code class="inline">gen_server</code> module
+with a synthesized <code class="inline">reply_for</code> helper and standard OTP callbacks.</p>
+  </section>
+</section>
+<section class="detail" id="derive_reply_contract/2">
+
+  <div class="detail-header">
+    <a href="#derive_reply_contract/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">derive_reply_contract(call_body: Syntax, state_type: Syntax) -&gt; ReplyInference</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L421" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">derive_reply_contract</span><span class="p" data-group-id="group-1">(</span><span class="n">call_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">state_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ReplyInference</span></code></pre>
+
+      </div>
+
+<p>Infer the request constructors and uniform reply type for a synchronous
+call handler body.</p>
+  </section>
+</section>
+<section class="detail" id="emit_actor_call_parts/15">
+
+  <div class="detail-header">
+    <a href="#emit_actor_call_parts/15" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">emit_actor_call_parts(module_name: SynLit, module_expr: Syntax, state_type: Syntax, init_spec: ActorInitSpec, message_type: Syntax, message_declarations: List(Syntax), cast_body: Syntax, call_body: Syntax, info_body: Syntax, terminate_body: Syntax, code_change_body: Syntax, message_heads: List(Syntax), request_heads: List(Syntax), reply_type: Syntax, extra_declarations: List(Syntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L608" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">emit_actor_call_parts</span><span class="p" data-group-id="group-1">(</span><span class="n">module_name</span><span class="p">:</span><span class="w"> </span><span class="nc">SynLit</span><span class="p">,</span><span class="w"> </span><span class="n">module_expr</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">state_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">init_spec</span><span class="p">:</span><span class="w"> </span><span class="nc">ActorInitSpec</span><span class="p">,</span><span class="w"> </span><span class="n">message_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">message_declarations</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">cast_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">call_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">info_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">code_change_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">message_heads</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">request_heads</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="n">reply_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">extra_declarations</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-5">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Emit a <code class="inline">gen_server</code> module supporting uniform-reply synchronous calls via
+linear <code class="inline">Reply(reply_type)</code> handles along with the typed client API.</p>
+  </section>
+</section>
+<section class="detail" id="emit_actor_dep_call_parts/14">
+
+  <div class="detail-header">
+    <a href="#emit_actor_dep_call_parts/14" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">emit_actor_dep_call_parts(module_name: SynLit, module_expr: Syntax, state_type: Syntax, init_spec: ActorInitSpec, message_type: Syntax, message_declarations: List(Syntax), cast_body: Syntax, call_body: Syntax, info_body: Syntax, terminate_body: Syntax, code_change_body: Syntax, request_heads: List(Syntax), reply_fn: Syntax, extra_declarations: List(Syntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L642" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">emit_actor_dep_call_parts</span><span class="p" data-group-id="group-1">(</span><span class="n">module_name</span><span class="p">:</span><span class="w"> </span><span class="nc">SynLit</span><span class="p">,</span><span class="w"> </span><span class="n">module_expr</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">state_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">init_spec</span><span class="p">:</span><span class="w"> </span><span class="nc">ActorInitSpec</span><span class="p">,</span><span class="w"> </span><span class="n">message_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">message_declarations</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">cast_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">call_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">info_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">code_change_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">request_heads</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">reply_fn</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">extra_declarations</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Emit a <code class="inline">gen_server</code> module supporting per-request dependent reply types via
+<code class="inline">Std.Otp.DepActorServer</code> and a synthesized <code class="inline">reply_for</code> helper.</p>
+  </section>
+</section>
+<section class="detail" id="emit_actor_parts/14">
+
+  <div class="detail-header">
+    <a href="#emit_actor_parts/14" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">emit_actor_parts(module_name: SynLit, module_expr: Syntax, state_type: Syntax, init_spec: ActorInitSpec, message_type: Syntax, message_declarations: List(Syntax), cast_body: Syntax, info_body: Syntax, terminate_body: Syntax, code_change_body: Syntax, heads: List(Syntax), extra_declarations: List(Syntax), message_aliased: Bool, raw_body: Bool) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L495" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">emit_actor_parts</span><span class="p" data-group-id="group-1">(</span><span class="n">module_name</span><span class="p">:</span><span class="w"> </span><span class="nc">SynLit</span><span class="p">,</span><span class="w"> </span><span class="n">module_expr</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">state_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">init_spec</span><span class="p">:</span><span class="w"> </span><span class="nc">ActorInitSpec</span><span class="p">,</span><span class="w"> </span><span class="n">message_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">message_declarations</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">cast_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">info_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">code_change_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">heads</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">extra_declarations</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="n">message_aliased</span><span class="p">:</span><span class="w"> </span><span class="nc">Bool</span><span class="p">,</span><span class="w"> </span><span class="n">raw_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p><code class="inline">message_aliased</code> selects how the <code class="inline">handle_cast</code>/<code class="inline">handle_info</code> message type is
+expressed. When true (a <code class="inline">messages</code> type or a derived enum is supplied), the
+type is a module-level <code class="inline">typealias Message = &lt;type&gt;</code> referenced by both
+callbacks — the byte-identical pre-1e shape (<code class="inline">emit_actor_parts_aliased</code>).
+When false (a raw actor with no <code class="inline">messages</code>), the message is polymorphic: NO
+module-level alias is emitted (a free <code class="inline">m</code> there has no binder and fails as
+<code class="inline">:unknown_global</code>); instead each callback carries an inline free type var,
+auto-generalized per function (<code class="inline">emit_actor_parts_poly</code>). The two branches are
+separate functions so the aliased list literal — and thus its compiled bytes
+— stays untouched.</p>
+  </section>
+</section>
+<section class="detail" id="emit_actor_parts_aliased/12">
+
+  <div class="detail-header">
+    <a href="#emit_actor_parts_aliased/12" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">emit_actor_parts_aliased(module_name: SynLit, module_expr: Syntax, state_type: Syntax, init_spec: ActorInitSpec, message_type: Syntax, message_declarations: List(Syntax), cast_body: Syntax, info_body: Syntax, terminate_body: Syntax, code_change_body: Syntax, extra_declarations: List(Syntax), raw_body: Bool) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L512" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">emit_actor_parts_aliased</span><span class="p" data-group-id="group-1">(</span><span class="n">module_name</span><span class="p">:</span><span class="w"> </span><span class="nc">SynLit</span><span class="p">,</span><span class="w"> </span><span class="n">module_expr</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">state_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">init_spec</span><span class="p">:</span><span class="w"> </span><span class="nc">ActorInitSpec</span><span class="p">,</span><span class="w"> </span><span class="n">message_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">message_declarations</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">cast_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">info_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">code_change_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">extra_declarations</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">raw_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Emit a cast-only <code class="inline">gen_server</code> module with a module-level <code class="inline">Message</code> alias
+and the typed <code class="inline">start</code>/<code class="inline">send</code>/<code class="inline">stop</code> client API.</p>
+  </section>
+</section>
+<section class="detail" id="emit_actor_parts_aliased_raw/11">
+
+  <div class="detail-header">
+    <a href="#emit_actor_parts_aliased_raw/11" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">emit_actor_parts_aliased_raw(module_name: SynLit, module_expr: Syntax, state_type: Syntax, init_spec: ActorInitSpec, message_type: Syntax, message_declarations: List(Syntax), cast_body: Syntax, info_body: Syntax, terminate_body: Syntax, code_change_body: Syntax, extra_declarations: List(Syntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L539" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">emit_actor_parts_aliased_raw</span><span class="p" data-group-id="group-1">(</span><span class="n">module_name</span><span class="p">:</span><span class="w"> </span><span class="nc">SynLit</span><span class="p">,</span><span class="w"> </span><span class="n">module_expr</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">state_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">init_spec</span><span class="p">:</span><span class="w"> </span><span class="nc">ActorInitSpec</span><span class="p">,</span><span class="w"> </span><span class="n">message_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">message_declarations</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">cast_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">info_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">code_change_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">extra_declarations</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Emit a raw <code class="inline">gen_server</code> module with a <code class="inline">Message</code> alias, splicing the user's
+<code class="inline">handle_cast</code> and <code class="inline">handle_info</code> bodies verbatim.</p>
+  </section>
+</section>
+<section class="detail" id="emit_actor_parts_poly/11">
+
+  <div class="detail-header">
+    <a href="#emit_actor_parts_poly/11" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">emit_actor_parts_poly(module_name: SynLit, module_expr: Syntax, state_type: Syntax, init_spec: ActorInitSpec, message_declarations: List(Syntax), cast_body: Syntax, info_body: Syntax, terminate_body: Syntax, code_change_body: Syntax, extra_declarations: List(Syntax), raw_body: Bool) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L560" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">emit_actor_parts_poly</span><span class="p" data-group-id="group-1">(</span><span class="n">module_name</span><span class="p">:</span><span class="w"> </span><span class="nc">SynLit</span><span class="p">,</span><span class="w"> </span><span class="n">module_expr</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">state_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">init_spec</span><span class="p">:</span><span class="w"> </span><span class="nc">ActorInitSpec</span><span class="p">,</span><span class="w"> </span><span class="n">message_declarations</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">cast_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">info_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">code_change_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">extra_declarations</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">raw_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Emit a <code class="inline">gen_server</code> module whose cast and info callbacks are polymorphic in
+their message types (omitting a module-level <code class="inline">Message</code> alias).</p>
+  </section>
+</section>
+<section class="detail" id="emit_actor_parts_poly_state/10">
+
+  <div class="detail-header">
+    <a href="#emit_actor_parts_poly_state/10" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">emit_actor_parts_poly_state(module_name: SynLit, module_expr: Syntax, init_spec: ActorInitSpec, message_declarations: List(Syntax), cast_body: Syntax, info_body: Syntax, terminate_body: Syntax, code_change_body: Syntax, extra_declarations: List(Syntax), raw_body: Bool) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L586" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">emit_actor_parts_poly_state</span><span class="p" data-group-id="group-1">(</span><span class="n">module_name</span><span class="p">:</span><span class="w"> </span><span class="nc">SynLit</span><span class="p">,</span><span class="w"> </span><span class="n">module_expr</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">init_spec</span><span class="p">:</span><span class="w"> </span><span class="nc">ActorInitSpec</span><span class="p">,</span><span class="w"> </span><span class="n">message_declarations</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">cast_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">info_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">terminate_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">code_change_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">extra_declarations</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">raw_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>State-polymorphic emitter for stateless actor forms. Unlike
+<code class="inline">emit_actor_parts_poly</code> (which references a <code class="inline">State</code> alias emitted by
+<code class="inline">gen_server_module</code>), every callback here carries a free state type var <code class="inline">p</code>
+and the module is built with <code class="inline">gen_server_module_raw</code> — NO <code class="inline">typealias State</code>.
+Both the message (<code class="inline">m</code>/<code class="inline">i</code>) and state (<code class="inline">p</code>) type vars auto-generalize per
+callback, exactly as the hand-written stateless templates did.</p>
+  </section>
+</section>
+<section class="detail" id="gen_server_module/3">
+
+  <div class="detail-header">
+    <a href="#gen_server_module/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">gen_server_module(module_name: SynLit, state_type: Syntax, declarations: List(Syntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L701" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">gen_server_module</span><span class="p" data-group-id="group-1">(</span><span class="n">module_name</span><span class="p">:</span><span class="w"> </span><span class="nc">SynLit</span><span class="p">,</span><span class="w"> </span><span class="n">state_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">declarations</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Shared transparent declaration bundle for generated GenServer modules.
+Domain-specific builders supply only aliases and callback overrides; the
+common import and state plumbing live in one ordinary Cure function.</p>
+  </section>
+</section>
+<section class="detail" id="gen_server_module_raw/2">
+
+  <div class="detail-header">
+    <a href="#gen_server_module_raw/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">gen_server_module_raw(module_name: SynLit, declarations: List(Syntax)) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L710" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">gen_server_module_raw</span><span class="p" data-group-id="group-1">(</span><span class="n">module_name</span><span class="p">:</span><span class="w"> </span><span class="nc">SynLit</span><span class="p">,</span><span class="w"> </span><span class="n">declarations</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>State-alias-free variant of <code class="inline">gen_server_module</code>. Stateless actor forms keep
+the state polymorphic (a free <code class="inline">p</code> on every callback), so they must NOT emit a
+<code class="inline">typealias State = p</code> — a free <code class="inline">p</code> at module scope elaborates to
+:unknown_global. <code class="inline">gen_server_module</code> is defined in terms of this by prepending
+the State alias, so the aliased path stays byte-identical (append is
+associative: [use_module] ++ ([alias] ++ decls) = [use_module, alias, ...decls]).</p>
+  </section>
+</section>
+<section class="detail" id="infer_reply_arms/2">
+
+  <div class="detail-header">
+    <a href="#infer_reply_arms/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">infer_reply_arms(arms: List(Syntax), state_type: Syntax) -&gt; ReplyTypeInference</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L437" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">infer_reply_arms</span><span class="p" data-group-id="group-1">(</span><span class="n">arms</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">state_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ReplyTypeInference</span></code></pre>
+
+      </div>
+
+<p>Infer the reply type from the first arm and verify all remaining arms agree.</p>
+  </section>
+</section>
+<section class="detail" id="infer_reply_tail/4">
+
+  <div class="detail-header">
+    <a href="#infer_reply_tail/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">infer_reply_tail(arms: List(Syntax), state_type: Syntax, reply_type: Syntax, reply_key: Atom) -&gt; ReplyTypeInference</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L444" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">infer_reply_tail</span><span class="p" data-group-id="group-1">(</span><span class="n">arms</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">state_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">reply_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">reply_key</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ReplyTypeInference</span></code></pre>
+
+      </div>
+
+<p>Verify that every remaining call arm has a reply type matching <code class="inline">reply_key</code>.</p>
+  </section>
+</section>
+<section class="detail" id="infer_reply_type/2">
+
+  <div class="detail-header">
+    <a href="#infer_reply_type/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">infer_reply_type(body: Syntax, state_type: Syntax) -&gt; ReplyTypeInference</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L430" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">infer_reply_type</span><span class="p" data-group-id="group-1">(</span><span class="n">body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">state_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ReplyTypeInference</span></code></pre>
+
+      </div>
+
+<p>Infer a uniform reply type across all arms of a call <code class="inline">:pattern_match</code> node.</p>
+  </section>
+</section>
+<section class="detail" id="info_handler_for/2">
+
+  <div class="detail-header">
+    <a href="#info_handler_for/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">info_handler_for(info_body: Syntax, raw_body: Bool) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L215" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">info_handler_for</span><span class="p" data-group-id="group-1">(</span><span class="n">info_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">raw_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>Select the <code class="inline">handle_info</code> body transform: raw bodies are spliced verbatim,
+while derived cases are wrapped via <code class="inline">actor_info_handler</code>.</p>
+  </section>
+</section>
+<section class="detail" id="literal_reply_type/1">
+
+  <div class="detail-header">
+    <a href="#literal_reply_type/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">literal_reply_type(values: List(Attr)) -&gt; ReplyTypeInference</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L474" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">literal_reply_type</span><span class="p" data-group-id="group-1">(</span><span class="n">values</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Attr</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ReplyTypeInference</span></code></pre>
+
+      </div>
+
+<p>Map a literal node's <code class="inline">:subtype</code> attribute to its corresponding Cure type syntax.</p>
+  </section>
+</section>
+<section class="detail" id="optional_declarations/1">
+
+  <div class="detail-header">
+    <a href="#optional_declarations/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">optional_declarations(value: Option(Syntax)) -&gt; List(Syntax)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L415" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">optional_declarations</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Unwrap an optional <code class="inline">body</code> declaration block into its child declaration list.</p>
+  </section>
+</section>
+<section class="detail" id="raw_info_handler/1">
+
+  <div class="detail-header">
+    <a href="#raw_info_handler/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_info_handler(info_body: Syntax) -&gt; Syntax</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L200" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_info_handler</span><span class="p" data-group-id="group-1">(</span><span class="n">info_body</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+
+      </div>
+
+<p>The raw-branch counterpart of <code class="inline">actor_info_handler</code>. An absent (<code class="inline">:raw</code>) info
+body still defaults to the passthrough <code class="inline">%[:noreply, state]</code>, but a present
+body is a full GenServer result spliced VERBATIM — never routed through
+<code class="inline">actor_handler</code>, which would re-wrap a <code class="inline">match</code> body's arms in a second
+<code class="inline">:noreply</code> (the raw/Cases double-wrap defect, §1e wall 4).</p>
+  </section>
+</section>
+<section class="detail" id="reply_arm_type/2">
+
+  <div class="detail-header">
+    <a href="#reply_arm_type/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">reply_arm_type(arm: Syntax, state_type: Syntax) -&gt; ReplyTypeInference</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L453" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">reply_arm_type</span><span class="p" data-group-id="group-1">(</span><span class="n">arm</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">state_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ReplyTypeInference</span></code></pre>
+
+      </div>
+
+<p>Infer the reply type of a single call match arm, unwrapping a single-expression block.</p>
+  </section>
+</section>
+<section class="detail" id="reply_expr_type/2">
+
+  <div class="detail-header">
+    <a href="#reply_expr_type/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">reply_expr_type(expr: Syntax, state_type: Syntax) -&gt; ReplyTypeInference</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/actor.cure#L462" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">reply_expr_type</span><span class="p" data-group-id="group-1">(</span><span class="n">expr</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">state_type</span><span class="p">:</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ReplyTypeInference</span></code></pre>
+
+      </div>
+
+<p>Infer the reply type of a simple expression (<code class="inline">state</code>, literal, or tuple).</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

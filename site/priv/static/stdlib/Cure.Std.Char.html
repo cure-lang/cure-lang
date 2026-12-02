@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.37.2">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Std.Char — Cure Standard Library v0.37.2</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Char.html" />
+
+    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.37.2
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Std.<wbr />Char</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>The Unicode code point — Cure's character type.</p><p>A <code class="inline">Char</code> is a Unicode scalar, represented by its code point. It is a
+nominal opaque carrier rather than an alias for <code class="inline">Bounded(0x110000)</code>, so
+APIs cannot accidentally accept arbitrary bounded values as characters.
+<code class="inline">@builtin(:char)</code> names the kernel rule that introduces its values: a
+character literal is a compact code point, so the runtime representation is
+one machine integer and no constructor is needed (or allowed). Character
+literals (<code class="inline">'a'</code>, <code class="inline">'\n'</code>) elaborate to <code class="inline">Char</code> values, and a <code class="inline">String</code> stores
+its text as a <code class="inline">List(Char)</code> behind its own nominal boundary. This
+module gives the type its visible, documented home, mirroring
+<a href="Cure.Std.Int.html"><code class="inline">Std.Int</code></a>/<a href="Cure.Std.Float.html"><code class="inline">Std.Float</code></a>/<a href="Cure.Std.Binary.html"><code class="inline">Std.Binary</code></a>/<a href="Cure.Std.Atom.html"><code class="inline">Std.Atom</code></a>.</p><p>Construction is confined to literals and the checked <code class="inline">from_code_point</code>
+boundary below, which excludes values outside Unicode scalar space.</p><p>This module is the floor of the text layer: <a href="Cure.Std.Literal.html"><code class="inline">Std.Literal</code></a> describes the
+literal syntax that produces a <code class="inline">Char</code>, and <a href="Cure.Std.String.html"><code class="inline">Std.String</code></a> stores its text as
+a <code class="inline">List(Char)</code>, so both sit above it. <a href="Cure.Std.Char.html"><code class="inline">Std.Char</code></a> therefore names neither —
+the <code class="inline">ExpressibleByCharacterLiteral</code> instance lives with the interface in
+<a href="Cure.Std.Literal.html"><code class="inline">Std.Literal</code></a>, and the <code class="inline">String</code>-shaped case conversions live with the type
+in <a href="Cure.Std.String.html"><code class="inline">Std.String</code></a>.</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Char</span><span class="w">
+
+</span><span class="nf">code_point</span><span class="p" data-group-id="group-1">(</span><span class="sc">&#39;a&#39;</span><span class="p" data-group-id="group-1">)</span><span class="w">                        </span><span class="c1"># =&gt; 97</span><span class="w">
+</span><span class="nf">is_letter</span><span class="p" data-group-id="group-2">(</span><span class="sc">&#39;a&#39;</span><span class="p" data-group-id="group-2">)</span><span class="w">                         </span><span class="c1"># =&gt; true</span><span class="w">
+</span><span class="nf">is_hex_digit</span><span class="p" data-group-id="group-3">(</span><span class="sc">&#39;f&#39;</span><span class="p" data-group-id="group-3">)</span><span class="w">                      </span><span class="c1"># =&gt; true</span><span class="w">
+</span><span class="nf">hex_digit_value</span><span class="p" data-group-id="group-4">(</span><span class="sc">&#39;f&#39;</span><span class="p" data-group-id="group-4">)</span><span class="w">                   </span><span class="c1"># =&gt; Some(15)</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#ascii_lowercased/1" data-no-tooltip="" translate="no">ascii_lowercased(c: Char) -&gt; Char</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>ASCII-only one-to-one fold for protocols (such as non-Unicode regex
+caseless matching) that explicitly require ASCII semantics.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#ascii_value/1" data-no-tooltip="" translate="no">ascii_value(c: Char) -&gt; Option(Int)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">Some(code)</code> if <code class="inline">c</code> is an ASCII character, or <code class="inline">None()</code> otherwise.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#between/3" data-no-tooltip="" translate="no">between(c: Char, first: Char, last: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">c</code> lies within the inclusive code-point range <code class="inline">first..last</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#code_point/1" data-no-tooltip="" translate="no">code_point(c: Char) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The Unicode code point of <code class="inline">c</code> as an <code class="inline">Int</code>. A <code class="inline">Char</code> already erases to its code point, so
+the runtime bridge is the identity; this names the <code class="inline">Char -&gt; Int</code> coercion
+so <a href="Cure.Std.Comparable.html"><code class="inline">Std.Comparable</code></a>'s <code class="inline">Char</code>/<code class="inline">String</code> instances can compare code points. Named
+<code class="inline">code_point</code> (not <code class="inline">to_int</code>) because <a href="Cure.Std.String.html"><code class="inline">Std.String</code></a> also exposes a <code class="inline">to_int</code>
+and the dependent pipeline resolves globals by bare name.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#from_code_point/1" data-no-tooltip="" translate="no">from_code_point(value: Int) -&gt; Option(Char)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Checked inverse of <code class="inline">code_point</code>. JSON and other text decoders use this for
+escaped Unicode scalars; invalid values and UTF-16 surrogate code points
+are rejected rather than wrapped into <code class="inline">Bounded(0x110000)</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#from_unicode_name/1" data-no-tooltip="" translate="no">from_unicode_name(name: List(Char)) -&gt; Option(Char)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Compile-time Unicode character-name lookup for syntax macros. The name
+arrives as a List(Char); successful macro expansion emits the resulting
+Char literal, so no name table or parser reaches runtime regex code.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#from_valid_code_point/1" data-no-tooltip="" translate="no">from_valid_code_point(value: Int) -&gt; Char</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Construct from a code point the caller has already proved is a Unicode
+scalar. Parsers use this only after checking range and surrogate rules.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#hex_digit_value/1" data-no-tooltip="" translate="no">hex_digit_value(c: Char) -&gt; Option(Int)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">Some(n)</code> in <code class="inline">0..15</code> if <code class="inline">c</code> is an ASCII hexadecimal digit, or <code class="inline">None()</code> otherwise.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_ascii/1" data-no-tooltip="" translate="no">is_ascii(c: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">c</code> is an ASCII character (<code class="inline">0x00..0x7F</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_cased/1" data-no-tooltip="" translate="no">is_cased(c: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">c</code> is a Unicode cased character (uppercase, lowercase, or titlecase).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_currency_symbol/1" data-no-tooltip="" translate="no">is_currency_symbol(c: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">c</code> is a Unicode currency symbol (<code class="inline">Sc</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_hex_digit/1" data-no-tooltip="" translate="no">is_hex_digit(c: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">c</code> is an ASCII hexadecimal digit (<code class="inline">0</code>–<code class="inline">9</code>, <code class="inline">a</code>–<code class="inline">f</code>, or <code class="inline">A</code>–<code class="inline">F</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_horizontal_space/1" data-no-tooltip="" translate="no">is_horizontal_space(c: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">c</code> is a horizontal whitespace character (such as space or tab).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_letter/1" data-no-tooltip="" translate="no">is_letter(c: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">c</code> belongs to a Unicode letter category (<code class="inline">L*</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_lowercase/1" data-no-tooltip="" translate="no">is_lowercase(c: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">c</code> is a lowercase Unicode character (<code class="inline">Ll</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_math_symbol/1" data-no-tooltip="" translate="no">is_math_symbol(c: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">c</code> is a Unicode math symbol (<code class="inline">Sm</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_newline/1" data-no-tooltip="" translate="no">is_newline(c: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">c</code> is a Unicode line-break character.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_number/1" data-no-tooltip="" translate="no">is_number(c: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">c</code> belongs to a Unicode number category (<code class="inline">N*</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_punctuation/1" data-no-tooltip="" translate="no">is_punctuation(c: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">c</code> belongs to a Unicode punctuation category (<code class="inline">P*</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_symbol/1" data-no-tooltip="" translate="no">is_symbol(c: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">c</code> belongs to a Unicode symbol category (<code class="inline">S*</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_unicode_code_point/1" data-no-tooltip="" translate="no">is_unicode_code_point(value: Int) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Named scalar-boundary predicates keep parsers from duplicating Unicode's
+numeric ceiling or the reserved UTF-16 surrogate interval.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_unicode_digit/1" data-no-tooltip="" translate="no">is_unicode_digit(c: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Unicode property predicates used by pure Cure text parsers. These expose
+immutable Unicode tables only; no regex engine or compiled handle crosses
+the boundary.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_unicode_scalar_code_point/1" data-no-tooltip="" translate="no">is_unicode_scalar_code_point(value: Int) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">value</code> is a valid Unicode scalar value (in <code class="inline">0..0x10FFFF</code> and not a UTF-16 surrogate).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_unicode_space/1" data-no-tooltip="" translate="no">is_unicode_space(c: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">c</code> is a Unicode space or whitespace character.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_unicode_word/1" data-no-tooltip="" translate="no">is_unicode_word(c: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">c</code> is a Unicode word character (letter, mark, number, or connector punctuation).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_uppercase/1" data-no-tooltip="" translate="no">is_uppercase(c: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">c</code> is an uppercase Unicode character (<code class="inline">Lu</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_utf16_surrogate_code_point/1" data-no-tooltip="" translate="no">is_utf16_surrogate_code_point(value: Int) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">value</code> lies in the reserved UTF-16 surrogate range (<code class="inline">0xD800..0xDFFF</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_vertical_space/1" data-no-tooltip="" translate="no">is_vertical_space(c: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">c</code> is a vertical whitespace character (such as newline or carriage return).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_whitespace/1" data-no-tooltip="" translate="no">is_whitespace(c: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">c</code> is a Unicode whitespace character.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_whole_number/1" data-no-tooltip="" translate="no">is_whole_number(c: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">c</code> represents a whole-number numeric character.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#less_than/2" data-no-tooltip="" translate="no">less_than(a: Char, b: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">true</code> if <code class="inline">a</code> has a strictly smaller Unicode code point than <code class="inline">b</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#lowercased_characters/1" data-no-tooltip="" translate="no">lowercased_characters(c: Char) -&gt; List(Char)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return the full Unicode lowercase mapping of <code class="inline">c</code> as a <code class="inline">List(Char)</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#same/2" data-no-tooltip="" translate="no">same(a: Char, b: Char) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Scalar equality and ordering. Keeping these operations here prevents
+consumers from unpacking <code class="inline">Char</code> into implementation-level integers.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#unicode_category/1" data-no-tooltip="" translate="no">unicode_category(c: Char) -&gt; Atom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Unicode General_Category as its stable two-letter atom (<code class="inline">:Lu</code>, <code class="inline">:Nd</code>, …).
+Regex property matching consumes this immutable classification; no host
+regex engine or compiled pattern crosses the boundary.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#uppercased_characters/1" data-no-tooltip="" translate="no">uppercased_characters(c: Char) -&gt; List(Char)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Case conversion answers a <code class="inline">List(Char)</code> because Unicode mappings may expand
+one scalar into several (uppercasing <code class="inline">'ß'</code> yields <code class="inline">SS</code>). The shim returns a
+bare code-point list and an <code class="inline">@extern</code> performs no marshalling, so this is
+the shape the boundary really has; <a href="Cure.Std.String.html#uppercased_character/1"><code class="inline">Std.String.uppercased_character/1</code></a> and
+<a href="Cure.Std.String.html#lowercased_character/1"><code class="inline">Std.String.lowercased_character/1</code></a> assemble the nominal <code class="inline">String</code> form,
+which erases to <code class="inline">{String, chars}</code> and belongs with the type that owns it.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#whole_number_value/1" data-no-tooltip="" translate="no">whole_number_value(c: Char) -&gt; Option(Int)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Return <code class="inline">Some(n)</code> with the integer value of a whole-number character, or <code class="inline">None()</code> otherwise.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="ascii_lowercased/1">
+
+  <div class="detail-header">
+    <a href="#ascii_lowercased/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">ascii_lowercased(c: Char) -&gt; Char</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L167" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">ascii_lowercased</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Char</span></code></pre>
+
+      </div>
+
+<p>ASCII-only one-to-one fold for protocols (such as non-Unicode regex
+caseless matching) that explicitly require ASCII semantics.</p>
+  </section>
+</section>
+<section class="detail" id="ascii_value/1">
+
+  <div class="detail-header">
+    <a href="#ascii_value/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">ascii_value(c: Char) -&gt; Option(Int)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L109" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">ascii_value</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">Some(code)</code> if <code class="inline">c</code> is an ASCII character, or <code class="inline">None()</code> otherwise.</p>
+  </section>
+</section>
+<section class="detail" id="between/3">
+
+  <div class="detail-header">
+    <a href="#between/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">between(c: Char, first: Char, last: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L101" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">between</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p">,</span><span class="w"> </span><span class="n">first</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p">,</span><span class="w"> </span><span class="n">last</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">c</code> lies within the inclusive code-point range <code class="inline">first..last</code>.</p>
+  </section>
+</section>
+<section class="detail" id="code_point/1">
+
+  <div class="detail-header">
+    <a href="#code_point/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">code_point(c: Char) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L58" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">code_point</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>The Unicode code point of <code class="inline">c</code> as an <code class="inline">Int</code>. A <code class="inline">Char</code> already erases to its code point, so
+the runtime bridge is the identity; this names the <code class="inline">Char -&gt; Int</code> coercion
+so <a href="Cure.Std.Comparable.html"><code class="inline">Std.Comparable</code></a>'s <code class="inline">Char</code>/<code class="inline">String</code> instances can compare code points. Named
+<code class="inline">code_point</code> (not <code class="inline">to_int</code>) because <a href="Cure.Std.String.html"><code class="inline">Std.String</code></a> also exposes a <code class="inline">to_int</code>
+and the dependent pipeline resolves globals by bare name.</p>
+  </section>
+</section>
+<section class="detail" id="from_code_point/1">
+
+  <div class="detail-header">
+    <a href="#from_code_point/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">from_code_point(value: Int) -&gt; Option(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L64" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">from_code_point</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Checked inverse of <code class="inline">code_point</code>. JSON and other text decoders use this for
+escaped Unicode scalars; invalid values and UTF-16 surrogate code points
+are rejected rather than wrapped into <code class="inline">Bounded(0x110000)</code>.</p>
+  </section>
+</section>
+<section class="detail" id="from_unicode_name/1">
+
+  <div class="detail-header">
+    <a href="#from_unicode_name/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">from_unicode_name(name: List(Char)) -&gt; Option(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L70" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">from_unicode_name</span><span class="p" data-group-id="group-1">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Compile-time Unicode character-name lookup for syntax macros. The name
+arrives as a List(Char); successful macro expansion emits the resulting
+Char literal, so no name table or parser reaches runtime regex code.</p>
+  </section>
+</section>
+<section class="detail" id="from_valid_code_point/1">
+
+  <div class="detail-header">
+    <a href="#from_valid_code_point/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">from_valid_code_point(value: Int) -&gt; Char</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L75" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">from_valid_code_point</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Char</span></code></pre>
+
+      </div>
+
+<p>Construct from a code point the caller has already proved is a Unicode
+scalar. Parsers use this only after checking range and surrogate rules.</p>
+  </section>
+</section>
+<section class="detail" id="hex_digit_value/1">
+
+  <div class="detail-header">
+    <a href="#hex_digit_value/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">hex_digit_value(c: Char) -&gt; Option(Int)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L193" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">hex_digit_value</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">Some(n)</code> in <code class="inline">0..15</code> if <code class="inline">c</code> is an ASCII hexadecimal digit, or <code class="inline">None()</code> otherwise.</p>
+  </section>
+</section>
+<section class="detail" id="is_ascii/1">
+
+  <div class="detail-header">
+    <a href="#is_ascii/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_ascii(c: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L105" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_ascii</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">c</code> is an ASCII character (<code class="inline">0x00..0x7F</code>).</p>
+  </section>
+</section>
+<section class="detail" id="is_cased/1">
+
+  <div class="detail-header">
+    <a href="#is_cased/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_cased(c: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L141" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_cased</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">c</code> is a Unicode cased character (uppercase, lowercase, or titlecase).</p>
+  </section>
+</section>
+<section class="detail" id="is_currency_symbol/1">
+
+  <div class="detail-header">
+    <a href="#is_currency_symbol/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_currency_symbol(c: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L137" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_currency_symbol</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">c</code> is a Unicode currency symbol (<code class="inline">Sc</code>).</p>
+  </section>
+</section>
+<section class="detail" id="is_hex_digit/1">
+
+  <div class="detail-header">
+    <a href="#is_hex_digit/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_hex_digit(c: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L189" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_hex_digit</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">c</code> is an ASCII hexadecimal digit (<code class="inline">0</code>–<code class="inline">9</code>, <code class="inline">a</code>–<code class="inline">f</code>, or <code class="inline">A</code>–<code class="inline">F</code>).</p>
+  </section>
+</section>
+<section class="detail" id="is_horizontal_space/1">
+
+  <div class="detail-header">
+    <a href="#is_horizontal_space/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_horizontal_space(c: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L211" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_horizontal_space</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">c</code> is a horizontal whitespace character (such as space or tab).</p>
+  </section>
+</section>
+<section class="detail" id="is_letter/1">
+
+  <div class="detail-header">
+    <a href="#is_letter/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_letter(c: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L113" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_letter</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">c</code> belongs to a Unicode letter category (<code class="inline">L*</code>).</p>
+  </section>
+</section>
+<section class="detail" id="is_lowercase/1">
+
+  <div class="detail-header">
+    <a href="#is_lowercase/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_lowercase(c: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L149" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_lowercase</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">c</code> is a lowercase Unicode character (<code class="inline">Ll</code>).</p>
+  </section>
+</section>
+<section class="detail" id="is_math_symbol/1">
+
+  <div class="detail-header">
+    <a href="#is_math_symbol/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_math_symbol(c: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L133" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_math_symbol</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">c</code> is a Unicode math symbol (<code class="inline">Sm</code>).</p>
+  </section>
+</section>
+<section class="detail" id="is_newline/1">
+
+  <div class="detail-header">
+    <a href="#is_newline/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_newline(c: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L121" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_newline</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">c</code> is a Unicode line-break character.</p>
+  </section>
+</section>
+<section class="detail" id="is_number/1">
+
+  <div class="detail-header">
+    <a href="#is_number/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_number(c: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L171" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_number</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">c</code> belongs to a Unicode number category (<code class="inline">N*</code>).</p>
+  </section>
+</section>
+<section class="detail" id="is_punctuation/1">
+
+  <div class="detail-header">
+    <a href="#is_punctuation/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_punctuation(c: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L117" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_punctuation</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">c</code> belongs to a Unicode punctuation category (<code class="inline">P*</code>).</p>
+  </section>
+</section>
+<section class="detail" id="is_symbol/1">
+
+  <div class="detail-header">
+    <a href="#is_symbol/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_symbol(c: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L129" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_symbol</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">c</code> belongs to a Unicode symbol category (<code class="inline">S*</code>).</p>
+  </section>
+</section>
+<section class="detail" id="is_unicode_code_point/1">
+
+  <div class="detail-header">
+    <a href="#is_unicode_code_point/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_unicode_code_point(value: Int) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L80" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_unicode_code_point</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Named scalar-boundary predicates keep parsers from duplicating Unicode's
+numeric ceiling or the reserved UTF-16 surrogate interval.</p>
+  </section>
+</section>
+<section class="detail" id="is_unicode_digit/1">
+
+  <div class="detail-header">
+    <a href="#is_unicode_digit/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_unicode_digit(c: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L199" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_unicode_digit</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Unicode property predicates used by pure Cure text parsers. These expose
+immutable Unicode tables only; no regex engine or compiled handle crosses
+the boundary.</p>
+  </section>
+</section>
+<section class="detail" id="is_unicode_scalar_code_point/1">
+
+  <div class="detail-header">
+    <a href="#is_unicode_scalar_code_point/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_unicode_scalar_code_point(value: Int) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L88" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_unicode_scalar_code_point</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">value</code> is a valid Unicode scalar value (in <code class="inline">0..0x10FFFF</code> and not a UTF-16 surrogate).</p>
+  </section>
+</section>
+<section class="detail" id="is_unicode_space/1">
+
+  <div class="detail-header">
+    <a href="#is_unicode_space/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_unicode_space(c: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L207" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_unicode_space</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">c</code> is a Unicode space or whitespace character.</p>
+  </section>
+</section>
+<section class="detail" id="is_unicode_word/1">
+
+  <div class="detail-header">
+    <a href="#is_unicode_word/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_unicode_word(c: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L203" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_unicode_word</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">c</code> is a Unicode word character (letter, mark, number, or connector punctuation).</p>
+  </section>
+</section>
+<section class="detail" id="is_uppercase/1">
+
+  <div class="detail-header">
+    <a href="#is_uppercase/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_uppercase(c: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L145" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_uppercase</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">c</code> is an uppercase Unicode character (<code class="inline">Lu</code>).</p>
+  </section>
+</section>
+<section class="detail" id="is_utf16_surrogate_code_point/1">
+
+  <div class="detail-header">
+    <a href="#is_utf16_surrogate_code_point/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_utf16_surrogate_code_point(value: Int) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L84" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_utf16_surrogate_code_point</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">value</code> lies in the reserved UTF-16 surrogate range (<code class="inline">0xD800..0xDFFF</code>).</p>
+  </section>
+</section>
+<section class="detail" id="is_vertical_space/1">
+
+  <div class="detail-header">
+    <a href="#is_vertical_space/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_vertical_space(c: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L215" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_vertical_space</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">c</code> is a vertical whitespace character (such as newline or carriage return).</p>
+  </section>
+</section>
+<section class="detail" id="is_whitespace/1">
+
+  <div class="detail-header">
+    <a href="#is_whitespace/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_whitespace(c: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L125" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_whitespace</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">c</code> is a Unicode whitespace character.</p>
+  </section>
+</section>
+<section class="detail" id="is_whole_number/1">
+
+  <div class="detail-header">
+    <a href="#is_whole_number/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_whole_number(c: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L181" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_whole_number</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">c</code> represents a whole-number numeric character.</p>
+  </section>
+</section>
+<section class="detail" id="less_than/2">
+
+  <div class="detail-header">
+    <a href="#less_than/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">less_than(a: Char, b: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L97" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">less_than</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">true</code> if <code class="inline">a</code> has a strictly smaller Unicode code point than <code class="inline">b</code>.</p>
+  </section>
+</section>
+<section class="detail" id="lowercased_characters/1">
+
+  <div class="detail-header">
+    <a href="#lowercased_characters/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">lowercased_characters(c: Char) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L162" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">lowercased_characters</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Return the full Unicode lowercase mapping of <code class="inline">c</code> as a <code class="inline">List(Char)</code>.</p>
+  </section>
+</section>
+<section class="detail" id="same/2">
+
+  <div class="detail-header">
+    <a href="#same/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">same(a: Char, b: Char) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L93" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">same</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Scalar equality and ordering. Keeping these operations here prevents
+consumers from unpacking <code class="inline">Char</code> into implementation-level integers.</p>
+  </section>
+</section>
+<section class="detail" id="unicode_category/1">
+
+  <div class="detail-header">
+    <a href="#unicode_category/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">unicode_category(c: Char) -&gt; Atom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L177" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">unicode_category</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Atom</span></code></pre>
+
+      </div>
+
+<p>Unicode General_Category as its stable two-letter atom (<code class="inline">:Lu</code>, <code class="inline">:Nd</code>, …).
+Regex property matching consumes this immutable classification; no host
+regex engine or compiled pattern crosses the boundary.</p>
+  </section>
+</section>
+<section class="detail" id="uppercased_characters/1">
+
+  <div class="detail-header">
+    <a href="#uppercased_characters/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">uppercased_characters(c: Char) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L158" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">uppercased_characters</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Case conversion answers a <code class="inline">List(Char)</code> because Unicode mappings may expand
+one scalar into several (uppercasing <code class="inline">'ß'</code> yields <code class="inline">SS</code>). The shim returns a
+bare code-point list and an <code class="inline">@extern</code> performs no marshalling, so this is
+the shape the boundary really has; <a href="Cure.Std.String.html#uppercased_character/1"><code class="inline">Std.String.uppercased_character/1</code></a> and
+<a href="Cure.Std.String.html#lowercased_character/1"><code class="inline">Std.String.lowercased_character/1</code></a> assemble the nominal <code class="inline">String</code> form,
+which erases to <code class="inline">{String, chars}</code> and belongs with the type that owns it.</p>
+  </section>
+</section>
+<section class="detail" id="whole_number_value/1">
+
+  <div class="detail-header">
+    <a href="#whole_number_value/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">whole_number_value(c: Char) -&gt; Option(Int)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/char.cure#L185" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">whole_number_value</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">Char</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Return <code class="inline">Some(n)</code> with the integer value of a whole-number character, or <code class="inline">None()</code> otherwise.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>
