@@ -49,12 +49,20 @@ mod Std.Dynamic
   ## Smart constructors: inject a native BEAM value into `Dynamic`. These are the
   ## public way to build a dynamic value — prefer them over naming the raw
   ## constructors so callers do not depend on constructor spelling.
+
+  ## Wrap an atom.
   fn of_atom(a: Atom) -> Dynamic = Atom(a)
+  ## Wrap an integer.
   fn of_int(n: Int) -> Dynamic = Int(n)
+  ## Wrap a float.
   fn of_float(x: Float) -> Dynamic = Float(x)
+  ## Wrap a string.
   fn of_str(s: String) -> Dynamic = Str(s)
+  ## Wrap a list of already-dynamic elements.
   fn of_list(xs: List(Dynamic)) -> Dynamic = List(xs)
+  ## Wrap a list of already-dynamic elements as a tuple.
   fn of_tuple(xs: List(Dynamic)) -> Dynamic = Tuple(xs)
+  ## Wrap association-list entries as a map.
   fn of_map(es: List(DynamicEntry)) -> Dynamic = Map(es)
 
   ## Build one association-list entry of a `Map`.
@@ -78,9 +86,12 @@ mod Std.Dynamic
     other -> []
 
   ## Projections of a `DynamicEntry` into its key and value halves.
+
+  ## The key half of an association-list entry.
   fn entry_key(e: DynamicEntry) -> Dynamic = match e
     Entry(k, v) -> k
 
+  ## The value half of an association-list entry.
   fn entry_value(e: DynamicEntry) -> Dynamic = match e
     Entry(k, v) -> v
 end

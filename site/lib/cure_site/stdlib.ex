@@ -1,14 +1,15 @@
 defmodule CureSite.Stdlib do
   @moduledoc """
-  Compile-time bundle of the Cure standard library, extracted from the
-  actual `.cure` sources shipped in `cure/lib/std/` and turned into
-  `MDEx`-rendered HTML (via `CureSite.MarkdownConverter`) ready for
-  `stdlib_html/*.heex` to splice in.
+  Compile-time bundle of the Cure standard library, read directly from the
+  EEP-48 `Docs` chunks embedded in `priv/ebin/Cure.Std.*.beam` via
+  `Cure.Doc.Chunk.from_beam/1`.
 
-  Walking the filesystem at compile time means two things:
+  Reading the compiled `Docs` chunks means:
 
-    * the site ships identical copy to what `cure doc` produces from
-      the same sources, so they cannot drift;
+    * `:cure` does not need to be started during `:cure_site` compilation,
+      and `.cure` sources are never re-lexed or re-parsed;
+    * `mix docs`, `cure doc`, and `/stdlib` all read the same documentation
+      artifact emitted by the compiler;
     * a fresh `mix phx.server` has zero I/O cost -- every doc map is a
       module attribute in the finished beam.
 
@@ -23,151 +24,43 @@ defmodule CureSite.Stdlib do
     * `source_url/2` -> GitHub URL for a module (and optional symbol).
   """
 
-  alias Cure.Doc.Extractor
+  alias Cure.Doc.{Chunk, StdlibGroups}
 
   @source_base "https://github.com/cure-lang/cure-lang/blob/main/lib/std/"
 
-  # Curated grouping used by the `/stdlib` pages. The order here is the
-  # order the sidebar renders. Stdlib modules added in future releases
-  # that are not listed below fall into the trailing "Other" bucket so
-  # nothing gets silently dropped.
-  @groups_for_modules [
-    {"Core & Type System",
-     [
-       "Std.Core",
-       "Std.Decision",
-       "Std.Dynamic",
-       "Std.Literal",
-       "Std.Match",
-       "Std.Optic",
-       "Std.Refine",
-       "Std.Sigma",
-       "Std.Telescope"
-     ]},
-    {"Primitive Types",
-     [
-       "Std.Atom",
-       "Std.Binary",
-       "Std.Bool",
-       "Std.Char",
-       "Std.String",
-       "Std.Tuple",
-       "Std.Unit"
-     ]},
-    {"Numeric & Math",
-     [
-       "Std.Arithmetic",
-       "Std.Bounded",
-       "Std.Decimal",
-       "Std.Float",
-       "Std.Int",
-       "Std.Math",
-       "Std.Measurements",
-       "Std.Nat"
-     ]},
-    {"Collections & Iteration",
-     [
-       "Std.Data.Suffix",
-       "Std.Iter",
-       "Std.List",
-       "Std.Map",
-       "Std.NonEmpty",
-       "Std.Set",
-       "Std.Vector"
-     ]},
-    {"Protocols & Abstractions",
-     [
-       "Std.Comparable",
-       "Std.Equatable",
-       "Std.Equivalent",
-       "Std.Functor",
-       "Std.Operators",
-       "Std.Semigroup",
-       "Std.Show"
-     ]},
-    {"Control & Error Handling",
-     [
-       "Std.Option",
-       "Std.Result"
-     ]},
-    {"Concurrency & OTP",
-     [
-       "Std.Actor",
-       "Std.ActorBehavior",
-       "Std.App",
-       "Std.Beam",
-       "Std.CRDT",
-       "Std.ExitReason",
-       "Std.Fsm",
-       "Std.Otp",
-       "Std.Otp.Raw",
-       "Std.Process",
-       "Std.Supervisor"
-     ]},
-    {"System & I/O",
-     [
-       "Std.Io",
-       "Std.Json",
-       "Std.System",
-       "Std.Time"
-     ]},
-    {"Syntax & Metaprogramming",
-     [
-       "Std.Syntax",
-       "Std.Syntax.Raw"
-     ]},
-    {"Proofs & Formal Verification",
-     [
-       "Std.Proof",
-       "Std.Proof.BooleanReflection",
-       "Std.ProofDirectedExtraction",
-       "Std.Proof.IntDiscrete",
-       "Std.Proof.IntMath",
-       "Std.Proof.IntOrder",
-       "Std.Proof.LinearArithmetic",
-       "Std.Proof.LinearArithmetic.Semantics",
-       "Std.Proof.Math"
-     ]},
-    {"Testing & Quality",
-     [
-       "Std.Gen",
-       "Std.Test"
-     ]}
-  ]
+  # Curated grouping shared with `mix cure.docs.stdlib` via
+  # `Cure.Doc.StdlibGroups` so ExDoc and `/stdlib` stay in sync.
+  @groups_for_modules StdlibGroups.groups()
 
-  # Discover the stdlib source tree at compile time. The site is built
-  # inside the Cure repository, so `lib/std/` sits two directories up
-  # from `cure/site/lib/cure_site/`. Using `Path.expand/2` keeps the
-  # lookup robust in the face of future layout tweaks.
-  @stdlib_dir Path.expand("../../../lib/std", __DIR__)
+  # Discover the compiled stdlib BEAMs at compile time. `priv/ebin` is
+  # populated by `mix cure.bundle_stdlib_beams` (content-addressed under
+  # `.cure_generations/<sha>/` with `current` pointing at the active
+  # generation); `_build/cure/ebin` is checked as a fallback for checkouts
+  # that only ran `mix cure.compile_stdlib`.
+  @beam_dir [
+              Path.expand("../../../priv/ebin", __DIR__),
+              Path.expand("../../../_build/cure/ebin", __DIR__)
+            ]
+            |> Enum.map(&Cure.Compiler.Artifacts.Writer.resolve/1)
+            |> Enum.find(&File.dir?/1)
 
-  @cure_files (if File.dir?(@stdlib_dir) do
-                 @stdlib_dir
-                 |> Path.join("*.cure")
+  @beam_files (if is_binary(@beam_dir) and File.dir?(@beam_dir) do
+                 @beam_dir
+                 |> Path.join("Cure.Std.*.beam")
                  |> Path.wildcard()
                  |> Enum.sort()
                else
                  []
                end)
 
-  for file <- @cure_files, do: @external_resource(file)
+  for file <- @beam_files, do: @external_resource(file)
 
-  # `Cure.Compiler.Lexer.tokenize/2` emits `:token_produced` events
-  # through the `Cure.Pipeline.Events.Registry`. That Registry is part
-  # of `Cure.Application`'s supervision tree and is therefore not
-  # running at compile time unless we poke `:cure` awake first.
-  _ = Application.ensure_all_started(:cure)
-
-  @modules (for file <- @cure_files,
-                {:ok, tokens} <-
-                  [Cure.Compiler.Lexer.tokenize(File.read!(file), file: file, emit_events: false)],
-                {:ok, ast} <-
-                  [Cure.Compiler.Parser.parse(tokens, file: file, emit_events: false)],
-                %{module: mod} = doc <- [Extractor.extract(ast)],
+  @modules (for beam <- @beam_files,
+                {:ok, %{module: mod} = doc} <- [Chunk.from_beam(beam)],
                 is_binary(mod),
                 mod != "Unknown",
                 String.starts_with?(mod, "Std.") do
-              Map.put(doc, :__source_file, Path.basename(file))
+              doc
             end)
            |> Enum.sort_by(& &1.module)
 
@@ -226,17 +119,10 @@ defmodule CureSite.Stdlib do
     do: @source_base <> file <> "#" <> URI.encode_www_form(symbol)
 
   @doc """
-  Render the supplied markdown to HTML using the same converter the
-  rest of the site uses. Accepts `nil` so templates can blindly render
-  missing docstrings.
-
-  Delegates to `CureSite.MarkdownConverter.to_html/1`, which is
-  runtime-safe: it routes through `MDEx` (a direct runtime dependency)
-  and `Makeup.Registry` instead of `Earmark` or `NimblePublisher`,
-  both of which were only available transitively through
-  `:nimble_publisher` and therefore missing from the production
-  release.
+  Render the supplied markdown to HTML using `Cure.Doc.Markdown` (`:md`),
+  the same pure-Elixir Markdown engine used by `cure doc`. Accepts `nil`
+  so templates can blindly render missing docstrings.
   """
   @spec markdown_to_html(String.t() | nil) :: String.t()
-  defdelegate markdown_to_html(body), to: CureSite.MarkdownConverter, as: :to_html
+  defdelegate markdown_to_html(body), to: Cure.Doc.Markdown, as: :to_html
 end

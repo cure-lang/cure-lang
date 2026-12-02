@@ -17,7 +17,7 @@ mod Std.Measurements
   ## same-unit: `add`/`sub`/`scale` are defined per quantity and there is no
   ## cross-quantity operation, which is what makes `500ms` and `3khz` unmixable.
   ##
-  ## ## Example
+  ## ## Examples
   ##
   ## ```cure
   ## use Std.Measurements

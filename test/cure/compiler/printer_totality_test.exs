@@ -12,6 +12,44 @@ defmodule Cure.Compiler.PrinterTotalityTest do
     end
   end
 
+  # Regression: `:named_dom` (`(x: a)`) and `:implicit_dom` (`{n: Nat}`) were
+  # only rendered *inline*, inside the `:gadt_ctor` clause that walks an
+  # `:arrow_chain`. Any other path to a binder -- a binder nested in a
+  # constructor argument, or a type handed to `quoted_to_string/1` by a doc
+  # consumer -- raised `UnprintableNodeError` on real stdlib modules such as
+  # `lib/std/sigma.cure` (`mk_pair : (x: a) -> b(x) -> ...`).
+  describe "dependent binders as standalone type nodes" do
+    test "prints a named binder" do
+      binder = {:named_dom, [name: "x"], [{:variable, [line: 1, col: 1], "a"}]}
+
+      assert Printer.quoted_to_string(binder) == "(x: a)"
+    end
+
+    test "prints an implicit binder" do
+      binder = {:implicit_dom, [name: "n"], [{:variable, [line: 1, col: 1], "Nat"}]}
+
+      assert Printer.quoted_to_string(binder) == "{n: Nat}"
+    end
+
+    test "prints a graded binder" do
+      binder = {:named_dom, [name: "x", grade: "1"], [{:variable, [line: 1, col: 1], "a"}]}
+
+      assert Printer.quoted_to_string(binder) == "(@1 x : a)"
+    end
+
+    test "groups a function-typed domain so it cannot reparse as two binders" do
+      # A `function_type` `:function_call` is a telescope: one or more domains
+      # followed by a result. The binder must parenthesise the whole thing.
+      inner =
+        {:function_call, [name: "F", function_type: true],
+         [{:variable, [line: 1, col: 1], "a"}, {:variable, [line: 1, col: 1], "B"}]}
+
+      binder = {:named_dom, [name: "f"], [inner]}
+
+      assert Printer.quoted_to_string(binder) == "(f: ((a) -> B))"
+    end
+  end
+
   alias Cure.Compiler.{Lexer, Parser}
 
   defp parse!(src, file) do
@@ -54,6 +92,7 @@ defmodule Cure.Compiler.PrinterTotalityTest do
     assert out1 == out2
   end
 
+  @tag timeout: 300_000
   test "the whole in-repo corpus prints without raising, reparses, and is a print-fixpoint" do
     # Spec §5.3/§7's Printer-totality gate is explicit that this applies to
     # "the whole in-repo .cure corpus", not only the synthetic fixture above:

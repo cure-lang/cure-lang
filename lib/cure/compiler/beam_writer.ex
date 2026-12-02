@@ -20,11 +20,22 @@ defmodule Cure.Compiler.BeamWriter do
 
   Returns `{:ok, module, binary, warnings}` on success,
   `{:error, errors, warnings}` on failure.
+
+  ## Options
+
+    * `:compile_opts` -- extra options forwarded to `:compile.forms/2`.
+    * `:docs` -- an extracted doc map (see `Cure.Doc.Extractor`). When
+      given, an EEP-48 `Docs` chunk is attached to the emitted beam so
+      `Code.fetch_docs/1` returns the module's documentation. See
+      `Cure.Doc.Chunk`.
   """
   @spec compile_forms(list(), keyword()) ::
           {:ok, module(), binary(), list()} | {:error, list(), list()}
   def compile_forms(forms, opts \\ []) do
-    compile_opts = [:return_errors, :return_warnings | Keyword.get(opts, :compile_opts, [])]
+    compile_opts =
+      [:return_errors, :return_warnings]
+      |> Kernel.++(Keyword.get(opts, :compile_opts, []))
+      |> Kernel.++(docs_opts(Keyword.get(opts, :docs)))
 
     case :compile.forms(forms, compile_opts) do
       {:ok, module, binary} ->
@@ -38,6 +49,18 @@ defmodule Cure.Compiler.BeamWriter do
 
       :error ->
         {:error, [{:unknown_compilation_error, forms}], []}
+    end
+  end
+
+  # A module with no extractable docs simply gets no chunk, which is what
+  # `Code.fetch_docs/1` reports as `{:error, :chunk_not_found}`. That is the
+  # honest answer, so there is no reason to synthesise an empty chunk.
+  defp docs_opts(nil), do: []
+
+  defp docs_opts(doc_map) when is_map(doc_map) do
+    case Cure.Doc.Chunk.encode(doc_map) do
+      nil -> []
+      payload -> Cure.Doc.Chunk.compile_opts(payload)
     end
   end
 

@@ -15,6 +15,16 @@ mod Std.Sigma
   ## added in D2 T2, once the surface `Sigma(x: T, U)` type lowers to this inductive
   ## (before that, a `match` on a `Sigma`-typed value cannot be typed against the
   ## `mk_pair` constructor).
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.Sigma
+  ##
+  ## let pair = %[1, "one"]
+  ## sigma_first(pair)                        # => 1
+  ## sigma_second(pair)                       # => "one"
+  ## ```
 
   ## Group tag consumed by `Cure.Stdlib.Preload`.
   ## The dependent-pair type. The `@builtin(:sigma)` decorator binds this
@@ -60,31 +70,37 @@ mod Std.Sigma
             p: Sigma(x1: a, Sigma(x2: b, r))) -> b =
     sigma_first(sigma_second(p))
 
+  ## Project the 3rd component of a flat tuple telescope (inlined to `element(3, p)`).
   @reducible
   fn tproj3({a: Type}, {b: Type}, {c: Type}, {r: Type},
             p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, r)))) -> c =
     sigma_first(sigma_second(sigma_second(p)))
 
+  ## Project the 4th component of a flat tuple telescope (inlined to `element(4, p)`).
   @reducible
   fn tproj4({a: Type}, {b: Type}, {c: Type}, {d: Type}, {r: Type},
             p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, Sigma(x4: d, r))))) -> d =
     sigma_first(sigma_second(sigma_second(sigma_second(p))))
 
+  ## Project the 5th component of a flat tuple telescope (inlined to `element(5, p)`).
   @reducible
   fn tproj5({a: Type}, {b: Type}, {c: Type}, {d: Type}, {e: Type}, {r: Type},
             p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, Sigma(x4: d, Sigma(x5: e, r)))))) -> e =
     sigma_first(sigma_second(sigma_second(sigma_second(sigma_second(p)))))
 
+  ## Project the 6th component of a flat tuple telescope (inlined to `element(6, p)`).
   @reducible
   fn tproj6({a: Type}, {b: Type}, {c: Type}, {d: Type}, {e: Type}, {f: Type}, {r: Type},
             p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, Sigma(x4: d, Sigma(x5: e, Sigma(x6: f, r))))))) -> f =
     sigma_first(sigma_second(sigma_second(sigma_second(sigma_second(sigma_second(p))))))
 
+  ## Project the 7th component of a flat tuple telescope (inlined to `element(7, p)`).
   @reducible
   fn tproj7({a: Type}, {b: Type}, {c: Type}, {d: Type}, {e: Type}, {f: Type}, {g: Type}, {r: Type},
             p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, Sigma(x4: d, Sigma(x5: e, Sigma(x6: f, Sigma(x7: g, r)))))))) -> g =
     sigma_first(sigma_second(sigma_second(sigma_second(sigma_second(sigma_second(sigma_second(p)))))))
 
+  ## Project the 8th component of a flat tuple telescope (inlined to `element(8, p)`).
   @reducible
   fn tproj8({a: Type}, {b: Type}, {c: Type}, {d: Type}, {e: Type}, {f: Type}, {g: Type}, {h: Type}, {r: Type},
             p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, Sigma(x4: d, Sigma(x5: e, Sigma(x6: f, Sigma(x7: g, Sigma(x8: h, r))))))))) -> h =

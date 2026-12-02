@@ -1,7 +1,24 @@
-## The structured actor surface is a source-defined family.
-
 @group(:concurrency)
 mod Std.Actor
+  ## The structured actor and dependent-reply behavior macro surface.
+  ##
+  ## Provides the source-defined `actor` and `behavior` syntax families along
+  ## with the compile-time derivation helpers that lower them into typed OTP
+  ## `gen_server` modules.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.Actor
+  ##
+  ## actor Counter
+  ##   state Int
+  ##   initial 0
+  ##   on_message
+  ##     Inc() -> state + 1
+  ##     Reset() -> 0
+  ## ```
+
   use Std.Syntax
   use Std.List
   use Std.Option
@@ -32,6 +49,9 @@ mod Std.Actor
     accepts ActorDefinition
     expands with derive_actor_family
 
+  ## Entry point for the `actor` macro family. Dispatches to the derived cases
+  ## emitter when `on_message` or `on_cast` is provided, and falls back to the
+  ## raw GenServer callback emitter otherwise.
   fn derive_actor_family(name: ModuleNameSyntax, definition: ActorDefinitionSyntax) -> Syntax = match definition.on_message
     Some(message_cases) -> derive_actor_family_cases(name, definition, message_cases)
     None() -> match definition.on_cast
@@ -166,6 +186,8 @@ mod Std.Actor
       Some(value) -> value
     emit_actor_parts_poly_state(module_name, module_expr, init_spec, [], cast_body, info_body, terminate_body, code_change_body, extra_declarations, true)
 
+  ## Lower an `on_info` body into a GenServer `handle_info` expression, defaulting
+  ## to `%[:noreply, state]` when no info clauses are provided.
   fn actor_info_handler(info_body: Syntax) -> Syntax = match tag(info_body) == :raw
     true -> quote %[:noreply, state]
     false -> actor_handler(info_body)
@@ -188,14 +210,18 @@ mod Std.Actor
     true -> cast_body
     false -> actor_handler(cast_body)
 
+  ## Select the `handle_info` body transform: raw bodies are spliced verbatim,
+  ## while derived cases are wrapped via `actor_info_handler`.
   fn info_handler_for(info_body: Syntax, raw_body: Bool) -> Syntax = match raw_body
     true -> raw_info_handler(info_body)
     false -> actor_info_handler(info_body)
 
+  ## Normalize an optional `terminate` callback body, defaulting to `:ok`.
   fn actor_terminate_handler(body: Syntax) -> Syntax = match tag(body) == :raw
     true -> quote :ok
     false -> body
 
+  ## Normalize an optional `code_change` callback body, defaulting to `%[:ok, state]`.
   fn actor_code_change_handler(body: Syntax) -> Syntax = match tag(body) == :raw
     true -> quote %[:ok, state]
     false -> body
@@ -209,30 +235,39 @@ mod Std.Actor
     true -> actor_handler_node(attrs(body), children(body))
     false -> body
 
+  ## Rewrite a `:pattern_match` node by wrapping every arm body in `:noreply`.
   fn actor_handler_node(values: List(Attr), children: List(Syntax)) -> Syntax = match children
     [scrutinee | arms] -> Node(:pattern_match, values, [scrutinee | actor_handler_arms(arms)])
     _ -> Node(:pattern_match, values, children)
 
+  ## Map `actor_handler_arm` across a list of match arms.
   fn actor_handler_arms(arms: List(Syntax)) -> List(Syntax) = match arms
     [] -> []
     [arm | rest] -> [actor_handler_arm(arm) | actor_handler_arms(rest)]
 
+  ## Wrap a single `:match_arm` body in a `:noreply` GenServer tuple.
   fn actor_handler_arm(arm: Syntax) -> Syntax = match tag(arm) == :match_arm
     true -> actor_handler_arm_node(attrs(arm), children(arm))
     false -> arm
 
+  ## Construct the rewritten `:match_arm` node whose body returns `%[:noreply, body]`.
   fn actor_handler_arm_node(values: List(Attr), children: List(Syntax)) -> Syntax = match children
     [body] -> Node(:match_arm, values, [block([quote %[:noreply, $(body)]])])
     _ -> Node(:match_arm, values, children)
 
+  ## Build the `match request` expression dispatching all `on_call` queries, or
+  ## `Raw(SOpaque)` when the actor declares no queries.
   fn actor_query_body(queries: List(ActorQueryDefinitionSyntax)) -> Syntax = match queries
     [] -> Raw(SOpaque)
     _ -> Node(:pattern_match, [], [variable("request") | actor_query_arms(queries)])
 
+  ## Lower a list of `on_call` query definitions into match arms.
   fn actor_query_arms(queries: List(ActorQueryDefinitionSyntax)) -> List(Syntax) = match queries
     [] -> []
     [query | rest] -> [actor_query_arm(query) | actor_query_arms(rest)]
 
+  ## Lower a single `on_call` query into a `:match_arm` carrying its reply
+  ## expression and next-state metadata.
   fn actor_query_arm(query: ActorQueryDefinitionSyntax) -> Syntax =
     let next_state = match query.update
       None() -> variable("state")
@@ -242,28 +277,34 @@ mod Std.Actor
       KV(:actor_query_state, SSyntax(next_state))
     ], [query.reply])
 
+  ## Build the constructor match pattern for an `on_call` query request.
   fn actor_query_pattern(query: ActorQueryDefinitionSyntax) -> Syntax = match identifier_name(query.request)
     None() -> variable("_")
     Some(name) -> call(name, actor_query_parameter_patterns(query.parameters))
 
+  ## Extract variable patterns from captured `on_call` query parameters.
   fn actor_query_parameter_patterns(parameters: List(Syntax)) -> List(Syntax) = match parameters
     [] -> []
     [parameter | rest] -> match captured_parameter_name(parameter)
       None() -> [variable("_") | actor_query_parameter_patterns(rest)]
       Some(name) -> [variable(name) | actor_query_parameter_patterns(rest)]
 
+  ## Extract the type syntax of each captured `on_call` query parameter.
   fn actor_query_parameter_types(parameters: List(Syntax)) -> List(Syntax) = match parameters
     [] -> []
     [parameter | rest] -> match captured_parameter_type(parameter)
       None() -> actor_query_parameter_types(rest)
       Some(kind) -> [kind | actor_query_parameter_types(rest)]
 
+  ## Build variable references for forwarding `on_call` adapter arguments into
+  ## the request constructor.
   fn actor_query_argument_values(parameters: List(Syntax)) -> List(Syntax) = match parameters
     [] -> []
     [parameter | rest] -> match captured_parameter_name(parameter)
       None() -> actor_query_argument_values(rest)
       Some(name) -> [variable(name) | actor_query_argument_values(rest)]
 
+  ## Build typed parameter declarations for a generated `on_call` client adapter.
   fn actor_query_adapter_parameters(parameters: List(Syntax)) -> List(Syntax) = match parameters
     [] -> []
     [captured | rest] -> match captured_parameter_name(captured)
@@ -272,19 +313,25 @@ mod Std.Actor
         None() -> actor_query_adapter_parameters(rest)
         Some(kind) -> [parameter(name, kind) | actor_query_adapter_parameters(rest)]
 
+  ## Convert `on_call` queries into enum variant declarations for `ActorRequest`.
   fn actor_query_variants(queries: List(ActorQueryDefinitionSyntax)) -> List(Syntax) = match queries
     [] -> []
     [query | rest] -> match identifier_name(query.request)
       None() -> actor_query_variants(rest)
       Some(name) -> [enum_variant_payload(name, actor_query_parameter_types(query.parameters)) | actor_query_variants(rest)]
 
+  ## Generate the type-level `ReplyOf(request: ActorRequest) -> Type` family
+  ## mapping each query constructor to its declared reply type.
   fn actor_reply_family(queries: List(ActorQueryDefinitionSyntax)) -> Syntax =
     function("ReplyOf", [parameter("request", variable("ActorRequest"))], variable("Type"), Node(:pattern_match, [], [variable("request") | actor_reply_type_arms(queries)]))
 
+  ## Generate the match arms of `ReplyOf` from `on_call` query definitions.
   fn actor_reply_type_arms(queries: List(ActorQueryDefinitionSyntax)) -> List(Syntax) = match queries
     [] -> []
     [query | rest] -> [match_arm(actor_query_pattern(query), query.reply_type) | actor_reply_type_arms(rest)]
 
+  ## Generate typed client helper functions (one per `on_call` query) that build
+  ## the request value and invoke `request(actor, ...)`.
   fn actor_query_adapters(queries: List(ActorQueryDefinitionSyntax), handle_type: Syntax) -> List(Syntax) = match queries
     [] -> []
     [query | rest] ->
@@ -309,9 +356,13 @@ mod Std.Actor
     start_parameters: List(Syntax)
     start_argument: Syntax
 
+  ## Build the default `ActorInitSpec` that accepts an initial `State` value
+  ## directly and returns `%[:ok, initial]`.
   fn default_actor_init(state_type: Syntax) -> ActorInitSpec =
     ActorInitSpec{parameter: parameter("initial", variable("State")), body: quote %[:ok, initial], start_parameters: [parameter("initial", state_type)], start_argument: variable("initial")}
 
+  ## Derive an `ActorInitSpec` from optional `initial`, `init`, and `on_start`
+  ## clauses of an `actor` definition.
   fn derive_actor_init(state_type: Syntax, initial: Option(Syntax), init: Option(Syntax), on_start: Option(Syntax)) -> ActorInitSpec =
     match initial
       Some(value) -> ActorInitSpec{parameter: parameter("args", variable("Atom")), body: actor_start_body(value, on_start), start_parameters: [], start_argument: atom_literal(:unit)}
@@ -321,6 +372,8 @@ mod Std.Actor
           let base = default_actor_init(state_type)
           ActorInitSpec{parameter: base.parameter, body: actor_start_body(variable("initial"), on_start), start_parameters: base.start_parameters, start_argument: base.start_argument}
 
+  ## Build the `init/1` return expression, running an optional `on_start`
+  ## transformation with `state` bound to `initial_state`.
   fn actor_start_body(initial_state: Syntax, on_start: Option(Syntax)) -> Syntax = match on_start
     None() -> tuple([atom_literal(:ok), initial_state])
     Some(body) -> block([
@@ -328,6 +381,8 @@ mod Std.Actor
       tuple([atom_literal(:ok), body])
     ])
 
+  ## Derive the `terminate/2` body from an optional `on_stop` hook (converting
+  ## the exit reason via `Std.ExitReason.from_atom`) or a raw `terminate` block.
   fn derive_actor_stop(on_stop: Option(Syntax), raw_terminate: Option(Syntax)) -> Syntax = match on_stop
     Some(body) -> block([
       let_binding("reason", call("Std.ExitReason.from_atom", [variable("reason")])),
@@ -356,10 +411,13 @@ mod Std.Actor
         None() -> default_actor_init_poly()
 
 
+  ## Unwrap an optional `body` declaration block into its child declaration list.
   fn optional_declarations(value: Option(Syntax)) -> List(Syntax) = match value
     None() -> []
     Some(inner) -> children(inner)
 
+  ## Infer the request constructors and uniform reply type for a synchronous
+  ## call handler body.
   fn derive_reply_contract(call_body: Syntax, state_type: Syntax) -> ReplyInference = match call_body
     Raw(_) -> NoCall
     _ -> match derive_pattern_heads(call_body)
@@ -368,18 +426,21 @@ mod Std.Actor
         ReplyType(reply_type, _) -> CallContract(request_heads, reply_type)
         InvalidReply(reason) -> InvalidCall(reason)
 
+  ## Infer a uniform reply type across all arms of a call `:pattern_match` node.
   fn infer_reply_type(body: Syntax, state_type: Syntax) -> ReplyTypeInference = match tag(body) == :pattern_match
     true -> match children(body)
       [_scrutinee | arms] -> infer_reply_arms(arms, state_type)
       _ -> InvalidReply(:reply_type_not_derivable)
     false -> InvalidReply(:reply_type_not_derivable)
 
+  ## Infer the reply type from the first arm and verify all remaining arms agree.
   fn infer_reply_arms(arms: List(Syntax), state_type: Syntax) -> ReplyTypeInference = match arms
     [first | rest] -> match reply_arm_type(first, state_type)
       InvalidReply(reason) -> InvalidReply(reason)
       ReplyType(reply_type, reply_key) -> infer_reply_tail(rest, state_type, reply_type, reply_key)
     [] -> InvalidReply(:reply_type_not_derivable)
 
+  ## Verify that every remaining call arm has a reply type matching `reply_key`.
   fn infer_reply_tail(arms: List(Syntax), state_type: Syntax, reply_type: Syntax, reply_key: Atom) -> ReplyTypeInference = match arms
     [] -> ReplyType(reply_type, reply_key)
     [arm | rest] -> match reply_arm_type(arm, state_type)
@@ -388,6 +449,7 @@ mod Std.Actor
         true -> infer_reply_tail(rest, state_type, reply_type, reply_key)
         false -> InvalidReply(:inconsistent_reply_types)
 
+  ## Infer the reply type of a single call match arm, unwrapping a single-expression block.
   fn reply_arm_type(arm: Syntax, state_type: Syntax) -> ReplyTypeInference = match children(arm)
     [body] -> match tag(body) == :block
       true -> match children(body)
@@ -396,6 +458,7 @@ mod Std.Actor
       false -> reply_expr_type(body, state_type)
     _ -> InvalidReply(:reply_type_not_derivable)
 
+  ## Infer the reply type of a simple expression (`state`, literal, or tuple).
   fn reply_expr_type(expr: Syntax, state_type: Syntax) -> ReplyTypeInference = match expr
     _ -> match tag(expr) == :variable
       true -> match is_variable_named(expr, :state)
@@ -407,6 +470,7 @@ mod Std.Actor
           true -> ReplyType(variable("Tuple"), :tuple)
           false -> InvalidReply(:reply_type_not_derivable)
 
+  ## Map a literal node's `:subtype` attribute to its corresponding Cure type syntax.
   fn literal_reply_type(values: List(Attr)) -> ReplyTypeInference = match attr(values, :subtype)
     _ -> match attr_atom_is(values, :subtype, :integer)
       true -> ReplyType(variable("Int"), :int)
@@ -443,6 +507,8 @@ mod Std.Actor
   fn default_actor_handle_call(state_type: Syntax) -> Syntax =
     function("handle_call", [parameter("request", variable("r")), parameter("from", variable("f")), parameter("state", state_type)], call("Effect", [tuple_type([variable("Atom"), variable("Unit"), state_type])]), tuple([atom_literal(:reply), unit_literal(), variable("state")]))
 
+  ## Emit a cast-only `gen_server` module with a module-level `Message` alias
+  ## and the typed `start`/`send`/`stop` client API.
   fn emit_actor_parts_aliased(module_name: SynLit, module_expr: Syntax, state_type: Syntax, init_spec: ActorInitSpec, message_type: Syntax, message_declarations: List(Syntax), cast_body: Syntax, info_body: Syntax, terminate_body: Syntax, code_change_body: Syntax, extra_declarations: List(Syntax), raw_body: Bool) -> Syntax =
         let result_type: Syntax = call("Effect", [tuple_type([variable("Atom"), variable("State")])])
         let init_type: Syntax = call("Effect", [tuple_type([variable("Atom"), variable("State")])])
@@ -468,6 +534,8 @@ mod Std.Actor
           ], append(typed_api, extra_declarations)))
         ]))
 
+  ## Emit a raw `gen_server` module with a `Message` alias, splicing the user's
+  ## `handle_cast` and `handle_info` bodies verbatim.
   fn emit_actor_parts_aliased_raw(module_name: SynLit, module_expr: Syntax, state_type: Syntax, init_spec: ActorInitSpec, message_type: Syntax, message_declarations: List(Syntax), cast_body: Syntax, info_body: Syntax, terminate_body: Syntax, code_change_body: Syntax, extra_declarations: List(Syntax)) -> Syntax =
         let init_type: Syntax = call("Effect", [tuple_type([variable("Atom"), variable("State")])])
         let start_type: Syntax = call("Effect", [variable("Tuple")])
@@ -487,6 +555,8 @@ mod Std.Actor
           ], extra_declarations))
         ]))
 
+  ## Emit a `gen_server` module whose cast and info callbacks are polymorphic in
+  ## their message types (omitting a module-level `Message` alias).
   fn emit_actor_parts_poly(module_name: SynLit, module_expr: Syntax, state_type: Syntax, init_spec: ActorInitSpec, message_declarations: List(Syntax), cast_body: Syntax, info_body: Syntax, terminate_body: Syntax, code_change_body: Syntax, extra_declarations: List(Syntax), raw_body: Bool) -> Syntax =
         let result_type: Syntax = call("Effect", [tuple_type([variable("Atom"), variable("State")])])
         let init_type: Syntax = call("Effect", [tuple_type([variable("Atom"), variable("State")])])
@@ -533,6 +603,8 @@ mod Std.Actor
           ], extra_declarations))
         ]))
 
+  ## Emit a `gen_server` module supporting uniform-reply synchronous calls via
+  ## linear `Reply(reply_type)` handles along with the typed client API.
   fn emit_actor_call_parts(module_name: SynLit, module_expr: Syntax, state_type: Syntax, init_spec: ActorInitSpec, message_type: Syntax, message_declarations: List(Syntax), cast_body: Syntax, call_body: Syntax, info_body: Syntax, terminate_body: Syntax, code_change_body: Syntax, message_heads: List(Syntax), request_heads: List(Syntax), reply_type: Syntax, extra_declarations: List(Syntax)) -> Syntax =
     let request_type: Syntax = enum_type("ActorRequest", request_heads)
     let cast_result_type: Syntax = call("Effect", [tuple_type([variable("Atom"), variable("State")])])
@@ -565,6 +637,8 @@ mod Std.Actor
       ], extra_declarations))
     ]))
 
+  ## Emit a `gen_server` module supporting per-request dependent reply types via
+  ## `Std.Otp.DepActorServer` and a synthesized `reply_for` helper.
   fn emit_actor_dep_call_parts(module_name: SynLit, module_expr: Syntax, state_type: Syntax, init_spec: ActorInitSpec, message_type: Syntax, message_declarations: List(Syntax), cast_body: Syntax, call_body: Syntax, info_body: Syntax, terminate_body: Syntax, code_change_body: Syntax, request_heads: List(Syntax), reply_fn: Syntax, extra_declarations: List(Syntax)) -> Syntax =
     let request_type: Syntax = enum_type("ActorRequest", request_heads)
     let init_type: Syntax = call("Effect", [tuple_type([variable("Atom"), variable("State")])])
@@ -610,10 +684,13 @@ mod Std.Actor
       ])))
     ]))
 
+  ## Rewrite a query match expression so each arm produces a `%[:reply, value, next_state]` tuple.
   fn dependent_actor_call_body(call_body: Syntax) -> Syntax = match children(call_body)
     [_scrutinee | arms] -> Node(:pattern_match, [], [variable("request") | behavior_reply_arms(arms)])
     _ -> call_body
 
+  ## Return the argument list forwarded from `start` to `start_base` based on
+  ## whether the actor takes an explicit initial state parameter.
   fn actor_start_adapter_args(parameters: List(Syntax)) -> List(Syntax) = match parameters
     [] -> []
     _ -> [variable("initial")]
@@ -633,22 +710,28 @@ mod Std.Actor
   fn gen_server_module_raw(module_name: SynLit, declarations: List(Syntax)) -> Syntax =
     Std.ActorBehavior.actor_module_raw(module_name, declarations)
 
+  ## Rewrite a synchronous call `:pattern_match` body so each arm replies via
+  ## `Std.Otp.reply` and returns `%[:noreply, state]`.
   fn actor_call_handler(body: Syntax) -> Syntax = match tag(body) == :pattern_match
     true -> actor_call_handler_node(attrs(body), children(body))
     false -> body
 
+  ## Rewrite a `:pattern_match` node by transforming each call match arm.
   fn actor_call_handler_node(values: List(Attr), children: List(Syntax)) -> Syntax = match children
     [scrutinee | arms] -> Node(:pattern_match, values, [scrutinee | actor_call_handler_arms(arms)])
     _ -> Node(:pattern_match, values, children)
 
+  ## Map `actor_call_handler_arm` across a list of call match arms.
   fn actor_call_handler_arms(arms: List(Syntax)) -> List(Syntax) = match arms
     [] -> []
     [arm | rest] -> [actor_call_handler_arm(arm) | actor_call_handler_arms(rest)]
 
+  ## Rewrite a single `:match_arm` to send a reply with `Std.Otp.reply` and keep state.
   fn actor_call_handler_arm(arm: Syntax) -> Syntax = match tag(arm) == :match_arm
     true -> actor_call_handler_arm_node(attrs(arm), children(arm))
     false -> arm
 
+  ## Construct the rewritten call `:match_arm` node invoking `Std.Otp.reply(from, body)`.
   fn actor_call_handler_arm_node(values: List(Attr), children: List(Syntax)) -> Syntax = match children
     [body] -> Node(:match_arm, values, [block([
       let_binding("answered", call("Std.Otp.reply", [variable("from"), body])),
@@ -688,6 +771,8 @@ mod Std.Actor
     accepts BehaviorDefinition
     expands with derive_behavior_family
 
+  ## Expand the `behavior` macro family into a dependent-reply `gen_server` module
+  ## with a synthesized `reply_for` helper and standard OTP callbacks.
   fn derive_behavior_family(name: ModuleNameSyntax, definition: BehaviorDefinitionSyntax) -> Syntax =
     let name_syntax: Syntax = name
     let module_expr: Syntax = match name_syntax
@@ -715,10 +800,13 @@ mod Std.Actor
     [] -> []
     [arm | rest] -> [behavior_reply_arm(arm) | behavior_reply_arms(rest)]
 
+  ## Wrap a single `:match_arm` reply body into a `%[:reply, value, next_state]` tuple.
   fn behavior_reply_arm(arm: Syntax) -> Syntax = match tag(arm) == :match_arm
     true -> behavior_reply_arm_node(attrs(arm), children(arm))
     false -> arm
 
+  ## Construct the rewritten `:match_arm` node using the arm's `:actor_query_state`
+  ## metadata if present, or keeping `state` unchanged otherwise.
   fn behavior_reply_arm_node(values: List(Attr), children: List(Syntax)) -> Syntax = match children
     [body] -> match attr(values, :actor_query_state)
       Found(SSyntax(next_state)) -> Node(:match_arm, values, [tuple([atom_literal(:reply), body, next_state])])

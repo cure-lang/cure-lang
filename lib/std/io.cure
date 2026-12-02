@@ -34,6 +34,10 @@ mod Std.Io
   @extern(:io, :put_chars, 1)
   local fn raw_put_chars(text: List(Char)) -> Atom ! Io
 
+  ## Write `text` to stdout, no trailing newline.
+  ##
+  ## The typed wrapper over `:io.put_chars/1`: converts the nominal `String` to
+  ## the bare charlist OTP expects and discards the atom result.
   fn put_chars(text: String) -> Unit ! Io =
     let _ = raw_put_chars(Std.String.characters(text))
     ()
@@ -59,18 +63,21 @@ mod Std.Io
   @extern(:erlang, :integer_to_list, 1)
   local fn int_to_charlist(n: Int) -> List(Char)
 
+  ## Render an integer as a `String`.
   fn int_to_string(n: Int) -> String = Std.String.from_characters(int_to_charlist(n))
 
   ## Render a float as its decimal string (`:erlang.float_to_list/1`).
   @extern(:erlang, :float_to_list, 1)
   local fn float_to_charlist(f: Float) -> List(Char)
 
+  ## Render a float as a `String`.
   fn float_to_string(f: Float) -> String = Std.String.from_characters(float_to_charlist(f))
 
   ## Render an atom as its name (`:erlang.atom_to_list/1`).
   @extern(:erlang, :atom_to_list, 1)
   local fn atom_to_charlist(a: Atom) -> List(Char)
 
+  ## Render an atom as a `String` (its name, without the leading colon).
   fn atom_to_string(a: Atom) -> String = Std.String.from_characters(atom_to_charlist(a))
 
   ## Print an integer followed by a newline.

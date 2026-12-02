@@ -42,6 +42,11 @@ mod Std.System
   @extern(:os, :system_time, 1)
   local fn raw_system_time(unit: Atom) -> Int
 
+  ## OS wall-clock time in `unit`, typed.
+  ##
+  ## The typed counterpart of `raw_system_time/1`: converts the `TimeUnit`
+  ## constructor to its BEAM atom and delegates. Prefer this over the raw
+  ## extern at call sites.
   fn system_time(unit: TimeUnit) -> Int = raw_system_time(time_unit_atom(unit))
 
   ## Current millisecond timestamp since the Unix epoch.

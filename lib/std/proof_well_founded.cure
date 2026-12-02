@@ -8,6 +8,16 @@ mod Std.Proof.WellFounded
   ##
   ## Every proof and recursion combinator in this module is checked by the
   ## dependent kernel and certified total by Cure's size-change checker.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.Nat
+  ## use Std.Proof.WellFounded
+  ##
+  ## fn accessible_two() -> Acc(Nat, nat_lt, S(S(Z()))) =
+  ##   nat_lt_wf(S(S(Z())))
+  ## ```
 
   use Std.Decision
   use Std.Nat
@@ -65,6 +75,8 @@ mod Std.Proof.WellFounded
   fn lt_zero_acc(y: Nat, proof: IsLessThan(y, Z)) -> Acc(Nat, nat_lt, y) =
     absurd_acc(y, lt_zero_absurd(y, proof))
 
+  ## Inductive step for `nat_lt_wf_aux`: any `y < S(k)` is accessible because
+  ## every `z < y` satisfies `z < k`.
   fn nat_lt_wf_step(
     k: Nat,
     y: Nat,
@@ -116,6 +128,7 @@ mod Std.Proof.WellFounded
     void: Empty
   ) -> Acc(a, measure_lt(a, measure), x) = match void
 
+  ## Base case for `measure_wf_aux`: no value has `measure(x) < Z`.
   fn measure_wf_zero(
     @erased a: Type,
     measure: (a) -> Nat,
@@ -124,6 +137,8 @@ mod Std.Proof.WellFounded
   ) -> Acc(a, measure_lt(a, measure), x) =
     absurd_measure_acc(a, measure, x, lt_zero_absurd(measure(x), proof))
 
+  ## Accessibility inversion step for `measure_wf_step`: any predecessor `y`
+  ## with `measure(y) < measure(x) < S(k)` satisfies `measure(y) < k`.
   fn measure_wf_inv(
     @erased a: Type,
     measure: (a) -> Nat,
@@ -135,6 +150,7 @@ mod Std.Proof.WellFounded
   ) -> Acc(a, measure_lt(a, measure), y) =
     measure_wf_aux(a, measure, k)(y, lt_le_trans(hy, lt_succ_implies_le(proof)))
 
+  ## Inductive step for `measure_wf_aux`: build `Acc` for `x` when `measure(x) < S(k)`.
   fn measure_wf_step(
     @erased a: Type,
     measure: (a) -> Nat,

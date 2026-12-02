@@ -33,8 +33,19 @@ defmodule Cure.MixProject do
       dialyzer: [
         plt_file: {:no_warn, ".dialyzer/dialyzer.plt"},
         plt_add_deps: :app_tree,
-        plt_add_apps: [:mix, :ex_unit],
+        # ExDoc is runtime: false, but the optional language adapter implements
+        # its behaviour and calls ExDoc.Refs, so analysis needs its BEAMs.
+        plt_add_apps: [:mix, :ex_unit, :ex_doc],
+        # The project is analysed below, not cached as a dependency. Its .app
+        # can include staged Cure BEAMs without the debug info a PLT requires.
+        plt_ignore_apps: [:cure],
         plt_core_path: ".dialyzer",
+        # Cure-compiled BEAMs (e.g. `Cure.Std.*.beam` staged into `ebin/` by
+        # `mix cure.docs.stage_stdlib`) are emitted directly to BEAM without
+        # Core Erlang debug_info chunks, which makes Dialyzer fail to scan them.
+        # Elixir modules live under `Elixir.Cure.*.beam`, so matching `/Cure\.`
+        # excludes only Cure-compiled artifacts.
+        exclude_files: ["/Cure\\..*\\.beam"],
         # 1.18 and 1.20 → until map type check is fully landed
         list_unused_filters: false,
         ignore_warnings: ".dialyzer/ignore.exs"
@@ -105,7 +116,12 @@ defmodule Cure.MixProject do
       {:toml, "~> 0.7"},
 
       # Development and documentation
-      {:ex_doc, "~> 0.34", only: :dev, runtime: false},
+      # VENDORED: `vendor/ex_doc` is stock ex_doc 0.40.4 with exactly one
+      # local change -- a `get(:cure, _)` clause in `ExDoc.Language`, so the
+      # default retriever resolves Cure modules instead of skipping them.
+      # Upstreaming is pending; see docs/DOCS_PLAN.md. Re-vendoring means
+      # re-applying that single clause.
+      {:ex_doc, path: "vendor/ex_doc", only: [:dev, :test], runtime: false},
       {:excoveralls, "~> 0.18", only: :test, runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
@@ -136,6 +152,15 @@ defmodule Cure.MixProject do
       end
 
     [
+      # `mix docs` runs `ExDoc.MixTasks.Docs`, which passes
+      # `[Mix.Project.compile_path()]` as the beam source. That directory holds
+      # the Elixir modules of the `:cure` application but no `Cure.Std.*` beams
+      # -- the stdlib is compiled by `mix cure.compile_stdlib` into a
+      # content-addressed generation under `_build/cure/ebin/.cure_generations/`.
+      # `cure.docs.stage_stdlib` links the active generation into the compile
+      # path so `ex_doc` finds it; `docs` then runs the normal task.
+      docs: ["cure.compile_stdlib", "cure.docs.stage_stdlib", "docs"],
+      "docs.stdlib": ["cure.compile_stdlib", "cure.docs.stdlib"],
       # Warnings during `mix test` are failures — keeps the suite output clean
       # and stops new compile warnings from slipping in. Covers lib AND test
       # files (unlike elixirc_options, which misses test compilation). The
@@ -231,13 +256,89 @@ defmodule Cure.MixProject do
         "docs/MATCH.md",
         "docs/PICKUP.md",
         "docs/FFI.md",
+        "docs/LANGUAGE.md",
+        "docs/CONFLUENCE.md",
+        "docs/DEPENDENT_TYPE_SLICES.md",
+        "docs/DEPENDENT_KERNEL_PEERNESS_ROADMAP.md",
+        "docs/LEAN4_PARITY.md",
+        "docs/STDLIB_DEPENDENT_CLAIMS_AUDIT.md",
+        "docs/COMPILER_PERFORMANCE_BASELINES.md",
+        "docs/LAUNCH-CHECKLIST-0.34.md",
+        "docs/DOCS_PLAN.md",
         "ROADMAP-0.34.md"
       ],
       source_url: @source_url,
       source_ref: "v#{@version}",
       formatters: ["html"],
       authors: ["Aleksei Matiushkin"],
-      canonical: "https://hexdocs.pm/#{@app}"
+      canonical: "https://hexdocs.pm/#{@app}",
+      groups_for_extras: groups_for_extras()
+    ]
+  end
+
+  # Mirrors the categories already curated in `docs/README.md`, so the sidebar
+  # and the hand-maintained index agree instead of drifting.
+  defp groups_for_extras do
+    [
+      "Learning the language": [
+        "docs/GETTING_STARTED.md",
+        "docs/TUTORIAL.md",
+        "docs/GLOSSARY.md",
+        "docs/LANGUAGE_SPEC.md",
+        "docs/LANGUAGE.md",
+        "docs/TECHNICAL_OVERVIEW.md"
+      ],
+      "The type system and proofs": [
+        "docs/TYPE_SYSTEM.md",
+        "docs/DEPENDENT_TYPES.md",
+        "docs/PROOFS.md",
+        "docs/KERNEL.md",
+        "docs/SOUNDNESS.md",
+        "docs/CONFLUENCE.md",
+        "docs/MATCH.md",
+        "docs/PICKUP.md",
+        "docs/PATTERNS.md",
+        "docs/BINARIES.md"
+      ],
+      "Language features": [
+        "docs/MACROS.md",
+        "docs/BIND_PIPE.md",
+        "docs/FFI.md",
+        "docs/FSM_GUIDE.md",
+        "docs/SUPERVISION.md",
+        "docs/APP.md",
+        "docs/PROTOCOL.md",
+        "docs/TEMPORAL.md"
+      ],
+      Tooling: [
+        "docs/REPL.md",
+        "docs/DOC.md",
+        "docs/OBSERVABILITY.md",
+        "docs/JOHN.md",
+        "docs/REPLAY.md",
+        "docs/SNAP.md",
+        "docs/STORY.md",
+        "docs/BLESS.md",
+        "docs/EXPORT_TYPES.md",
+        "docs/PGO.md",
+        "docs/PLAYGROUND.md"
+      ],
+      "Packages and the standard library": [
+        "docs/STDLIB.md",
+        "docs/PUBLISHING.md",
+        "docs/PACKAGE_REGISTRY.md",
+        "docs/PROOF_CARRYING.md"
+      ],
+      "Design notes and audits": [
+        "ROADMAP-0.34.md",
+        "docs/DEPENDENT_TYPE_SLICES.md",
+        "docs/DEPENDENT_KERNEL_PEERNESS_ROADMAP.md",
+        "docs/LEAN4_PARITY.md",
+        "docs/STDLIB_DEPENDENT_CLAIMS_AUDIT.md",
+        "docs/COMPILER_PERFORMANCE_BASELINES.md",
+        "docs/LAUNCH-CHECKLIST-0.34.md",
+        "docs/DOCS_PLAN.md"
+      ]
     ]
   end
 end

@@ -54,12 +54,16 @@ defmodule CureSiteWeb.Router do
     live("/repl", ErrorLive, :index)
     live("/errors/:status", ErrorLive, :index)
 
-    # Auto-generated stdlib documentation (extracted from lib/std/*.cure
-    # at compile time by `CureSite.Stdlib`). The old monolithic
-    # `/standard-library` page redirects here for backward compatibility.
+    # Auto-generated stdlib documentation (read from compiled EEP-48 Docs
+    # chunks by `CureSite.Stdlib`). The old monolithic `/standard-library`
+    # page redirects here for backward compatibility.
     get("/stdlib", StdlibController, :index)
     get("/stdlib/:module", StdlibController, :show)
     get("/standard-library", RedirectController, :to_stdlib)
+
+    # Versioned ExDoc API reference redirects.
+    get("/docs/latest", RedirectController, :to_docs_latest)
+    get("/docs/:version", RedirectController, :to_docs_version)
 
     get("/:id", PageController, :show)
   end

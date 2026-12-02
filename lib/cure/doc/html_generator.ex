@@ -19,7 +19,7 @@ defmodule Cure.Doc.HTMLGenerator do
   italics, links, and tables all render natively.
   """
 
-  alias Cure.Doc.Markdown
+  alias Cure.Doc.{Markdown, Refs}
 
   @default_title "Cure Documentation"
 
@@ -69,6 +69,8 @@ defmodule Cure.Doc.HTMLGenerator do
       )
     end)
 
+    refs_index = Refs.build_index(modules)
+
     Enum.each(modules, fn mod ->
       slug = module_slug(mod.module)
 
@@ -77,7 +79,7 @@ defmodule Cure.Doc.HTMLGenerator do
         wrap_page(
           "#{mod.module} - #{title}",
           sidebar,
-          render_module(mod),
+          render_module(mod, refs_index),
           slug,
           cure_version
         )
@@ -95,7 +97,7 @@ defmodule Cure.Doc.HTMLGenerator do
           wrap_page(
             "#{mod.module} - #{title}",
             sidebar,
-            render_module(mod),
+            render_module(mod, refs_index),
             module_slug(mod.module),
             cure_version
           )
@@ -339,17 +341,17 @@ defmodule Cure.Doc.HTMLGenerator do
 
   # -- Module page ------------------------------------------------------------
 
-  defp render_module(mod) do
+  defp render_module(mod, refs_index) do
     module_doc_html =
       case mod.module_doc do
         nil -> ""
         "" -> ""
-        md -> ~s(<section class="cure-doc-summary">#{Markdown.to_html(md)}</section>)
+        md -> ~s(<section class="cure-doc-summary">#{render_markdown(md, refs_index)}</section>)
       end
 
-    types_html = render_types(mod.types || [])
-    protocols_html = render_protocols(mod.protocols || [])
-    functions_html = render_functions(mod.functions || [])
+    types_html = render_types(mod.types || [], refs_index)
+    protocols_html = render_protocols(mod.protocols || [], refs_index)
+    functions_html = render_functions(mod.functions || [], refs_index)
     toc_html = render_toc(mod)
 
     """
@@ -364,6 +366,12 @@ defmodule Cure.Doc.HTMLGenerator do
       #{functions_html}
     </article>
     """
+  end
+
+  defp render_markdown(md, refs_index) do
+    md
+    |> Refs.resolve(refs_index)
+    |> Markdown.to_html()
   end
 
   defp render_toc(mod) do
@@ -407,9 +415,9 @@ defmodule Cure.Doc.HTMLGenerator do
     end
   end
 
-  defp render_functions([]), do: ""
+  defp render_functions([], _refs_index), do: ""
 
-  defp render_functions(functions) do
+  defp render_functions(functions, refs_index) do
     public_fns = Enum.filter(functions, &(&1.visibility == :public))
 
     body =
@@ -418,7 +426,7 @@ defmodule Cure.Doc.HTMLGenerator do
       else
         public_fns
         |> Enum.sort_by(&{&1.name, length(&1.params)})
-        |> Enum.map_join("\n", &render_function/1)
+        |> Enum.map_join("\n", &render_function(&1, refs_index))
       end
 
     """
@@ -429,7 +437,7 @@ defmodule Cure.Doc.HTMLGenerator do
     """
   end
 
-  defp render_function(f) do
+  defp render_function(f, refs_index) do
     params_str =
       Enum.map_join(f.params, ", ", fn {name, type} ->
         ~s(#{esc(name)}: <span class="cure-doc-type">#{esc(type)}</span>)
@@ -464,7 +472,7 @@ defmodule Cure.Doc.HTMLGenerator do
       case f.doc do
         nil -> ""
         "" -> ""
-        body -> ~s(<div class="cure-doc-function-doc">#{Markdown.to_html(body)}</div>)
+        body -> ~s(<div class="cure-doc-function-doc">#{render_markdown(body, refs_index)}</div>)
       end
 
     """
@@ -480,24 +488,31 @@ defmodule Cure.Doc.HTMLGenerator do
     """
   end
 
-  defp render_types([]), do: ""
+  defp render_types([], _refs_index), do: ""
 
-  defp render_types(types) do
+  defp render_types(types, refs_index) do
     items =
       Enum.map_join(types, "\n", fn t ->
         doc_html =
           case t.doc do
             nil -> ""
             "" -> ""
-            body -> ~s(<div class="cure-doc-type-doc">#{Markdown.to_html(body)}</div>)
+            body -> ~s(<div class="cure-doc-type-doc">#{render_markdown(body, refs_index)}</div>)
           end
 
-        variants =
-          cond do
-            Map.has_key?(t, :variants) and is_list(t.variants) and t.variants != [] ->
-              " = " <> Enum.join(t.variants, " | ")
+        heading = type_heading(t)
 
-            true ->
+        ctors =
+          case Map.get(t, :constructors) do
+            list when is_list(list) and list != [] ->
+              rows =
+                Enum.map_join(list, "\n", fn c ->
+                  "<li><code>#{esc(Map.get(c, :signature) || Map.get(c, :name, "?"))}</code></li>"
+                end)
+
+              ~s(<ul class="cure-doc-constructors">#{rows}</ul>)
+
+            _ ->
               ""
           end
 
@@ -505,9 +520,10 @@ defmodule Cure.Doc.HTMLGenerator do
         <article class="cure-doc-type-entry" id="type-#{esc(t.name)}">
           <h3>
             <a href="#type-#{esc(t.name)}" class="cure-doc-anchor" aria-label="Link to this type">#</a>
-            <code>type #{esc(t.name)}#{esc(variants)}</code>
+            <code>#{esc(heading)}</code>
           </h3>
           #{doc_html}
+          #{ctors}
         </article>
         """
       end)
@@ -520,12 +536,38 @@ defmodule Cure.Doc.HTMLGenerator do
     """
   end
 
-  defp render_protocols([]), do: ""
+  # Prefer the extractor's rendered `:signature` (`type Shape(l, t) indices ()`),
+  # which is more faithful than a `name = variants` reconstruction. Fall back to
+  # rebuilding from `type_params` for callers that supply the older shape.
+  defp type_heading(%{signature: sig}) when is_binary(sig) and sig != "", do: sig
 
-  defp render_protocols(protocols) do
+  defp type_heading(%{name: name, type_params: params}) when is_binary(params) and params != "",
+    do: "type #{name}(#{params})"
+
+  defp type_heading(%{name: name, type_params: [_ | _] = params}),
+    do: "type #{name}(#{Enum.join(params, ", ")})"
+
+  defp type_heading(%{name: name}), do: "type #{name}"
+
+  # Prefer the extractor's rendered `:signature` (`interface Show(t)`). Fall
+  # back to rebuilding the declaration from `type_params`, which older callers
+  # (and hand-built fixture maps) supply as a list rather than a string.
+  defp interface_heading(%{signature: sig}) when is_binary(sig) and sig != "", do: sig
+
+  defp interface_heading(%{name: name, type_params: params}) when is_binary(params) and params != "",
+    do: "interface #{name}(#{params})"
+
+  defp interface_heading(%{name: name, type_params: [_ | _] = params}),
+    do: "interface #{name}(#{Enum.join(params, ", ")})"
+
+  defp interface_heading(%{name: name}), do: "interface #{name}"
+
+  defp render_protocols([], _refs_index), do: ""
+
+  defp render_protocols(protocols, refs_index) do
     items =
       Enum.map_join(protocols, "\n", fn p ->
-        tp = if p.type_params != [], do: "(#{Enum.join(p.type_params, ", ")})", else: ""
+        heading = interface_heading(p)
 
         methods =
           Enum.map_join(p.methods || [], ", ", fn m ->
@@ -537,14 +579,14 @@ defmodule Cure.Doc.HTMLGenerator do
           case p.doc do
             nil -> ""
             "" -> ""
-            body -> ~s(<div class="cure-doc-proto-doc">#{Markdown.to_html(body)}</div>)
+            body -> ~s(<div class="cure-doc-proto-doc">#{render_markdown(body, refs_index)}</div>)
           end
 
         """
         <article class="cure-doc-proto-entry" id="interface-#{esc(p.name)}">
           <h3>
             <a href="#interface-#{esc(p.name)}" class="cure-doc-anchor" aria-label="Link to this interface">#</a>
-            <code>interface #{esc(p.name)}#{esc(tp)}</code>
+            <code>#{esc(heading)}</code>
           </h3>
           <p class="cure-doc-muted">Methods: #{methods}</p>
           #{doc_html}

@@ -1,6 +1,19 @@
 ## Refinement-oriented proof helpers for numeric predicates. Prefer ordinary
 ## indexed data and explicit propositions for new APIs; this module remains for
 ## compatibility with existing refinement clients.
+##
+## ## Examples
+##
+## ```cure
+## use Std.Bool
+## use Std.Proof.Math
+## use Std.Proof.IntMath
+##
+## type Positive = {x: Int | x > 0}
+## type PositiveNat = {value: Nat | IsPositive(value)}
+##
+## fn one() -> PositiveNat = %[S(Z()), successor_is_positive(Z())]
+## ```
 @group(:core)
 mod Std.Refine
   use Std.Proof.Math

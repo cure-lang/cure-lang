@@ -1,21 +1,39 @@
-## Shared compile-time substrate for actor-like abstractions.  Both public
-## `actor` declarations and constrained actors such as `fsm` supply ordinary
-## checked declarations here; this function emits the final direct BEAM
-## behaviour module without introducing a runtime container or dispatcher.
-
 @group(:concurrency)
 mod Std.ActorBehavior
+  ## Shared compile-time substrate for actor-like abstractions.
+  ##
+  ## Both public `actor` declarations and constrained actors such as `fsm`,
+  ## `supervisor`, and `application` supply ordinary checked declarations here;
+  ## these builders emit the final direct BEAM behaviour module without
+  ## introducing a runtime container or dispatcher.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.ActorBehavior
+  ## use Std.Syntax
+  ##
+  ## actor_module(SAtom(:counter_actor), variable("Int"), [])
+  ## state_machine_module(SAtom(:door_fsm), [])
+  ## ```
+
   use Std.Syntax
   use Std.List
 
+  ## Emit an isolated BEAM behaviour module of the given `kind` (for example
+  ## `:gen_server` or `:gen_statem`), prepending `imports` before `declarations`.
   fn behavior_module(module_name: SynLit, kind: Atom, imports: List(Syntax), declarations: List(Syntax)) -> Syntax =
     lift_module_isolated(module_name, kind, append(imports, declarations))
 
+  ## Emit a `:gen_server` behaviour module with `typealias State = state_type`
+  ## and standard OTP imports (`Std.Otp`, `Std.ExitReason`).
   fn actor_module(module_name: SynLit, state_type: Syntax, declarations: List(Syntax)) -> Syntax =
     actor_module_raw(module_name, append([
       alias_node("State", state_type)
     ], declarations))
 
+  ## Emit a `:gen_server` behaviour module without a `State` type alias, used
+  ## by state-polymorphic or stateless actor definitions.
   fn actor_module_raw(module_name: SynLit, declarations: List(Syntax)) -> Syntax =
     behavior_module(module_name, :gen_server, [
       use_module("Std.Otp"),
@@ -31,6 +49,8 @@ mod Std.ActorBehavior
       use_module("Std.Fsm")
     ], declarations)
 
+  ## Emit a `:supervisor` behaviour module with standard OTP and supervisor
+  ## imports (`Std.Otp`, `Std.Supervisor`, `Std.ExitReason`).
   fn supervisor_module(module_name: SynLit, declarations: List(Syntax)) -> Syntax =
     behavior_module(module_name, :supervisor, [
       use_module("Std.Otp"),
@@ -38,6 +58,8 @@ mod Std.ActorBehavior
       use_module("Std.ExitReason")
     ], declarations)
 
+  ## Emit an `:application` behaviour module with standard OTP and application
+  ## imports (`Std.Otp`, `Std.App`, `Std.ExitReason`).
   fn application_module(module_name: SynLit, declarations: List(Syntax)) -> Syntax =
     behavior_module(module_name, :application, [
       use_module("Std.Otp"),

@@ -6,7 +6,7 @@ defmodule CureSite.StdlibTest do
   test "modules/0 returns all standard library modules" do
     modules = Stdlib.modules()
     assert is_list(modules)
-    assert length(modules) == 68
+    assert length(modules) == 84
 
     names = Enum.map(modules, & &1.module)
     assert "Std.Core" in names
@@ -14,6 +14,7 @@ defmodule CureSite.StdlibTest do
     assert "Std.List" in names
     assert "Std.Math" in names
     assert "Std.Proof" in names
+    assert "Std.Regex" in names
   end
 
   test "groups/0 categorizes all standard library modules with no leftover 'Other' group" do
@@ -36,6 +37,7 @@ defmodule CureSite.StdlibTest do
       "System & I/O",
       "Syntax & Metaprogramming",
       "Proofs & Formal Verification",
+      "Regular Expressions",
       "Testing & Quality"
     ]
 
@@ -46,7 +48,7 @@ defmodule CureSite.StdlibTest do
       |> Enum.flat_map(fn {_name, mods} -> mods end)
       |> Enum.map(& &1.module)
 
-    assert length(total_grouped_modules) == 68
+    assert length(total_grouped_modules) == 84
     assert Enum.uniq(total_grouped_modules) == total_grouped_modules
   end
 

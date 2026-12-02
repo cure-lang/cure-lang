@@ -1,6 +1,17 @@
 ## Constructive language semantics for typed regular expressions. Denotations
 ## retain the exact input partition, contextual suffix, and recursive evidence
 ## needed to relate an accepted Thompson-machine path to the authored pattern.
+##
+## ## Examples
+##
+## ```cure
+## use Std.Regex.Core
+## use Std.Regex.Language
+##
+## let empty_pat: Pattern(UnitC) = PatternEmpty()
+## certify_thompson_proof(empty_pat)
+## pattern_completeness(empty_pat)
+## ```
 @group(:text)
 mod Std.Regex.Language
   use Std.Regex.Core
@@ -46,6 +57,7 @@ mod Std.Regex.Language
   type ExactRepeatModeMoreView(inner_shape: ShapeCode, inner: Pattern(inner_shape), lazy: Bool, position: InitialPosition, input: List(Char), after_input: List(Char)) indices (denotation: PatternDenotation(ListC(inner_shape), PatternRepeatMode(inner, lazy), position, input, after_input))
     ExactRepeatModeMoreItem : (item_char: Char) -> (item_rest: List(Char)) -> (remaining_input: List(Char)) -> (partition: InputPartition(input, Cons(item_char, item_rest), remaining_input)) -> (item_denotation: PatternDenotation(inner_shape, inner, position, Cons(item_char, item_rest), append_characters(remaining_input, after_input))) -> (remaining_denotation: PatternDenotation(ListC(inner_shape), PatternRepeatMode(inner, lazy), advance_initial_position(position, Cons(item_char, item_rest)), remaining_input, after_input)) -> ExactRepeatModeMoreView(inner_shape, inner, lazy, position, input, after_input, DenotesRepeatModeMore(inner, lazy, Cons(item_char, item_rest), remaining_input, CharactersPresent(item_char, item_rest), partition, item_denotation, remaining_denotation))
 
+  ## Unpacks a non-empty `PatternRepeatMode` denotation into an `ExactRepeatModeMoreView` exposing the first item's head character.
   fn exact_repeat_mode_more_view({@erased inner_shape: ShapeCode}, inner: Pattern(inner_shape), lazy: Bool, position: InitialPosition, char: Char, rest: List(Char), after_input: List(Char), denotation: PatternDenotation(ListC(inner_shape), PatternRepeatMode(inner, lazy), position, Cons(char, rest), after_input)) -> ExactRepeatModeMoreView(inner_shape, inner, lazy, position, Cons(char, rest), after_input, denotation) = match denotation
     DenotesRepeatModeMore(_, _, item_input, remaining_input, nonempty, partition, item_denotation, remaining_denotation) -> match nonempty
       CharactersPresent(item_char, item_rest) -> ExactRepeatModeMoreItem(item_char, item_rest, remaining_input, partition, item_denotation, remaining_denotation)
@@ -96,6 +108,7 @@ mod Std.Regex.Language
     CompilesRepeat : (inner_pattern: Pattern(inner_shape)) -> (inner_compilation: ThompsonCompilation(inner_shape)) -> (inner_proof: PatternCompilationProof(inner_shape, inner_pattern, inner_compilation)) -> PatternCompilationProof(ListC(inner_shape), PatternRepeat(inner_pattern), ThompsonRepeat(inner_compilation, False()))
     CompilesRepeatMode : (inner_pattern: Pattern(inner_shape)) -> (inner_compilation: ThompsonCompilation(inner_shape)) -> (inner_proof: PatternCompilationProof(inner_shape, inner_pattern, inner_compilation)) -> (lazy: Bool) -> PatternCompilationProof(ListC(inner_shape), PatternRepeatMode(inner_pattern, lazy), ThompsonRepeat(inner_compilation, lazy))
 
+  ## Builds structural proof that `certify_thompson(pattern)` compiles `pattern`.
   fn certify_thompson_proof({shape: ShapeCode}, pattern: Pattern(shape)) -> PatternCompilationProof(shape, pattern, certify_thompson(pattern)) = match pattern
     PatternPredicate(test) -> CompilesPredicate(test)
     PatternEmpty() -> CompilesEmpty()
@@ -116,6 +129,7 @@ mod Std.Regex.Language
   type PredicateAlternateAcceptance indices (left_test: Char -> Bool, right_test: Char -> Bool, prefer_right: Bool, char: Char, after_input: List(Char), position: InitialPosition)
     PredicateAlternateAccepted : (final_evidence: List(Evidence)) -> (routine: List(ExtendedInstruction)) -> (@erased acceptance: MachineAcceptance(plus(S(Z()), S(Z())), predicate_alternate_mode_machine(left_test, right_test, prefer_right), position, Cons(char, Nil()), after_input, final_evidence, routine)) -> PredicateAlternateAcceptance(left_test, right_test, prefer_right, char, after_input, position)
 
+  ## Witnesses that the accepting destination is reachable in `predicate_pattern_machine(test)` when `test(char)` holds.
   fn predicate_result_member(
     test: Char -> Bool,
     char: Char,
@@ -124,6 +138,7 @@ mod Std.Regex.Language
   ) -> ListMember(MachineState(S(Z())), predicate_accepting_destination(char), machine_destinations(S(Z()), predicate_pattern_machine(test), predicate_machine_thread(), char, transition_boundary_before(char, Nil(), after_input))) =
     rewrite predicate_holds in member_here(predicate_accepting_destination(char), Nil())
 
+  ## Witnesses that the accepting destination is reachable initially in `boundary_pattern_machine(constraint)` when `constraint` holds.
   fn boundary_result_member(
     constraint: BoundaryConstraint,
     after_input: List(Char),
@@ -138,15 +153,19 @@ mod Std.Regex.Language
     let equality = is_true_equivalence(constraints_hold(constraints, boundary), holds)
     filter_accepted_member(Z(), states, boundary, routine, constraints, raw_edge, equality)
 
+  ## Converts an `IsTrue(claim)` proof into `Equivalent(Bool, claim, True())`.
   fn is_true_equivalence(claim: Bool, proof: IsTrue(claim)) -> Equivalent(Bool, claim, True()) = match proof
     Confirmed() -> reflexive(True())
 
+  ## Converts `Equivalent(Bool, claim, True())` into an `IsTrue(claim)` proof.
   fn equivalent_true_is_true(claim: Bool, equality: Equivalent(Bool, claim, True())) -> IsTrue(claim) = match equality
     reflexive() -> Confirmed()
 
+  ## Constructs a `SingleCharacter` witness from a cons cell whose tail equals `Nil()`.
   fn singleton_from_empty_rest(char: Char, rest: List(Char), rest_empty: Equivalent(List(Char), rest, Nil())) -> SingleCharacter(Cons(char, rest), char) = match rest_empty
     reflexive() -> IsSingleCharacter(Cons(char, Nil()), char, reflexive(Cons(char, Nil())))
 
+  ## Extracts proof that `constraint` holds from an initial transition edge in `boundary_pattern_machine(constraint)`.
   fn boundary_acceptance_truth(
     constraint: BoundaryConstraint,
     after_input: List(Char),
@@ -162,6 +181,7 @@ mod Std.Regex.Language
         ListMemberHere() -> holds
         ListMemberThere(prior) -> impossible_list_member(prior)
 
+  ## Extracts proof that `test(char)` is `True()` from a `MachineAcceptance` of `predicate_pattern_machine(test)`.
   fn predicate_acceptance_truth(
     test: Char -> Bool,
     char: Char,
@@ -183,6 +203,7 @@ mod Std.Regex.Language
                 PredicateTransitionHeld(predicate_holds) -> predicate_holds
         ListMemberThere(prior) -> impossible_list_member(prior)
 
+  ## Extracts proof that `test(char)` is `True()` from an `AcceptancePathFrom` of `predicate_pattern_machine(test)`.
   fn predicate_acceptance_path_truth(
     test: Char -> Bool,
     char: Char,
@@ -206,6 +227,7 @@ mod Std.Regex.Language
                   PredicateTransitionHeld(predicate_holds) -> predicate_holds
           ListMemberThere(prior) -> impossible_list_member(prior)
 
+  ## Proves soundness of an active accepting path in `predicate_pattern_machine(test)`, yielding a `PatternDenotation`.
   fn predicate_active_path_is_sound(
     test: Char -> Bool,
     input: List(Char),
@@ -229,6 +251,7 @@ mod Std.Regex.Language
           let rest_empty = accepted_path_input_empty(S(Z()), predicate_pattern_machine(test), rest, after_input, destination_evidence, destination_captures, final_evidence, suffix_routine, suffix)
           DenotesPredicate(Cons(char, rest), char, singleton_from_empty_rest(char, rest, rest_empty), predicate_holds)
 
+  ## Proves soundness of an `AcceptancePathFrom` in `predicate_pattern_machine(test)`.
   fn predicate_acceptance_path_is_sound(test: Char -> Bool, input: List(Char), after_input: List(Char), position: InitialPosition, input_evidence: List(Evidence), input_captures: List(CaptureFrame), @erased final_evidence: List(Evidence), acceptance: AcceptancePathFrom(S(Z()), predicate_pattern_machine(test), position, input, after_input, input_evidence, input_captures, final_evidence)) -> PatternDenotation(CharC, PatternPredicate(test), position, input, after_input) = match acceptance
     mk_pair(destination, mk_pair(initial_evidence, mk_pair(initial_captures, mk_pair(path_routine, mk_pair(initial_edge, mk_pair(initial_execution, path)))))) -> match predicate_starts_view(test, position, input, after_input)
       PredicateStartsExact() -> match initial_edge
@@ -236,6 +259,7 @@ mod Std.Regex.Language
           RoutineDone() -> predicate_active_path_is_sound(test, input, after_input, position, input_evidence, input_captures, final_evidence, path_routine, path)
         ListMemberThere(prior) -> impossible_list_member(prior)
 
+  ## Proves soundness of an `AcceptancePathFrom` in `empty_pattern_machine()`.
   fn empty_acceptance_path_is_sound(
     input: List(Char),
     after_input: List(Char),
@@ -250,6 +274,7 @@ mod Std.Regex.Language
         AcceptedPathNow() -> DenotesEmpty()
       ListMemberThere(prior) -> impossible_list_member(prior)
 
+  ## Proves soundness of a `Nil()` acceptance path in `boundary_pattern_machine(constraint)`.
   fn boundary_nil_acceptance_path_is_sound(
     constraint: BoundaryConstraint,
     after_input: List(Char),
@@ -263,6 +288,7 @@ mod Std.Regex.Language
       let truth = boundary_acceptance_truth(constraint, after_input, position, destination, edge)
       DenotesBoundary(equivalent_true_is_true(constraints_hold(Cons(constraint, Nil()), initial_position_boundary(position, after_input)), truth))
 
+  ## Transports boundary-machine soundness across an equality proving `input` is `Nil()`.
   fn transport_boundary_nil_soundness(
     constraint: BoundaryConstraint,
     input: List(Char),
@@ -276,6 +302,7 @@ mod Std.Regex.Language
   ) -> PatternDenotation(UnitC, PatternBoundary(constraint), position, input, after_input) = match input_empty
     reflexive() -> boundary_nil_acceptance_path_is_sound(constraint, after_input, position, input_evidence, input_captures, final_evidence, acceptance)
 
+  ## Proves soundness of an `AcceptancePathFrom` in `boundary_pattern_machine(constraint)`.
   fn boundary_acceptance_path_is_sound(
     constraint: BoundaryConstraint,
     input: List(Char),
@@ -288,6 +315,7 @@ mod Std.Regex.Language
   ) -> PatternDenotation(UnitC, PatternBoundary(constraint), position, input, after_input) =
     transport_boundary_nil_soundness(constraint, input, after_input, position, input_evidence, input_captures, final_evidence, boundary_acceptance_input_empty(constraint, input, after_input, position, input_evidence, input_captures, acceptance), acceptance)
 
+  ## Proves soundness of a top-level `MachineAcceptance` for `PatternPredicate(test)`.
   fn predicate_acceptance_is_sound(
     test: Char -> Bool,
     char: Char,
@@ -299,6 +327,7 @@ mod Std.Regex.Language
   ) -> PatternDenotation(CharC, PatternPredicate(test), position, Cons(char, Nil()), after_input) =
     DenotesPredicate(Cons(char, Nil()), char, IsSingleCharacter(Cons(char, Nil()), char, reflexive(Cons(char, Nil()))), predicate_acceptance_truth(test, char, after_input, position, final_evidence, routine, acceptance))
 
+  ## Proves soundness of a top-level `MachineAcceptance` for `PatternEmpty()`.
   fn empty_acceptance_is_sound(
     after_input: List(Char),
     position: InitialPosition,
@@ -307,6 +336,7 @@ mod Std.Regex.Language
     _acceptance: MachineAcceptance(Z(), empty_pattern_machine(), position, Nil(), after_input, final_evidence, routine)
   ) -> PatternDenotation(UnitC, PatternEmpty(), position, Nil(), after_input) = DenotesEmpty()
 
+  ## Proves soundness of a top-level `MachineAcceptance` for `PatternBoundary(constraint)`.
   fn boundary_acceptance_is_sound(
     constraint: BoundaryConstraint,
     after_input: List(Char),
@@ -319,6 +349,7 @@ mod Std.Regex.Language
       let truth = boundary_acceptance_truth(constraint, after_input, position, destination, edge)
       DenotesBoundary(equivalent_true_is_true(constraints_hold(Cons(constraint, Nil()), initial_position_boundary(position, after_input)), truth))
 
+  ## Proves soundness of a top-level `MachineAcceptance` for `PatternGroup(PatternPredicate(test))`.
   fn grouped_predicate_acceptance_is_sound(
     test: Char -> Bool,
     char: Char,
@@ -337,6 +368,7 @@ mod Std.Regex.Language
       ProjectedGroupAcceptanceClosedFrame(child_final_evidence, _, _, _, AcceptedWithExecution(child_acceptance, _), _, _, _, _) ->
         DenotesGroup(PatternPredicate(test), DenotesPredicate(Cons(char, Nil()), char, IsSingleCharacter(Cons(char, Nil()), char, reflexive(Cons(char, Nil()))), predicate_acceptance_path_truth(test, char, after_input, position, no_evidence, opened_captures, child_final_evidence, child_acceptance)))
 
+  ## Proves soundness of a top-level `MachineAcceptance` for `PatternAlternateMode` of two predicates.
   fn predicate_alternate_mode_acceptance_is_sound(
     left_test: Char -> Bool,
     right_test: Char -> Bool,
@@ -356,6 +388,7 @@ mod Std.Regex.Language
       mk_pair(True(), ProjectedAlternateFromRight(mk_pair(child_final_evidence, mk_pair(child_acceptance, _)))) ->
         DenotesAlternateModeRight(PatternPredicate(left_test), PatternPredicate(right_test), prefer_right, DenotesPredicate(Cons(char, Nil()), char, IsSingleCharacter(Cons(char, Nil()), char, reflexive(Cons(char, Nil()))), predicate_acceptance_path_truth(right_test, char, after_input, position, no_evidence, no_captures, child_final_evidence, child_acceptance)))
 
+  ## Proves soundness of a top-level `MachineAcceptance` for `PatternConcat` of two predicates.
   fn predicate_concat_acceptance_is_sound(
     left_test: Char -> Bool,
     right_test: Char -> Bool,
@@ -376,10 +409,12 @@ mod Std.Regex.Language
           predicate_acceptance_path_is_sound(right_test, right_input, after_input, advance_initial_position(position, left_input), left_final_evidence, left_final_captures, right_final_evidence, right_acceptance)
         )
 
+  ## Builds the trivial `InputPartition` placing all characters of `input` on the left and `Nil()` on the right.
   fn input_partition_all_left(input: List(Char)) -> InputPartition(input, input, Nil()) = match input
     Nil() -> InputPartitionHere(Nil())
     Cons(char, rest) -> InputPartitionThere(char, input_partition_all_left(rest))
 
+  ## Witnesses that any accepting path starting from an active thread consumes at least one character.
   fn active_accepting_path_nonempty(
     n: Nat,
     machine: PatternMachine(n),
@@ -398,6 +433,7 @@ mod Std.Regex.Language
       AcceptingNextAccepted(_, _, _, _, _, _, _, _) -> impossible
     Cons(char, rest) -> CharactersPresent(char, rest)
 
+  ## Proves soundness of a projected non-empty repetition run for `PatternRepeatMode(PatternPredicate(test), lazy)`.
   fn predicate_repeat_mode_projection_is_sound(
     test: Char -> Bool,
     lazy: Bool,
@@ -429,6 +465,7 @@ mod Std.Regex.Language
       let remaining_denotation = predicate_repeat_mode_projection_is_sound(test, lazy, advance_initial_position(position, child_input), remaining_input, after_input, child_final_evidence, child_final_captures, next_state, next_routine, next_evidence, next_captures, next_edge, next_execution, projected_final_evidence, continuation)
       DenotesRepeatModeMore(PatternPredicate(test), lazy, child_input, remaining_input, active_accepting_path_nonempty(S(Z()), predicate_pattern_machine(test), child_input, append_characters(remaining_input, after_input), state, initial_evidence, initial_captures, child_final_evidence, child_routine, child_path), partition, child_denotation, remaining_denotation)
 
+  ## Proves soundness of an `AcceptancePathFrom` for `PatternRepeatMode(PatternPredicate(test), lazy)`.
   fn predicate_repeat_mode_acceptance_path_is_sound(
     test: Char -> Bool,
     lazy: Bool,
@@ -445,6 +482,7 @@ mod Std.Regex.Language
         reflexive() -> DenotesRepeatModeEmpty(PatternPredicate(test), lazy)
       ProjectedRepeatItemsAcceptance(state, initial_routine, list_evidence, list_captures, initial_evidence, initial_captures, initial_edge, initial_execution, projection, _, _) -> predicate_repeat_mode_projection_is_sound(test, lazy, position, input, after_input, list_evidence, list_captures, state, initial_routine, initial_evidence, initial_captures, initial_edge, initial_execution, final_evidence, projection)
 
+  ## Proves soundness of a top-level `MachineAcceptance` for `PatternRepeatMode(PatternPredicate(test), lazy)`.
   fn predicate_repeat_mode_acceptance_is_sound(
     test: Char -> Bool,
     lazy: Bool,
@@ -457,6 +495,7 @@ mod Std.Regex.Language
   ) -> PatternDenotation(ListC(CharC), PatternRepeatMode(PatternPredicate(test), lazy), position, input, after_input) =
     predicate_repeat_mode_acceptance_path_is_sound(test, lazy, input, after_input, position, final_evidence, machine_acceptance_path(S(Z()), repeat_pattern_machine(S(Z()), predicate_pattern_machine(test), lazy), position, input, after_input, acceptance))
 
+  ## Converts a greedy `PatternRepeatMode(inner, False())` denotation into a default `PatternRepeat(inner)` denotation.
   fn repeat_false_denotation_is_default(
     {inner_shape: ShapeCode},
     inner: Pattern(inner_shape),
@@ -469,6 +508,7 @@ mod Std.Regex.Language
     DenotesRepeatModeMore(_, _, item_input, remaining_input, nonempty, partition, item_denotation, remaining_denotation) ->
       DenotesRepeatMore(inner, item_input, remaining_input, nonempty, partition, item_denotation, repeat_false_denotation_is_default(inner, advance_initial_position(position, item_input), remaining_input, after_input, remaining_denotation))
 
+  ## Proves soundness of a projected non-empty repetition run for an arbitrary compiled `PatternRepeatMode`.
   fn compilation_repeat_mode_projection_is_sound(
     {inner_shape: ShapeCode},
     inner: Pattern(inner_shape),
@@ -503,6 +543,7 @@ mod Std.Regex.Language
       let remaining_denotation = compilation_repeat_mode_projection_is_sound(inner, compilation, compilation_proof, lazy, advance_initial_position(position, child_input), remaining_input, after_input, child_final_evidence, child_final_captures, next_state, next_routine, next_evidence, next_captures, next_edge, next_execution, projected_final_evidence, continuation)
       DenotesRepeatModeMore(inner, lazy, child_input, remaining_input, active_accepting_path_nonempty(thompson_state_count(compilation), thompson_machine(compilation), child_input, append_characters(remaining_input, after_input), state, initial_evidence, initial_captures, child_final_evidence, child_routine, child_path), partition, child_denotation, remaining_denotation)
 
+  ## Proves soundness of an `AcceptancePathFrom` for an arbitrary compiled `PatternRepeatMode`.
   fn compilation_repeat_mode_acceptance_path_is_sound(
     {inner_shape: ShapeCode},
     inner: Pattern(inner_shape),
@@ -522,6 +563,7 @@ mod Std.Regex.Language
         reflexive() -> DenotesRepeatModeEmpty(inner, lazy)
       ProjectedRepeatItemsAcceptance(state, initial_routine, list_evidence, list_captures, initial_evidence, initial_captures, initial_edge, initial_execution, projection, _, _) -> compilation_repeat_mode_projection_is_sound(inner, compilation, compilation_proof, lazy, position, input, after_input, list_evidence, list_captures, state, initial_routine, initial_evidence, initial_captures, initial_edge, initial_execution, final_evidence, projection)
 
+  ## Proves soundness for a pattern whose `PatternCompilationProof` targets `ThompsonPredicate(test)`.
   fn predicate_compilation_is_sound(
     test: Char -> Bool,
     {pattern: Pattern(CharC)},
@@ -533,6 +575,7 @@ mod Std.Regex.Language
   ) -> PatternDenotation(CharC, pattern, position, input, after_input) = match proof
     CompilesPredicate(_) -> predicate_acceptance_path_is_sound(test, input, after_input, position, input_evidence, input_captures, final_evidence, acceptance)
 
+  ## Proves soundness for a pattern whose `PatternCompilationProof` targets `ThompsonEmpty()`.
   fn empty_compilation_is_sound(
     {pattern: Pattern(UnitC)},
     proof: PatternCompilationProof(UnitC, pattern, ThompsonEmpty()),
@@ -543,6 +586,7 @@ mod Std.Regex.Language
   ) -> PatternDenotation(UnitC, pattern, position, input, after_input) = match proof
     CompilesEmpty() -> empty_acceptance_path_is_sound(input, after_input, position, input_evidence, input_captures, final_evidence, acceptance)
 
+  ## Proves soundness for a pattern whose `PatternCompilationProof` targets `ThompsonBoundary(constraint)`.
   fn boundary_compilation_is_sound(
     constraint: BoundaryConstraint,
     {pattern: Pattern(UnitC)},
@@ -554,6 +598,7 @@ mod Std.Regex.Language
   ) -> PatternDenotation(UnitC, pattern, position, input, after_input) = match proof
     CompilesBoundary(_) -> boundary_acceptance_path_is_sound(constraint, input, after_input, position, input_evidence, input_captures, final_evidence, acceptance)
 
+  ## Proves soundness for a pattern whose `PatternCompilationProof` targets `ThompsonConcat`.
   fn concat_compilation_is_sound(
     {left_shape: ShapeCode}, left_compilation: ThompsonCompilation(left_shape),
     {right_shape: ShapeCode}, right_compilation: ThompsonCompilation(right_shape),
@@ -568,6 +613,7 @@ mod Std.Regex.Language
       ProjectedConcatAcceptance(left_input, right_input, partition, left_final_evidence, left_final_captures, left_acceptance, _, right_final_evidence, right_acceptance, _) ->
         DenotesConcat(left, right, left_input, right_input, partition, compilation_acceptance_path_is_sound(left, left_compilation, left_proof, left_input, append_characters(right_input, after_input), position, input_evidence, input_captures, left_final_evidence, left_acceptance), compilation_acceptance_path_is_sound(right, right_compilation, right_proof, right_input, after_input, advance_initial_position(position, left_input), left_final_evidence, left_final_captures, right_final_evidence, right_acceptance))
 
+  ## Proves soundness for a pattern whose `PatternCompilationProof` targets `ThompsonGroup`.
   fn group_compilation_is_sound(
     {inner_shape: ShapeCode}, inner_compilation: ThompsonCompilation(inner_shape),
     {pattern: Pattern(StringC)},
@@ -583,6 +629,7 @@ mod Std.Regex.Language
       ProjectedGroupAcceptanceClosedFrame(child_final_evidence, chars, saved, outer, child_projection, _, _, _, _) -> match transport_acceptance_with_execution(thompson_machine(inner_compilation), MkPatternMachine(pattern_machine_starts(thompson_machine(inner_compilation)), pattern_machine_next(thompson_machine(inner_compilation))), position, input, after_input, input_evidence, Cons(CaptureFrame(Nil(), input_evidence), input_captures), child_final_evidence, Cons(CaptureFrame(chars, saved), outer), pattern_machine_eta(thompson_machine(inner_compilation)), child_projection)
         AcceptedWithExecution(child_acceptance, _) -> DenotesGroup(inner, compilation_acceptance_path_is_sound(inner, inner_compilation, inner_proof, input, after_input, position, input_evidence, Cons(CaptureFrame(Nil(), input_evidence), input_captures), child_final_evidence, child_acceptance))
 
+  ## Proves soundness for a pattern whose `PatternCompilationProof` targets `ThompsonAlternate`.
   fn alternate_compilation_is_sound(
     {left_shape: ShapeCode}, left_compilation: ThompsonCompilation(left_shape),
     {right_shape: ShapeCode}, right_compilation: ThompsonCompilation(right_shape),
@@ -601,6 +648,7 @@ mod Std.Regex.Language
       mk_pair(False(), ProjectedAlternateFromLeft(mk_pair(child_final_evidence, mk_pair(child_acceptance, _)))) -> DenotesAlternateModeLeft(left, right, prefer_right, compilation_acceptance_path_is_sound(left, left_compilation, left_proof, input, after_input, position, input_evidence, input_captures, child_final_evidence, child_acceptance))
       mk_pair(True(), ProjectedAlternateFromRight(mk_pair(child_final_evidence, mk_pair(child_acceptance, _)))) -> DenotesAlternateModeRight(left, right, prefer_right, compilation_acceptance_path_is_sound(right, right_compilation, right_proof, input, after_input, position, input_evidence, input_captures, child_final_evidence, child_acceptance))
 
+  ## Proves soundness for a pattern whose `PatternCompilationProof` targets `ThompsonRepeat`.
   fn repeat_compilation_is_sound(
     {inner_shape: ShapeCode}, inner_compilation: ThompsonCompilation(inner_shape), lazy: Bool,
     {pattern: Pattern(ListC(inner_shape))},
@@ -613,27 +661,35 @@ mod Std.Regex.Language
     CompilesRepeat(inner, _, inner_proof) -> repeat_false_denotation_is_default(inner, position, input, after_input, compilation_repeat_mode_acceptance_path_is_sound(inner, inner_compilation, inner_proof, False(), input, after_input, position, input_evidence, input_captures, final_evidence, acceptance))
     CompilesRepeatMode(inner, _, inner_proof, _) -> compilation_repeat_mode_acceptance_path_is_sound(inner, inner_compilation, inner_proof, lazy, input, after_input, position, input_evidence, input_captures, final_evidence, acceptance)
 
+  ## Unpacks a `CompilationSoundnessRequest` for `ThompsonPredicate` and delegates to `predicate_compilation_is_sound`.
   fn run_predicate_soundness(test: Char -> Bool, {pattern: Pattern(CharC)}, input: List(Char), after_input: List(Char), position: InitialPosition, input_evidence: List(Evidence), input_captures: List(CaptureFrame), request: CompilationSoundnessRequest(CharC, pattern, ThompsonPredicate(test), input, after_input, position, input_evidence, input_captures)) -> PatternDenotation(CharC, pattern, position, input, after_input) = match request
     CompilationSoundnessRequested(proof, final_evidence, acceptance) -> predicate_compilation_is_sound(test, proof, input, after_input, position, input_evidence, input_captures, final_evidence, acceptance)
 
+  ## Unpacks a `CompilationSoundnessRequest` for `ThompsonEmpty` and delegates to `empty_compilation_is_sound`.
   fn run_empty_soundness({pattern: Pattern(UnitC)}, input: List(Char), after_input: List(Char), position: InitialPosition, input_evidence: List(Evidence), input_captures: List(CaptureFrame), request: CompilationSoundnessRequest(UnitC, pattern, ThompsonEmpty(), input, after_input, position, input_evidence, input_captures)) -> PatternDenotation(UnitC, pattern, position, input, after_input) = match request
     CompilationSoundnessRequested(proof, final_evidence, acceptance) -> empty_compilation_is_sound(proof, input, after_input, position, input_evidence, input_captures, final_evidence, acceptance)
 
+  ## Unpacks a `CompilationSoundnessRequest` for `ThompsonBoundary` and delegates to `boundary_compilation_is_sound`.
   fn run_boundary_soundness(constraint: BoundaryConstraint, {pattern: Pattern(UnitC)}, input: List(Char), after_input: List(Char), position: InitialPosition, input_evidence: List(Evidence), input_captures: List(CaptureFrame), request: CompilationSoundnessRequest(UnitC, pattern, ThompsonBoundary(constraint), input, after_input, position, input_evidence, input_captures)) -> PatternDenotation(UnitC, pattern, position, input, after_input) = match request
     CompilationSoundnessRequested(proof, final_evidence, acceptance) -> boundary_compilation_is_sound(constraint, proof, input, after_input, position, input_evidence, input_captures, final_evidence, acceptance)
 
+  ## Unpacks a `CompilationSoundnessRequest` for `ThompsonConcat` and delegates to `concat_compilation_is_sound`.
   fn run_concat_soundness({left_shape: ShapeCode}, left_compilation: ThompsonCompilation(left_shape), {right_shape: ShapeCode}, right_compilation: ThompsonCompilation(right_shape), {pattern: Pattern(PairC(left_shape, right_shape))}, input: List(Char), after_input: List(Char), position: InitialPosition, input_evidence: List(Evidence), input_captures: List(CaptureFrame), request: CompilationSoundnessRequest(PairC(left_shape, right_shape), pattern, ThompsonConcat(left_compilation, right_compilation), input, after_input, position, input_evidence, input_captures)) -> PatternDenotation(PairC(left_shape, right_shape), pattern, position, input, after_input) = match request
     CompilationSoundnessRequested(proof, final_evidence, acceptance) -> concat_compilation_is_sound(left_compilation, right_compilation, proof, input, after_input, position, input_evidence, input_captures, final_evidence, acceptance)
 
+  ## Unpacks a `CompilationSoundnessRequest` for `ThompsonGroup` and delegates to `group_compilation_is_sound`.
   fn run_group_soundness({inner_shape: ShapeCode}, inner_compilation: ThompsonCompilation(inner_shape), {pattern: Pattern(StringC)}, input: List(Char), after_input: List(Char), position: InitialPosition, input_evidence: List(Evidence), input_captures: List(CaptureFrame), request: CompilationSoundnessRequest(StringC, pattern, ThompsonGroup(inner_compilation), input, after_input, position, input_evidence, input_captures)) -> PatternDenotation(StringC, pattern, position, input, after_input) = match request
     CompilationSoundnessRequested(proof, final_evidence, acceptance) -> group_compilation_is_sound(inner_compilation, proof, input, after_input, position, input_evidence, input_captures, final_evidence, acceptance)
 
+  ## Unpacks a `CompilationSoundnessRequest` for `ThompsonAlternate` and delegates to `alternate_compilation_is_sound`.
   fn run_alternate_soundness({left_shape: ShapeCode}, left_compilation: ThompsonCompilation(left_shape), {right_shape: ShapeCode}, right_compilation: ThompsonCompilation(right_shape), prefer_right: Bool, {pattern: Pattern(ChoiceC(left_shape, right_shape))}, input: List(Char), after_input: List(Char), position: InitialPosition, input_evidence: List(Evidence), input_captures: List(CaptureFrame), request: CompilationSoundnessRequest(ChoiceC(left_shape, right_shape), pattern, ThompsonAlternate(left_compilation, right_compilation, prefer_right), input, after_input, position, input_evidence, input_captures)) -> PatternDenotation(ChoiceC(left_shape, right_shape), pattern, position, input, after_input) = match request
     CompilationSoundnessRequested(proof, final_evidence, acceptance) -> alternate_compilation_is_sound(left_compilation, right_compilation, prefer_right, proof, input, after_input, position, input_evidence, input_captures, final_evidence, acceptance)
 
+  ## Unpacks a `CompilationSoundnessRequest` for `ThompsonRepeat` and delegates to `repeat_compilation_is_sound`.
   fn run_repeat_soundness({inner_shape: ShapeCode}, inner_compilation: ThompsonCompilation(inner_shape), lazy: Bool, {pattern: Pattern(ListC(inner_shape))}, input: List(Char), after_input: List(Char), position: InitialPosition, input_evidence: List(Evidence), input_captures: List(CaptureFrame), request: CompilationSoundnessRequest(ListC(inner_shape), pattern, ThompsonRepeat(inner_compilation, lazy), input, after_input, position, input_evidence, input_captures)) -> PatternDenotation(ListC(inner_shape), pattern, position, input, after_input) = match request
     CompilationSoundnessRequested(proof, final_evidence, acceptance) -> repeat_compilation_is_sound(inner_compilation, lazy, proof, input, after_input, position, input_evidence, input_captures, final_evidence, acceptance)
 
+  ## Dispatches on a `ThompsonCompilation` node to produce the matching `CompilationSoundness` prover.
   fn compilation_sound_dispatch(
     {shape: ShapeCode},
     pattern: Pattern(shape),
@@ -652,6 +708,7 @@ mod Std.Regex.Language
     ThompsonAlternate(left_compilation, right_compilation, prefer_right) -> CompilationSoundnessReady(fn(request) -> run_alternate_soundness(left_compilation, right_compilation, prefer_right, input, after_input, position, input_evidence, input_captures, request))
     ThompsonRepeat(inner_compilation, lazy) -> CompilationSoundnessReady(fn(request) -> run_repeat_soundness(inner_compilation, lazy, input, after_input, position, input_evidence, input_captures, request))
 
+  ## Proves soundness of an `AcceptancePathFrom` for any compiled pattern given its `PatternCompilationProof`.
   fn compilation_acceptance_path_is_sound(
     {shape: ShapeCode},
     pattern: Pattern(shape),
@@ -669,6 +726,7 @@ mod Std.Regex.Language
       let request: CompilationSoundnessRequest(shape, pattern, compilation, input, after_input, position, input_evidence, input_captures) = CompilationSoundnessRequested(compilation_proof, final_evidence, acceptance)
       prove_soundness(request)
 
+  ## Generic soundness theorem: any accepting path of `certify_thompson(pattern)` yields a `PatternDenotation`.
   fn pattern_acceptance_path_is_sound(
     {shape: ShapeCode},
     pattern: Pattern(shape),
@@ -682,6 +740,7 @@ mod Std.Regex.Language
   ) -> PatternDenotation(shape, pattern, position, input, after_input) =
     compilation_acceptance_path_is_sound(pattern, certify_thompson(pattern), certify_thompson_proof(pattern), input, after_input, position, input_evidence, input_captures, final_evidence, acceptance)
 
+  ## Proves soundness of a top-level `MachineAcceptance` for `PatternRepeat(PatternPredicate(test))`.
   fn predicate_repeat_acceptance_is_sound(
     test: Char -> Bool,
     input: List(Char),
@@ -693,6 +752,7 @@ mod Std.Regex.Language
   ) -> PatternDenotation(ListC(CharC), PatternRepeat(PatternPredicate(test)), position, input, after_input) =
     repeat_false_denotation_is_default(PatternPredicate(test), position, input, after_input, predicate_repeat_mode_acceptance_is_sound(test, False(), input, after_input, position, final_evidence, routine, acceptance))
 
+  ## Extracts proof that `test(char)` is `True()` from a `PatternPredicate(test)` denotation.
   fn predicate_denotation_truth(
     test: Char -> Bool,
     char: Char,
@@ -704,6 +764,7 @@ mod Std.Regex.Language
       IsSingleCharacter(_, _, exact) -> match exact
         reflexive() -> predicate_holds
 
+  ## Proves compositional completeness for `PatternPredicate(test)` from arbitrary starting evidence and capture stacks.
   fn predicate_denotation_is_complete_from(
     test: Char -> Bool,
     char: Char,
@@ -728,6 +789,7 @@ mod Std.Regex.Language
     let acceptance: AcceptancePathFrom(S(Z()), predicate_pattern_machine(test), position, Cons(char, Nil()), after_input, input_evidence, input_captures, final_evidence) = %[predicate_machine_start(), input_evidence, input_captures, path_routine, initial_edge, initial_execution, path]
     PatternAcceptedFrom(final_evidence, path_routine, PatternAcceptanceCertified(acceptance, AcceptanceCapturesExact(reflexive(final_captures))))
 
+  ## Lifts a child `PatternAcceptanceFrom` (with an opened capture frame) into acceptance for `PatternGroup(inner)`.
   fn complete_group_from(
     {@erased inner_shape: ShapeCode},
     inner: Pattern(inner_shape),
@@ -757,6 +819,7 @@ mod Std.Regex.Language
                   PatternAcceptanceCertified(acceptance, captures)
                 )
 
+  ## Constructs a zero-iteration `PatternAcceptanceFrom` for `PatternRepeatMode(inner, lazy)` on `Nil()`.
   fn complete_repeat_mode_empty_from(
     {@erased inner_shape: ShapeCode},
     inner: Pattern(inner_shape),
@@ -779,6 +842,7 @@ mod Std.Regex.Language
     let acceptance: AcceptancePathFrom(count, repeat_pattern_machine(count, machine, lazy), position, Nil(), after_input, input_evidence, input_captures, final_evidence) = %[destination, final_evidence, input_captures, no_path_routine, edge, execution, path]
     PatternAcceptedFrom(final_evidence, regular_routine(regular), PatternAcceptanceCertified(acceptance, AcceptanceCapturesExact(reflexive(input_captures))))
 
+  ## Builds a `RepeatContinuationFrom` for a non-empty `PatternRepeatMode` denotation.
   fn complete_repeat_mode_continuation_from(
     {@erased inner_shape: ShapeCode},
     inner: Pattern(inner_shape),
@@ -794,6 +858,7 @@ mod Std.Regex.Language
   ) -> RepeatContinuationFrom(thompson_state_count(certify_thompson(inner)), pattern_machine_starts(thompson_machine(certify_thompson(inner))), pattern_machine_next(thompson_machine(certify_thompson(inner))), lazy, position, Cons(char, rest), after_input, input_evidence, input_captures) =
     complete_repeat_mode_continuation_view_from(inner, lazy, position, char, rest, after_input, input_evidence, input_captures, child_completeness, exact_repeat_mode_more_view(inner, lazy, position, char, rest, after_input, denotation))
 
+  ## Recursively builds a `RepeatContinuationFrom` from an unpacked `ExactRepeatModeMoreView`.
   fn complete_repeat_mode_continuation_view_from(
     {@erased inner_shape: ShapeCode},
     inner: Pattern(inner_shape),
@@ -837,6 +902,7 @@ mod Std.Regex.Language
                         let combined = repeat_reentry_continuation_from_acceptance(count, starts, next, lazy, position, item_char, item_rest, canonical_remaining, after_input, input_evidence, input_captures, child_final_evidence, canonical_child_acceptance, suffix)
                         transport_repeat_continuation_input(count, starts, next, lazy, position, append_characters(Cons(item_char, item_rest), canonical_remaining), Cons(char, rest), after_input, input_evidence, input_captures, character_list_equivalent_symmetric(Cons(char, rest), append_characters(Cons(item_char, item_rest), canonical_remaining), whole_input), combined)
 
+  ## Constructs a non-empty `PatternAcceptanceFrom` for `PatternRepeatMode(inner, lazy)` from a `PatternDenotation`.
   fn complete_repeat_mode_more_from(
     {@erased inner_shape: ShapeCode},
     inner: Pattern(inner_shape),
@@ -867,6 +933,7 @@ mod Std.Regex.Language
             let captures_exact = thompson_repeat_acceptance_captures(inner_shape, compilation, inner_proof, lazy, Cons(char, rest), after_input, position, input_evidence, input_captures, acceptance)
             PatternAcceptedFrom(final_evidence, acceptance_extended_routine(count, repeat_pattern_machine(count, machine, lazy), position, Cons(char, rest), after_input, input_evidence, input_captures, final_evidence, acceptance), PatternAcceptanceCertified(acceptance, AcceptanceCapturesExact(captures_exact)))
 
+  ## Composes a completed left acceptance with right completeness to build acceptance for `PatternConcat(left, right)`.
   fn complete_concat_from(
     {@erased left_shape: ShapeCode},
     {@erased right_shape: ShapeCode},
@@ -897,6 +964,7 @@ mod Std.Regex.Language
                   let captures_exact = thompson_concat_acceptance_captures(left_compilation, right_compilation, left_proof, right_proof, append_characters(left_input, right_input), after_input, position, input_evidence, input_captures, acceptance)
                   PatternAcceptedFrom(final_evidence, acceptance_extended_routine(plus(thompson_state_count(left_compilation), thompson_state_count(right_compilation)), concat_pattern_machine(thompson_state_count(left_compilation), thompson_machine(left_compilation), thompson_state_count(right_compilation), thompson_machine(right_compilation)), position, append_characters(left_input, right_input), after_input, input_evidence, input_captures, final_evidence, acceptance), PatternAcceptanceCertified(acceptance, AcceptanceCapturesExact(captures_exact)))
 
+  ## Lifts a left-branch acceptance into `PatternAcceptanceFrom` for `PatternAlternateMode(left, right, prefer_right)`.
   fn complete_alternate_mode_left_from(
     {@erased left_shape: ShapeCode},
     {@erased right_shape: ShapeCode},
@@ -918,6 +986,7 @@ mod Std.Regex.Language
       let captures_exact = certified_alternate_acceptance_captures(left, right, prefer_right, input, after_input, position, input_evidence, input_captures, combined)
       PatternAcceptedFrom(final_evidence, acceptance_extended_routine(plus(thompson_state_count(left_compilation), thompson_state_count(right_compilation)), alternate_pattern_machine(thompson_state_count(left_compilation), thompson_machine(left_compilation), thompson_state_count(right_compilation), thompson_machine(right_compilation), prefer_right), position, input, after_input, input_evidence, input_captures, final_evidence, combined), PatternAcceptanceCertified(combined, AcceptanceCapturesExact(captures_exact)))
 
+  ## Lifts a right-branch acceptance into `PatternAcceptanceFrom` for `PatternAlternateMode(left, right, prefer_right)`.
   fn complete_alternate_mode_right_from(
     {@erased left_shape: ShapeCode},
     {@erased right_shape: ShapeCode},
@@ -939,6 +1008,7 @@ mod Std.Regex.Language
       let captures_exact = certified_alternate_acceptance_captures(left, right, prefer_right, input, after_input, position, input_evidence, input_captures, combined)
       PatternAcceptedFrom(final_evidence, acceptance_extended_routine(plus(thompson_state_count(left_compilation), thompson_state_count(right_compilation)), alternate_pattern_machine(thompson_state_count(left_compilation), thompson_machine(left_compilation), thompson_state_count(right_compilation), thompson_machine(right_compilation), prefer_right), position, input, after_input, input_evidence, input_captures, final_evidence, combined), PatternAcceptanceCertified(combined, AcceptanceCapturesExact(captures_exact)))
 
+  ## Lifts a left-branch acceptance into `PatternAcceptanceFrom` for `PatternAlternate(left, right)`.
   fn complete_alternate_left_from(
     {@erased left_shape: ShapeCode},
     {@erased right_shape: ShapeCode},
@@ -960,6 +1030,7 @@ mod Std.Regex.Language
       let captures_exact = certified_alternate_acceptance_captures(left, right, prefer_right, input, after_input, position, input_evidence, input_captures, combined)
       PatternAcceptedFrom(final_evidence, acceptance_extended_routine(plus(thompson_state_count(left_compilation), thompson_state_count(right_compilation)), alternate_pattern_machine(thompson_state_count(left_compilation), thompson_machine(left_compilation), thompson_state_count(right_compilation), thompson_machine(right_compilation), prefer_right), position, input, after_input, input_evidence, input_captures, final_evidence, combined), PatternAcceptanceCertified(combined, AcceptanceCapturesExact(captures_exact)))
 
+  ## Lifts a right-branch acceptance into `PatternAcceptanceFrom` for `PatternAlternate(left, right)`.
   fn complete_alternate_right_from(
     {@erased left_shape: ShapeCode},
     {@erased right_shape: ShapeCode},
@@ -981,17 +1052,21 @@ mod Std.Regex.Language
       let captures_exact = certified_alternate_acceptance_captures(left, right, prefer_right, input, after_input, position, input_evidence, input_captures, combined)
       PatternAcceptedFrom(final_evidence, acceptance_extended_routine(plus(thompson_state_count(left_compilation), thompson_state_count(right_compilation)), alternate_pattern_machine(thompson_state_count(left_compilation), thompson_machine(left_compilation), thompson_state_count(right_compilation), thompson_machine(right_compilation), prefer_right), position, input, after_input, input_evidence, input_captures, final_evidence, combined), PatternAcceptanceCertified(combined, AcceptanceCapturesExact(captures_exact)))
 
+  ## Completeness step for `PatternPredicate(test)` unpacking a `DenotesPredicate` witness.
   fn run_predicate_completeness(test: Char -> Bool, position: InitialPosition, input: List(Char), after_input: List(Char), input_evidence: List(Evidence), input_captures: List(CaptureFrame), denotation: PatternDenotation(CharC, PatternPredicate(test), position, input, after_input)) -> PatternAcceptanceFrom(CharC, PatternPredicate(test), position, input, after_input, input_evidence, input_captures) = match denotation
     DenotesPredicate(_, char, singleton, _) -> match singleton
       IsSingleCharacter(_, _, exact) -> match exact
         reflexive() -> predicate_denotation_is_complete_from(test, char, after_input, position, input_evidence, input_captures, denotation)
 
+  ## Completeness step for `PatternEmpty()` unpacking a `DenotesEmpty` witness.
   fn run_empty_completeness(position: InitialPosition, input: List(Char), after_input: List(Char), input_evidence: List(Evidence), input_captures: List(CaptureFrame), denotation: PatternDenotation(UnitC, PatternEmpty(), position, input, after_input)) -> PatternAcceptanceFrom(UnitC, PatternEmpty(), position, input, after_input, input_evidence, input_captures) = match denotation
     DenotesEmpty() -> empty_denotation_is_complete_from(after_input, position, input_evidence, input_captures, denotation)
 
+  ## Completeness step for `PatternBoundary(constraint)` unpacking a `DenotesBoundary` witness.
   fn run_boundary_completeness(constraint: BoundaryConstraint, position: InitialPosition, input: List(Char), after_input: List(Char), input_evidence: List(Evidence), input_captures: List(CaptureFrame), denotation: PatternDenotation(UnitC, PatternBoundary(constraint), position, input, after_input)) -> PatternAcceptanceFrom(UnitC, PatternBoundary(constraint), position, input, after_input, input_evidence, input_captures) = match denotation
     DenotesBoundary(_) -> boundary_denotation_is_complete_from(constraint, after_input, position, input_evidence, input_captures, denotation)
 
+  ## Completeness step for `PatternConcat(left, right)` combining child completeness witnesses.
   fn run_concat_completeness({left_shape: ShapeCode}, {right_shape: ShapeCode}, left: Pattern(left_shape), right: Pattern(right_shape), left_completeness: PatternCompleteness(left_shape, left), right_completeness: PatternCompleteness(right_shape, right), position: InitialPosition, input: List(Char), after_input: List(Char), input_evidence: List(Evidence), input_captures: List(CaptureFrame), denotation: PatternDenotation(PairC(left_shape, right_shape), PatternConcat(left, right), position, input, after_input)) -> PatternAcceptanceFrom(PairC(left_shape, right_shape), PatternConcat(left, right), position, input, after_input, input_evidence, input_captures) = match denotation
     DenotesConcat(_, _, left_input, right_input, partition, left_denotation, right_denotation) -> match input_partition_equivalent(partition)
       reflexive() -> match left_completeness
@@ -999,38 +1074,45 @@ mod Std.Regex.Language
           let left_completion = complete_left(position, left_input, append_characters(right_input, after_input), input_evidence, input_captures, left_denotation)
           complete_concat_from(left, right, position, left_input, right_input, after_input, input_evidence, input_captures, left_completion, right_completeness, right_denotation)
 
+  ## Completeness step for `PatternGroup(inner)` wrapping child completeness in a capture frame.
   fn run_group_completeness({inner_shape: ShapeCode}, inner: Pattern(inner_shape), inner_completeness: PatternCompleteness(inner_shape, inner), position: InitialPosition, input: List(Char), after_input: List(Char), input_evidence: List(Evidence), input_captures: List(CaptureFrame), denotation: PatternDenotation(StringC, PatternGroup(inner), position, input, after_input)) -> PatternAcceptanceFrom(StringC, PatternGroup(inner), position, input, after_input, input_evidence, input_captures) = match denotation
     DenotesGroup(_, inner_denotation) -> match inner_completeness
       PatternCompletenessReady(complete_inner) ->
         let opened = Cons(CaptureFrame(Nil(), input_evidence), input_captures)
         complete_group_from(inner, input, after_input, position, input_evidence, input_captures, complete_inner(position, input, after_input, input_evidence, opened, inner_denotation))
 
+  ## Completeness step for `PatternAlternate(left, right)` dispatching on the chosen branch.
   fn run_alternate_completeness({left_shape: ShapeCode}, {right_shape: ShapeCode}, left: Pattern(left_shape), right: Pattern(right_shape), left_completeness: PatternCompleteness(left_shape, left), right_completeness: PatternCompleteness(right_shape, right), position: InitialPosition, input: List(Char), after_input: List(Char), input_evidence: List(Evidence), input_captures: List(CaptureFrame), denotation: PatternDenotation(ChoiceC(left_shape, right_shape), PatternAlternate(left, right), position, input, after_input)) -> PatternAcceptanceFrom(ChoiceC(left_shape, right_shape), PatternAlternate(left, right), position, input, after_input, input_evidence, input_captures) = match denotation
     DenotesAlternateLeft(_, _, child_denotation) -> match left_completeness
       PatternCompletenessReady(complete_left) -> complete_alternate_left_from(left, right, input, after_input, position, input_evidence, input_captures, complete_left(position, input, after_input, input_evidence, input_captures, child_denotation))
     DenotesAlternateRight(_, _, child_denotation) -> match right_completeness
       PatternCompletenessReady(complete_right) -> complete_alternate_right_from(left, right, input, after_input, position, input_evidence, input_captures, complete_right(position, input, after_input, input_evidence, input_captures, child_denotation))
 
+  ## Completeness step for `PatternAlternateMode(left, right, prefer_right)` dispatching on the chosen branch.
   fn run_alternate_mode_completeness({left_shape: ShapeCode}, {right_shape: ShapeCode}, left: Pattern(left_shape), right: Pattern(right_shape), prefer_right: Bool, left_completeness: PatternCompleteness(left_shape, left), right_completeness: PatternCompleteness(right_shape, right), position: InitialPosition, input: List(Char), after_input: List(Char), input_evidence: List(Evidence), input_captures: List(CaptureFrame), denotation: PatternDenotation(ChoiceC(left_shape, right_shape), PatternAlternateMode(left, right, prefer_right), position, input, after_input)) -> PatternAcceptanceFrom(ChoiceC(left_shape, right_shape), PatternAlternateMode(left, right, prefer_right), position, input, after_input, input_evidence, input_captures) = match denotation
     DenotesAlternateModeLeft(_, _, _, child_denotation) -> match left_completeness
       PatternCompletenessReady(complete_left) -> complete_alternate_mode_left_from(left, right, prefer_right, input, after_input, position, input_evidence, input_captures, complete_left(position, input, after_input, input_evidence, input_captures, child_denotation))
     DenotesAlternateModeRight(_, _, _, child_denotation) -> match right_completeness
       PatternCompletenessReady(complete_right) -> complete_alternate_mode_right_from(left, right, prefer_right, input, after_input, position, input_evidence, input_captures, complete_right(position, input, after_input, input_evidence, input_captures, child_denotation))
 
+  ## Completeness step for `PatternRepeatMode(inner, lazy)` handling empty and non-empty repetitions.
   fn run_repeat_mode_completeness({inner_shape: ShapeCode}, inner: Pattern(inner_shape), lazy: Bool, inner_completeness: PatternCompleteness(inner_shape, inner), position: InitialPosition, input: List(Char), after_input: List(Char), input_evidence: List(Evidence), input_captures: List(CaptureFrame), denotation: PatternDenotation(ListC(inner_shape), PatternRepeatMode(inner, lazy), position, input, after_input)) -> PatternAcceptanceFrom(ListC(inner_shape), PatternRepeatMode(inner, lazy), position, input, after_input, input_evidence, input_captures) = match denotation
     DenotesRepeatModeEmpty(_, _) -> complete_repeat_mode_empty_from(inner, lazy, after_input, position, input_evidence, input_captures)
     DenotesRepeatModeMore(_, _, item_input, remaining_input, nonempty, partition, _, _) -> match nonempty
       CharactersPresent(char, item_rest) -> match input_partition_equivalent(partition)
         reflexive() -> complete_repeat_mode_more_from(inner, lazy, position, char, append_characters(item_rest, remaining_input), after_input, input_evidence, input_captures, inner_completeness, denotation)
 
+  ## Reindexes a greedy `PatternRepeatMode(inner, False())` acceptance as a default `PatternRepeat(inner)` acceptance.
   fn repeat_false_acceptance_is_default({@erased inner_shape: ShapeCode}, inner: Pattern(inner_shape), position: InitialPosition, input: List(Char), after_input: List(Char), input_evidence: List(Evidence), input_captures: List(CaptureFrame), completion: PatternAcceptanceFrom(ListC(inner_shape), PatternRepeatMode(inner, False()), position, input, after_input, input_evidence, input_captures)) -> PatternAcceptanceFrom(ListC(inner_shape), PatternRepeat(inner), position, input, after_input, input_evidence, input_captures) = match completion
     PatternAcceptedFrom(final_evidence, routine, PatternAcceptanceCertified(acceptance, captures)) -> match captures
       AcceptanceCapturesExact(proof) -> PatternAcceptedFrom(final_evidence, routine, PatternAcceptanceCertified(acceptance, AcceptanceCapturesExact(proof)))
 
+  ## Completeness step for `PatternRepeat(inner)` via greedy `PatternRepeatMode(inner, False())`.
   fn run_repeat_completeness({inner_shape: ShapeCode}, inner: Pattern(inner_shape), inner_completeness: PatternCompleteness(inner_shape, inner), position: InitialPosition, input: List(Char), after_input: List(Char), input_evidence: List(Evidence), input_captures: List(CaptureFrame), denotation: PatternDenotation(ListC(inner_shape), PatternRepeat(inner), position, input, after_input)) -> PatternAcceptanceFrom(ListC(inner_shape), PatternRepeat(inner), position, input, after_input, input_evidence, input_captures) =
     let mode_denotation = repeat_default_denotation_is_false_mode(inner, position, input, after_input, denotation)
     repeat_false_acceptance_is_default(inner, position, input, after_input, input_evidence, input_captures, run_repeat_mode_completeness(inner, False(), inner_completeness, position, input, after_input, input_evidence, input_captures, mode_denotation))
 
+  ## Generic constructive completeness theorem: builds a `PatternCompleteness` witness for any typed `Pattern`.
   fn pattern_completeness({shape: ShapeCode}, pattern: Pattern(shape)) -> PatternCompleteness(shape, pattern) = match pattern
     PatternPredicate(test) -> PatternCompletenessReady(run_predicate_completeness(test))
     PatternEmpty() -> PatternCompletenessReady(run_empty_completeness)
@@ -1057,6 +1139,7 @@ mod Std.Regex.Language
       let inner_completeness = pattern_completeness(inner)
       PatternCompletenessReady(run_repeat_mode_completeness(inner, lazy, inner_completeness))
 
+  ## Proves completeness for `PatternPredicate(test)` returning a packaged `PredicateAcceptance`.
   fn predicate_denotation_is_complete(
     test: Char -> Bool,
     char: Char,
@@ -1085,6 +1168,7 @@ mod Std.Regex.Language
       let routine_certificate: CertifiedPathRoutine(complete_routine, Nil(), Nil(), final_evidence) = PathRoutineInitial(no_regular, path_routine, no_evidence, no_captures, ExtendedEvidenceDone(), path_certificate)
       PredicateAccepted(final_evidence, complete_routine, MachineAccepted(predicate_machine_start(), no_evidence, no_captures, path_routine, initial_edge, initial_execution, routine_certificate, path))
 
+  ## Proves completeness for `PatternPredicate(test)` returning a top-level `PatternAcceptance`.
   fn predicate_pattern_denotation_is_complete(
     test: Char -> Bool,
     char: Char,
@@ -1095,6 +1179,7 @@ mod Std.Regex.Language
     match predicate_denotation_is_complete(test, char, after_input, position, denotation)
       PredicateAccepted(final_evidence, routine, acceptance) -> PatternAccepted(final_evidence, routine, acceptance)
 
+  ## Proves compositional completeness for `PatternEmpty()` from arbitrary starting evidence and captures.
   fn empty_denotation_is_complete_from(
     after_input: List(Char),
     position: InitialPosition,
@@ -1112,6 +1197,7 @@ mod Std.Regex.Language
     let acceptance: AcceptancePathFrom(Z(), empty_pattern_machine(), position, Nil(), after_input, input_evidence, input_captures, final_evidence) = %[destination, final_evidence, input_captures, no_extended, edge, execution, path]
     PatternAcceptedFrom(final_evidence, regular_routine(regular), PatternAcceptanceCertified(acceptance, AcceptanceCapturesExact(reflexive(input_captures))))
 
+  ## Proves completeness for `PatternEmpty()` returning a packaged `EmptyAcceptance`.
   fn empty_denotation_is_complete(
     after_input: List(Char),
     position: InitialPosition,
@@ -1130,6 +1216,7 @@ mod Std.Regex.Language
       let certificate: CertifiedPathRoutine(complete_routine, Nil(), Nil(), final_evidence) = PathRoutineInitial(regular, no_extended, final_evidence, no_captures, extended_execution, PathRoutineDone())
       EmptyAccepted(final_evidence, complete_routine, MachineAccepted(destination, final_evidence, no_captures, no_extended, edge, execution, certificate, AcceptingNow()))
 
+  ## Proves completeness for `PatternEmpty()` returning a top-level `PatternAcceptance`.
   fn empty_pattern_denotation_is_complete(
     after_input: List(Char),
     position: InitialPosition,
@@ -1138,6 +1225,7 @@ mod Std.Regex.Language
     match empty_denotation_is_complete(after_input, position, denotation)
       EmptyAccepted(final_evidence, routine, acceptance) -> PatternAccepted(final_evidence, routine, acceptance)
 
+  ## Extracts the `IsTrue` boundary proof from a `PatternBoundary(constraint)` denotation.
   fn boundary_denotation_holds(
     constraint: BoundaryConstraint,
     after_input: List(Char),
@@ -1146,6 +1234,7 @@ mod Std.Regex.Language
   ) -> IsTrue(constraints_hold(Cons(constraint, Nil()), initial_position_boundary(position, after_input))) = match denotation
     DenotesBoundary(holds) -> holds
 
+  ## Proves compositional completeness for `PatternBoundary(constraint)` from arbitrary starting evidence and captures.
   fn boundary_denotation_is_complete_from(
     constraint: BoundaryConstraint,
     after_input: List(Char),
@@ -1164,6 +1253,7 @@ mod Std.Regex.Language
     let acceptance: AcceptancePathFrom(Z(), boundary_pattern_machine(constraint), position, Nil(), after_input, input_evidence, input_captures, final_evidence) = %[destination, final_evidence, input_captures, no_extended, edge, execution, path]
     PatternAcceptedFrom(final_evidence, regular_routine(regular), PatternAcceptanceCertified(acceptance, AcceptanceCapturesExact(reflexive(input_captures))))
 
+  ## Proves completeness for `PatternBoundary(constraint)` returning a packaged `BoundaryAcceptance`.
   fn boundary_denotation_is_complete(
     constraint: BoundaryConstraint,
     after_input: List(Char),
@@ -1183,6 +1273,7 @@ mod Std.Regex.Language
       let certificate: CertifiedPathRoutine(complete_routine, Nil(), Nil(), final_evidence) = PathRoutineInitial(regular, no_extended, final_evidence, no_captures, extended_execution, PathRoutineDone())
       BoundaryAccepted(final_evidence, complete_routine, MachineAccepted(destination, final_evidence, no_captures, no_extended, edge, execution, certificate, AcceptingNow()))
 
+  ## Proves completeness for `PatternBoundary(constraint)` returning a top-level `PatternAcceptance`.
   fn boundary_pattern_denotation_is_complete(
     constraint: BoundaryConstraint,
     after_input: List(Char),
@@ -1192,6 +1283,7 @@ mod Std.Regex.Language
     match boundary_denotation_is_complete(constraint, after_input, position, denotation)
       BoundaryAccepted(final_evidence, routine, acceptance) -> PatternAccepted(final_evidence, routine, acceptance)
 
+  ## Proves completeness for `PatternConcat(PatternEmpty(), PatternEmpty())` returning a `PatternAcceptance`.
   fn empty_concat_denotation_is_complete(
     after_input: List(Char),
     position: InitialPosition,
@@ -1213,6 +1305,7 @@ mod Std.Regex.Language
       let certificate: CertifiedPathRoutine(complete_routine, Nil(), Nil(), final_evidence) = PathRoutineInitial(routine, no_path_routine, final_evidence, no_captures, extended_execution, PathRoutineDone())
       PatternAccepted(final_evidence, complete_routine, MachineAccepted(destination, final_evidence, no_captures, no_path_routine, edge, execution, certificate, AcceptingNow()))
 
+  ## Witnesses the first-character transition edge into the middle state of `predicate_concat_machine`.
   fn predicate_concat_first_member(
     left_test: Char -> Bool,
     right_test: Char -> Bool,
@@ -1223,6 +1316,7 @@ mod Std.Regex.Language
   ) -> ListMember(MachineState(plus(S(Z()), S(Z()))), predicate_concat_middle(left_char), machine_destinations(plus(S(Z()), S(Z())), predicate_concat_machine(left_test, right_test), predicate_concat_start_thread(), left_char, transition_boundary_before(left_char, Cons(right_char, Nil()), after_input))) =
     rewrite holds in member_here(predicate_concat_middle(left_char), Nil())
 
+  ## Witnesses the second-character accepting transition edge of `predicate_concat_machine`.
   fn predicate_concat_second_member(
     left_test: Char -> Bool,
     right_test: Char -> Bool,
@@ -1232,6 +1326,7 @@ mod Std.Regex.Language
   ) -> ListMember(MachineState(plus(S(Z()), S(Z()))), predicate_concat_accepting(right_char), machine_destinations(plus(S(Z()), S(Z())), predicate_concat_machine(left_test, right_test), predicate_concat_middle_thread(), right_char, transition_boundary_before(right_char, Nil(), after_input))) =
     rewrite holds in member_here(predicate_concat_accepting(right_char), Nil())
 
+  ## Proves completeness for `PatternConcat` of two predicates given their individual denotations.
   fn predicate_concat_denotations_are_complete(
     left_test: Char -> Bool,
     right_test: Char -> Bool,
@@ -1269,6 +1364,7 @@ mod Std.Regex.Language
     let routine_certificate: CertifiedPathRoutine(complete_path_routine, Nil(), Nil(), final_evidence) = PathRoutineInitial(no_regular, complete_path_routine, no_evidence, no_captures, ExtendedEvidenceDone(), path_certificate)
     PatternAccepted(final_evidence, complete_path_routine, MachineAccepted(predicate_concat_start(), no_evidence, no_captures, complete_path_routine, initial_edge, RoutineDone(), routine_certificate, complete_path))
 
+  ## Witnesses that the left branch start state is an initial destination of `predicate_alternate_mode_machine`.
   fn predicate_alternate_left_initial_member(
     left_test: Char -> Bool,
     right_test: Char -> Bool,
@@ -1280,6 +1376,7 @@ mod Std.Regex.Language
     False() -> member_here(predicate_alternate_left_start(), Cons(predicate_alternate_right_start(), Nil()))
     True() -> member_there(predicate_alternate_right_start(), member_here(predicate_alternate_left_start(), Nil()))
 
+  ## Witnesses that the right branch start state is an initial destination of `predicate_alternate_mode_machine`.
   fn predicate_alternate_right_initial_member(
     left_test: Char -> Bool,
     right_test: Char -> Bool,
@@ -1291,6 +1388,7 @@ mod Std.Regex.Language
     False() -> member_there(predicate_alternate_left_start(), member_here(predicate_alternate_right_start(), Nil()))
     True() -> member_here(predicate_alternate_right_start(), Cons(predicate_alternate_left_start(), Nil()))
 
+  ## Witnesses the left-branch accepting transition edge in `predicate_alternate_mode_machine`.
   fn predicate_alternate_left_result_member(
     left_test: Char -> Bool,
     right_test: Char -> Bool,
@@ -1301,6 +1399,7 @@ mod Std.Regex.Language
   ) -> ListMember(MachineState(plus(S(Z()), S(Z()))), Accepted(Cons(EmitChar(char), Cons(EmitLeft(), Nil())), Nil()), machine_destinations(plus(S(Z()), S(Z())), predicate_alternate_mode_machine(left_test, right_test, prefer_right), ThreadActive(First()), char, transition_boundary_before(char, Nil(), after_input))) =
     rewrite holds in member_here(Accepted(Cons(EmitChar(char), Cons(EmitLeft(), Nil())), Nil()), Nil())
 
+  ## Witnesses the right-branch accepting transition edge in `predicate_alternate_mode_machine`.
   fn predicate_alternate_right_result_member(
     left_test: Char -> Bool,
     right_test: Char -> Bool,
@@ -1311,6 +1410,7 @@ mod Std.Regex.Language
   ) -> ListMember(MachineState(plus(S(Z()), S(Z()))), Accepted(Cons(EmitChar(char), Cons(EmitRight(), Nil())), Nil()), machine_destinations(plus(S(Z()), S(Z())), predicate_alternate_mode_machine(left_test, right_test, prefer_right), ThreadActive(Next(First())), char, transition_boundary_before(char, Nil(), after_input))) =
     rewrite holds in member_here(Accepted(Cons(EmitChar(char), Cons(EmitRight(), Nil())), Nil()), Nil())
 
+  ## Proves left-branch completeness for `predicate_alternate_mode_machine` returning `PredicateAlternateAcceptance`.
   fn predicate_alternate_mode_left_acceptance_is_complete(
     left_test: Char -> Bool,
     right_test: Char -> Bool,
@@ -1337,6 +1437,7 @@ mod Std.Regex.Language
     let certificate: CertifiedPathRoutine(path_routine, Nil(), Nil(), final_evidence) = PathRoutineInitial(no_regular, path_routine, no_evidence, no_captures, ExtendedEvidenceDone(), path_certificate)
     PredicateAlternateAccepted(final_evidence, path_routine, MachineAccepted(predicate_alternate_left_start(), no_evidence, no_captures, path_routine, initial_edge, RoutineDone(), certificate, path))
 
+  ## Proves left-branch completeness for `PatternAlternateMode` of two predicates returning `PatternAcceptance`.
   fn predicate_alternate_mode_left_denotation_is_complete(
     left_test: Char -> Bool,
     right_test: Char -> Bool,
@@ -1349,6 +1450,7 @@ mod Std.Regex.Language
     match predicate_alternate_mode_left_acceptance_is_complete(left_test, right_test, prefer_right, char, after_input, position, denotation)
       PredicateAlternateAccepted(final_evidence, routine, acceptance) -> PatternAccepted(final_evidence, routine, acceptance)
 
+  ## Proves right-branch completeness for `predicate_alternate_mode_machine` returning `PredicateAlternateAcceptance`.
   fn predicate_alternate_mode_right_acceptance_is_complete(
     left_test: Char -> Bool,
     right_test: Char -> Bool,
@@ -1375,6 +1477,7 @@ mod Std.Regex.Language
     let certificate: CertifiedPathRoutine(path_routine, Nil(), Nil(), final_evidence) = PathRoutineInitial(no_regular, path_routine, no_evidence, no_captures, ExtendedEvidenceDone(), path_certificate)
     PredicateAlternateAccepted(final_evidence, path_routine, MachineAccepted(predicate_alternate_right_start(), no_evidence, no_captures, path_routine, initial_edge, RoutineDone(), certificate, path))
 
+  ## Proves right-branch completeness for `PatternAlternateMode` of two predicates returning `PatternAcceptance`.
   fn predicate_alternate_mode_right_denotation_is_complete(
     left_test: Char -> Bool,
     right_test: Char -> Bool,
@@ -1387,6 +1490,7 @@ mod Std.Regex.Language
     match predicate_alternate_mode_right_acceptance_is_complete(left_test, right_test, prefer_right, char, after_input, position, denotation)
       PredicateAlternateAccepted(final_evidence, routine, acceptance) -> PatternAccepted(final_evidence, routine, acceptance)
 
+  ## Proves left-branch completeness for `PatternAlternate` of two predicates returning `PatternAcceptance`.
   fn predicate_alternate_left_denotation_is_complete(
     left_test: Char -> Bool,
     right_test: Char -> Bool,
@@ -1398,6 +1502,7 @@ mod Std.Regex.Language
     match predicate_alternate_mode_left_acceptance_is_complete(left_test, right_test, False(), char, after_input, position, denotation)
       PredicateAlternateAccepted(final_evidence, routine, acceptance) -> PatternAccepted(final_evidence, routine, acceptance)
 
+  ## Proves right-branch completeness for `PatternAlternate` of two predicates returning `PatternAcceptance`.
   fn predicate_alternate_right_denotation_is_complete(
     left_test: Char -> Bool,
     right_test: Char -> Bool,
@@ -1409,12 +1514,14 @@ mod Std.Regex.Language
     match predicate_alternate_mode_right_acceptance_is_complete(left_test, right_test, False(), char, after_input, position, denotation)
       PredicateAlternateAccepted(final_evidence, routine, acceptance) -> PatternAccepted(final_evidence, routine, acceptance)
 
+  ## Accepting state reached after matching `char` and closing a grouped predicate capture.
   @reducible
   fn grouped_predicate_accepting(char: Char) -> MachineState(S(Z())) =
     let regular: List(EvidenceInstruction) = Cons(EmitChar(char), Cons(EndCapture(), Nil()))
     let constraints: List(BoundaryConstraint) = Nil()
     Accepted(regular, constraints)
 
+  ## Witnesses the accepting transition edge of `group_pattern_machine` around `predicate_pattern_machine(test)`.
   fn grouped_predicate_result_member(
     test: Char -> Bool,
     char: Char,
@@ -1429,6 +1536,7 @@ mod Std.Regex.Language
       predicate_result_member(test, char, after_input, holds)
     )
 
+  ## Proves completeness for `PatternGroup(PatternPredicate(test))` returning `PatternAcceptance`.
   fn grouped_predicate_denotation_is_complete(
     test: Char -> Bool,
     char: Char,
@@ -1461,14 +1569,17 @@ mod Std.Regex.Language
   type PredicateRepeatAcceptance indices (test: Char -> Bool, lazy: Bool, input: List(Char), after_input: List(Char), position: InitialPosition)
     PredicateRepeatAccepted : (final_evidence: List(Evidence)) -> (routine: List(ExtendedInstruction)) -> (@erased acceptance: MachineAcceptance(S(Z()), repeat_pattern_machine(S(Z()), predicate_pattern_machine(test), lazy), position, input, after_input, final_evidence, routine)) -> PredicateRepeatAcceptance(test, lazy, input, after_input, position)
 
+  ## Accepting start state for a zero-iteration match of a repeated predicate pattern.
   @reducible
   fn predicate_repeat_empty_start() -> MachineState(S(Z())) =
     Accepted(Cons(BeginList(), Cons(EndList(), Nil())), Nil())
 
+  ## Active start state for consuming one or more characters in a repeated predicate pattern.
   @reducible
   fn predicate_repeat_consuming_start() -> MachineState(S(Z())) =
     Active(First(), Cons(BeginList(), Nil()), Nil())
 
+  ## Witnesses that `predicate_repeat_empty_start()` is an initial destination of `repeat_pattern_machine`.
   fn predicate_repeat_empty_initial_member(
     test: Char -> Bool,
     lazy: Bool,
@@ -1478,6 +1589,7 @@ mod Std.Regex.Language
     False() -> member_there(predicate_repeat_consuming_start(), member_here(predicate_repeat_empty_start(), Nil()))
     True() -> member_here(predicate_repeat_empty_start(), Cons(predicate_repeat_consuming_start(), Nil()))
 
+  ## Proves zero-iteration completeness for `repeat_pattern_machine` on a predicate returning `PredicateRepeatAcceptance`.
   fn predicate_repeat_mode_empty_acceptance_is_complete(
     test: Char -> Bool,
     lazy: Bool,
@@ -1494,6 +1606,7 @@ mod Std.Regex.Language
     let certificate: CertifiedPathRoutine(regular_routine(regular), Nil(), Nil(), final_evidence) = PathRoutineInitial(regular, no_path_routine, final_evidence, no_captures, extended_execution, PathRoutineDone())
     PredicateRepeatAccepted(final_evidence, regular_routine(regular), MachineAccepted(predicate_repeat_empty_start(), final_evidence, no_captures, no_path_routine, edge, execution, certificate, AcceptingNow()))
 
+  ## Proves zero-iteration completeness for `PatternRepeatMode(PatternPredicate(test), lazy)`.
   fn predicate_repeat_mode_empty_denotation_is_complete(
     test: Char -> Bool,
     lazy: Bool,
@@ -1503,6 +1616,7 @@ mod Std.Regex.Language
   ) -> PatternAcceptance(ListC(CharC), PatternRepeatMode(PatternPredicate(test), lazy), position, Nil(), after_input) = match predicate_repeat_mode_empty_acceptance_is_complete(test, lazy, after_input, position)
     PredicateRepeatAccepted(final_evidence, routine, acceptance) -> PatternAccepted(final_evidence, routine, acceptance)
 
+  ## Proves zero-iteration completeness for `PatternRepeat(PatternPredicate(test))`.
   fn predicate_repeat_empty_denotation_is_complete(
     test: Char -> Bool,
     after_input: List(Char),
@@ -1511,6 +1625,7 @@ mod Std.Regex.Language
   ) -> PatternAcceptance(ListC(CharC), PatternRepeat(PatternPredicate(test)), position, Nil(), after_input) = match predicate_repeat_mode_empty_acceptance_is_complete(test, False(), after_input, position)
     PredicateRepeatAccepted(final_evidence, routine, acceptance) -> PatternAccepted(final_evidence, routine, acceptance)
 
+  ## Witnesses that the empty-list accepting state survives boundary filtering when appended after `states`.
   fn repeat_empty_after_filtered_states(
     n: Nat,
     states: List(MachineState(n)),
@@ -1524,6 +1639,7 @@ mod Std.Regex.Language
       False() -> repeat_empty_after_filtered_states(n, rest, boundary)
       True() -> member_there(Accepted(routine, Nil()), repeat_empty_after_filtered_states(n, rest, boundary))
 
+  ## Witnesses that the empty-list accepting state is an initial destination of `repeat_pattern_machine(n, machine, lazy)`.
   fn repeat_empty_initial_member(
     n: Nat,
     machine: PatternMachine(n),
@@ -1535,6 +1651,7 @@ mod Std.Regex.Language
       False() -> repeat_empty_after_filtered_states(n, enter_repeat(Cons(BeginList(), Nil()), starts), initial_position_boundary(position, after_input))
       True() -> member_here(Accepted(Cons(BeginList(), Cons(EndList(), Nil())), Nil()), filter_machine_states(n, enter_repeat(Cons(BeginList(), Nil()), starts), initial_position_boundary(position, after_input)))
 
+  ## Proves zero-iteration completeness for `PatternRepeatMode(inner, lazy)` for any inner pattern.
   fn repeat_mode_empty_denotation_is_complete(
     inner_shape: ShapeCode,
     inner: Pattern(inner_shape),
@@ -1556,6 +1673,7 @@ mod Std.Regex.Language
     let certificate: CertifiedPathRoutine(regular_routine(regular), Nil(), Nil(), final_evidence) = PathRoutineInitial(regular, no_path_routine, final_evidence, no_captures, extended_execution, PathRoutineDone())
     PatternAccepted(final_evidence, regular_routine(regular), MachineAccepted(Accepted(regular, Nil()), final_evidence, no_captures, no_path_routine, edge, execution, certificate, AcceptingNow()))
 
+  ## Proves zero-iteration completeness for `PatternRepeat(inner)` for any inner pattern.
   fn repeat_empty_denotation_is_complete(
     inner_shape: ShapeCode,
     inner: Pattern(inner_shape),
@@ -1576,14 +1694,17 @@ mod Std.Regex.Language
     let certificate: CertifiedPathRoutine(regular_routine(regular), Nil(), Nil(), final_evidence) = PathRoutineInitial(regular, no_path_routine, final_evidence, no_captures, extended_execution, PathRoutineDone())
     PatternAccepted(final_evidence, regular_routine(regular), MachineAccepted(Accepted(regular, Nil()), final_evidence, no_captures, no_path_routine, edge, execution, certificate, AcceptingNow()))
 
+  ## Accepting state closing the list after matching `char` in a repeated predicate machine.
   @reducible
   fn predicate_repeat_singleton_accepting(char: Char) -> MachineState(S(Z())) =
     Accepted(Cons(EmitChar(char), Cons(EndList(), Nil())), Nil())
 
+  ## Active re-entry state continuing the repetition after matching `char` in a repeated predicate machine.
   @reducible
   fn predicate_repeat_singleton_reentry(char: Char) -> MachineState(S(Z())) =
     Active(First(), Cons(EmitChar(char), Nil()), Nil())
 
+  ## Witnesses that `predicate_repeat_consuming_start()` is an initial destination of `repeat_pattern_machine`.
   fn predicate_repeat_consuming_initial_member(
     test: Char -> Bool,
     lazy: Bool,
@@ -1595,6 +1716,7 @@ mod Std.Regex.Language
     False() -> member_here(predicate_repeat_consuming_start(), Cons(predicate_repeat_empty_start(), Nil()))
     True() -> member_there(predicate_repeat_empty_start(), member_here(predicate_repeat_consuming_start(), Nil()))
 
+  ## Witnesses the closing accepting transition edge after matching `char` in a repeated predicate machine.
   fn predicate_repeat_singleton_result_member(
     test: Char -> Bool,
     lazy: Bool,
@@ -1605,6 +1727,7 @@ mod Std.Regex.Language
     False() -> rewrite holds in member_there(predicate_repeat_singleton_reentry(char), member_here(predicate_repeat_singleton_accepting(char), Nil()))
     True() -> rewrite holds in member_here(predicate_repeat_singleton_accepting(char), Cons(predicate_repeat_singleton_reentry(char), Nil()))
 
+  ## Proves single-character completeness for `repeat_pattern_machine` on a predicate returning `PredicateRepeatAcceptance`.
   fn predicate_repeat_mode_singleton_acceptance_is_complete(
     test: Char -> Bool,
     lazy: Bool,
@@ -1633,6 +1756,7 @@ mod Std.Regex.Language
     let certificate: CertifiedPathRoutine(complete_routine, Nil(), Nil(), final_evidence) = PathRoutineInitial(initial_regular, path_routine, initial_evidence, no_captures, initial_extended, path_certificate)
     PredicateRepeatAccepted(final_evidence, complete_routine, MachineAccepted(predicate_repeat_consuming_start(), initial_evidence, no_captures, path_routine, initial_edge, initial_execution, certificate, path))
 
+  ## Proves single-character completeness for `PatternRepeatMode(PatternPredicate(test), lazy)`.
   fn predicate_repeat_mode_singleton_is_complete(
     test: Char -> Bool,
     lazy: Bool,
@@ -1644,6 +1768,7 @@ mod Std.Regex.Language
     match predicate_repeat_mode_singleton_acceptance_is_complete(test, lazy, char, after_input, position, denotation)
       PredicateRepeatAccepted(final_evidence, routine, acceptance) -> PatternAccepted(final_evidence, routine, acceptance)
 
+  ## Proves single-character completeness for `PatternRepeat(PatternPredicate(test))`.
   fn predicate_repeat_singleton_is_complete(
     test: Char -> Bool,
     char: Char,
@@ -1654,6 +1779,7 @@ mod Std.Regex.Language
     match predicate_repeat_mode_singleton_acceptance_is_complete(test, False(), char, after_input, position, denotation)
       PredicateRepeatAccepted(final_evidence, routine, acceptance) -> PatternAccepted(final_evidence, routine, acceptance)
 
+  ## Witnesses the active re-entry transition edge after matching `char` in a repeated predicate machine.
   fn predicate_repeat_reentry_result_member(
     test: Char -> Bool,
     lazy: Bool,
@@ -1665,6 +1791,7 @@ mod Std.Regex.Language
     False() -> rewrite holds in member_here(predicate_repeat_singleton_reentry(char), Cons(predicate_repeat_singleton_accepting(char), Nil()))
     True() -> rewrite holds in member_there(predicate_repeat_singleton_accepting(char), member_here(predicate_repeat_singleton_reentry(char), Nil()))
 
+  ## Proves two-character completeness for `repeat_pattern_machine` on a predicate returning `PredicateRepeatAcceptance`.
   fn predicate_repeat_mode_pair_acceptance_is_complete(
     test: Char -> Bool,
     lazy: Bool,
@@ -1704,6 +1831,7 @@ mod Std.Regex.Language
     let certificate: CertifiedPathRoutine(complete_routine, Nil(), Nil(), final_evidence) = PathRoutineInitial(initial_regular, complete_path_routine, initial_evidence, no_captures, initial_extended, path_certificate)
     PredicateRepeatAccepted(final_evidence, complete_routine, MachineAccepted(predicate_repeat_consuming_start(), initial_evidence, no_captures, complete_path_routine, initial_edge, initial_execution, certificate, complete_path))
 
+  ## Proves two-character completeness for `PatternRepeatMode(PatternPredicate(test), lazy)`.
   fn predicate_repeat_mode_pair_is_complete(
     test: Char -> Bool,
     lazy: Bool,
@@ -1717,6 +1845,7 @@ mod Std.Regex.Language
     match predicate_repeat_mode_pair_acceptance_is_complete(test, lazy, first_char, second_char, after_input, position, first_denotation, second_denotation)
       PredicateRepeatAccepted(final_evidence, routine, acceptance) -> PatternAccepted(final_evidence, routine, acceptance)
 
+  ## Proves two-character completeness for `PatternRepeat(PatternPredicate(test))`.
   fn predicate_repeat_pair_is_complete(
     test: Char -> Bool,
     first_char: Char,
@@ -1732,6 +1861,7 @@ mod Std.Regex.Language
   type PredicateRepeatContinuation indices (test: Char -> Bool, lazy: Bool, input: List(Char), after_input: List(Char), current_evidence: List(Evidence))
     PredicateRepeatContinued : (final_evidence: List(Evidence)) -> (routine: List(ExtendedInstruction)) -> (path: AcceptingFrom(S(Z()), repeat_pattern_machine(S(Z()), predicate_pattern_machine(test), lazy), input, after_input, ThreadActive(First()), current_evidence, Nil(), final_evidence, routine)) -> (certificate: CertifiedPathRoutine(routine, current_evidence, Nil(), final_evidence)) -> PredicateRepeatContinuation(test, lazy, input, after_input, current_evidence)
 
+  ## Recursively constructs a `PredicateRepeatContinuation` for an arbitrary non-empty repeated predicate denotation.
   fn predicate_repeat_mode_continuation(
     test: Char -> Bool,
     lazy: Bool,
@@ -1774,6 +1904,7 @@ mod Std.Regex.Language
                       let certificate: CertifiedPathRoutine(routine, current_evidence, no_captures, final_evidence) = PathRoutineTransition(char, regular, suffix_routine, next_evidence, no_captures, extended, suffix_certificate)
                       PredicateRepeatContinued(final_evidence, routine, path, certificate)
 
+  ## Proves full completeness for `repeat_pattern_machine` on a predicate returning `PredicateRepeatAcceptance`.
   fn predicate_repeat_mode_acceptance_from_denotation(
     test: Char -> Bool,
     lazy: Bool,
@@ -1796,6 +1927,7 @@ mod Std.Regex.Language
           let certificate: CertifiedPathRoutine(complete_routine, Nil(), Nil(), final_evidence) = PathRoutineInitial(initial_regular, path_routine, initial_evidence, no_captures, initial_extended, path_certificate)
           PredicateRepeatAccepted(final_evidence, complete_routine, MachineAccepted(predicate_repeat_consuming_start(), initial_evidence, no_captures, path_routine, initial_edge, initial_execution, certificate, path))
 
+  ## Converts a default `PatternRepeat(inner)` denotation into a greedy `PatternRepeatMode(inner, False())` denotation.
   fn repeat_default_denotation_is_false_mode(
     {inner_shape: ShapeCode},
     inner: Pattern(inner_shape),
@@ -1808,6 +1940,7 @@ mod Std.Regex.Language
     DenotesRepeatMore(_, item_input, remaining_input, nonempty, partition, item_denotation, remaining_denotation) ->
       DenotesRepeatModeMore(inner, False(), item_input, remaining_input, nonempty, partition, item_denotation, repeat_default_denotation_is_false_mode(inner, advance_initial_position(position, item_input), remaining_input, after_input, remaining_denotation))
 
+  ## Proves full completeness for `PatternRepeatMode(PatternPredicate(test), lazy)` returning `PatternAcceptance`.
   fn predicate_repeat_mode_denotation_is_complete(
     test: Char -> Bool,
     lazy: Bool,
@@ -1818,6 +1951,7 @@ mod Std.Regex.Language
   ) -> PatternAcceptance(ListC(CharC), PatternRepeatMode(PatternPredicate(test), lazy), position, input, after_input) = match predicate_repeat_mode_acceptance_from_denotation(test, lazy, input, after_input, position, denotation)
     PredicateRepeatAccepted(final_evidence, routine, acceptance) -> PatternAccepted(final_evidence, routine, acceptance)
 
+  ## Proves full completeness for `PatternRepeat(PatternPredicate(test))` returning `PatternAcceptance`.
   fn predicate_repeat_denotation_is_complete(
     test: Char -> Bool,
     input: List(Char),

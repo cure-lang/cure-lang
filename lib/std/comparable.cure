@@ -4,13 +4,6 @@ mod Std.Comparable
   ## Total ordering: the `Comparable(t)` interface, its `Int` and `Float`
   ## instances, and what derives from `<` alone: `<=`, `>`, `>=`, `compare`,
   ## `min`, `max` and `clamp`.
-
-  ## `use Std.Bool` supplies `` `not` `` for the derived `` `<=` ``/`` `>=` ``;
-  ## `use Std.Equatable` provides the `Equatable(t)` superinterface required by
-  ## `Comparable(t)`.
-  use Std.Bool
-  use Std.Equatable
-  ## Total-ordering interface on a minimal basis.
   ##
   ## The sole primitive obligation is `` `<` ``; `` `<=` ``, `` `>` ``,
   ## `` `>=` `` and the three-way `compare` (returning an `Ordering`) are derived
@@ -30,9 +23,15 @@ mod Std.Comparable
   ## use Std.Comparable
   ##
   ## compare(1, 2)                           # => LessThan
-  ## `<`('a', 'b')                           # => true
-  ## `<`("ada", "grace")                     # => true
+  ## min(3, 7)                               # => 3
+  ## clamp(15, 0, 10)                        # => 10
   ## ```
+
+  # `use Std.Bool` supplies `` `not` `` for the derived `` `<=` ``/`` `>=` ``;
+  # `use Std.Equatable` provides the `Equatable(t)` superinterface required by
+  # `Comparable(t)`.
+  use Std.Bool
+  use Std.Equatable
 
   ## Group tag consumed by `Cure.Stdlib.Preload`.
   ## Three-way ordering result.

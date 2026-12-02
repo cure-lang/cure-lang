@@ -9,6 +9,16 @@ mod Std.Decimal
   ##
   ## The default context follows Elixir Decimal: 28 significant digits with
   ## half-away-from-zero rounding.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.Decimal
+  ##
+  ## let total = add(from_int(10), from_parts(Positive, 25, -2))
+  ## to_string(total)                       # => "10.25"
+  ## round(divide(from_int(1), from_int(3)), 4, HalfUp)
+  ## ```
 
   use Std.String
   use Std.Result
@@ -55,11 +65,14 @@ mod Std.Decimal
 
   # -- Context and accessors -------------------------------------------------
 
+  ## Return the default arithmetic context (28 significant digits, `HalfUp` rounding).
   fn default_context() -> Context = Context{precision: 28, rounding: HalfUp}
 
+  ## Build an arithmetic context with `precision` (clamped to at least 1) and `rounding`.
   fn context(precision: Int, rounding: RoundingMode) -> Context =
     Context{precision: max_int(1, precision), rounding: rounding}
 
+  ## Return the `Sign` of `d` (`Positive` for NaN values).
   fn sign(d: Decimal) -> Sign =
     match d
       Finite(value) -> value.sign
@@ -67,11 +80,13 @@ mod Std.Decimal
       QuietNaN(_) -> Positive
       SignallingNaN(_) -> Positive
 
+  ## Return the non-negative integer coefficient of a finite decimal, or `0` for non-finite values.
   fn coefficient(d: Decimal) -> Int =
     match d
       Finite(value) -> value.coefficient
       _ -> 0
 
+  ## Return the base-10 exponent of a finite decimal, or `0` for non-finite values.
   fn exponent(d: Decimal) -> Int =
     match d
       Finite(value) -> value.exponent
@@ -79,25 +94,35 @@ mod Std.Decimal
 
   # -- Constants and construction ------------------------------------------
 
+  ## Construct a finite `Decimal` from `s`, `coefficient`, and `exponent`,
+  ## flipping the sign if `coefficient` is negative.
   fn finite(s: Sign, coefficient: Int, exponent: Int) -> Decimal =
     pickup
       coefficient < 0 -> Finite(FiniteDecimal{sign: flip_sign(s), coefficient: -coefficient, exponent: exponent})
       else -> Finite(FiniteDecimal{sign: s, coefficient: coefficient, exponent: exponent})
 
+  ## Return finite decimal zero (`0`).
   fn zero() -> Decimal = finite(Positive, 0, 0)
+  ## Return finite decimal one (`1`).
   fn one() -> Decimal = finite(Positive, 1, 0)
+  ## Return positive infinity (`+Infinity`).
   fn infinity() -> Decimal = Infinity(Positive)
+  ## Return negative infinity (`-Infinity`).
   fn neg_infinity() -> Decimal = Infinity(Negative)
+  ## Return a quiet `NaN` with no diagnostic payload.
   fn nan() -> Decimal = QuietNaN(NoPayload)
 
+  ## Convert an exact `Int` to a finite `Decimal` with exponent `0`.
   fn from_int(value: Int) -> Decimal =
     pickup
       value < 0 -> finite(Negative, -value, 0)
       else -> finite(Positive, value, 0)
 
+  ## Construct a finite `Decimal` from `s`, the absolute value of `coefficient`, and `exponent`.
   fn from_parts(s: Sign, coefficient: Int, exponent: Int) -> Decimal =
     finite(s, abs_int(coefficient), exponent)
 
+  ## Convert a `Float` to a `Decimal` via its string representation, returning `NaN` on failure.
   fn from_float(value: Float) -> Decimal =
     match from_string(Std.String.from_float(value))
       Ok(d) -> d
@@ -147,6 +172,8 @@ mod Std.Decimal
 
   # -- Exact string parser --------------------------------------------------
 
+  ## Parse a complete decimal string (ignoring surrounding whitespace),
+  ## returning `Error(input)` if invalid or if trailing characters remain.
   fn from_string(input: String) -> Result(Decimal, String) =
     let trimmed = Std.String.trim(input)
     match parse(trimmed)
@@ -251,6 +278,7 @@ mod Std.Decimal
 
   # -- Arithmetic -----------------------------------------------------------
 
+  ## Return the non-negative magnitude of `d`, preserving NaN values.
   fn absolute_value(d: Decimal) -> Decimal =
     match d
       Finite(value) -> finite(Positive, value.coefficient, value.exponent)
@@ -258,6 +286,7 @@ mod Std.Decimal
       QuietNaN(payload) -> QuietNaN(payload)
       SignallingNaN(payload) -> SignallingNaN(payload)
 
+  ## Negate the sign of `d`, leaving NaN values unchanged.
   fn negate(d: Decimal) -> Decimal =
     match d
       Finite(value) -> finite(flip_sign(value.sign), value.coefficient, value.exponent)
@@ -265,6 +294,7 @@ mod Std.Decimal
       QuietNaN(payload) -> QuietNaN(payload)
       SignallingNaN(payload) -> SignallingNaN(payload)
 
+  ## Add two decimals with exact aligned-exponent arithmetic.
   fn add(a: Decimal, b: Decimal) -> Decimal =
     match a
       QuietNaN(payload) -> QuietNaN(payload)
@@ -295,8 +325,10 @@ mod Std.Decimal
       same_sign(a.sign, b.sign) -> finite(a.sign, 0, exp)
       else -> finite(Positive, 0, exp)
 
+  ## Subtract `b` from `a` (`add(a, negate(b))`).
   fn subtract(a: Decimal, b: Decimal) -> Decimal = add(a, negate(b))
 
+  ## Multiply two decimals with exact coefficient multiplication.
   fn multiply(a: Decimal, b: Decimal) -> Decimal =
     match a
       QuietNaN(payload) -> QuietNaN(payload)
@@ -323,8 +355,10 @@ mod Std.Decimal
       value.coefficient == 0 -> nan()
       else -> Infinity(mult_signs(value.sign, sb))
 
+  ## Divide `a` by `b` using `default_context()`.
   fn divide(a: Decimal, b: Decimal) -> Decimal = divide_with_context(a, b, default_context())
 
+  ## Divide `a` by `b`, rounding the quotient to the precision and rounding mode in `ctx`.
   fn divide_with_context(a: Decimal, b: Decimal, ctx: Context) -> Decimal =
     match a
       QuietNaN(payload) -> QuietNaN(payload)
@@ -354,8 +388,10 @@ mod Std.Decimal
         let result = finite(mult_signs(a.sign, b.sign), quotient, a.exponent - b.exponent - scale)
         apply_context(normalize(result), ctx)
 
+  ## Compute the square root of `d` using `default_context()`.
   fn square_root(d: Decimal) -> Decimal = sqrt_with_context(d, default_context())
 
+  ## Compute the square root of `d`, rounding to the precision and rounding mode in `ctx`.
   fn sqrt_with_context(d: Decimal, ctx: Context) -> Decimal =
     match d
       QuietNaN(payload) -> QuietNaN(payload)
@@ -399,6 +435,7 @@ mod Std.Decimal
 
   # -- Comparison -----------------------------------------------------------
 
+  ## Numerically compare `a` and `b`, returning `Error(InvalidOperation)` if either is NaN.
   fn compare(a: Decimal, b: Decimal) -> Result(Ordering, DecimalError) =
     pickup
       is_nan(a) -> Error(InvalidOperation)
@@ -442,27 +479,33 @@ mod Std.Decimal
           a.sign == Negative -> reverse_order(order)
           else -> order
 
+  ## Return `true` if `a` and `b` are numerically equal (always `false` if either is NaN).
   fn eq(a: Decimal, b: Decimal) -> Bool =
     pickup
       is_nan(a) -> false
       is_nan(b) -> false
       else -> compare_ordered(a, b) == EqualTo
 
+  ## Return `true` if `a` is strictly less than `b` (always `false` if either is NaN).
   fn lt(a: Decimal, b: Decimal) -> Bool =
     pickup
       is_nan(a) -> false
       is_nan(b) -> false
       else -> compare_ordered(a, b) == LessThan
 
+  ## Return `true` if `a` is strictly greater than `b` (always `false` if either is NaN).
   fn gt(a: Decimal, b: Decimal) -> Bool =
     pickup
       is_nan(a) -> false
       is_nan(b) -> false
       else -> compare_ordered(a, b) == GreaterThan
 
+  ## Return `true` if `a` is less than or equal to `b` (always `false` if either is NaN).
   fn lte(a: Decimal, b: Decimal) -> Bool = Std.Bool.`and`(Std.Bool.`and`(Std.Bool.`not`(gt(a, b)), Std.Bool.`not`(is_nan(a))), Std.Bool.`not`(is_nan(b)))
+  ## Return `true` if `a` is greater than or equal to `b` (always `false` if either is NaN).
   fn gte(a: Decimal, b: Decimal) -> Bool = Std.Bool.`and`(Std.Bool.`and`(Std.Bool.`not`(lt(a, b)), Std.Bool.`not`(is_nan(a))), Std.Bool.`not`(is_nan(b)))
 
+  ## Return the larger of `a` and `b`, preferring the non-NaN operand if one is NaN.
   fn max(a: Decimal, b: Decimal) -> Decimal =
     pickup
       is_nan(a) -> b
@@ -487,6 +530,7 @@ mod Std.Decimal
           _ -> a
       _ -> a
 
+  ## Return the smaller of `a` and `b`, preferring the non-NaN operand if one is NaN.
   fn min(a: Decimal, b: Decimal) -> Decimal =
     pickup
       is_nan(a) -> b
@@ -511,6 +555,8 @@ mod Std.Decimal
           _ -> a
       _ -> a
 
+  ## Compare `a` and `b` within a non-negative tolerance `threshold`, returning
+  ## `Ok(EqualTo)` when `|a - b| <= threshold` and `Error(InvalidOperation)` if `threshold` is negative or NaN.
   fn compare_with_threshold(a: Decimal, b: Decimal, threshold: Decimal) -> Result(Ordering, DecimalError) =
     pickup
       is_negative(threshold) -> Error(InvalidOperation)
@@ -519,6 +565,7 @@ mod Std.Decimal
       gt(b, add(a, threshold)) -> Ok(LessThan)
       else -> Ok(EqualTo)
 
+  ## Return `true` if `a` and `b` are within `threshold` of each other.
   fn eq_with_threshold(a: Decimal, b: Decimal, threshold: Decimal) -> Bool =
     match compare_with_threshold(a, b, threshold)
       Ok(EqualTo) -> true
@@ -526,6 +573,7 @@ mod Std.Decimal
 
   # -- Conversion and formatting -------------------------------------------
 
+  ## Format `d` as a standard decimal string, switching to scientific notation for extreme exponents.
   fn to_string(d: Decimal) -> String =
     match d
       QuietNaN(_) -> "NaN"
@@ -545,6 +593,7 @@ mod Std.Decimal
       Std.Bool.`and`(value.exponent <= 0, adjusted >= -6) -> format_decimal(prefix, digits, length + value.exponent)
       else -> format_scientific(prefix, digits, adjusted)
 
+  ## Format `d` in normalized scientific notation (e.g. `"1.25E+2"`).
   fn to_string_scientific(d: Decimal) -> String =
     match d
       Finite(value) ->
@@ -557,11 +606,13 @@ mod Std.Decimal
               _ -> "NaN"
       _ -> to_string(d)
 
+  ## Format `d` using its raw coefficient and exponent without normalization (e.g. `"125E-2"`).
   fn to_string_raw(d: Decimal) -> String =
     match d
       Finite(value) -> concat(concat(concat(sign_prefix(value.sign), Std.String.from_int(value.coefficient)), exponent_marker(value.exponent)), Std.String.from_int(value.exponent))
       _ -> to_string(d)
 
+  ## Format `d` in XSD canonical decimal form, always including a decimal point and no exponent.
   fn to_string_xsd(d: Decimal) -> String =
     match d
       Finite(value) ->
@@ -615,6 +666,8 @@ mod Std.Decimal
           [head | rest] -> split_chars(rest, count - 1, [head | reversed])
           [] -> %[Std.String.reverse(Std.String.from_characters(reversed)), ""]
 
+  ## Convert an exact integral `Decimal` to `Int`, returning `Error(OutOfRange)` if
+  ## fractional or `Error(InvalidOperation)` if non-finite.
   fn to_int(d: Decimal) -> Result(Int, DecimalError) =
     match d
       Finite(value) ->
@@ -624,6 +677,7 @@ mod Std.Decimal
           else -> Error(OutOfRange)
       _ -> Error(InvalidOperation)
 
+  ## Convert a finite `Decimal` to an IEEE 754 `Float`, returning `Error(InvalidOperation)` if non-finite.
   fn to_float(d: Decimal) -> Result(Float, DecimalError) =
     match d
       Finite(value) -> Ok(int_to_float(apply_sign(value.sign, value.coefficient)) * Std.Math.pow(10.0, int_to_float(value.exponent)))
@@ -632,6 +686,7 @@ mod Std.Decimal
   @extern(:erlang, :float, 1)
   local fn int_to_float(value: Int) -> Float
 
+  ## Return the number of fractional decimal places in `d` (`-exponent(d)` when negative, otherwise `0`).
   fn scale(d: Decimal) -> Int =
     pickup
       exponent(d) < 0 -> -exponent(d)
@@ -639,6 +694,7 @@ mod Std.Decimal
 
   # -- Rounding and normalization ------------------------------------------
 
+  ## Round `d` to `places` decimal places using `mode`.
   fn round(d: Decimal, places: Int, mode: RoundingMode) -> Decimal =
     match d
       Finite(value) -> round_finite(value, -places, mode)
@@ -653,6 +709,7 @@ mod Std.Decimal
         let remainder = value.coefficient % divisor
         finite(value.sign, rounded_coefficient(quotient, remainder, divisor, value.sign, mode), target_exponent)
 
+  ## Strip trailing fractional zeros from a finite `Decimal` and normalize zero's exponent to `0`.
   fn normalize(d: Decimal) -> Decimal =
     match d
       Finite(value) -> normalize_finite(value)
@@ -664,6 +721,7 @@ mod Std.Decimal
       value.coefficient % 10 == 0 -> normalize_finite(FiniteDecimal{sign: value.sign, coefficient: value.coefficient / 10, exponent: value.exponent + 1})
       else -> Finite(value)
 
+  ## Round `d` to at most `ctx.precision` significant digits using `ctx.rounding`.
   fn apply_context(d: Decimal, ctx: Context) -> Decimal =
     match d
       Finite(value) ->
@@ -704,32 +762,38 @@ mod Std.Decimal
 
   # -- Predicates -----------------------------------------------------------
 
+  ## Return `true` if `d` is either a quiet or signalling NaN.
   fn is_nan(d: Decimal) -> Bool =
     match d
       QuietNaN(_) -> true
       SignallingNaN(_) -> true
       _ -> false
 
+  ## Return `true` if `d` is positive or negative infinity.
   fn is_inf(d: Decimal) -> Bool =
     match d
       Infinity(_) -> true
       _ -> false
 
+  ## Return `true` if `d` is finite and strictly greater than zero.
   fn is_positive(d: Decimal) -> Bool =
     match d
       Finite(value) -> Std.Bool.`and`(value.sign == Positive, value.coefficient != 0)
       _ -> false
 
+  ## Return `true` if `d` is finite and strictly less than zero.
   fn is_negative(d: Decimal) -> Bool =
     match d
       Finite(value) -> Std.Bool.`and`(value.sign == Negative, value.coefficient != 0)
       _ -> false
 
+  ## Return `true` if `d` is finite and equal to zero.
   fn is_zero(d: Decimal) -> Bool =
     match d
       Finite(value) -> value.coefficient == 0
       _ -> false
 
+  ## Return `true` if `d` is finite and represents an exact integer value.
   fn is_integer(d: Decimal) -> Bool =
     match to_int(d)
       Ok(_) -> true
@@ -737,16 +801,19 @@ mod Std.Decimal
 
   # -- Integer division -----------------------------------------------------
 
+  ## Compute the truncated integer quotient of `a / b`, or `NaN` on invalid operands or division by zero.
   fn divide_integer(a: Decimal, b: Decimal) -> Decimal =
     match aligned_division(a, b)
       Ok(pair) -> pair.1
       Error(_) -> nan()
 
+  ## Compute the remainder of truncated integer division of `a` by `b`, or `NaN` on invalid operands.
   fn remainder(a: Decimal, b: Decimal) -> Decimal =
     match aligned_division(a, b)
       Ok(pair) -> pair.2
       Error(_) -> nan()
 
+  ## Compute both the truncated integer quotient and remainder of `a` divided by `b` as a tuple.
   fn divide_remainder(a: Decimal, b: Decimal) -> Tuple(Decimal, Decimal) =
     match aligned_division(a, b)
       Ok(pair) -> pair

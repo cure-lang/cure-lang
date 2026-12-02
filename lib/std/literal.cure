@@ -8,6 +8,14 @@ mod Std.Literal
   ## result wrapper keeps conversion total: finite domains such as `Bounded(n)`
   ## reject an out-of-range literal during compilation rather than trapping or
   ## silently wrapping at runtime.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.Literal
+  ##
+  ## from_atom_literal(AtomLiteral{value: :ok}) # => LiteralValue(:ok)
+  ## ```
 
   use Std.Int
   use Std.Char

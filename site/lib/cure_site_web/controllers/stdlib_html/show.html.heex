@@ -62,11 +62,18 @@
             <%= for t <- @module.types do %>
               <li class="card bg-base-100 border border-base-300">
                 <div class="card-body p-4" id={"type-" <> t.name}>
-                  <code class="text-sm">type {t.name}{variants_suffix(t)}</code>
+                  <code class="text-sm">{type_signature(t)}</code>
                   <%= if t.doc && t.doc != "" do %>
                     <div class="text-sm text-base-content/80 mt-1">
                       {render_doc(t.doc)}
                     </div>
+                  <% end %>
+                  <%= if constructors(t) != [] do %>
+                    <ul class="mt-2 space-y-1">
+                      <%= for c <- constructors(t) do %>
+                        <li><code class="text-xs opacity-80">{c.signature}</code></li>
+                      <% end %>
+                    </ul>
                   <% end %>
                 </div>
               </li>
@@ -82,7 +89,7 @@
             <%= for p <- @module.protocols do %>
               <li class="card bg-base-100 border border-base-300">
                 <div class="card-body p-4" id={"proto-" <> p.name}>
-                  <code class="text-sm">proto {p.name}{proto_params_suffix(p)}</code>
+                  <code class="text-sm">{proto_signature(p)}</code>
                   <%= if p.doc && p.doc != "" do %>
                     <div class="text-sm text-base-content/80 mt-1">
                       {render_doc(p.doc)}

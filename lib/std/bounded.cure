@@ -6,6 +6,17 @@ mod Std.Bounded
   ## `Bounded(n)` is inhabited by values strictly less than `n`. It is the
   ## stdlib replacement for the traditional `Fin(n)` name and is used for
   ## length-safe indexing into `Std.Vector`.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.Bounded
+  ## use Std.Nat
+  ##
+  ## let idx = assert_type First() : Bounded(S(Z()))
+  ## let right = inject_right(S(Z()), idx)
+  ## split_sum(S(Z()), right)
+  ## ```
 
   use Std.Nat
   use Std.Equivalent
@@ -36,9 +47,13 @@ mod Std.Bounded
     Z() -> value
     S(previous) -> Next(inject_right(previous, value))
 
+  ## Embed a value from the left bound into a disjoint `left + right` space
+  ## with explicit erased bounds.
   @reducible
   fn inject_left_at(@erased left: Nat, @erased right: Nat, value: Bounded(left)) -> Bounded(plus(left, right)) = inject_left(value)
 
+  ## Embed a value from the right bound into a disjoint `left + right` space
+  ## with an explicit erased right bound.
   @reducible
   fn inject_right_at(left: Nat, @erased right: Nat, value: Bounded(right)) -> Bounded(plus(left, right)) = inject_right(left, value)
 
@@ -50,20 +65,28 @@ mod Std.Bounded
     BoundedLeft : Bounded(left) -> BoundedSum(left, right)
     BoundedRight : Bounded(right) -> BoundedSum(left, right)
 
+  ## Wrap a left-side bounded value in `BoundedSum` with explicit erased bounds.
   @reducible
   fn bounded_left_at(@erased left: Nat, @erased right: Nat, value: Bounded(left)) -> BoundedSum(left, right) = BoundedLeft(value)
 
+  ## Wrap a right-side bounded value in `BoundedSum` with explicit erased bounds.
   @reducible
   fn bounded_right_at(@erased left: Nat, @erased right: Nat, value: Bounded(right)) -> BoundedSum(left, right) = BoundedRight(value)
 
+  ## Increment the left bound of a `BoundedSum`, shifting left values by `Next`
+  ## and leaving right values unchanged.
   @reducible
   fn lift_bounded_sum(@erased left: Nat, @erased right: Nat, side: BoundedSum(left, right)) -> BoundedSum(S(left), right) = match side
     BoundedLeft(value) -> bounded_left_at(S(left), right, Next(value))
     BoundedRight(value) -> bounded_right_at(S(left), right, value)
 
+  ## Congruence lemma lifting an equivalence of `BoundedSum` values through
+  ## `lift_bounded_sum`.
   fn lift_bounded_sum_equivalent(@erased left: Nat, @erased right: Nat, {source: BoundedSum(left, right)}, {target: BoundedSum(left, right)}, equality: Equivalent(BoundedSum(left, right), source, target)) -> Equivalent(BoundedSum(S(left), right), lift_bounded_sum(left, right, source), lift_bounded_sum(left, right, target)) = match equality
     reflexive() -> reflexive(lift_bounded_sum(left, right, source))
 
+  ## Split a bounded value in `left + right` into either `BoundedLeft` or
+  ## `BoundedRight`.
   @reducible
   fn split_sum(left: Nat, {right: Nat}, value: Bounded(plus(left, right))) -> BoundedSum(left, right) = match left
     Z() -> BoundedRight(value)
@@ -79,14 +102,19 @@ mod Std.Bounded
   ## proof reduces `split_sum` to that exact side and value.
   fn split_injected_left({left: Nat}, {right: Nat}, value: Bounded(left)) -> Equivalent(BoundedSum(left, right), split_sum(left, inject_left_at(left, right, value)), bounded_left_at(left, right, value)) = split_injected_left_at(right, value)
 
+  ## Proof that `split_sum` recovers the original value after `inject_left_at`,
+  ## taking an explicit erased right bound.
   fn split_injected_left_at({left: Nat}, @erased right: Nat, value: Bounded(left)) -> Equivalent(BoundedSum(left, right), split_sum(left, inject_left_at(left, right, value)), bounded_left_at(left, right, value)) = with value
     First({m = size}) -> reflexive(bounded_left_at(S(size), right, First()))
     Next({m = size}, previous) -> lift_bounded_sum_equivalent(size, right, split_injected_left_at(right, previous))
 
+  ## Proof that `split_sum` recovers the original value after `inject_right_at`.
   fn split_injected_right(left: Nat, {right: Nat}, value: Bounded(right)) -> Equivalent(BoundedSum(left, right), split_sum(left, inject_right_at(left, right, value)), bounded_right_at(left, right, value)) = with left
     Z() -> reflexive(bounded_right_at(left, right, value))
     S(previous) -> lift_bounded_sum_equivalent(previous, right, split_injected_right(previous, value))
 
+  ## Eliminate a `BoundedSum` by applying `on_left` to a left value or
+  ## `on_right` to a right value.
   @reducible
   fn fold_sum({left: Nat}, {right: Nat}, {a: Type}, side: BoundedSum(left, right), on_left: (Bounded(left)) -> a, on_right: (Bounded(right)) -> a) -> a = match side
     BoundedLeft(value) -> on_left(value)

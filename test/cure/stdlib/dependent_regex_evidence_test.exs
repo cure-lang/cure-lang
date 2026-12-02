@@ -123,35 +123,35 @@ defmodule Cure.Stdlib.DependentRegexEvidenceTest do
 
     [pattern_full_body] =
       Regex.run(
-        ~r/fn parse_pattern_full\([^\n]+\).*? =(?<body>.*?)(?=\n\n  fn parse_program_full)/s,
+        ~r/fn parse_pattern_full\([^\n]+\).*? =(?<body>.*?)(?=\n\n(?:  #[^\n]*\n)*  fn parse_program_full)/s,
         source,
         capture: :all_but_first
       )
 
     [program_full_body] =
       Regex.run(
-        ~r/fn parse_program_full\([^\n]+\).*? =(?<body>.*?)(?=\n\n  fn parse_full)/s,
+        ~r/fn parse_program_full\([^\n]+\).*? =(?<body>.*?)(?=\n\n(?:  #[^\n]*\n)*  fn parse_full)/s,
         source,
         capture: :all_but_first
       )
 
     [prefix_body] =
       Regex.run(
-        ~r/fn parse_prefix_with\([^\n]+\).*? =(?<body>.*?)(?=\n\n  fn parse_prefix)/s,
+        ~r/fn parse_prefix_with\([^\n]+\).*? =(?<body>.*?)(?=\n\n(?:  #[^\n]*\n)*  fn parse_prefix)/s,
         source,
         capture: :all_but_first
       )
 
     [positioned_prefix_body] =
       Regex.run(
-        ~r/fn parse_prefix_at\([^\n]+\).*? =(?<body>.*?)(?=\n\n  fn parse_prefix)/s,
+        ~r/fn parse_prefix_at\([^\n]+\).*? =(?<body>.*?)(?=\n\n(?:  #[^\n]*\n)*  fn parse_prefix)/s,
         source,
         capture: :all_but_first
       )
 
     [search_prefix_body] =
       Regex.run(
-        ~r/fn pattern_prefix_program_at\([^\n]+\).*? =(?<body>.*?)(?=\n\n  fn list_length)/s,
+        ~r/fn pattern_prefix_program_at\([^\n]+\).*? =(?<body>.*?)(?=\n\n(?:  #[^\n]*\n)*  fn list_length)/s,
         source,
         capture: :all_but_first
       )

@@ -3,9 +3,24 @@ mod Std.ExitReason
   ## Typed reasons understood by Cure's safe process APIs. `Because` is the
   ## deliberate raw-atom escape hatch for application- and OTP-specific
   ## reasons; callers do not need to abandon the typed API to use one.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.ExitReason
+  ##
+  ## from_atom(:normal)             # => Normal()
+  ## from_atom(:custom)             # => Because(:custom)
+  ## to_atom(Because(:custom))      # => :custom
+  ## ```
 
   type ExitReason = Normal | Kill | Shutdown | Because(Atom)
 
+  ## Convert a raw BEAM exit atom into the typed `ExitReason`.
+  ##
+  ## `:normal`, `:kill`, and `:shutdown` map to their constructors; every other
+  ## atom becomes `Because(reason)`, the deliberate escape hatch for
+  ## application- and OTP-specific reasons.
   fn from_atom(reason: Atom) -> ExitReason =
     pickup
       reason == :normal -> Normal()
@@ -13,6 +28,10 @@ mod Std.ExitReason
       reason == :shutdown -> Shutdown()
       else -> Because(reason)
 
+  ## Convert a typed `ExitReason` back to the raw BEAM atom.
+  ##
+  ## The inverse of `from_atom/1`: `Because(other)` yields `other` unchanged, so
+  ## a round trip through both functions is the identity for every reason.
   fn to_atom(reason: ExitReason) -> Atom = match reason
     Normal() -> :normal
     Kill() -> :kill

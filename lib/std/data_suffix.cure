@@ -8,6 +8,16 @@ mod Std.Data.Suffix
   ## The indices are compile-time information. Runtime parsers carry their
   ## remainder directly; later slices erase/compact the witness while retaining
   ## the kernel-checked strictness relationship.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.Data.Suffix
+  ##
+  ## let empty_step = same([1, 2])
+  ## let one_step = drop(0, empty_step)
+  ## trans(one_step, same([1, 2]))
+  ## ```
 
   use Std.Bool
   use Std.List

@@ -94,6 +94,8 @@ defmodule CureSiteWeb.LlmsControllerTest do
 
       assert body =~ "[Playground](#{base_url()}/playground)"
       assert body =~ "[REPL](#{base_url()}/repl)"
+      assert body =~ "[API Reference (latest)](#{base_url()}/docs/latest)"
+      assert body =~ "https://hexdocs.pm/cure/api-reference.html"
       assert body =~ "[Sitemap](#{base_url()}/sitemap.xml)"
       assert body =~ "[Robots](#{base_url()}/robots.txt)"
       assert body =~ "[Source repository](https://github.com/cure-lang/cure-lang)"

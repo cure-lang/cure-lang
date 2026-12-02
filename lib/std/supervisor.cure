@@ -1,4 +1,17 @@
-## The structured supervisor surface is source-defined.
+## The structured supervisor surface is source-defined, providing closed-vocabulary
+## restart, shutdown, child-type, and strategy constructors alongside the `sup`
+## and `child_spec` macros.
+##
+## ## Examples
+##
+## ```cure
+## use Std.Supervisor
+## use Std.Nat
+##
+## supervision_strategy(one_for_one(), S(S(S(Z()))), more(S(S(S(S(Z()))))))
+## child(:my_worker, :worker_1)
+## child_with(:my_worker, :worker_2, transient(), brutal_shutdown(), worker())
+## ```
 
 @group(:concurrency)
 mod Std.Supervisor
@@ -21,11 +34,15 @@ mod Std.Supervisor
     accepts SupervisorDefinition
     expands with derive_supervisor_family
 
+  ## Macro expander for `sup`: rejects duplicate child identities and otherwise
+  ## delegates to `derive_verified_supervisor`.
   fn derive_supervisor_family(name: ModuleNameSyntax, definition: SupervisorDefinitionSyntax) -> Syntax =
     match duplicate_child_identity(definition.children, [])
       true -> Failure(:duplicate_supervisor_child_identity, [])
       false -> derive_verified_supervisor(name, definition)
 
+  ## Emit a verified OTP supervisor module AST containing `ChildId`, `Handle`,
+  ## `init/1`, `start_link/0`, `start/0`, and `stop/2`.
   fn derive_verified_supervisor(name: ModuleNameSyntax, definition: SupervisorDefinitionSyntax) -> Syntax =
     let name_syntax: Syntax = name
     let module_name: SynLit = match name_syntax
@@ -54,6 +71,7 @@ mod Std.Supervisor
       function("stop", [parameter("supervisor", variable("Handle")), parameter("reason", variable("ExitReason"))], call("Effect", [variable("Unit")]), call("Std.Otp.stop_supervisor", [variable("supervisor"), variable("reason")]))
     ])
 
+  ## Return `true` if any two child definitions share the same constructor key.
   fn duplicate_child_identity(children: List(ChildDefinitionSyntax), found: List(Syntax)) -> Bool = match children
     [] -> false
     [entry | rest] -> match syntax_key(entry.identity)
@@ -62,6 +80,7 @@ mod Std.Supervisor
         true -> true
         false -> duplicate_child_identity(rest, [entry.identity | found])
 
+  ## Return `true` if `expected` matches the constructor key of any syntax node in `values`.
   fn contains_identity(values: List(Syntax), expected: Atom) -> Bool = match values
     [] -> false
     [value | rest] -> match syntax_key(value)
@@ -70,20 +89,24 @@ mod Std.Supervisor
         false -> contains_identity(rest, expected)
       None() -> contains_identity(rest, expected)
 
+  ## Extract the `:constructor_key` atom attribute from a syntax node, if present.
   fn syntax_key(value: Syntax) -> Option(Atom) = match attr(attrs(value), :constructor_key)
     Found(SAtom(key)) -> Some(key)
     _ -> None()
 
+  ## Unwrap an optional syntax node, returning `fallback` when `None`.
   fn option_syntax_or(value: Option(Syntax), fallback: Syntax) -> Syntax = match value
     None() -> fallback
     Some(found) -> found
 
+  ## Collect enum variant syntax nodes for each child identity in a `sup` block.
   fn supervisor_child_ids(children: List(ChildDefinitionSyntax)) -> List(Syntax) = match children
     [] -> []
     [entry | rest] -> match identifier_name(entry.identity)
       None() -> supervisor_child_ids(rest)
       Some(name) -> [enum_variant(name) | supervisor_child_ids(rest)]
 
+  ## Lower each child definition in a `sup` block into a `child_with_encoded` call AST.
   fn supervisor_child_specs(children: List(ChildDefinitionSyntax)) -> List(Syntax) = match children
     [] -> []
     [entry | rest] ->
@@ -93,6 +116,8 @@ mod Std.Supervisor
       let spec = call("Std.Supervisor.child_with_encoded", [entry.module, call("Std.Supervisor.raw_arg", [identity]), restart, shutdown, supervisor_child_kind(entry.kind)])
       [spec | supervisor_child_specs(rest)]
 
+  ## Translate a child kind keyword (`supervisor`, `actor`, or `worker`) into its
+  ## `Std.Supervisor` constructor call AST, failing on unknown kinds.
   fn supervisor_child_kind(kind: Syntax) -> Syntax = match is_variable_named(kind, :supervisor)
     true -> call("Std.Supervisor.supervisor", [])
     false -> match is_variable_named(kind, :actor)
@@ -101,6 +126,8 @@ mod Std.Supervisor
         true -> call("Std.Supervisor.worker", [])
         false -> Failure(:invalid_supervisor_child_kind, [kind])
 
+  ## Convert an identifier syntax node into a nullary constructor call, leaving
+  ## other syntax nodes unchanged.
   fn syntax_constructor(value: Syntax) -> Syntax = match identifier_name(value)
     None() -> value
     Some(name) -> call(name, [])
@@ -113,6 +140,8 @@ mod Std.Supervisor
     syntax child_spec <module: ModuleName> <id: Atom> with <args: Code> contextual becomes Std.Supervisor.child_with_typed_args(module, id, args, Std.Supervisor.permanent(), Std.Supervisor.shutdown_after(5000), Std.Supervisor.worker())
     syntax child_spec <module: ModuleName> <id: Atom> becomes Std.Supervisor.child(module, id)
 
+  ## Expand `child <module> id <identity>` into `Std.Supervisor.encoded_child`
+  ## with a `to_beam`-encoded child identity.
   fn derive_typed_child(module: ModuleNameSyntax, identity: Syntax) -> Syntax =
     quote Std.Supervisor.encoded_child($(module), to_beam($(identity)))
 
@@ -126,21 +155,33 @@ mod Std.Supervisor
   typealias StrategySpec = Tuple(Atom, Nat, Nat)
   typealias ChildSpec = Tuple(RawTerm, Tuple(Atom, Atom, List(RawTerm)), Atom, Nat, Atom, List(Atom))
 
+  ## Restart policy: always restart the child when it terminates.
   fn permanent() -> Restart = Permanent()
+  ## Restart policy: never restart the child when it terminates.
   fn temporary() -> Restart = Temporary()
+  ## Restart policy: restart the child only on abnormal termination.
   fn transient() -> Restart = Transient()
 
+  ## Shutdown policy: immediately terminate the child with `:kill`.
   fn brutal_shutdown() -> Shutdown = Brutal()
+  ## Shutdown policy: wait up to `timeout` milliseconds for graceful shutdown.
   fn shutdown_after(timeout: Nat) -> Shutdown = Timeout(timeout)
 
+  ## Child type marking a supervised worker process.
   fn worker() -> ChildType = Worker()
+  ## Child type marking a nested supervisor process.
   fn supervisor() -> ChildType = Supervisor()
 
+  ## Supervision strategy: restart only the terminated child.
   fn one_for_one() -> Strategy = OneForOne()
+  ## Supervision strategy: restart all children when any child terminates.
   fn one_for_all() -> Strategy = OneForAll()
+  ## Supervision strategy: restart the terminated child and all children started after it.
   fn rest_for_one() -> Strategy = RestForOne()
 
+  ## Strictly positive period of 1 second.
   fn one() -> Positive = One()
+  ## Strictly positive period of `n + 1` seconds.
   fn more(n: Nat) -> Positive = More(n)
 
   ## Convert the closed strategy vocabulary to the ordinary supervisor tuple.
@@ -153,6 +194,8 @@ mod Std.Supervisor
       One() -> S(Z())
       More(n) -> S(n)
 
+  ## Build an OTP supervision strategy tuple `{strategy, intensity, period}` from
+  ## the closed `Strategy` vocabulary, restart `intensity`, and strictly positive `period`.
   fn supervision_strategy(strategy: Strategy, intensity: Nat, period: Positive) -> StrategySpec =
     match strategy
       OneForOne() -> %[:one_for_one, intensity, positive_nat(period)]
@@ -185,6 +228,8 @@ mod Std.Supervisor
       [] -> []
       [head | tail] -> [raw_arg(head) | raw_args(tail)]
 
+  ## Build a `ChildSpec` by erasing each element of a homogeneous `args` list into
+  ## a `RawTerm` for the child's `start_link` MFA.
   fn child_with_typed_args({a: Type}, module: Atom, id: Atom, args: List(a), restart: Restart, shutdown: Shutdown, child_type: ChildType) -> ChildSpec =
     child_with_raw_args(module, id, raw_args(args), restart, shutdown, child_type)
 
@@ -193,17 +238,23 @@ mod Std.Supervisor
   ## silently widened by this constructor.
   fn raw_arg({a: Type}, value: a) -> RawTerm = raw_term(1, %[value, :raw_term])
 
+  ## Return an empty `List(RawTerm)` for child specs that take no start arguments.
   fn empty_raw_args() -> List(RawTerm) = []
 
+  ## Build a `ChildSpec` with an explicit list of erased `RawTerm` start arguments.
   fn child_with_raw_args(module: Atom, id: Atom, args: List(RawTerm), restart: Restart, shutdown: Shutdown, child_type: ChildType) -> ChildSpec =
     %[raw_arg(id), %[module, :start_link, args], restart_atom(restart), shutdown_value(shutdown), child_type_atom(child_type), [module]]
 
+  ## Build a `ChildSpec` with a pre-encoded `RawTerm` child identity and no start arguments.
   fn child_with_encoded(module: Atom, id: RawTerm, restart: Restart, shutdown: Shutdown, child_type: ChildType) -> ChildSpec =
     %[id, %[module, :start_link, empty_raw_args()], restart_atom(restart), shutdown_value(shutdown), child_type_atom(child_type), [module]]
 
+  ## Build a `ChildSpec` with an atom child `id`, no start arguments, and explicit
+  ## `restart`, `shutdown`, and `child_type` policies.
   fn child_with(module: Atom, id: Atom, restart: Restart, shutdown: Shutdown, child_type: ChildType) -> ChildSpec =
     %[raw_arg(id), %[module, :start_link, assert_type [] : List(RawTerm)], restart_atom(restart), shutdown_value(shutdown), child_type_atom(child_type), [module]]
 
+  ## Build a default permanent worker `ChildSpec` with a 5000 ms shutdown timeout.
   fn child(module: Atom, id: Atom) -> ChildSpec =
     child_with(module, id, permanent(), shutdown_after(5000), worker())
 

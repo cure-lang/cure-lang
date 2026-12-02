@@ -1,0 +1,27 @@
+# Docstring coverage allowlist for the Cure standard library.
+#
+# `mix cure.check.docs` enforces three rules over `lib/std/*.cure`:
+#
+#   1. every module has a module-level `##` block;
+#   2. every module has a `## Examples` section;
+#   3. every public `fn` has a `##` block.
+#
+# Modules listed here are permitted to offend. The list is a ratchet: it may
+# only shrink. Removing a module from this file once it is clean is required --
+# an entry that no longer offends fails the build as "stale", so this cannot
+# silently rot into a permanent list of exemptions.
+#
+# Baseline when the gate landed (2026-12-01):
+#   73 stdlib modules, 20 clean, 53 listed.
+#   565 public functions without a docstring.
+#   47 modules without a `## Examples` section.
+#   No module lacked a module-level doc -- that part of the stdlib is healthy.
+#
+# Backfill progress:
+#   2026-12-01  first batch -- Std.App, Std.Binary, Std.Bool, Std.ExitReason,
+#               Std.Gen, Std.Nat, Std.System documented (7 modules, 46 left,
+#               27/73 clean).
+#   2026-12-01  second batch -- Std.Dynamic, Std.Io documented (2 modules,
+#               44 left, 29/73 clean).
+#   2026-12-01  final batch -- all remaining 44 stdlib modules documented
+#               (73/73 clean, 0 left).

@@ -3,6 +3,16 @@
 ## JSON numbers retain their lexical category and normalized exact spelling.
 ## Decoding a number into an application type is performed by that type's
 ## literal protocol implementation; the JSON layer never routes through Float.
+##
+## ## Examples
+##
+## ```cure
+## use Std.Json
+##
+## to_json(42)                            # => "42"
+## encode(Object([member("ok", Boolean(true))]))
+## decode("{\"ok\":true}")
+## ```
 
 @group(:text)
 mod Std.Json
@@ -50,9 +60,12 @@ mod Std.Json
   interface FromJSON(t)
     fn from_json_value(value: Value) -> Result(t, DecodeError)
 
+  ## Construct an `ObjectMember` pairing a string key with a JSON `Value`.
   fn member(key: String, value: Value) -> ObjectMember =
     ObjectMember{key: key, value: value}
 
+  ## Look up `key` in a list of object members, returning `Error(UnexpectedValue(_))`
+  ## when the key is missing.
   fn required_member(key: String, members: List(ObjectMember)) -> Result(Value, DecodeError) =
     match members
       [] -> Error(UnexpectedValue(Std.String.concat("missing JSON object member: ", key)))
@@ -156,6 +169,7 @@ mod Std.Json
   ## numeric primitives used by the wider stdlib remain across the extern edge.
   fn encode(value: Value) -> String = render_value(value)
 
+  ## Serialize any value implementing `ToJSON` directly to a JSON string.
   fn to_json(value: t) -> String requires ToJSON(t) = encode(to_json_value(value))
 
   local fn render_value(value: Value) -> String =
@@ -217,6 +231,8 @@ mod Std.Json
       value < 10 -> Std.Char.from_valid_code_point(48 + value)
       else -> Std.Char.from_valid_code_point(87 + value)
 
+  ## Parse a JSON string into a structured `Value`, rejecting invalid syntax or
+  ## trailing tokens.
   fn decode(source: String) -> Result(Value, DecodeError) =
     match parse_value(skip_space(Std.String.characters(source)))
       Parsed(value, rest) ->
@@ -225,6 +241,7 @@ mod Std.Json
           trailing -> Error(InvalidSyntax(Std.String.from_characters(trailing)))
       ParseFailure(reason) -> Error(reason)
 
+  ## Parse a JSON string and decode it into any target type implementing `FromJSON`.
   fn decode_as(source: String) -> Result(t, DecodeError) requires FromJSON(t) =
     match decode(source)
       Ok(value) -> assert_type from_json_value(value) : Result(t, DecodeError)

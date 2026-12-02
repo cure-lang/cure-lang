@@ -1,5 +1,19 @@
 ## Discreteness of the inductive integers: strict comparison against `right`
 ## is the same Boolean proposition as non-strict comparison against `right-1`.
+##
+## ## Examples
+##
+## ```cure
+## use Std.Bool
+## use Std.Int
+## use Std.Nat
+## use Std.Equivalent
+## use Std.Proof.IntOrder
+## use Std.Proof.IntDiscrete
+##
+## fn strict_as_le_pred(a: Int, b: Int) -> Equivalent(Bool, lt_int(a, b), le_int(a, pred_int(b))) =
+##   lt_int_is_le_predecessor(a, b)
+## ```
 
 @group(:core)
 mod Std.Proof.IntDiscrete
@@ -9,6 +23,7 @@ mod Std.Proof.IntDiscrete
   use Std.Equivalent
   use Std.Proof.IntOrder
 
+  ## Strict natural comparison `left < S(right)` equals `left <= right`.
   fn lt_nat_successor_right_is_le(left: Nat, right: Nat) -> Equivalent(Bool,
     lt_nat(left, S(right)), le_nat(left, right)) =
     match left
@@ -18,6 +33,7 @@ mod Std.Proof.IntDiscrete
         S(right_predecessor) ->
           lt_nat_successor_right_is_le(left_predecessor, right_predecessor)
 
+  ## Strict natural comparison `left < right` equals `S(left) <= right`.
   fn lt_nat_is_le_successor_left(left: Nat, right: Nat) -> Equivalent(Bool,
     lt_nat(left, right), le_nat(S(left), right)) =
     match right
@@ -27,6 +43,7 @@ mod Std.Proof.IntDiscrete
         S(left_predecessor) ->
           lt_nat_is_le_successor_left(left_predecessor, right_predecessor)
 
+  ## Strict integer comparison `left < right` equals `left <= pred_int(right)`.
   fn lt_int_is_le_predecessor(left: Int, right: Int) -> Equivalent(Bool,
     lt_int(left, right), le_int(left, pred_int(right))) =
     match left

@@ -5,11 +5,22 @@ mod Std.ProofDirectedExtraction
   ## constructor that accepted it. Once the package exists, `extract` is total:
   ## matching the package refines the result of `Sem`, so there is no runtime
   ## validation branch and no `Option` in the accepted path.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.ProofDirectedExtraction
+  ##
+  ## extract(accepted_number_example())       # => 42
+  ## extract(accepted_flag_example())         # => true
+  ## remainder(contextual_example())          # => ['b']
+  ## ```
 
   use Std.Data.Suffix
 
   type Shape = NumberShape | FlagShape
 
+  ## Interpret a `Shape` tag as its target Cure value type (`Int` or `Bool`).
   fn Sem(shape: Shape) -> Type = match shape
     NumberShape() -> Int
     FlagShape() -> Bool
@@ -28,28 +39,36 @@ mod Std.ProofDirectedExtraction
   type AcceptedRemainder indices (original: List(Char), remainder: List(Char))
     AcceptedRemainderValue : (value: Char) -> (rest: List(Char)) -> (@erased evidence : Consumed(Char, True, rest, original)) -> AcceptedRemainder(original, rest)
 
+  ## Totally extract the payload of an `Accepted(shape)` package at type `Sem(shape)`.
   fn extract({shape: Shape}, accepted: Accepted(shape)) -> Sem(shape) = match accepted
     AcceptedNumber(value, _) -> value
     AcceptedFlag(value, _) -> value
 
+  ## Sample accepted number package carrying `42` and erased `NumberEvidence`.
   fn accepted_number_example() -> Accepted(NumberShape()) =
     AcceptedNumber(42, NumberEvidence())
 
+  ## Sample accepted flag package carrying `true` and erased `FlagEvidence`.
   fn accepted_flag_example() -> Accepted(FlagShape()) =
     AcceptedFlag(true, FlagEvidence())
 
+  ## Extract the integer `42` from `accepted_number_example()`.
   fn extract_number_example() -> Int =
     extract(accepted_number_example())
 
+  ## Extract the boolean `true` from `accepted_flag_example()`.
   fn extract_flag_example() -> Bool =
     extract(accepted_flag_example())
 
+  ## Return the runtime remainder list carried by an `AcceptedRemainder` package.
   fn remainder({original: List(Char)}, {rest: List(Char)}, accepted: AcceptedRemainder(original, rest)) -> List(Char) =
     match accepted
       AcceptedRemainderValue(_, actual, _) -> actual
 
+  ## Sample contextual package consuming `'a'` from `['a', 'b']` with remainder `['b']`.
   fn contextual_example() -> AcceptedRemainder(Cons('a', Cons('b', Nil())), Cons('b', Nil())) =
     AcceptedRemainderValue('a', ['b'], drop('a', same(['b'])))
 
+  ## Extract the remainder `['b']` from `contextual_example()`.
   fn contextual_remainder_example() -> List(Char) =
     remainder(contextual_example())

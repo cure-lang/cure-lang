@@ -18,5 +18,14 @@ mod Std.Unit
   ## `= ()` is reserved: only `Unit` may be defined this way. Writing
   ## `type Foo = ()` for any other name is a compile error — `()` denotes the one
   ## built-in unit type, it is not a spelling other types may borrow.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.Unit
+  ##
+  ## fn noop() -> Unit = ()
+  ## noop()                                   # => ()
+  ## ```
 
   type Unit = ()

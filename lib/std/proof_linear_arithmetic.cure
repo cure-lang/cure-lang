@@ -3,6 +3,19 @@ mod Std.Proof.LinearArithmetic
   ## Executable affine syntax and Boolean candidate checking for LIA. This module is total
   ## and deliberately rejects malformed dimensions instead of inheriting
   ## List.zip_with's truncating semantics.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.Bool
+  ## use Std.Int
+  ## use Std.Proof.IntOrder
+  ## use Std.Proof.LinearArithmetic
+  ##
+  ## fn eval_example() -> Bool =
+  ##   let atom = linear_atom([int_one()], int_zero(), LessThan())
+  ##   evaluate_atom(atom, [int_negative_one()])
+  ## ```
 
   use Std.Bool
   use Std.Nat
@@ -24,17 +37,20 @@ mod Std.Proof.LinearArithmetic
   typealias FarkasWitness = List(Nat)
   typealias Valuation = List(Int)
 
+  ## Construct a `LinearAtom` from its coefficient vector, right-hand constant, and relation.
   @reducible
   fn linear_atom(
     coefficients: List(Int), constant: Int, relation: Relation
   ) -> LinearAtom = LinearAtom{
     coefficients: coefficients, constant: constant, relation: relation}
 
+  ## Total length of a list as an inductive `Nat`.
   fn nat_length({a: Type}, values: List(a)) -> Nat =
     match values
       [] -> Z()
       [_ | rest] -> S(nat_length(rest))
 
+  ## Total structural Boolean equality on inductive `Nat` values.
   fn nat_equal(left: Nat, right: Nat) -> Bool =
     match left
       Z() -> match right
@@ -44,9 +60,11 @@ mod Std.Proof.LinearArithmetic
         Z() -> False()
         S(right_predecessor) -> nat_equal(left_predecessor, right_predecessor)
 
+  ## Check whether `coefficients` has length equal to `dimension`.
   fn coefficients_match_dimension(coefficients: List(Int), dimension: Nat) -> Bool =
     nat_equal(nat_length(coefficients), dimension)
 
+  ## Check whether every atom in `atoms` has coefficient length equal to `dimension`.
   fn atoms_match_dimension(atoms: List(LinearAtom), dimension: Nat) -> Bool =
     match atoms
       [] -> True()
@@ -54,6 +72,7 @@ mod Std.Proof.LinearArithmetic
         coefficients_match_dimension(atom.coefficients, dimension),
         atoms_match_dimension(rest, dimension))
 
+  ## Integer dot product of a coefficient list and a valuation list.
   @reducible
   fn dot(coefficients: List(Int), valuation: List(Int)) -> Int =
     match coefficients
@@ -69,21 +88,25 @@ mod Std.Proof.LinearArithmetic
   fn dot_empty(valuation: List(Int)) -> Equivalent(Int, dot(Nil(), valuation), int_zero()) =
     reflexive(int_zero())
 
+  ## Defining equation for `dot` on non-empty coefficient and valuation lists.
   fn dot_cons(coefficient: Int, coefficients: List(Int), value: Int, valuation: List(Int)) -> Equivalent(Int,
     dot(Cons(coefficient, coefficients), Cons(value, valuation)),
     add_int(multiply_int(coefficient, value), dot(coefficients, valuation))) =
     reflexive(add_int(multiply_int(coefficient, value), dot(coefficients, valuation)))
 
+  ## Evaluate a `Relation` (`<=` or `<`) on two integers.
   fn evaluate_relation(relation: Relation, left: Int, right: Int) -> Bool =
     match relation
       LessOrEqual() -> le_int(left, right)
       LessThan() -> lt_int(left, right)
 
+  ## Evaluate a `Relation` in normalized `<=` form (`left < right` as `left <= pred_int(right)`).
   fn evaluate_normalized_relation(relation: Relation, left: Int, right: Int) -> Bool =
     match relation
       LessOrEqual() -> le_int(left, right)
       LessThan() -> le_int(left, pred_int(right))
 
+  ## Normalized relation evaluation equals direct relation evaluation for all integers.
   fn normalize_relation_preserves_evaluation(
     relation: Relation, left: Int, right: Int
   ) -> Equivalent(Bool,
@@ -93,15 +116,18 @@ mod Std.Proof.LinearArithmetic
       LessOrEqual() -> reflexive(le_int(left, right))
       LessThan() -> sym(lt_int_is_le_predecessor(left, right))
 
+  ## Evaluate a `LinearAtom` at `valuation` without checking dimension alignment.
   @reducible
   fn evaluate_atom(atom: LinearAtom, valuation: Valuation) -> Bool =
     evaluate_relation(atom.relation, dot(atom.coefficients, valuation), atom.constant)
 
+  ## Evaluate a `LinearAtom` at `valuation`, returning `None()` on a dimension mismatch.
   fn evaluate_atom_checked(atom: LinearAtom, valuation: Valuation) -> Option(Bool) =
     match coefficients_match_dimension(atom.coefficients, nat_length(valuation))
       True() -> Some(evaluate_atom(atom, valuation))
       False() -> None()
 
+  ## Negate every integer in a coefficient list.
   fn negate_coefficients(coefficients: List(Int)) -> List(Int) =
     match coefficients
       [] -> []
@@ -120,15 +146,18 @@ mod Std.Proof.LinearArithmetic
       LessOrEqual() -> atom
       LessThan() -> LinearAtom{coefficients: atom.coefficients, constant: pred_int(atom.constant), relation: LessOrEqual()}
 
+  ## Multiply every coefficient in `coefficients` by the nonnegative `scalar`.
   fn scale_coefficients(scalar: Nat, coefficients: List(Int)) -> List(Int) =
     match coefficients
       [] -> []
       [coefficient | rest] -> [scale_nat_int(scalar, coefficient) | scale_coefficients(scalar, rest)]
 
+  ## Normalize `atom` to `<=` form and scale its coefficients and constant by `scalar`.
   fn scale_atom(scalar: Nat, atom: LinearAtom) -> LinearAtom =
     let normalized = normalize_atom(atom)
     LinearAtom{coefficients: scale_coefficients(scalar, normalized.coefficients), constant: scale_nat_int(scalar, normalized.constant), relation: LessOrEqual()}
 
+  ## Pointwise sum of two coefficient lists, returning `None()` if their lengths differ.
   fn add_coefficients(left: List(Int), right: List(Int)) -> Option(List(Int)) =
     match left
       [] -> match right
@@ -140,6 +169,7 @@ mod Std.Proof.LinearArithmetic
           None() -> None()
           Some(rest) -> Some([add_int(left_head, right_head) | rest])
 
+  ## Normalize and add two `LinearAtom` inequalities, returning `None()` on a dimension mismatch.
   fn add_atoms(left: LinearAtom, right: LinearAtom) -> Option(LinearAtom) =
     let normalized_left = normalize_atom(left)
     let normalized_right = normalize_atom(right)
@@ -147,13 +177,17 @@ mod Std.Proof.LinearArithmetic
       None() -> None()
       Some(coefficients) -> Some(LinearAtom{coefficients: coefficients, constant: add_int(normalized_left.constant, normalized_right.constant), relation: LessOrEqual()})
 
+  ## Build a coefficient list of `dimension` zeros.
   fn zeros(dimension: Nat) -> List(Int) =
     match dimension
       Z() -> []
       S(predecessor) -> [int_zero() | zeros(predecessor)]
 
+  ## Build the trivial `0 <= 0` atom of length `dimension`.
   fn zero_atom(dimension: Nat) -> LinearAtom = LinearAtom{coefficients: zeros(dimension), constant: int_zero(), relation: LessOrEqual()}
 
+  ## Compute the weighted nonnegative linear combination of `atoms` using `witness`,
+  ## returning `None()` on any length or dimension mismatch.
   fn combine(dimension: Nat, atoms: List(LinearAtom), witness: FarkasWitness) -> Option(LinearAtom) =
     match atoms
       [] -> match witness
@@ -165,9 +199,11 @@ mod Std.Proof.LinearArithmetic
           None() -> None()
           Some(accumulator) -> add_atoms(scale_atom(scalar, atom), accumulator)
 
+  ## Append the negated `goal` to `hypotheses` to form the refutation system.
   fn append_goal(hypotheses: Hypotheses, goal: LinearAtom) -> List(LinearAtom) =
     append(hypotheses, [negate_atom(goal)])
 
+  ## Return `True()` when every coefficient in `coefficients` is zero.
   fn all_zero(coefficients: List(Int)) -> Bool =
     match coefficients
       [] -> True()
@@ -177,6 +213,7 @@ mod Std.Proof.LinearArithmetic
           S(_) -> False()
         NegativeSuccessor(_) -> False()
 
+  ## Return `True()` when `atom` has the form `0 <= c` with `c < 0`.
   fn is_manifest_contradiction(atom: LinearAtom) -> Bool =
     match atom.relation
       LessThan() -> False()

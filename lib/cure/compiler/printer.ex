@@ -1150,21 +1150,7 @@ defmodule Cure.Compiler.Printer do
       Enum.map_join(elems, " -> ", fn
         {:named_dom, dom_meta, [inner]} ->
           dname = Keyword.fetch!(dom_meta, :name)
-          inner_rendered = render_ctor_function_type(inner, depth, indent)
-
-          inner_rendered =
-            case inner do
-              {:pi_type, _, _} ->
-                "(" <> inner_rendered <> ")"
-
-              {:function_call, function_meta, _} ->
-                if Keyword.get(function_meta, :function_type),
-                  do: "(" <> inner_rendered <> ")",
-                  else: inner_rendered
-
-              _ ->
-                inner_rendered
-            end
+          inner_rendered = render_binder_domain(inner, depth, indent)
 
           case Keyword.get(dom_meta, :grade) do
             nil -> "(#{dname}: #{inner_rendered})"
@@ -1175,23 +1161,7 @@ defmodule Cure.Compiler.Printer do
         # the call site) yet retained (ω). Parallel to `:named_dom` but braced.
         {:implicit_dom, dom_meta, [inner]} ->
           dname = Keyword.fetch!(dom_meta, :name)
-          inner_rendered = render_ctor_function_type(inner, depth, indent)
-
-          inner_rendered =
-            case inner do
-              {:pi_type, _, _} ->
-                "(" <> inner_rendered <> ")"
-
-              {:function_call, function_meta, _} ->
-                if Keyword.get(function_meta, :function_type),
-                  do: "(" <> inner_rendered <> ")",
-                  else: inner_rendered
-
-              _ ->
-                inner_rendered
-            end
-
-          "{#{dname}: #{inner_rendered}}"
+          "{#{dname}: #{render_binder_domain(inner, depth, indent)}}"
 
         # A function-typed constructor FIELD must stay grouped away from the
         # constructor's own arrow telescope. Without this outer pair, a field
@@ -1210,6 +1180,33 @@ defmodule Cure.Compiler.Printer do
       end)
 
     "#{name} : #{chain}"
+  end
+
+  # -- Dependent binders as standalone type nodes -----------------------------
+  #
+  # `:named_dom` (`(name: Type)`) and `:implicit_dom` (`{name: Type}`) normally
+  # appear as elements of a `:gadt_ctor`'s `:arrow_chain`, where `to_string/3`
+  # for `:gadt_ctor` renders them inline. They are also reachable on their own
+  # -- a binder nested inside a constructor argument, or a type passed to
+  # `quoted_to_string/1` by a doc consumer -- and without these clauses the
+  # printer raises `UnprintableNodeError` on real stdlib modules such as
+  # `lib/std/sigma.cure` (`mk_pair : (x: a) -> b(x) -> ...`).
+
+  defp to_string({:named_dom, meta, [inner]}, depth, indent) do
+    name = Keyword.fetch!(meta, :name)
+    rendered = render_binder_domain(inner, depth, indent)
+
+    case Keyword.get(meta, :grade) do
+      nil -> "(#{name}: #{rendered})"
+      grade -> "(@#{grade} #{name} : #{rendered})"
+    end
+  end
+
+  # A RELEVANT IMPLICIT binder `{name: Type}` -- implicit (solved, omitted at
+  # the call site) yet retained (ω). Parallel to `:named_dom` but braced.
+  defp to_string({:implicit_dom, meta, [inner]}, depth, indent) do
+    name = Keyword.fetch!(meta, :name)
+    "{#{name}: #{render_binder_domain(inner, depth, indent)}}"
   end
 
   # -- Indexed (GADT) type family --------------------------------------------
@@ -1560,6 +1557,27 @@ defmodule Cure.Compiler.Printer do
   end
 
   defp render_ctor_function_type(other, depth, indent), do: render(other, depth, indent)
+
+  # A dependent binder's domain keeps its grouping when it is itself a function
+  # type, so `(f: (a) -> B)` does not reparse as two separate binders. Shared by
+  # the `:gadt_ctor` arrow-chain walk and the standalone `:named_dom` /
+  # `:implicit_dom` clauses so the two paths cannot drift apart.
+  defp render_binder_domain(inner, depth, indent) do
+    rendered = render_ctor_function_type(inner, depth, indent)
+
+    case inner do
+      {:pi_type, _, _} ->
+        "(" <> rendered <> ")"
+
+      {:function_call, function_meta, _} ->
+        if Keyword.get(function_meta, :function_type),
+          do: "(" <> rendered <> ")",
+          else: rendered
+
+      _ ->
+        rendered
+    end
+  end
 
   defp lift_module_name_to_string({:macro_hole, name}), do: name
   defp lift_module_name_to_string({:macro_path_hole, prefix, name}), do: prefix <> "." <> name

@@ -5,11 +5,23 @@ mod Std.Nat
   ##
   ## `Nat` is intentionally small: it exists so indexed stdlib types can use a
   ## trusted, total unary natural-number index.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.Nat
+  ##
+  ## plus(Z(), S(Z()))              # => S(Z())
+  ## plus(S(Z()), S(Z()))           # => S(S(Z()))
+  ## ```
 
   @prelude
   @builtin(:nat)
   type Nat = Z | S(Nat)
 
+  ## Natural-number addition, recursing on the first argument.
+  ##
+  ## `plus(Z(), n)` reduces to `n`; `plus(S(k), n)` to `S(plus(k, n))`.
   @reducible
   fn plus(m: Nat, n: Nat) -> Nat =
     match m

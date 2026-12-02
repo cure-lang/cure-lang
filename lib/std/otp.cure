@@ -1,6 +1,28 @@
 ## Public names for the sealed raw carriers used by this module's signatures.
 ## These aliases make the `Std.Otp` interface self-contained without leaking
 ## every bare name imported from `Std.Otp.Raw` into downstream modules.
+##
+## ## Examples
+##
+## ```cure
+## use Std.Otp
+##
+## let ping = message_code(:ping, 0)
+## let pong = message_code(:pong, 1)
+## let protocol = union(ping, pong)
+## handles(protocol, :ping, 0)              # => true
+## subset(ping, protocol)                   # => true
+## ```
+##
+## ```cure
+## use Std.Otp
+## use Std.Option
+##
+## fn roundtrip() -> Effect(Option(Int)) =
+##   let subj: Subject(Int) = new_subject()
+##   let _ = subject_send(subj, 42)
+##   subject_receive(subj, 1000)
+## ```
 
 @group(:concurrency)
 mod Std.Otp
@@ -107,6 +129,8 @@ mod Std.Otp
 
   type StartResult(handle) = Started(handle) | StartFailed | StartIgnored | InvalidStartResult
 
+  ## Transform the handle inside a `Started` result while preserving failure and
+  ## ignore outcomes.
   fn map_start({a: Type}, {b: Type}, result: StartResult(a), convert: (a) -> b) -> StartResult(b) = match result
     Started(handle) -> Started(convert(handle))
     StartFailed() -> StartFailed()
@@ -115,6 +139,8 @@ mod Std.Otp
 
   typealias DepActorServer(m: Type, q: Type, rep: (q) -> Type) = RawDepServerPid(m, q, rep)
 
+  ## View a running `ActorServer` as a dependent actor server under a chosen
+  ## request-indexed reply family `rep`.
   fn as_dep_actor({m: Type}, {q: Type}, {rep: (q) -> Type}, server: ActorServer(m, q, Unit)) -> DepActorServer(m, q, rep) =
     raw_dep_actor_server(1, %[server, :checked_dep_actor])
 
@@ -293,9 +319,12 @@ mod Std.Otp
         Some(process) -> Started(raw_actor_server(1, %[process, :checked_actor]))
 
 
+  ## Start an unnamed `gen_statem` callback module and return OTP's raw start tuple.
   fn start_statem({a: Type}, module: Atom, args: a) -> Effect(Tuple) =
     raw_statem_start_link_unnamed(module, args, assert_type [] : List(Atom))
 
+  ## Start a checked finite-state machine callback module and decode OTP's startup
+  ## result into `StartResult(FsmPid(event, state, data))`.
   fn start_fsm({a: Type}, {event: Type}, {state: Type}, {data: Type}, module: Atom, args: a) -> Effect(StartResult(FsmPid(event, state, data))) =
     let outcome = raw_statem_start_link_term(module, args, assert_type [] : List(Atom))
     decode_fsm_start(outcome)
@@ -324,16 +353,23 @@ mod Std.Otp
       None() -> InvalidStartResult()
       Some(process) -> Started(raw_fsm_pid(1, %[process, :checked_fsm]))
 
+  ## Asynchronously cast a typed `event` to a running finite-state machine.
   fn fsm_send({event: Type}, {state: Type}, {data: Type}, machine: FsmPid(event, state, data), value: event) -> Effect(Unit) =
     let acked = raw_statem_cast(machine, value)
     ()
 
+  ## Start a locally registered OTP supervisor module with empty initialization
+  ## arguments.
   fn start_supervisor(module: Atom) -> Effect(Tuple) =
     raw_supervisor_start_link(%[:local, module], module, assert_type [] : List(Atom))
 
+  ## Start a locally registered OTP supervisor module with explicit initialization
+  ## arguments.
   fn start_supervisor_with({a: Type}, module: Atom, args: List(a)) -> Effect(Tuple) =
     raw_supervisor_start_link(%[:local, module], module, args)
 
+  ## Start a locally registered OTP supervisor module and decode OTP's startup
+  ## result into `StartResult(SupervisorHandle)`.
   fn start_typed_supervisor(module: Atom) -> Effect(StartResult(SupervisorHandle)) =
     let outcome = raw_supervisor_start_link_term(%[:local, module], module, assert_type [] : List(Atom))
     decode_supervisor_start(outcome)
@@ -362,6 +398,7 @@ mod Std.Otp
       None() -> InvalidStartResult()
       Some(process) -> Started(raw_supervisor_pid(1, %[process, :checked_supervisor]))
 
+  ## Stop a running supervisor with the given `ExitReason` (using a 5000 ms timeout).
   fn stop_supervisor(supervisor: SupervisorHandle, reason: ExitReason) -> Effect(Unit) =
     let stopped = raw_supervisor_stop(supervisor, exit_atom(reason), 5000)
     ()
@@ -385,6 +422,8 @@ mod Std.Otp
   fn `<-|`({m: Type}, {r: Type}, {k: Type}, dest: RawPid(m, r, k), msg: m) -> Effect(Unit) =
     tell(dest, msg)
 
+  ## Unicode Melquiades operator alias for `tell`: send a well-typed message `msg`
+  ## to `dest`.
   fn `✉`({m: Type}, {r: Type}, {k: Type}, dest: RawPid(m, r, k), msg: m) -> Effect(Unit) =
     tell(dest, msg)
 
@@ -407,30 +446,41 @@ mod Std.Otp
     match server
       mk_dep_server(raw) -> raw
 
+  ## Synchronous dependent `gen_server` call: send `request` and block for the
+  ## reply at the request's own type `rep(request)`. Same partiality caveat as
+  ## `call`.
   fn call_dep({q: Type}, {rep: (q) -> Type}, server: DepGenServer(q, rep), request: q) -> Effect(rep(request)) =
     raw_call_dep(dep_raw(server), request)
 
   local fn dep_actor_raw({m: Type}, {q: Type}, {rep: (q) -> Type}, server: DepActorServer(m, q, rep)) -> RawServerPid(m, q, Unit) =
     raw_dep_actor_base(1, %[server, :checked_dep_actor])
 
+  ## Send an asynchronous message of type `m` to a running `ActorServer`.
   fn actor_cast({m: Type}, {q: Type}, {r: Type}, server: ActorServer(m, q, r), message: m) -> Effect(Unit) =
     let acked = raw_server_cast(server, message)
     ()
 
+  ## Perform a synchronous request `q` against a running `ActorServer` and wait
+  ## for a reply of type `r`.
   fn actor_call({m: Type}, {q: Type}, {r: Type}, server: ActorServer(m, q, r), request: q) -> Effect(r) =
     raw_server_call(server, request)
 
+  ## Perform a synchronous dependent request `q` against a `DepActorServer` and
+  ## wait for a reply typed at `rep(request)`.
   fn actor_call_dep({m: Type}, {q: Type}, {rep: (q) -> Type}, server: DepActorServer(m, q, rep), request: q) -> Effect(rep(request)) =
     raw_server_call_dep(dep_actor_raw(server), request)
 
+  ## Send an asynchronous message of type `m` to a running `DepActorServer`.
   fn dep_actor_cast({m: Type}, {q: Type}, {rep: (q) -> Type}, server: DepActorServer(m, q, rep), message: m) -> Effect(Unit) =
     let acked = raw_server_cast(dep_actor_raw(server), message)
     ()
 
+  ## Stop a running `DepActorServer`.
   fn dep_actor_stop({m: Type}, {q: Type}, {rep: (q) -> Type}, server: DepActorServer(m, q, rep)) -> Effect(Unit) =
     let stopped = raw_server_stop(dep_actor_raw(server))
     ()
 
+  ## Stop a running `ActorServer`.
   fn actor_stop({m: Type}, {q: Type}, {r: Type}, server: ActorServer(m, q, r)) -> Effect(Unit) =
     let stopped = raw_server_stop(server)
     ()
@@ -479,6 +529,8 @@ mod Std.Otp
       ms: Int -> Some(ms)
       already: Bool -> None()
 
+  ## Establish a monitor of the given `MonitorKind` on `pid` and return its
+  ## `MonitorRef`.
   fn monitor({m: Type}, {r: Type}, {k: Type}, kind: MonitorKind, pid: RawPid(m, r, k)) -> Effect(MonitorRef) =
     raw_monitor(monitor_kind_atom(kind), pid)
 
@@ -495,6 +547,7 @@ mod Std.Otp
     let linked = raw_link(pid)
     ()
 
+  ## Remove an existing process link between the calling process and `pid`.
   fn unlink({m: Type}, {r: Type}, {k: Type}, pid: RawPid(m, r, k)) -> Effect(Unit) =
     let unlinked = raw_unlink(pid)
     ()
@@ -523,13 +576,17 @@ mod Std.Otp
     let signalled = raw_exit(pid, exit_atom(reason))
     ()
 
+  ## Check whether the process identified by `pid` is currently alive on the local
+  ## node.
   fn is_alive({m: Type}, {r: Type}, {k: Type}, pid: RawPid(m, r, k)) -> Effect(Bool) =
     raw_is_alive(pid)
 
+  ## Register `pid` locally under the atom `name`.
   fn register({m: Type}, {r: Type}, {k: Type}, name: Atom, pid: RawPid(m, r, k)) -> Effect(Unit) =
     let registered = raw_register(name, pid)
     ()
 
+  ## Remove the local process registration for `name`.
   fn unregister(name: Atom) -> Effect(Unit) =
     let unregistered = raw_unregister(name)
     ()

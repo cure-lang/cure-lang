@@ -1,7 +1,24 @@
-## The structured FSM surface reuses the generic family parser.
-
 @group(:concurrency)
 mod Std.Fsm
+  ## The structured finite-state-machine (`fsm`) macro surface and typed
+  ## `gen_statem` transition helpers.
+  ##
+  ## Provides both the structured `fsm` and transition-table `fsm ... with ...`
+  ## syntax families, compile-time graph validation (reachability, duplicates,
+  ## and deadlock checks), the checked `FsmAction` return type, and pure
+  ## transition-table dispatch helpers.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.Fsm
+  ##
+  ## let table = [transition(:locked, :coin, :unlocked), transition(:unlocked, :push, :locked)]
+  ## first_state(table)                      # => :locked
+  ## dispatch_atom(table, :locked, :coin, 0) # => %[:next_state, :unlocked, 0]
+  ## next(:unlocked, 1)                      # => Next(:unlocked, 1)
+  ## ```
+
   use Std.Syntax
   use Std.List
   use Std.Option
@@ -37,6 +54,8 @@ mod Std.Fsm
     accepts TransitionTableDefinition
     expands with derive_transition_table
 
+  ## Expand a compact transition-table `fsm <name> with <data>` definition after
+  ## validating event payloads, initial/terminal states, reachability, and deadlocks.
   fn derive_transition_table(name: ModuleNameSyntax, data: TypeSyntax, definition: TransitionTableDefinitionSyntax) -> Syntax =
     match definition.transitions
       [] -> Failure(:fsm_requires_transition, [])
@@ -53,6 +72,8 @@ mod Std.Fsm
 
   type GraphEdge = GraphEdge(Option(Atom), Atom, Atom, Bool)
 
+  ## Validate a compact transition graph for unknown initial/terminal states,
+  ## duplicate unguarded transitions, unreachable states, and deadlocks.
   fn validate_compact_graph(initial: Syntax, states: List(Syntax), terminals: List(Syntax), transitions: List(TransitionDefinitionSyntax)) -> Option(Atom) = match syntax_key(initial)
     None() -> Some(:fsm_unknown_initial_state)
     Some(initial_key) ->
@@ -73,12 +94,14 @@ mod Std.Fsm
                   true -> Some(:fsm_deadlocked_state)
                   false -> None()
 
+  ## Extract constructor-key atoms from a list of syntax nodes, skipping nodes without one.
   fn syntax_keys(values: List(Syntax)) -> List(Atom) = match values
     [] -> []
     [value | rest] -> match syntax_key(value)
       None() -> syntax_keys(rest)
       Some(key) -> [key | syntax_keys(rest)]
 
+  ## Project parsed transition definitions into compact `GraphEdge` values for validation.
   fn compact_edges(transitions: List(TransitionDefinitionSyntax)) -> List(GraphEdge) = match transitions
     [] -> []
     [edge | rest] -> match syntax_key(edge.event)
@@ -87,26 +110,31 @@ mod Std.Fsm
         None() -> compact_edges(rest)
         Some(to) -> [GraphEdge(optional_syntax_key(edge.from), event, to, option_present(edge.when)) | compact_edges(rest)]
 
+  ## Extract the constructor-key atom from an optional syntax node.
   fn optional_syntax_key(value: Option(Syntax)) -> Option(Atom) = match value
     None() -> None()
     Some(item) -> syntax_key(item)
 
+  ## Return `true` when an `Option` holds `Some(_)`, and `false` for `None()`.
   fn option_present({a: Type}, value: Option(a)) -> Bool = match value
     None() -> false
     Some(_) -> true
 
+  ## Return `true` if `value` appears in the atom list `values`.
   fn atom_in(value: Atom, values: List(Atom)) -> Bool = match values
     [] -> false
     [head | rest] -> match head == value
       true -> true
       false -> atom_in(value, rest)
 
+  ## Return `true` if every atom in `values` is present in `catalogue`.
   fn all_atoms_in(values: List(Atom), catalogue: List(Atom)) -> Bool = match values
     [] -> true
     [value | rest] -> match atom_in(value, catalogue)
       true -> all_atoms_in(rest, catalogue)
       false -> false
 
+  ## Return `true` if any two unguarded edges share the same source state and event.
   fn duplicate_compact_edge(edges: List(GraphEdge)) -> Bool = match edges
     [] -> false
     [GraphEdge(from, event, _, guarded) | rest] -> match guarded
@@ -115,6 +143,7 @@ mod Std.Fsm
         true -> true
         false -> duplicate_compact_edge(rest)
 
+  ## Return `true` if an unguarded edge with matching `from` and `event` exists in `edges`.
   fn compact_edge_in(from: Option(Atom), event: Atom, edges: List(GraphEdge)) -> Bool = match edges
     [] -> false
     [GraphEdge(other_from, other_event, _, guarded) | rest] -> match guarded
@@ -125,6 +154,7 @@ mod Std.Fsm
           true -> true
           false -> compact_edge_in(from, event, rest)
 
+  ## Compare two optional atoms for structural equality.
   fn same_optional_atom(left: Option(Atom), right: Option(Atom)) -> Bool = match left
     None() -> match right
       None() -> true
@@ -140,6 +170,8 @@ mod Std.Fsm
     [] -> reachable
     [_ | rest] -> reachable_atoms(rest, expand_reachable(edges, reachable), edges)
 
+  ## Perform one reachability expansion pass over `edges`, adding every target
+  ## state reachable from `reachable` (or via a wildcard edge).
   fn expand_reachable(edges: List(GraphEdge), reachable: List(Atom)) -> List(Atom) = match edges
     [] -> reachable
     [GraphEdge(from, _, to, _) | rest] -> match from
@@ -148,10 +180,12 @@ mod Std.Fsm
         true -> expand_reachable(rest, add_atom(to, reachable))
         false -> expand_reachable(rest, reachable)
 
+  ## Insert `value` into `values` if it is not already present.
   fn add_atom(value: Atom, values: List(Atom)) -> List(Atom) = match atom_in(value, values)
     true -> values
     false -> [value | values]
 
+  ## Return `true` if any non-terminal state has no outgoing edge in `edges`.
   fn compact_deadlock(states: List(Atom), terminals: List(Atom), edges: List(GraphEdge)) -> Bool = match states
     [] -> false
     [state | rest] -> match atom_in(state, terminals)
@@ -160,6 +194,7 @@ mod Std.Fsm
         true -> compact_deadlock(rest, terminals, edges)
         false -> true
 
+  ## Return `true` if `state` has at least one matching explicit or wildcard outgoing edge.
   fn compact_outgoing(state: Atom, edges: List(GraphEdge)) -> Bool = match edges
     [] -> false
     [GraphEdge(from, _, _, _) | rest] -> match from
@@ -168,34 +203,43 @@ mod Std.Fsm
         true -> true
         false -> compact_outgoing(state, rest)
 
+  ## Choose the initial state: an explicit `initial` clause if present, or the
+  ## first explicit transition source state otherwise.
   fn select_initial(explicit: Option(Syntax), transitions: List(TransitionDefinitionSyntax)) -> Option(Syntax) = match explicit
     Some(value) -> Some(value)
     None() -> first_explicit_source(transitions)
 
+  ## Return the first non-wildcard source state found in `transitions`.
   fn first_explicit_source(transitions: List(TransitionDefinitionSyntax)) -> Option(Syntax) = match transitions
     [] -> None()
     [edge | rest] -> match edge.from
       Some(value) -> Some(value)
       None() -> first_explicit_source(rest)
 
+  ## Collect the deduplicated list of state syntax nodes referenced by `transitions`.
   fn transition_states(transitions: List(TransitionDefinitionSyntax), found: List(Syntax)) -> List(Syntax) = match transitions
     [] -> found
     [edge | rest] -> transition_states(rest, add_optional_syntax_name(edge.from, add_syntax_name(edge.to, found)))
 
+  ## Add an optional state name syntax node to `found` if present and not yet recorded.
   fn add_optional_syntax_name(value: Option(Syntax), found: List(Syntax)) -> List(Syntax) = match value
     None() -> found
     Some(name) -> add_syntax_name(name, found)
 
   type EventSpec = EventSpec(Syntax, List(Syntax))
 
+  ## Collect the deduplicated list of `EventSpec` entries referenced by `transitions`.
   fn transition_events(transitions: List(TransitionDefinitionSyntax), found: List(EventSpec)) -> List(EventSpec) = match transitions
     [] -> found
     [edge | rest] -> transition_events(rest, add_event(edge.event, optional_payload(edge.payload), found))
 
+  ## Unwrap an optional event payload parameter list, defaulting to `[]`.
   fn optional_payload(payload: Option(List(Syntax))) -> List(Syntax) = match payload
     None() -> []
     Some(parameters) -> parameters
 
+  ## Verify that every occurrence of the same event name declares identical
+  ## payload parameter types, returning `Some(:fsm_inconsistent_event_payload)` on mismatch.
   fn validate_event_payloads(transitions: List(TransitionDefinitionSyntax), found: List(EventSpec)) -> Option(Atom) = match transitions
     [] -> None()
     [edge | rest] -> match syntax_key(edge.event)
@@ -206,6 +250,7 @@ mod Std.Fsm
           true -> validate_event_payloads(rest, found)
           false -> Some(:fsm_inconsistent_event_payload)
 
+  ## Look up an `EventSpec` by its constructor-key atom.
   fn find_event(values: List(EventSpec), expected: Atom) -> Option(EventSpec) = match values
     [] -> None()
     [EventSpec(name, payload) | rest] -> match syntax_key(name)
@@ -214,6 +259,8 @@ mod Std.Fsm
         false -> find_event(rest, expected)
       None() -> find_event(rest, expected)
 
+  ## Compare two lists of captured payload parameter syntax nodes for matching
+  ## arity and parameter type identifiers.
   fn payload_types_equal(left: List(Syntax), right: List(Syntax)) -> Bool = match left
     [] -> match right
       [] -> true
@@ -232,12 +279,14 @@ mod Std.Fsm
                 true -> payload_types_equal(rest_a, rest_b)
                 false -> false
 
+  ## Append an `EventSpec` to `found` if its constructor key is not already present.
   fn add_event(event: Syntax, payload: List(Syntax), found: List(EventSpec)) -> List(EventSpec) = match syntax_key(event)
     None() -> found
     Some(key) -> match contains_event(found, key)
       true -> found
       false -> append(found, [EventSpec(event, payload)])
 
+  ## Return `true` if `found` contains an `EventSpec` with constructor key `expected`.
   fn contains_event(values: List(EventSpec), expected: Atom) -> Bool = match values
     [] -> false
     [EventSpec(value, _) | rest] -> match syntax_key(value)
@@ -246,12 +295,14 @@ mod Std.Fsm
         true -> true
         false -> contains_event(rest, expected)
 
+  ## Append a syntax node to `found` if its constructor key is not already present.
   fn add_syntax_name(value: Syntax, found: List(Syntax)) -> List(Syntax) = match syntax_key(value)
     None() -> found
     Some(key) -> match contains_syntax_name(found, key)
       true -> found
       false -> append(found, [value])
 
+  ## Return `true` if `values` contains a syntax node with constructor key `expected`.
   fn contains_syntax_name(values: List(Syntax), expected: Atom) -> Bool = match values
     [] -> false
     [value | rest] -> match syntax_key(value)
@@ -260,42 +311,52 @@ mod Std.Fsm
         true -> true
         false -> contains_syntax_name(rest, expected)
 
+  ## Extract the `:constructor_key` atom attribute from a syntax node, if present.
   fn syntax_key(value: Syntax) -> Option(Atom) = match attr(attrs(value), :constructor_key)
     Found(SAtom(key)) -> Some(key)
     _ -> None()
 
+  ## Extract the string identifier from a `Leaf` syntax node, if present.
   fn syntax_name(value: Syntax) -> Option(String) = match value
     Leaf(_, _, SStr(name)) -> Some(name)
     _ -> None()
 
+  ## Convert a list of state name syntax nodes into nullary enum variant declarations.
   fn syntax_variants(values: List(Syntax)) -> List(Syntax) = match values
     [] -> []
     [value | rest] -> match syntax_name(value)
       None() -> syntax_variants(rest)
       Some(name) -> [enum_variant(name) | syntax_variants(rest)]
 
+  ## Convert a list of `EventSpec` entries into payload-carrying enum variant declarations.
   fn event_variants(values: List(EventSpec)) -> List(Syntax) = match values
     [] -> []
     [EventSpec(value, parameters) | rest] -> match syntax_name(value)
       None() -> event_variants(rest)
       Some(name) -> [enum_variant_payload(name, captured_parameter_types(parameters)) | event_variants(rest)]
 
+  ## Extract the type syntax of each captured event parameter.
   fn captured_parameter_types(parameters: List(Syntax)) -> List(Syntax) = match parameters
     [] -> []
     [parameter | rest] -> match captured_parameter_type(parameter)
       None() -> captured_parameter_types(rest)
       Some(kind) -> [kind | captured_parameter_types(rest)]
 
+  ## Extract variable match patterns for each captured event parameter.
   fn captured_parameter_patterns(parameters: List(Syntax)) -> List(Syntax) = match parameters
     [] -> []
     [parameter | rest] -> match captured_parameter_name(parameter)
       None() -> [variable("_") | captured_parameter_patterns(rest)]
       Some(name) -> [variable(name) | captured_parameter_patterns(rest)]
 
+  ## Turn a state name syntax node into a nullary constructor call expression.
   fn syntax_constructor(value: Syntax) -> Syntax = match syntax_name(value)
     None() -> value
     Some(name) -> call(name, [])
 
+  ## Emit a complete `gen_statem` module for a validated compact transition table,
+  ## including `State`, `Event`, `TransitionInfo`, `decide/3`, `responds?/2`,
+  ## `handle_event/4`, and typed `start`/`send` helpers.
   fn emit_transition_table(name: Syntax, data: Syntax, initial: Syntax, states: List(Syntax), events: List(EventSpec), transitions: List(TransitionDefinitionSyntax)) -> Syntax =
     let module_name = match name
       Leaf(_, _, SAtom(value)) -> SAtom(value)
@@ -360,18 +421,21 @@ mod Std.Fsm
     let arms = append(explicit_response_arms(transitions), wildcard_response_arms(transitions))
     block([bind_key, Node(:pattern_match, [], [variable(key) | append(arms, [fallback])])])
 
+  ## Build `responds?/2` match arms for transitions with an explicit source state.
   fn explicit_response_arms(transitions: List(TransitionDefinitionSyntax)) -> List(Syntax) = match transitions
     [] -> []
     [edge | rest] -> match edge.from
       None() -> explicit_response_arms(rest)
       Some(from) -> [response_arm(edge, syntax_constructor(from)) | explicit_response_arms(rest)]
 
+  ## Build `responds?/2` match arms for wildcard (`*`) transitions.
   fn wildcard_response_arms(transitions: List(TransitionDefinitionSyntax)) -> List(Syntax) = match transitions
     [] -> []
     [edge | rest] -> match edge.from
       Some(_) -> wildcard_response_arms(rest)
       None() -> [response_arm(edge, variable("_")) | wildcard_response_arms(rest)]
 
+  ## Build a single `responds?/2` match arm returning `true` for `(state_pattern, event)`.
   fn response_arm(edge: TransitionDefinitionSyntax, state_pattern: Syntax) -> Syntax =
     let event_match = event_pattern(edge.event, optional_payload(edge.payload))
     match_arm(tuple([state_pattern, event_match]), bool_literal(true))
@@ -389,18 +453,22 @@ mod Std.Fsm
     let decision = Node(:pattern_match, [], [variable(key) | append(explicit_transition_arms(transitions), append(wildcard_transition_arms(transitions), [fallback]))])
     block([bind_key, decision])
 
+  ## Build `decide/3` match arms for transitions with an explicit source state.
   fn explicit_transition_arms(transitions: List(TransitionDefinitionSyntax)) -> List(Syntax) = match transitions
     [] -> []
     [edge | rest] -> match edge.from
       None() -> explicit_transition_arms(rest)
       Some(from) -> [transition_arm(edge, syntax_constructor(from)) | explicit_transition_arms(rest)]
 
+  ## Build `decide/3` match arms for wildcard (`*`) transitions.
   fn wildcard_transition_arms(transitions: List(TransitionDefinitionSyntax)) -> List(Syntax) = match transitions
     [] -> []
     [edge | rest] -> match edge.from
       Some(_) -> wildcard_transition_arms(rest)
       None() -> [transition_arm(edge, variable("_")) | wildcard_transition_arms(rest)]
 
+  ## Build a single `decide/3` match arm (guarded when `edge.when` is present)
+  ## returning `Next(target, updated_data)`.
   fn transition_arm(edge: TransitionDefinitionSyntax, state_pattern: Syntax) -> Syntax =
     let event_match = event_pattern(edge.event, optional_payload(edge.payload))
     let pattern = tuple([state_pattern, event_match])
@@ -409,10 +477,12 @@ mod Std.Fsm
       None() -> match_arm(pattern, body)
       Some(guard) -> guarded_match_arm(pattern, guard, body)
 
+  ## Build the constructor match pattern for an FSM event and its payload parameters.
   fn event_pattern(event: Syntax, parameters: List(Syntax)) -> Syntax = match identifier_name(event)
     None() -> variable("_")
     Some(name) -> call(name, captured_parameter_patterns(parameters))
 
+  ## Unwrap an optional transition `update` expression, defaulting to `data`.
   fn transition_update(update: Option(ExpressionSyntax)) -> Syntax = match update
     None() -> variable("data")
     Some(value) -> value
@@ -451,8 +521,11 @@ mod Std.Fsm
   ## lowering point to the tuple vocabulary required by `gen_statem`.
   type FsmAction(state, data) = Keep(data) | Next(state, data) | Stop(ExitReason, data)
 
+  ## Construct a `Keep(data)` action that remains in the current state with updated `data`.
   fn keep({s: Type}, data: d) -> FsmAction(s, d) = Keep(data)
+  ## Construct a `Next(state, data)` action that transitions to `state` with `data`.
   fn next(state: s, data: d) -> FsmAction(s, d) = Next(state, data)
+  ## Construct a `Stop(reason, data)` action that terminates the state machine.
   fn stop({s: Type}, reason: ExitReason, data: d) -> FsmAction(s, d) = Stop(reason, data)
 
   local fn exit_reason_atom(reason: ExitReason) -> Atom = match reason
@@ -461,11 +534,13 @@ mod Std.Fsm
     Shutdown() -> :shutdown
     Because(value) -> value
 
+  ## Lower a typed `FsmAction` value into the raw `gen_statem` return tuple (`BeamTerm`).
   fn action_to_beam(action: FsmAction(s, d)) -> BeamTerm = match action
     Keep(data) -> Std.Beam.forget(%[:keep_state, data])
     Next(state, data) -> Std.Beam.forget(%[:next_state, state, data])
     Stop(reason, data) -> Std.Beam.forget(%[:stop, exit_reason_atom(reason), data])
 
+  ## Emit a `gen_statem` module for an atom-state structured `fsm` definition.
   fn emit_fsm_parts(name_syntax: Syntax, state_type: Syntax, event_declarations: List(Syntax), event_body: Syntax) -> Syntax =
     let module_name = match name_syntax
       Leaf(_, _, SAtom(name)) -> SAtom(name)
@@ -486,6 +561,8 @@ mod Std.Fsm
           function("start_link", [parameter("initial", variable("State"))], start_type, call("Std.Otp.start_statem", [module_expr, variable("initial")]))
         ])))
 
+  ## Emit a `gen_statem` module for a typed-state structured `fsm` definition
+  ## whose `decide/3` returns `FsmAction(StateName, Data)`.
   fn emit_typed_fsm_parts(name_syntax: Syntax, data_type: Syntax, state_name_type: Syntax, initial_state: Syntax, event_declarations: List(Syntax), event_body: Syntax) -> Syntax =
     let module_name = match name_syntax
       Leaf(_, _, SAtom(name)) -> SAtom(name)
@@ -510,23 +587,28 @@ mod Std.Fsm
       function("start_link", [parameter("initial", variable("Data"))], start_type, call("Std.Otp.start_statem", [module_expr, variable("initial")]))
     ])))
 
-  ## checked block, so normalize each arm here in ordinary source-level syntax.
+  ## Normalize each arm of an FSM `:pattern_match` body into a checked block in
+  ## ordinary source-level syntax.
   fn fsm_handler(body: Syntax) -> Syntax = match tag(body) == :pattern_match
     true -> fsm_handler_node(attrs(body), children(body))
     false -> body
 
+  ## Rewrite a `:pattern_match` node by normalizing every FSM event arm.
   fn fsm_handler_node(values: List(Attr), children: List(Syntax)) -> Syntax = match children
     [scrutinee | arms] -> Node(:pattern_match, values, [scrutinee | fsm_handler_arms(arms)])
     _ -> Node(:pattern_match, values, children)
 
+  ## Map `fsm_handler_arm` across a list of FSM match arms.
   fn fsm_handler_arms(arms: List(Syntax)) -> List(Syntax) = match arms
     [] -> []
     [arm | rest] -> [fsm_handler_arm(arm) | fsm_handler_arms(rest)]
 
+  ## Normalize a single `:match_arm` body by wrapping it in a `:block` node.
   fn fsm_handler_arm(arm: Syntax) -> Syntax = match tag(arm) == :match_arm
     true -> fsm_handler_arm_node(attrs(arm), children(arm))
     false -> arm
 
+  ## Construct the rewritten `:match_arm` node with its body wrapped in a block.
   fn fsm_handler_arm_node(values: List(Attr), children: List(Syntax)) -> Syntax = match children
     [body] -> Node(:match_arm, values, [block([body])])
     _ -> Node(:match_arm, values, children)
@@ -545,11 +627,15 @@ mod Std.Fsm
       [] -> :initial
       [Row(from, _, _) | _] -> from
 
+  ## Return the source state of the first transition row, or `fallback` when
+  ## `transitions` is empty.
   fn first_state_or({s: Type}, {e: Type}, transitions: List(Transition(s, e)), fallback: s) -> s =
     match transitions
       [] -> fallback
       [Row(from, _, _) | _] -> from
 
+  ## Look up `(state, event)` in a generic transition table and return
+  ## `%[:next_state, next, data]`, staying in `state` when no row matches.
   fn dispatch({s: Type}, {e: Type}, transitions: List(Transition(s, e)), state: s, event: e, data: a) -> Tuple(Atom, s, a) requires Equatable(s), Equatable(e) =
     match transitions
       [] -> %[:next_state, state, data]
