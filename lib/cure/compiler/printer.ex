@@ -982,7 +982,11 @@ defmodule Cure.Compiler.Printer do
 
   defp to_string({:decorator, meta, args}, depth, indent) do
     name = Keyword.get(meta, :name)
-    "@#{name}(#{args_to_string(args, depth, indent)})"
+
+    case args do
+      [] -> "@#{name}"
+      _ -> "@#{name}(#{args_to_string(args, depth, indent)})"
+    end
   end
 
   defp to_string({:property, meta, _value}, _depth, _indent) do
@@ -990,11 +994,31 @@ defmodule Cure.Compiler.Printer do
     "@#{name}"
   end
 
-  # -- Line comment ----------------------------------------------------------
+  # -- Line comment & Doc comment --------------------------------------------
 
-  defp to_string({:comment, _meta, text}, _depth, _indent) when is_binary(text) do
+  defp to_string({:comment, _meta, text}, depth, indent) when is_binary(text) do
     # v0.20.0: free-standing `#` comment nodes round-trip as `# <text>`.
-    "# " <> text
+    pad = String.duplicate(indent, depth)
+
+    text
+    |> String.trim_trailing("\n")
+    |> String.split("\n")
+    |> Enum.map_join("\n" <> pad, fn
+      "" -> "#"
+      line -> "# " <> line
+    end)
+  end
+
+  defp to_string({:doc_comment, _meta, text}, depth, indent) when is_binary(text) do
+    pad = String.duplicate(indent, depth)
+
+    text
+    |> String.trim_trailing("\n")
+    |> String.split("\n")
+    |> Enum.map_join("\n" <> pad, fn
+      "" -> "##"
+      line -> "## " <> line
+    end)
   end
 
   # -- Binary segment --------------------------------------------------------
@@ -2377,23 +2401,35 @@ defmodule Cure.Compiler.Printer do
   end
 
   defp maybe_prepend_decorator(result, nil, nil, _depth, _indent), do: result
+  defp maybe_prepend_decorator(result, nil, [], _depth, _indent), do: result
 
-  defp maybe_prepend_decorator(result, extern, _decorator, depth, indent) when extern != nil do
+  defp maybe_prepend_decorator(result, extern, decorator, depth, indent) when extern != nil do
     {m, f, a} =
       case extern do
         {m, f, a} -> {m, f, a}
         _ -> {nil, nil, nil}
       end
 
-    if m do
-      # The decorator prints on its own line; the definition on the next.
-      # Re-indent the continuation so a decorated definition nested inside a
-      # module/interface body keeps its `result` line aligned (the parent's
-      # join only pads the first line).
-      "@extern(#{extern_ref_to_string(m)}, #{extern_ref_to_string(f)}, #{a})\n#{String.duplicate(indent, depth)}#{result}"
-    else
-      result
-    end
+    with_extern =
+      if m do
+        # The decorator prints on its own line; the definition on the next.
+        # Re-indent the continuation so a decorated definition nested inside a
+        # module/interface body keeps its `result` line aligned (the parent's
+        # join only pads the first line).
+        "@extern(#{extern_ref_to_string(m)}, #{extern_ref_to_string(f)}, #{a})\n#{String.duplicate(indent, depth)}#{result}"
+      else
+        result
+      end
+
+    maybe_prepend_decorator(with_extern, nil, decorator, depth, indent)
+  end
+
+  defp maybe_prepend_decorator(result, nil, decorators, depth, indent) when is_list(decorators) do
+    decorators
+    |> Enum.reverse()
+    |> Enum.reduce(result, fn dec, acc ->
+      maybe_prepend_decorator(acc, nil, dec, depth, indent)
+    end)
   end
 
   defp maybe_prepend_decorator(result, _extern, {:decorator, dm, args}, depth, indent) do
@@ -2417,6 +2453,11 @@ defmodule Cure.Compiler.Printer do
       end
 
     "@#{dec_name}#{args_str}\n#{String.duplicate(indent, depth)}#{result}"
+  end
+
+  defp maybe_prepend_decorator(result, _extern, {:property, dm, _val}, depth, indent) do
+    dec_name = Keyword.get(dm, :name)
+    "@#{dec_name}\n#{String.duplicate(indent, depth)}#{result}"
   end
 
   defp maybe_prepend_decorator(result, _, _, _, _), do: result
