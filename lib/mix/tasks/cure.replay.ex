@@ -114,6 +114,7 @@ defmodule Mix.Tasks.Cure.Replay do
     |> Sink.render(diagnostic)
   end
 
+  @spec usage_error(String.t()) :: no_return()
   defp usage_error(message) do
     Mix.Shell.IO.error(render_diagnostic(Cure.Diagnostic.Operational.usage(message)))
     exit({:shutdown, 1})

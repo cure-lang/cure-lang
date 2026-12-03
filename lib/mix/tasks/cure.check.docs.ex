@@ -326,6 +326,7 @@ defmodule Mix.Tasks.Cure.Check.Docs do
     |> Sink.render(diagnostic)
   end
 
+  @spec usage_error(String.t()) :: no_return()
   defp usage_error(message) do
     diagnostic = Cure.Diagnostic.Operational.usage(message)
 

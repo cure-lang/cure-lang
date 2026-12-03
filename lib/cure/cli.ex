@@ -2743,6 +2743,7 @@ defmodule Cure.CLI do
 
   # A user-facing usage/lookup error that must fail the command: print to stderr
   # and exit non-zero, so `cure <misuse> && next` stops and CI wrappers see it.
+  @spec usage_error(String.t()) :: no_return()
   defp usage_error(msg) do
     error_diagnostic(Cure.Diagnostic.Operational.usage(msg))
     exit({:shutdown, 1})

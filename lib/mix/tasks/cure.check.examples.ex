@@ -281,6 +281,7 @@ defmodule Mix.Tasks.Cure.Check.Examples do
     Mix.shell().error(rendered)
   end
 
+  @spec usage_error(String.t()) :: no_return()
   defp usage_error(message) do
     emit_diagnostic(Cure.Diagnostic.Operational.usage(message))
     exit({:shutdown, 1})

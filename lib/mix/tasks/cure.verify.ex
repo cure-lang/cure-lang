@@ -182,6 +182,7 @@ defmodule Mix.Tasks.Cure.Verify do
     Output.info("cure.verify: no .cureproof artifact found in #{label} (use --strict to treat as error)")
   end
 
+  @spec usage_error(String.t()) :: no_return()
   defp usage_error(message), do: Output.usage_error(message)
 
   defp verification_reason(reason) when is_binary(reason), do: reason

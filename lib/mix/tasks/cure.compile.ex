@@ -108,6 +108,7 @@ defmodule Mix.Tasks.Cure.Compile do
     |> Sink.render(diagnostic)
   end
 
+  @spec usage_error(String.t()) :: no_return()
   defp usage_error(message) do
     Mix.shell().error(render_diagnostic(Cure.Diagnostic.Operational.usage(message)))
     exit({:shutdown, 1})
