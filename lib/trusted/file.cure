@@ -1,0 +1,434 @@
+@group(:trusted)
+mod Trusted.File
+  ## Filesystem access for the trusted (unproved) standard library.
+  ##
+  ## ## Why this module exists
+  ##
+  ## A file read cannot be proved total: the file may be missing, unreadable, or
+  ## not valid UTF-8. `Std.*` therefore has no file I/O, and every program that
+  ## needs some used to re-declare the same four `@extern`s — and, in doing so,
+  ## re-declare the same unsoundness:
+  ##
+  ## ```cure
+  ## fn read_file(path: String) -> String =
+  ##   let chars = binary_to_chars(elem(2, raw_read_file(characters(path))))
+  ##   Std.String.from_characters(chars)
+  ## ```
+  ##
+  ## `read_file/1` cannot fail in its type, so it fails at runtime instead: a
+  ## missing file raises `badarg` from `:erlang.element/2`, and nothing at the
+  ## call site suggests it might. This module writes the same operation with the
+  ## failure in the type, exactly once.
+  ##
+  ## ## The trust contract
+  ##
+  ## This module satisfies the four rules every `Trusted.*` module must meet
+  ## (see `docs/TRUSTED.md`):
+  ##
+  ##   1. **Total surface.** No public function returns a bare `Tuple` or
+  ##      `Binary`. Every fallible operation returns `Result(T, FileError)`.
+  ##      Partial projections are `local` and guarded by `:erlang.tuple_size/1`,
+  ##      so no `badarg` can escape.
+  ##   2. **Declared boundary.** Every `@extern` a public function reaches
+  ##      carries a `## Trust:` block naming the OTP contract relied on.
+  ##   3. **No proof claims.** Nothing here is a proof, and nothing pretends to
+  ##      be one.
+  ##   4. **Reviewable axiom set.** `cure audit trust Trusted.File` snapshots the
+  ##      reachable externs; adding one requires a reviewed snapshot change.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Trusted.File
+  ##
+  ## match read("day1.input")
+  ##   Ok(text)  -> text
+  ##   Error(_)  -> ""
+  ## ```
+  ##
+  ## ```cure
+  ## use Trusted.File
+  ## use Trusted.Error
+  ##
+  ## match read("missing.txt")
+  ##   Ok(_)              -> "found"
+  ##   Error(NotFound())  -> "no such file"
+  ##   Error(other)       -> describe(other)
+  ## ```
+
+  use Std.String
+  use Std.Binary
+  use Std.Result
+  use Std.Option
+  use Trusted.Error
+
+  # ---------------------------------------------------------------------------
+  # The foreign boundary
+  #
+  # Every declaration below records the BEAM's shape and the exact part of the
+  # documented OTP contract this module relies on. They are `local` because a
+  # raw `Tuple` or `Binary` return is precisely the untotality this module
+  # exists to remove: a caller must go through a total wrapper.
+  # ---------------------------------------------------------------------------
+
+  ## Trust: `:file.read_file/1` answers `{ok, Binary}` on success or
+  ## `{error, Reason}` on failure, where `Reason` is a POSIX atom.
+  ## OTP `kernel` reference, `file` module. We rely on: (a) the 2-tuple shape,
+  ## (b) `Reason` being an atom.
+  @extern(:file, :read_file, 1)
+  local fn raw_read_file(path: List(Char)) -> Tuple
+
+  ## Trust: `:erlang.tuple_size/1` raises `badarg` on a non-tuple. Only ever
+  ## called on a value `:file.read_file/1` produced, which is always a tuple.
+  @extern(:erlang, :tuple_size, 1)
+  local fn raw_tuple_size(tuple: Tuple) -> Int
+
+  ## Trust: `:erlang.element/2` is 1-based and raises `badarg` when the index is
+  ## out of range. Every call below is guarded by a `raw_tuple_size/1` check, so
+  ## the index is always in `1..2`.
+  ##
+  ## Declared at `Binary` because the only position this module projects is the
+  ## payload of a successful `{:ok, Binary}` reply. The tag at index 1 is read
+  ## through `raw_element_tag/2` below, which is declared at `Atom` for the same
+  ## reason: the declared type is a claim about the ERASED value at that
+  ## position, and `Any` would make `== :ok` unelaboratable.
+  @extern(:erlang, :element, 2)
+  local fn raw_element(index: Int, tuple: Tuple) -> Binary
+
+  ## Trust: as `raw_element/2`, but for the reply's tag position, which holds
+  ## the atom `:ok` or `:error`.
+  @extern(:erlang, :element, 2)
+  local fn raw_element_tag(index: Int, tuple: Tuple) -> Atom
+
+  ## Trust: `:unicode.characters_to_list/1` answers a charlist for valid UTF-8,
+  ## or `{error, Converted, Rest}` / `{incomplete, Converted, Rest}` for invalid
+  ## or truncated input. Declared at `Any` because the failure arms are tuples,
+  ## not lists; `decode_text/1` discriminates with `:erlang.is_list/1` before
+  ## touching the value.
+  @extern(:unicode, :characters_to_list, 1)
+  local fn raw_characters_to_list(binary: Binary) -> Any
+
+  ## Trust: `:erlang.is_list/1` is a pure type test; it never raises.
+  @extern(:erlang, :is_list, 1)
+  local fn raw_is_list(term: Any) -> Bool
+
+  ## Trust: `:file.write_file/2` answers `ok` or `{error, Reason}`, Reason a
+  ## POSIX atom. OTP `kernel` reference, `file` module. Declared at `Atom`
+  ## because the success arm is the bare atom `ok`; the failure arm is
+  ## discriminated by `raw_is_tuple/1` before any projection.
+  @extern(:file, :write_file, 2)
+  local fn raw_write_file(path: List(Char), bytes: Binary) -> Atom
+
+  ## Trust: `:file.rename/2` answers `ok` or `{error, Reason}`. Rename within a
+  ## directory is atomic on every POSIX filesystem, which is what makes
+  ## `write/2` all-or-nothing.
+  @extern(:file, :rename, 2)
+  local fn raw_rename(from: List(Char), to: List(Char)) -> Atom
+
+  ## Trust: `:file.delete/1` answers `ok` or `{error, Reason}`. A missing file
+  ## answers `{error, :enoent}` rather than `ok`.
+  @extern(:file, :delete, 1)
+  local fn raw_delete(path: List(Char)) -> Atom
+
+  ## Trust: `:file.make_dir/1` answers `ok` or `{error, Reason}`. `:eexist` is
+  ## reported rather than swallowed, which is what lets `mkdir_p/1` distinguish
+  ## "already there" from a genuine failure.
+  @extern(:file, :make_dir, 1)
+  local fn raw_make_dir(path: List(Char)) -> Atom
+
+  ## Trust: `:erlang.is_tuple/1` is a pure type test; it never raises. Used to
+  ## discriminate the `{error, Reason}` arm of a `:file` reply from the `ok`
+  ## atom before projecting the reason.
+  @extern(:erlang, :is_tuple, 1)
+  local fn raw_is_tuple(term: Atom) -> Bool
+
+  ## Trust: `:erlang.element/2` on the reason position of a `{error, Reason}`
+  ## reply. Declared at `Atom` because every reason this module projects is a
+  ## POSIX atom; the caller has already established the 2-tuple shape, so the
+  ## index is in range.
+  @extern(:erlang, :element, 2)
+  local fn raw_error_reason(index: Int, reply: Atom) -> Atom
+
+  ## Trust: `:file.list_dir/1` answers `{ok, Filenames}` or `{error, Reason}`,
+  ## where `Filenames` are charlists **without** a directory prefix. We rely on
+  ## the 2-tuple shape and on the payload being a list.
+  @extern(:file, :list_dir, 1)
+  local fn raw_list_dir(path: List(Char)) -> Tuple
+
+  ## Trust: `:erlang.is_list/1` for the charlist arm. Declared separately at
+  ## `List(Char)` so the discriminator's result can be handed to
+  ## `Std.String.from_characters/1` without a cast: the guard has already
+  ## established the shape.
+  @extern(:unicode, :characters_to_list, 1)
+  local fn raw_characters_to_chars(binary: Binary) -> List(Char)
+
+  # ---------------------------------------------------------------------------
+  # Total decoding
+  # ---------------------------------------------------------------------------
+
+  ## Decode a `:file.read_file/1` reply into `Result(Binary, FileError)`.
+  ##
+  ## Total: the size guard runs before `raw_element/2`, so a malformed reply
+  ## answers `Error(IoError(:bad_reply))` instead of raising `badarg`.
+  local fn decode_read(raw: Tuple) -> Result(Binary, FileError) =
+    pickup
+      raw_tuple_size(raw) != 2 -> Error(IoError(:bad_reply))
+      raw_element_tag(1, raw) == :ok -> Ok(raw_element(2, raw))
+      else -> Error(classify(raw_element_tag(2, raw)))
+
+  ## Decode a UTF-8 `Binary` into the nominal `String`.
+  ##
+  ## Strict by design: a file that is not valid UTF-8 answers
+  ## `Error(InvalidUtf8())` rather than silently substituting replacement
+  ## characters. `read_binary/1` is the escape hatch for data that is not text.
+  ##
+  ## The discriminator is `:erlang.is_list/1` on the *untyped* arm, and the
+  ## typed arm is only read once that guard has established the shape — the same
+  ## pattern `decode_read/1` uses for the reply tuple.
+  local fn decode_text(binary: Binary) -> Result(String, FileError) =
+    let decoded = raw_characters_to_list(binary)
+    pickup
+      raw_is_list(decoded) -> Ok(Std.String.from_characters(raw_characters_to_chars(binary)))
+      else -> Error(InvalidUtf8())
+
+  ## Decode a `:file` reply that either is the bare atom `ok` or is
+  ## `{error, Reason}`.
+  ##
+  ## Total: the atom arm is checked first, so the tuple projection below it is
+  ## only reached for a value that is genuinely a 2-tuple.
+  local fn decode_unit(reply: Atom) -> Result(Unit, FileError) =
+    pickup
+      reply == :ok -> Ok(())
+      else -> decode_error_tuple(reply)
+
+  ## Project `{error, Reason}` out of a `:file` reply.
+  ##
+  ## Total: the tuple test runs before any projection, so a reply that is
+  ## neither `ok` nor a 2-tuple answers `Error(IoError(:bad_reply))` rather than
+  ## raising `badarg`.
+  local fn decode_error_tuple(reply: Atom) -> Result(Unit, FileError) =
+    match raw_is_tuple(reply)
+      false -> Error(IoError(:bad_reply))
+      true -> decode_reason(reply)
+
+  ## Project the reason out of a `{error, Reason}` reply.
+  ##
+  ## Total: the caller established the 2-tuple shape with `raw_is_tuple/1`, so
+  ## `raw_error_reason/2` is only reached for a genuine 2-tuple and its index is
+  ## in range.
+  local fn decode_reason(reply: Atom) -> Result(Unit, FileError) =
+    Error(classify(raw_error_reason(2, reply)))
+
+  # ---------------------------------------------------------------------------
+  # Public surface
+  # ---------------------------------------------------------------------------
+
+  ## Read a whole file as UTF-8 text.
+  ##
+  ## Answers `Error(InvalidUtf8())` when the bytes are not valid UTF-8; use
+  ## `read_binary/1` for data that is not text.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Trusted.File
+  ##
+  ## match read("missing.txt")
+  ##   Ok(text)          -> text
+  ##   Error(NotFound()) -> ""
+  ##   Error(_)          -> ""
+  ## ```
+  fn read(path: String) -> Result(String, FileError) =
+    match decode_read(raw_read_file(Std.String.characters(path)))
+      Ok(bytes) -> decode_text(bytes)
+      Error(reason) -> Error(reason)
+
+  ## Read a whole file as raw bytes, with no decoding.
+  ##
+  ## The escape hatch for binary data and for text in an encoding other than
+  ## UTF-8. Pair it with `Std.Binary` to inspect or convert the bytes.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Trusted.File
+  ##
+  ## match read_binary("missing.bin")
+  ##   Ok(bytes) -> Std.Binary.byte_size(bytes)
+  ##   Error(_)  -> 0
+  ## ```
+  fn read_binary(path: String) -> Result(Binary, FileError) =
+    decode_read(raw_read_file(Std.String.characters(path)))
+
+  ## Write `text` to `path`, replacing it atomically.
+  ##
+  ## Writes to a sibling temporary file and renames it into place, so a reader
+  ## never observes a half-written file and a crash mid-write leaves the old
+  ## contents intact. The temporary name is derived from the target path, so the
+  ## rename never crosses a filesystem boundary (which would silently degrade to
+  ## a copy).
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Trusted.File
+  ##
+  ## match write("out.txt", "hello")
+  ##   Ok(_)  -> "written"
+  ##   Error(reason) -> Trusted.Error.describe(reason)
+  ## ```
+  fn write(path: String, text: String) -> Result(Unit, FileError) =
+    let target = Std.String.characters(path)
+    let staging = Std.String.characters(path <> ".cure-tmp")
+    let bytes = Std.Binary.to_binary(Std.String.characters(text))
+    match decode_unit(raw_write_file(staging, bytes))
+      Ok(_) -> decode_unit(raw_rename(staging, target))
+      Error(reason) ->
+        let _ = raw_delete(staging)
+        Error(reason)
+
+  ## Write raw bytes to `path`, replacing it atomically.
+  ##
+  ## The byte-level twin of `write/2`, for data that is not text.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Trusted.File
+  ##
+  ## match write_binary("out.bin", Std.Binary.of_bytes([1, 2, 3]))
+  ##   Ok(_)  -> "written"
+  ##   Error(_) -> "failed"
+  ## ```
+  fn write_binary(path: String, bytes: Binary) -> Result(Unit, FileError) =
+    let target = Std.String.characters(path)
+    let staging = Std.String.characters(path <> ".cure-tmp")
+    match decode_unit(raw_write_file(staging, bytes))
+      Ok(_) -> decode_unit(raw_rename(staging, target))
+      Error(reason) ->
+        let _ = raw_delete(staging)
+        Error(reason)
+
+  ## Delete a file.
+  ##
+  ## A missing file answers `Error(NotFound())` rather than succeeding silently:
+  ## "delete what is not there" is a caller mistake, and hiding it makes a
+  ## cleanup routine that never ran look like one that did.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Trusted.File
+  ##
+  ## match remove("gone.txt")
+  ##   Ok(_)  -> "removed"
+  ##   Error(NotFound()) -> "was not there"
+  ##   Error(_) -> "failed"
+  ## ```
+  fn remove(path: String) -> Result(Unit, FileError) =
+    decode_unit(raw_delete(Std.String.characters(path)))
+
+  ## Create a directory and every missing parent.
+  ##
+  ## An existing directory answers `Ok(())`: the post-condition is "the directory
+  ## exists", and a caller that cannot tell "created" from "already there"
+  ## cannot make `mkdir_p` idempotent.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Trusted.File
+  ##
+  ## match mkdir_p("out/nested/dir")
+  ##   Ok(_)  -> "ready"
+  ##   Error(reason) -> Trusted.Error.describe(reason)
+  ## ```
+  fn mkdir_p(path: String) -> Result(Unit, FileError) =
+    match decode_unit(raw_make_dir(Std.String.characters(path)))
+      Ok(_) -> Ok(())
+      Error(AlreadyExists()) -> Ok(())
+      Error(reason) -> mkdir_parent(path, reason)
+
+  ## Create `path`, falling back to creating its parent first.
+  ##
+  ## Only `NotFound()` is retried: it means a parent is missing, which is the one
+  ## case a recursive call fixes. Any other reason is returned unchanged, so a
+  ## permission failure is not retried once per path segment.
+  ##
+  ## The recursion is bounded by `parent_of/1` returning a STRICTLY SHORTER path
+  ## at every step, and by the `.`/`/` roots being terminal. Those two properties
+  ## are asserted in `parent_of/1`'s documentation; without them this function
+  ## would loop forever on a path whose parent is itself.
+  local fn mkdir_parent(path: String, reason: FileError) -> Result(Unit, FileError) =
+    match reason
+      NotFound() ->
+        match terminal_path(path)
+          true -> Error(reason)
+          false -> create_parent_then(path)
+      other -> Error(other)
+
+  ## `true` when `path` is a filesystem root that cannot have a parent.
+  ##
+  ## These are the recursion's base cases. `mkdir_p(".")` and `mkdir_p("/")`
+  ## answer `Error(NotFound())` rather than recursing, because there is nothing
+  ## above them to create.
+  local fn terminal_path(path: String) -> Bool =
+    pickup
+      path == "." -> true
+      path == "/" -> true
+      path == "" -> true
+      else -> false
+
+  ## Create `path`'s parent, then retry `path` itself.
+  local fn create_parent_then(path: String) -> Result(Unit, FileError) =
+    match mkdir_p(parent_of(path))
+      Ok(_) -> mkdir_p(path)
+      Error(parent_reason) -> Error(parent_reason)
+
+  ## The parent directory of `path`.
+  ##
+  ## `"a/b/c"` answers `"a/b"`; a single-segment path answers `"."`. Trailing and
+  ## repeated separators are normalised away by `Std.String.split_on/2`, which
+  ## omits empty pieces.
+  ##
+  ## Two properties make this safe to recurse on:
+  ##
+  ##   * **An absolute path stays absolute.** The leading `/` is restored from
+  ##     the original string, so `/tmp/a/b` answers `/tmp/a` rather than the
+  ##     relative `tmp/a` — which would make `mkdir_p` create the wrong tree.
+  ##   * **The result is never the input.** `"."` and `"/"` are their own
+  ##     parents, so they are terminal: `mkdir_p` stops there instead of looping.
+  local fn parent_of(path: String) -> String =
+    let segments = Std.String.split_on(path, '/')
+    let parent_segments = drop_last(segments, [])
+
+    pickup
+      parent_segments == [] -> if is_absolute(path) then "/" else "."
+      else -> join_with_slash(parent_segments, if is_absolute(path) then "/" else "")
+
+  ## `true` when `path` begins with a separator.
+  local fn is_absolute(path: String) -> Bool =
+    match Std.String.characters(path)
+      [] -> false
+      ['/' | _rest] -> true
+      [_other | _rest] -> false
+
+  ## Every segment except the last, preserving order.
+  local fn drop_last(remaining: List(String), acc: List(String)) -> List(String) =
+    match remaining
+      [] -> reverse_strings(acc, [])
+      [_only] -> reverse_strings(acc, [])
+      [segment | rest] -> drop_last(rest, [segment | acc])
+
+  ## Join `segments` with `/`, starting from `acc`.
+  local fn join_with_slash(segments: List(String), acc: String) -> String =
+    match segments
+      [] -> acc
+      [segment] -> acc <> segment
+      [segment | rest] -> join_with_slash(rest, acc <> segment <> "/")
+
+  ## Reverse a list of strings.
+  local fn reverse_strings(remaining: List(String), acc: List(String)) -> List(String) =
+    match remaining
+      [] -> acc
+      [s | rest] -> reverse_strings(rest, [s | acc])

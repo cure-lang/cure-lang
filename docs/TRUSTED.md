@@ -39,7 +39,7 @@ returns `Result(T, E)` or `Option(T)`.
 This is the rule that matters most, because it is the one the ecosystem
 currently gets wrong. The idiom this library replaces is:
 
-```cure
+```text
 @extern(:file, :read_file, 1)
 fn raw_read_file(path: List(Char)) -> Tuple
 
@@ -56,7 +56,7 @@ missing file raises `badarg` from `:erlang.element/2`, and nothing at the call
 site suggests it might. The trusted layer writes the same operation with the
 failure in the type:
 
-```cure
+```text
 fn read(path: String) -> Result(String, FileError)
 ```
 
@@ -64,12 +64,12 @@ Partial projections are still allowed — they are how FFI works — but only as
 `local` functions, and only after a shape check that makes the projection
 total. `Trusted.File`'s `decode_read/1` is the pattern:
 
-```cure
+```text
 local fn decode_read(raw: Tuple) -> Result(Binary, FileError) =
   pickup
     raw_tuple_size(raw) != 2   -> Error(IoError(:bad_reply))
     raw_element(1, raw) == :ok -> Ok(raw_element(2, raw))
-    else                       -> Error(posix(raw_element(2, raw)))
+    else                       -> Error(classify(raw_element(2, raw)))
 ```
 
 The `tuple_size` guard is what makes `raw_element(2, …)` safe. Without it the
@@ -124,35 +124,70 @@ lib/trusted/
   probe.cure        Trusted.Probe   — namespace wiring probe
 ```
 
-`Trusted.File`'s surface:
+`Trusted.File`'s surface. **Shipped** rows are implemented and tested;
+**planned** rows are the remaining Phase 2/5 work.
 
-| Function | Signature |
-|---|---|
-| `read` | `(String) -> Result(String, FileError)` |
-| `read_binary` | `(String) -> Result(Binary, FileError)` |
-| `write` | `(String, String) -> Result(Unit, FileError)` — atomic |
-| `append` | `(String, String) -> Result(Unit, FileError)` |
-| `exists?` | `(String) -> Bool` |
-| `directory?` | `(String) -> Bool` |
-| `size` | `(String) -> Result(Int, FileError)` |
-| `list` | `(String) -> Result(List(String), FileError)` |
-| `remove` | `(String) -> Result(Unit, FileError)` |
-| `mkdir_p` | `(String) -> Result(Unit, FileError)` |
+| Function | Signature | Status |
+|---|---|---|
+| `read` | `(String) -> Result(String, FileError)` | shipped |
+| `read_binary` | `(String) -> Result(Binary, FileError)` | shipped |
+| `write` | `(String, String) -> Result(Unit, FileError)` — atomic | shipped |
+| `write_binary` | `(String, Binary) -> Result(Unit, FileError)` — atomic | shipped |
+| `remove` | `(String) -> Result(Unit, FileError)` | shipped |
+| `mkdir_p` | `(String) -> Result(Unit, FileError)` | shipped |
+| `append` | `(String, String) -> Result(Unit, FileError)` | planned |
+| `exists?` | `(String) -> Bool` | planned |
+| `directory?` | `(String) -> Bool` | planned |
+| `size` | `(String) -> Result(Int, FileError)` | planned |
+| `list` | `(String) -> Result(List(String), FileError)` | planned |
 
 `read` decodes strictly: a file that is not valid UTF-8 answers
-`Error(IoError(:invalid_utf8))` rather than silently substituting replacement
+`Error(InvalidUtf8())` rather than silently substituting replacement
 characters. `read_binary` is the escape hatch for data that is not text.
+
+`write` and `write_binary` are **atomic**: they write a sibling
+`<path>.cure-tmp` and rename it into place, so a reader never observes a
+half-written file and a crash mid-write leaves the old contents intact. The
+staging name is derived from the target path, so the rename never crosses a
+filesystem boundary (which would silently degrade to a copy).
+
+`remove` answers `Error(NotFound())` for a missing file rather than succeeding
+silently: "delete what is not there" is a caller mistake, and hiding it makes a
+cleanup routine that never ran look like one that did.
+
+`mkdir_p` answers `Ok(())` for an existing directory. The post-condition is
+"the directory exists", and a caller that cannot tell "created" from "already
+there" cannot make the operation idempotent. Its recursion is bounded by two
+properties, both asserted in `parent_of/1`'s documentation: the parent of a path
+is **strictly shorter** than the path, and `.` / `/` are terminal. An absolute
+path stays absolute (`/tmp/a/b` → `/tmp/a`), so `mkdir_p` never creates the
+wrong tree.
+
+
+### On `local`
+
+The trusted layer writes its raw boundary at `local fn` to say *this is not the
+public surface*, and `cure audit trust` enforces that no public function
+returns a bare `Tuple` or `Binary`. Note that `local fn` is a **source-level**
+visibility marker: the current emitter still exports the function from the
+BEAM (the same is true of `Std.Io`'s `raw_put_chars/1`). So `local` is a
+contract on *callers written in Cure*, not a runtime access barrier. The
+totality guarantee is enforced by the audit and by the fact that every public
+wrapper decodes before it projects — not by the export list.
 
 ## Using it
 
 ```cure
 mod Day1
   use Std.Io
+  use Std.String
+  use Std.Result
   use Trusted.File
 
+  ## Total: a missing or unreadable input answers `0`, and the type says so.
   fn solve_file(path: String) -> Int =
     match read(path)
-      Ok(raw)  -> solve(raw)
+      Ok(raw)  -> Std.String.length(raw)
       Error(_) -> 0
 
   fn main() -> Atom =

@@ -1,0 +1,91 @@
+@group(:trusted)
+mod Trusted.Error
+  ## Error reasons shared by the trusted (unproved) standard library.
+  ##
+  ## ## Why this module exists
+  ##
+  ## The trusted layer is the second-level standard library: operations that
+  ## cannot be proved total — file I/O, the clock, entropy, the environment.
+  ## Their failures are real, so they must be *in the type* rather than left to
+  ## a runtime crash. `FileError` is that type for the filesystem.
+  ##
+  ## ## The open tail
+  ##
+  ## `IoError(Atom)` is deliberate. OTP's POSIX reason set is open — it varies
+  ## by platform and by OTP release — so a closed ADT would be a lie the first
+  ## time a new reason appeared. Everything `Trusted.File` can actually
+  ## distinguish is enumerated; the rest is carried verbatim so a caller that
+  ## needs `:emfile` or `:eloop` can still see it.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Trusted.Error
+  ##
+  ## classify(:enoent)                        # => NotFound()
+  ## classify(:eacces)                        # => PermissionDenied()
+  ## classify(:emfile)                        # => IoError(:emfile)
+  ## ```
+  ##
+  ## ```cure
+  ## use Trusted.Error
+  ##
+  ## match classify(:eisdir)
+  ##   IsDirectory() -> "that is a directory"
+  ##   _             -> "something else"
+  ## ```
+
+  ## Why a trusted filesystem operation failed.
+  ##
+  ## The first seven constructors are the reasons `Trusted.File` maps
+  ## explicitly; `IoError` carries every other POSIX atom unchanged.
+  type FileError = NotFound | PermissionDenied | IsDirectory | NotDirectory | AlreadyExists | NoSpace | InvalidUtf8 | IoError(Atom)
+
+  ## Map a raw OTP reason atom to its `FileError` constructor.
+  ##
+  ## Total: an unknown atom becomes `IoError(atom)` rather than raising, so a
+  ## platform-specific reason can never turn a handled failure into a crash.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Trusted.Error
+  ##
+  ## classify(:enoent)                        # => NotFound()
+  ## classify(:enospc)                        # => NoSpace()
+  ## classify(:ewhatever)                     # => IoError(:ewhatever)
+  ## ```
+  fn classify(reason: Atom) -> FileError =
+    pickup
+      reason == :enoent -> NotFound()
+      reason == :eacces -> PermissionDenied()
+      reason == :eperm -> PermissionDenied()
+      reason == :eisdir -> IsDirectory()
+      reason == :enotdir -> NotDirectory()
+      reason == :eexist -> AlreadyExists()
+      reason == :enospc -> NoSpace()
+      else -> IoError(reason)
+
+  ## A short, stable English description of a `FileError`.
+  ##
+  ## Intended for log lines and CLI output, not for program logic: match on the
+  ## constructor instead when the distinction matters.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Trusted.Error
+  ##
+  ## describe(NotFound())                     # => "no such file or directory"
+  ## describe(IoError(:emfile))               # => "emfile"
+  ## ```
+  fn describe(error: FileError) -> String =
+    match error
+      NotFound()         -> "no such file or directory"
+      PermissionDenied() -> "permission denied"
+      IsDirectory()      -> "is a directory"
+      NotDirectory()     -> "not a directory"
+      AlreadyExists()    -> "file already exists"
+      NoSpace()          -> "no space left on device"
+      InvalidUtf8()      -> "invalid UTF-8"
+      IoError(reason)    -> Std.Io.atom_to_string(reason)

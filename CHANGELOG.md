@@ -26,6 +26,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **`:trusted` preload group**: `:all` includes the layer; selecting a `Std`
   group does not drag it in.
 - **`Trusted.Probe`**: namespace wiring probe used by the Phase 0 gate.
+- **`Trusted.Error`**: the shared `FileError` type plus `classify/1` and
+  `describe/1`. `IoError(Atom)` is the deliberate open tail — OTP's POSIX reason
+  set varies by platform and release, so a closed ADT would be a lie the first
+  time a new reason appeared.
+- **`Trusted.File`** (read path): `read/1` and `read_binary/1`. `read/1` decodes
+  UTF-8 strictly and answers `Error(InvalidUtf8())` rather than substituting
+  replacement characters; `read_binary/1` is the escape hatch for data that is
+  not text. Both are total: a missing file, a directory, and invalid UTF-8 each
+  answer `Error(...)` instead of raising `badarg` from `:erlang.element/2` — the
+  failure mode of the copy-pasted idiom this module replaces.
+- **`Trusted.File`** (write path): `write/2`, `write_binary/2`, `remove/1`, and
+  `mkdir_p/1`. `write`/`write_binary` are atomic (sibling temp file + rename, so
+  a reader never observes a half-written file); `remove` answers
+  `Error(NotFound())` rather than succeeding silently; `mkdir_p` answers
+  `Ok(())` for an existing directory so the operation is idempotent.
 
 ### Changed
 
