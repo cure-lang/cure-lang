@@ -1,0 +1,420 @@
+@group(:core)
+mod Std.CodeGen
+  ## First-class Cure code generator built on `Std.Syntax` and `Cure.Compiler.Printer`.
+  ##
+  ## Every `gen_*` constructor returns a `Std.Syntax.Syntax` tree, so generated
+  ## code can either be rendered to formatted, parse-verified `.cure` source via
+  ## `render/1`, `render_formatted/1`, and `render_verified/1`, or spliced
+  ## directly into compile-time macros.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Std.CodeGen
+  ##
+  ## let body = gen_binop("+", gen_var("x"), gen_int(1))
+  ## let inc  = gen_fn("inc", [gen_param("x", gen_type_ref("Int"))], gen_type_ref("Int"), body)
+  ## let m    = gen_mod("Demo.Math", [gen_comment("Auto-generated"), inc])
+  ## render_verified(m)
+  ## ```
+
+  use Std.Syntax
+  use Std.Result
+  use Std.String
+  use Std.List
+
+  # -- Error and specification types ------------------------------------------
+
+  ## Errors produced when lowering, printing, or parse-verifying generated syntax.
+  type CodeGenError =
+    | LowerError(String)
+    | PrintError(String)
+    | ParseError(String)
+
+  ## A named, typed field specification for `gen_rec/2`.
+  rec FieldSpec
+    name: String
+    kind: Syntax
+
+  # -- Private helpers --------------------------------------------------------
+
+  local fn string_list(items: List(String)) -> SynLit = match items
+    [] -> SList([])
+    [head | rest] -> match string_list(rest)
+      SList(values) -> SList([SStr(head) | values])
+      _ -> SList([])
+
+  local fn nil_binders(items: List(Syntax)) -> SynLit = match items
+    [] -> SList([])
+    [_head | rest] -> match nil_binders(rest)
+      SList(values) -> SList([SAtom(:nil) | values])
+      _ -> SList([])
+
+  local fn lambda_params(names: List(String)) -> SynLit = match names
+    [] -> SList([])
+    [head | rest] -> match lambda_params(rest)
+      SList(values) -> SList([SSyntax(Leaf(:param, [], SStr(head))) | values])
+      _ -> SList([])
+
+  local fn field_nodes(fields: List(FieldSpec)) -> List(Syntax) = match fields
+    [] -> []
+    [spec | rest] ->
+      [Leaf(:param, [KV(:type, SSyntax(spec.kind))], SStr(spec.name)) | field_nodes(rest)]
+
+  local fn repeat_dash(n: Int) -> String =
+    pickup
+      n <= 0 -> ""
+      else -> Std.String.concat("-", repeat_dash(n - 1))
+
+  local fn qualified_name(mod_name: String, fn_name: String) -> String =
+    Std.String.concat(mod_name, Std.String.concat(".", fn_name))
+
+  # -- Rendering, formatting, and parsing (FFI bridge) ------------------------
+
+  ## Render a `Syntax` tree to Cure source with an explicit indentation width (spaces, clamped to `1..8`).
+  @extern(:cure_std_codegen, :render, 2)
+  fn render_with_indent(syntax: Syntax, indent_spaces: Int) -> Result(String, CodeGenError)
+
+  ## Render a `Syntax` tree to Cure source using the default 2-space indentation.
+  fn render(syntax: Syntax) -> Result(String, CodeGenError) =
+    render_with_indent(syntax, 2)
+
+  ## Render and format a `Syntax` tree. Pass `true` for the algebra formatter or `false` for the text formatter.
+  @extern(:cure_std_codegen, :render_formatted, 2)
+  fn render_formatted_with(syntax: Syntax, use_algebra: Bool) -> Result(String, CodeGenError)
+
+  ## Render and format a `Syntax` tree with Cure's canonical formatter.
+  fn render_formatted(syntax: Syntax) -> Result(String, CodeGenError) =
+    render_formatted_with(syntax, false)
+
+  ## Render a `Syntax` tree, optionally format it, and verify that it lexes and parses cleanly.
+  @extern(:cure_std_codegen, :render_verified, 2)
+  fn render_verified_with(syntax: Syntax, format: Bool) -> Result(String, CodeGenError)
+
+  ## Render, format, and parse-verify a `Syntax` tree, guaranteeing syntactically valid Cure output.
+  fn render_verified(syntax: Syntax) -> Result(String, CodeGenError) =
+    render_verified_with(syntax, true)
+
+  ## Parse a Cure source string (module, declaration list, or expression) into a `Syntax` tree.
+  @extern(:cure_std_codegen, :parse_source, 1)
+  fn parse_source(source: String) -> Result(Syntax, CodeGenError)
+
+  ## Parse a single Cure expression string into a `Syntax` tree.
+  @extern(:cure_std_codegen, :parse_expr, 1)
+  fn parse_expr(source: String) -> Result(Syntax, CodeGenError)
+
+  # -- Module and top-level declarations --------------------------------------
+
+  ## Construct a top-level program block containing `items` separated by canonical blank lines.
+  fn gen_program(items: List(Syntax)) -> Syntax =
+    Node(:block, [], items)
+
+  ## Construct a `mod <name>` container with body declarations `decls`.
+  fn gen_mod(name: String, decls: List(Syntax)) -> Syntax =
+    Node(:container, [KV(:container_type, SAtom(:module)), KV(:name, SStr(name))], decls)
+
+  ## Construct a `proof <name>` container with proof declarations `decls`.
+  fn gen_proof(name: String, decls: List(Syntax)) -> Syntax =
+    Node(:container, [KV(:container_type, SAtom(:proof)), KV(:name, SStr(name))], decls)
+
+  ## Construct a `use <module_name>` import declaration.
+  fn gen_use(module_name: String) -> Syntax =
+    use_module(module_name)
+
+  ## Construct a selective `use <module_name>.{<items>}` import declaration.
+  fn gen_use_items(module_name: String, items: List(String)) -> Syntax =
+    Node(:import, [
+      KV(:source, SStr(module_name)),
+      KV(:import_type, SAtom(:use)),
+      KV(:items, string_list(items))
+    ], [])
+
+  ## Construct an aliased `use <module_name> as <alias_name>` import declaration.
+  fn gen_use_as(module_name: String, alias_name: String) -> Syntax =
+    Node(:import, [
+      KV(:source, SStr(module_name)),
+      KV(:import_type, SAtom(:use)),
+      KV(:alias, SStr(alias_name))
+    ], [])
+
+  ## Construct a `FieldSpec` pairing field `name` with type `kind`.
+  fn gen_field(name: String, kind: Syntax) -> FieldSpec =
+    FieldSpec{name: name, kind: kind}
+
+  ## Construct a `rec <name>` record declaration with `fields`.
+  fn gen_rec(name: String, fields: List(FieldSpec)) -> Syntax =
+    Node(:container, [
+      KV(:container_type, SAtom(:struct)),
+      KV(:name, SStr(name))
+    ], field_nodes(fields))
+
+  ## Construct a parameterized `rec <name>(<type_params>)` record declaration with `fields`.
+  fn gen_rec_generic(name: String, type_params: List(String), fields: List(FieldSpec)) -> Syntax =
+    Node(:container, [
+      KV(:container_type, SAtom(:struct)),
+      KV(:name, SStr(name)),
+      KV(:type_params, string_list(type_params))
+    ], field_nodes(fields))
+
+  ## Construct a sum type declaration `type <name> = <variants>`.
+  fn gen_type(name: String, variants: List(Syntax)) -> Syntax =
+    enum_type(name, variants)
+
+  ## Construct a parameterized sum type declaration `type <name>(<type_params>) = <variants>`.
+  fn gen_type_generic(name: String, type_params: List(String), variants: List(Syntax)) -> Syntax =
+    Node(:container, [
+      KV(:container_type, SAtom(:enum)),
+      KV(:name, SStr(name)),
+      KV(:type_params, string_list(type_params))
+    ], variants)
+
+  ## Construct a nullary enum variant `name`.
+  fn gen_variant(name: String) -> Syntax =
+    enum_variant(name)
+
+  ## Construct an enum variant `name(payload_types...)` carrying typed payloads.
+  fn gen_variant_payload(name: String, payload_types: List(Syntax)) -> Syntax =
+    enum_variant_payload(name, payload_types)
+
+  ## Construct a `typealias <name> = <rhs>` declaration.
+  fn gen_typealias(name: String, rhs: Syntax) -> Syntax =
+    alias_node(name, rhs)
+
+  ## Construct a protocol/interface declaration `proto <name>(<type_params>)` with method signatures `sigs`.
+  fn gen_interface(name: String, type_params: List(String), sigs: List(Syntax)) -> Syntax =
+    Node(:container, [
+      KV(:container_type, SAtom(:protocol)),
+      KV(:name, SStr(name)),
+      KV(:type_params, string_list(type_params))
+    ], sigs)
+
+  ## Construct an implementation block `impl <interface_name> for <target_type>` with methods `fns`.
+  fn gen_impl(interface_name: String, target_type: Syntax, fns: List(Syntax)) -> Syntax =
+    Node(:container, [
+      KV(:container_type, SAtom(:trait)),
+      KV(:protocol, SStr(interface_name)),
+      KV(:for, SSyntax(target_type))
+    ], fns)
+
+  # -- Functions and parameters -----------------------------------------------
+
+  ## Construct a typed function parameter `name: kind`.
+  fn gen_param(name: String, kind: Syntax) -> Syntax =
+    Leaf(:param, [KV(:type, SSyntax(kind))], SStr(name))
+
+  ## Construct a public function definition `fn <name>(<params>) -> <ret> = <body>`.
+  fn gen_fn(name: String, params: List(Syntax), ret: Syntax, body: Syntax) -> Syntax =
+    Node(:function_def, [
+      KV(:name, SStr(name)),
+      KV(:params, parameter_literals(params)),
+      KV(:return_type, SSyntax(ret))
+    ], [body])
+
+  ## Construct a private function definition `local fn <name>(<params>) -> <ret> = <body>`.
+  fn gen_local_fn(name: String, params: List(Syntax), ret: Syntax, body: Syntax) -> Syntax =
+    Node(:function_def, [
+      KV(:name, SStr(name)),
+      KV(:visibility, SAtom(:private)),
+      KV(:params, parameter_literals(params)),
+      KV(:return_type, SSyntax(ret))
+    ], [body])
+
+  ## Construct a bodyless function signature `fn <name>(<params>) -> <ret>` (for interfaces and `@extern`).
+  fn gen_fn_sig(name: String, params: List(Syntax), ret: Syntax) -> Syntax =
+    Node(:function_def, [
+      KV(:name, SStr(name)),
+      KV(:params, parameter_literals(params)),
+      KV(:return_type, SSyntax(ret))
+    ], [])
+
+  ## Construct a single clause `| <patterns> -> <body>` for a multi-clause function.
+  fn gen_fn_clause(patterns: List(Syntax), body: Syntax) -> Syntax =
+    Node(:fn_clause, [KV(:params, syntax_list(patterns))], [body])
+
+  ## Construct a guarded clause `| <patterns> when <guard> -> <body>` for a multi-clause function.
+  fn gen_guarded_fn_clause(patterns: List(Syntax), guard: Syntax, body: Syntax) -> Syntax =
+    Node(:fn_clause, [KV(:params, syntax_list(patterns)), KV(:guard, SSyntax(guard))], [body])
+
+  ## Construct a multi-clause function definition `fn <name>(<params>) -> <ret>` with `clauses`.
+  fn gen_fn_clauses(name: String, params: List(Syntax), ret: Syntax, clauses: List(Syntax)) -> Syntax =
+    Node(:function_def, [
+      KV(:name, SStr(name)),
+      KV(:params, parameter_literals(params)),
+      KV(:return_type, SSyntax(ret)),
+      KV(:clauses, syntax_list(clauses))
+    ], [])
+
+  ## Attach `@extern(<mod_name>, <fun_name>, <arity>)` to a function signature `sig`.
+  fn gen_extern(mod_name: Atom, fun_name: Atom, arity: Int, sig: Syntax) -> Syntax = match sig
+    Node(tag, values, kids) ->
+      Node(tag, [
+        KV(:extern_mod, SAtom(mod_name)),
+        KV(:extern_fun, SAtom(fun_name)),
+        KV(:extern_arity, SInt(arity)) | values
+      ], kids)
+    other -> other
+
+  # -- Comments, docs, and decorators -----------------------------------------
+
+  ## Construct a standalone `# <text>` line comment node (multi-line strings emit one `#` per line).
+  fn gen_comment(text: String) -> Syntax =
+    Leaf(:comment, [], SStr(text))
+
+  ## Construct a standalone `## <text>` doc comment node (multi-line strings emit one `##` per line).
+  fn gen_doc(text: String) -> Syntax =
+    Leaf(:doc_comment, [], SStr(text))
+
+  ## Construct an idiomatic section divider comment `# -- <title> ---...` padded to 76 columns.
+  fn gen_section(title: String) -> Syntax =
+    let prefix = Std.String.concat("-- ", Std.String.concat(title, " "))
+    let pad_len = 74 - Std.String.length(prefix)
+    let dashes = pickup
+      pad_len > 3 -> repeat_dash(pad_len)
+      else -> "---"
+    gen_comment(Std.String.concat(prefix, dashes))
+
+  ## Construct a standard generated-file banner comment attributing `generator_name`.
+  fn gen_banner(generator_name: String) -> Syntax =
+    gen_comment(Std.String.concat("Generated by ", Std.String.concat(generator_name, ". Do not edit manually.")))
+
+  ## Construct a decorator `@<name>(<args>)` (or bare `@<name>` when `args` is empty).
+  fn gen_decorator(name: String, args: List(Syntax)) -> Syntax =
+    Node(:decorator, [KV(:name, SStr(name))], args)
+
+  # -- Literals and variables -------------------------------------------------
+
+  ## Construct an integer literal syntax node.
+  fn gen_int(value: Int) -> Syntax = int_literal(value)
+
+  ## Construct a float literal syntax node.
+  fn gen_float(value: Float) -> Syntax = float_literal(value)
+
+  ## Construct a boolean literal syntax node.
+  fn gen_bool(value: Bool) -> Syntax = bool_literal(value)
+
+  ## Construct a string literal syntax node.
+  fn gen_string(value: String) -> Syntax = string_literal(value)
+
+  ## Construct a character literal syntax node.
+  fn gen_char(value: Char) -> Syntax = char_literal(value)
+
+  ## Construct an atom literal syntax node.
+  fn gen_atom(value: Atom) -> Syntax = atom_literal(value)
+
+  ## Construct the unit value literal `()`.
+  fn gen_unit() -> Syntax = unit_literal()
+
+  ## Construct a variable reference syntax node.
+  fn gen_var(name: String) -> Syntax = variable(name)
+
+  ## Construct a list literal `[<items>]`.
+  fn gen_list(items: List(Syntax)) -> Syntax = list(items)
+
+  ## Construct a cons list expression `[<head> | <tail>]`.
+  fn gen_cons(head: Syntax, tail: Syntax) -> Syntax =
+    Node(:list, [KV(:cons, SBool(true))], [head, tail])
+
+  ## Construct a tuple literal `(<items>)`.
+  fn gen_tuple(items: List(Syntax)) -> Syntax = tuple(items)
+
+  ## Construct a key-value pair `<key>: <value>` for maps and record literals.
+  fn gen_pair(key: Syntax, value: Syntax) -> Syntax =
+    Node(:pair, [], [key, value])
+
+  ## Construct a map literal `%{<pairs>}`.
+  fn gen_map(pairs: List(Syntax)) -> Syntax =
+    Node(:map, [], pairs)
+
+  ## Construct a record construction literal `<name>{<field_pairs>}`.
+  fn gen_record_lit(name: String, field_pairs: List(Syntax)) -> Syntax =
+    Node(:function_call, [KV(:name, SStr(name)), KV(:record, SBool(true))], field_pairs)
+
+  # -- Control flow -----------------------------------------------------------
+
+  ## Construct a `let <name> = <value>` binding.
+  fn gen_let(name: String, value: Syntax) -> Syntax =
+    let_binding(name, value)
+
+  ## Construct a typed `let <name>: <kind> = <value>` binding.
+  fn gen_typed_let(name: String, kind: Syntax, value: Syntax) -> Syntax =
+    typed_let_binding(name, kind, value)
+
+  ## Construct a sequential expression block.
+  fn gen_block(exprs: List(Syntax)) -> Syntax =
+    block(exprs)
+
+  ## Construct an `if <cond> then <then_br> else <else_br>` conditional expression.
+  fn gen_if(cond: Syntax, then_br: Syntax, else_br: Syntax) -> Syntax =
+    Node(:conditional, [], [cond, then_br, else_br])
+
+  ## Construct a `match <scrutinee>` expression with `arms`.
+  fn gen_match(scrutinee: Syntax, arms: List(Syntax)) -> Syntax =
+    Node(:pattern_match, [], [scrutinee | arms])
+
+  ## Construct an unguarded match arm `<pattern> -> <body>`.
+  fn gen_arm(pattern: Syntax, body: Syntax) -> Syntax =
+    match_arm(pattern, body)
+
+  ## Construct a guarded match arm `<pattern> when <guard> -> <body>`.
+  fn gen_guarded_arm(pattern: Syntax, guard: Syntax, body: Syntax) -> Syntax =
+    guarded_match_arm(pattern, guard, body)
+
+  ## Construct a `pickup` conditional block with `clauses`.
+  fn gen_pickup(clauses: List(Syntax)) -> Syntax =
+    Node(:pickup, [], clauses)
+
+  ## Construct a `pickup` guard clause `<guard> -> <body>`.
+  fn gen_pickup_clause(guard: Syntax, body: Syntax) -> Syntax =
+    Node(:pickup_clause, [], [guard, body])
+
+  ## Construct a `pickup` terminator clause `else -> <body>`.
+  fn gen_pickup_else(body: Syntax) -> Syntax =
+    Node(:pickup_else, [], [body])
+
+  # -- Operations and calls ---------------------------------------------------
+
+  ## Construct a function call `<name>(<args>)`.
+  fn gen_call(name: String, args: List(Syntax)) -> Syntax =
+    call(name, args)
+
+  ## Construct a module-qualified function call `<mod_name>.<fn_name>(<args>)`.
+  fn gen_qual_call(mod_name: String, fn_name: String, args: List(Syntax)) -> Syntax =
+    call(qualified_name(mod_name, fn_name), args)
+
+  ## Construct a binary operator expression `<left> <op> <right>` (e.g. `"+"`, `"=="`, `"*"`, `"and"`).
+  fn gen_binop(op: String, left: Syntax, right: Syntax) -> Syntax =
+    Node(:binary_op, [KV(:operator, SStr(op))], [left, right])
+
+  ## Construct a unary operator expression `<op> <operand>` (e.g. `"-"`, `"not"`).
+  fn gen_unop(op: String, operand: Syntax) -> Syntax =
+    Node(:unary_op, [KV(:operator, SStr(op))], [operand])
+
+  ## Construct a single pipe step `<lhs> |> <fn_name>(<extra_args>)`.
+  fn gen_pipe_step(lhs: Syntax, fn_name: String, extra_args: List(Syntax)) -> Syntax =
+    Node(:function_call, [KV(:name, SStr(fn_name)), KV(:pipe, SBool(true))], [lhs | extra_args])
+
+  ## Construct a field access expression `<target>.<field>`.
+  fn gen_field_access(target: Syntax, field: String) -> Syntax =
+    Node(:attribute_access, [KV(:attribute, SStr(field))], [target])
+
+  ## Construct an anonymous function `fn(<param_names>) -> <body>`.
+  fn gen_lambda(param_names: List(String), body: Syntax) -> Syntax =
+    Node(:lambda, [KV(:params, lambda_params(param_names))], [body])
+
+  # -- Type expressions -------------------------------------------------------
+
+  ## Construct a bare type reference `<name>` (e.g. `Int`, `String`).
+  fn gen_type_ref(name: String) -> Syntax =
+    variable(name)
+
+  ## Construct a parameterized type application `<name>(<args>)` (e.g. `List(Int)`).
+  fn gen_type_app(name: String, args: List(Syntax)) -> Syntax =
+    call(name, args)
+
+  ## Construct a function type `(<domains>) -> <ret>`.
+  fn gen_fn_type(domains: List(Syntax), ret: Syntax) -> Syntax =
+    Node(:pi_type, [KV(:binders, nil_binders(domains))], Std.List.append(domains, [ret]))
+
+  ## Construct a tuple type `Tuple(<items>)`.
+  fn gen_tuple_type(items: List(Syntax)) -> Syntax =
+    tuple_type(items)

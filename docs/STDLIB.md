@@ -21,7 +21,7 @@ comments are checked by `mix cure.check.docs` and the stdlib compiler.
 The documentation below is organised by topic:
 
 - [Core utilities](#core-utilities)  -- `Std.Core`, `Std.Io`, `Std.Show`,
-  `Std.System`, `Std.Test`.
+  `Std.System`, `Std.Test`, `Std.Syntax`, `Std.CodeGen`.
 - [Containers and data](#containers-and-data)  -- `Std.List`, `Std.Map`,
   `Std.Set`, `Std.Bounded`, `Std.Vector`, `Std.Tuple`, `Std.Option`,
   `Std.Result`, `Std.Match`.

@@ -176,6 +176,16 @@ defmodule :cure_std_codegen do
     {:function_def, norm_meta, Enum.map(body, &normalize_ast/1)}
   end
 
+  defp normalize_ast({op_tag, meta, children})
+       when op_tag in [:binary_op, :unary_op] and is_list(meta) and is_list(children) do
+    norm_meta =
+      meta
+      |> normalize_meta()
+      |> normalize_operator()
+
+    {op_tag, norm_meta, Enum.map(children, &normalize_ast/1)}
+  end
+
   defp normalize_ast({tag, meta, children}) when is_atom(tag) and is_list(meta) and is_list(children) do
     {tag, normalize_meta(meta), Enum.map(children, &normalize_ast/1)}
   end
@@ -301,6 +311,14 @@ defmodule :cure_std_codegen do
 
       _ ->
         meta
+    end
+  end
+
+  defp normalize_operator(meta) do
+    case Keyword.get(meta, :operator) do
+      "%" -> Keyword.put(meta, :operator, :rem)
+      op when is_binary(op) -> Keyword.put(meta, :operator, String.to_atom(op))
+      _ -> meta
     end
   end
 

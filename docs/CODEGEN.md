@@ -47,3 +47,30 @@ Cure.Compiler.Formatter / Lexer + Parser (optional format & round-trip verificat
 - `parse_source/1` & `parse_expr/1` — parses Cure source or expression snippets
   back into runtime `Std.Syntax.Syntax` trees.
 - `is_reserved_word/1` — delegates to `Cure.Compiler.Lexer.reserved_word?/1`.
+
+## Core API (`Std.CodeGen`)
+
+`lib/std/codegen.cure` (`@group(:core)`) provides structured constructors
+returning `Std.Syntax.Syntax`:
+
+- **Rendering & Parsing**: `render/1`, `render_with_indent/2`,
+  `render_formatted/1`, `render_formatted_with/2`, `render_verified/1`,
+  `render_verified_with/2`, `parse_source/1`, `parse_expr/1`.
+- **Modules & Top-Level**: `gen_program/1`, `gen_mod/2`, `gen_proof/2`,
+  `gen_use/1`, `gen_use_items/2`, `gen_use_as/2`, `gen_field/2`, `gen_rec/2`,
+  `gen_rec_generic/3`, `gen_type/2`, `gen_type_generic/3`, `gen_variant/1`,
+  `gen_variant_payload/2`, `gen_typealias/2`, `gen_interface/3`, `gen_impl/3`.
+- **Functions**: `gen_param/2`, `gen_fn/4`, `gen_local_fn/4`, `gen_fn_sig/3`,
+  `gen_fn_clause/2`, `gen_guarded_fn_clause/3`, `gen_fn_clauses/4`,
+  `gen_extern/4`.
+- **Comments & Decorators**: `gen_comment/1`, `gen_doc/1`, `gen_section/1`,
+  `gen_banner/1`, `gen_decorator/2`.
+- **Expressions & Types**: `gen_int/1`, `gen_float/1`, `gen_bool/1`,
+  `gen_string/1`, `gen_char/1`, `gen_atom/1`, `gen_unit/0`, `gen_var/1`,
+  `gen_list/1`, `gen_cons/2`, `gen_tuple/1`, `gen_pair/2`, `gen_map/1`,
+  `gen_record_lit/2`, `gen_let/2`, `gen_typed_let/3`, `gen_block/1`,
+  `gen_if/3`, `gen_match/2`, `gen_arm/2`, `gen_guarded_arm/3`, `gen_pickup/1`,
+  `gen_pickup_clause/2`, `gen_pickup_else/1`, `gen_call/2`, `gen_qual_call/3`,
+  `gen_binop/3`, `gen_unop/2`, `gen_pipe_step/3`, `gen_field_access/2`,
+  `gen_lambda/2`, `gen_type_ref/1`, `gen_type_app/2`, `gen_fn_type/2`,
+  `gen_tuple_type/1`.
