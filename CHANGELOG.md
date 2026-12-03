@@ -58,6 +58,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   stdlib regression check. `cure audit trust Trusted.<Module>` now resolves
   modules from `lib/trusted/` as well as `lib/std/`.
 
+- **`Trusted.Env`**: `get/1` (`Option(String)`), `get_checked/1`
+  (`Result(Option(String), FileError)`), `has?/1`, and `names/1`. `None()` means
+  unset and `Some("")` means deliberately empty — the two are different states,
+  and conflating them makes an empty setting indistinguishable from a missing
+  one. `get_checked/1` additionally distinguishes a value whose bytes are not
+  valid UTF-8, which POSIX permits.
+
 ### Fixed
 
 - **`BufferParse` treated `Trusted.*` as a user module**

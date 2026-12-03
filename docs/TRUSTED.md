@@ -121,6 +121,7 @@ external function the library now depends on.
 lib/trusted/
   error.cure        Trusted.Error   — the shared FileError type
   file.cure         Trusted.File    — read, write, list, remove, mkdir_p
+  env.cure          Trusted.Env     — environment variables
   probe.cure        Trusted.Probe   — namespace wiring probe
 ```
 
@@ -189,8 +190,17 @@ are written as two named steps in `Trusted.File` (`raw_info_record/2` then
 `info_type/1` or `raw_size_field/2`) rather than one nested call, so the
 projection order is visible at the call site.
 
+### A second trap: `:os.getenv/0` returns flat strings
 
+`:os.getenv/0` answers `["NAME=value", ...]` — a list of **charlists**, not a
+list of `{name, value}` tuples. Splitting on the first `=` is the only correct
+read; a value may itself contain `=`, so a split on the last one truncates it.
+`:os.getenv/1`, by contrast, answers the value alone (or the atom `false`), so
+the two arities have genuinely different shapes despite the shared name.
 
+`Trusted.Env.names/0` splits on the first separator (`name_of_entry/1`), and its
+`## Trust:` block records the flat-string contract explicitly — which is how the
+mistake of documenting it as `{name, value}` pairs was caught.
 
 ### On `local`
 

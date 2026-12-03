@@ -404,10 +404,31 @@ defmodule Cure.Stdlib.PathsTest do
       assert Paths.cure_lib_source_dirs() == []
     end
 
-    test "returns the sibling ../std path" do
+    test "returns the sibling source trees, stdlib first" do
       System.put_env("CURE_LIB", "/opt/cure/ebin")
-      [dir] = Paths.cure_lib_source_dirs()
-      assert String.ends_with?(dir, "/std")
+
+      # `CURE_LIB` names a compiled `ebin`; the sources are located relative to
+      # it. Two conventions are tried (a bundled install where `ebin` and the
+      # source trees are siblings, and a development checkout where they are
+      # under `lib/`), and BOTH include the trusted layer -- a session that can
+      # resolve `Std.List` must be able to resolve `Trusted.File` from the same
+      # pin.
+      assert Paths.cure_lib_source_dirs() == [
+               "/opt/cure/std",
+               "/opt/cure/trusted",
+               "/opt/lib/std",
+               "/opt/lib/trusted"
+             ]
+    end
+
+    test "the stdlib entry comes before the trusted entry" do
+      System.put_env("CURE_LIB", "/opt/cure/ebin")
+      dirs = Paths.cure_lib_source_dirs()
+
+      std_index = Enum.find_index(dirs, &String.ends_with?(&1, "/std"))
+      trusted_index = Enum.find_index(dirs, &String.ends_with?(&1, "/trusted"))
+
+      assert std_index < trusted_index
     end
   end
 
