@@ -151,4 +151,28 @@ defmodule Cure.Compiler.ContextualKeywordTest do
     assert [{:param, _, "postfix"}] = meta[:params]
     assert {:variable, _, "postfix"} = body
   end
+
+  test "non-prefix keywords used as expressions produce binary variable and call names" do
+    assert {:ok, tokens} = Lexer.tokenize("indices", emit_events: false)
+    assert {:ok, {:variable, _, "indices"}} = Parser.parse(tokens, emit_events: false)
+
+    assert {:ok, call_tokens} = Lexer.tokenize("indices(1)", emit_events: false)
+    assert {:ok, {:function_call, call_meta, _args}} = Parser.parse(call_tokens, emit_events: false)
+    assert call_meta[:name] == "indices"
+  end
+
+  test "calling a non-prefix keyword like indices/1 fails cleanly instead of crashing the elaborator" do
+    source = """
+    mod IndicesCallRegression
+      fn main() -> Int =
+        let x = indices(1)
+        x
+    """
+
+    assert {:error, _reason} =
+             Cure.Compiler.compile_string(source,
+               file: "indices_call_regression.cure",
+               emit_events: false
+             )
+  end
 end

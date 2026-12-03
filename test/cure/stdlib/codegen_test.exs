@@ -45,7 +45,12 @@ defmodule Cure.Stdlib.CodeGenTest do
     test "gen_proof" do
       p =
         @cg.gen_proof(s("Demo.Laws"), [
-          @cg.gen_fn(s("refl"), [@cg.gen_param(s("x"), @cg.gen_type_ref(s("Int")))], @cg.gen_type_ref(s("Int")), @cg.gen_var(s("x")))
+          @cg.gen_fn(
+            s("refl"),
+            [@cg.gen_param(s("x"), @cg.gen_type_ref(s("Int")))],
+            @cg.gen_type_ref(s("Int")),
+            @cg.gen_var(s("x"))
+          )
         ])
 
       src = verify!(p)
@@ -74,7 +79,11 @@ defmodule Cure.Stdlib.CodeGenTest do
       color =
         @cg.gen_type(s("Color"), [
           @cg.gen_variant(s("Red")),
-          @cg.gen_variant_payload(s("Rgb"), [@cg.gen_type_ref(s("Int")), @cg.gen_type_ref(s("Int")), @cg.gen_type_ref(s("Int"))])
+          @cg.gen_variant_payload(s("Rgb"), [
+            @cg.gen_type_ref(s("Int")),
+            @cg.gen_type_ref(s("Int")),
+            @cg.gen_type_ref(s("Int"))
+          ])
         ])
 
       assert verify!(color) == "type Color = Red | Rgb(Int, Int, Int)\n"
@@ -103,8 +112,12 @@ defmodule Cure.Stdlib.CodeGenTest do
 
       imp =
         @cg.gen_impl(s("Label"), @cg.gen_type_ref(s("Int")), [
-          @cg.gen_fn(s("label"), [@cg.gen_param(s("x"), @cg.gen_type_ref(s("Int")))], @cg.gen_type_ref(s("String")),
-            @cg.gen_qual_call(s("Std.String"), s("from_int"), [@cg.gen_var(s("x"))]))
+          @cg.gen_fn(
+            s("label"),
+            [@cg.gen_param(s("x"), @cg.gen_type_ref(s("Int")))],
+            @cg.gen_type_ref(s("String")),
+            @cg.gen_qual_call(s("Std.String"), s("from_int"), [@cg.gen_var(s("x"))])
+          )
         ])
 
       imp_src = verify!(imp)
@@ -142,7 +155,11 @@ defmodule Cure.Stdlib.CodeGenTest do
           @cg.gen_type_ref(s("Int")),
           [
             @cg.gen_fn_clause([@cg.gen_int(0)], @cg.gen_int(0)),
-            @cg.gen_guarded_fn_clause([@cg.gen_var(s("n"))], @cg.gen_binop(s(">"), @cg.gen_var(s("n")), @cg.gen_int(0)), @cg.gen_int(1)),
+            @cg.gen_guarded_fn_clause(
+              [@cg.gen_var(s("n"))],
+              @cg.gen_binop(s(">"), @cg.gen_var(s("n")), @cg.gen_int(0)),
+              @cg.gen_int(1)
+            ),
             @cg.gen_fn_clause([@cg.gen_var(s("_"))], @cg.gen_int(-1))
           ]
         )
@@ -223,7 +240,11 @@ defmodule Cure.Stdlib.CodeGenTest do
       match_expr =
         @cg.gen_match(@cg.gen_var(s("v")), [
           @cg.gen_arm(@cg.gen_int(0), @cg.gen_string(s("zero"))),
-          @cg.gen_guarded_arm(@cg.gen_var(s("n")), @cg.gen_binop(s(">"), @cg.gen_var(s("n")), @cg.gen_int(0)), @cg.gen_string(s("pos"))),
+          @cg.gen_guarded_arm(
+            @cg.gen_var(s("n")),
+            @cg.gen_binop(s(">"), @cg.gen_var(s("n")), @cg.gen_int(0)),
+            @cg.gen_string(s("pos"))
+          ),
           @cg.gen_arm(@cg.gen_var(s("_")), @cg.gen_string(s("neg")))
         ])
 
@@ -243,7 +264,11 @@ defmodule Cure.Stdlib.CodeGenTest do
       assert pickup_src =~ "x > 0"
       assert pickup_src =~ "else"
 
-      pipe_expr = @cg.gen_pipe_step(@cg.gen_var(s("xs")), s("Std.List.map"), [@cg.gen_lambda([s("x")], @cg.gen_binop(s("*"), @cg.gen_var(s("x")), @cg.gen_int(2)))])
+      pipe_expr =
+        @cg.gen_pipe_step(@cg.gen_var(s("xs")), s("Std.List.map"), [
+          @cg.gen_lambda([s("x")], @cg.gen_binop(s("*"), @cg.gen_var(s("x")), @cg.gen_int(2)))
+        ])
+
       assert verify!(pipe_expr) == "xs |> Std.List.map(fn(x) -> x * 2)\n"
 
       acc = @cg.gen_field_access(@cg.gen_var(s("user")), s("name"))
@@ -308,7 +333,12 @@ defmodule Cure.Stdlib.CodeGenTest do
         |> @cg.add_use(s("Std.String"))
         |> @cg.add_decl(@cg.gen_section(s("Helpers")))
         |> @cg.add_decls([
-          @cg.gen_fn(s("f"), [@cg.gen_param(s("x"), @cg.gen_type_ref(s("Int")))], @cg.gen_type_ref(s("Int")), @cg.gen_var(s("x")))
+          @cg.gen_fn(
+            s("f"),
+            [@cg.gen_param(s("x"), @cg.gen_type_ref(s("Int")))],
+            @cg.gen_type_ref(s("Int")),
+            @cg.gen_var(s("x"))
+          )
         ])
 
       src = verify!(m)

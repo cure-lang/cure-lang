@@ -33,7 +33,9 @@ defmodule Cure.Stdlib.CureStdCodeGenTest do
 
       comment_node = {:Leaf, :comment, [], sstr("Arithmetic helpers")}
 
-      dec = {:Node, :decorator, [kv(:name, sstr("group"))], [{:Leaf, :literal, [kv(:subtype, satom(:symbol))], satom(:core)}]}
+      dec =
+        {:Node, :decorator, [kv(:name, sstr("group"))],
+         [{:Leaf, :literal, [kv(:subtype, satom(:symbol))], satom(:core)}]}
 
       mod_node =
         {:Node, :container,
@@ -168,8 +170,7 @@ defmodule Cure.Stdlib.CureStdCodeGenTest do
 
     test "respects indent width and clamps out-of-range values" do
       mod_node =
-        {:Node, :container,
-         [kv(:container_type, satom(:module)), kv(:name, sstr("M"))],
+        {:Node, :container, [kv(:container_type, satom(:module)), kv(:name, sstr("M"))],
          [{:Leaf, :comment, [], sstr("hi")}]}
 
       assert {:ok, r4} = :cure_std_codegen.render(mod_node, 4)
@@ -191,9 +192,7 @@ defmodule Cure.Stdlib.CureStdCodeGenTest do
          ], [int_lit(42)]}
 
       mod_node =
-        {:Node, :container,
-         [kv(:container_type, satom(:module)), kv(:name, sstr("Demo.Valid"))],
-         [fn_node]}
+        {:Node, :container, [kv(:container_type, satom(:module)), kv(:name, sstr("Demo.Valid"))], [fn_node]}
 
       assert {:ok, fmt_text} = :cure_std_codegen.render_formatted(mod_node, false)
       assert String.ends_with?(str(fmt_text), "\n")

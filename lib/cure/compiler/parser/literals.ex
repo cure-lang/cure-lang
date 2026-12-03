@@ -82,7 +82,7 @@ defmodule Cure.Compiler.Parser.Literals do
   @spec variable(Token.t()) :: tuple()
   def variable(token) do
     meta = [scope: :local, line: token.line, col: token.col]
-    {:variable, put_token_source_info(meta, token, :name), token.value}
+    {:variable, put_token_source_info(meta, token, :name), to_string(token.value)}
   end
 
   @doc "Construct a type variable MetaAST node."
