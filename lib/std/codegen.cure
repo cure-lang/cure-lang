@@ -20,7 +20,9 @@ mod Std.CodeGen
 
   use Std.Syntax
   use Std.Result
+  use Std.Option
   use Std.String
+  use Std.Char
   use Std.List
 
   # -- Error and specification types ------------------------------------------
@@ -35,6 +37,16 @@ mod Std.CodeGen
   rec FieldSpec
     name: String
     kind: Syntax
+
+  ## A planned generated source file pairing an output `path` with its `Syntax` tree.
+  rec GeneratedFile
+    path: String
+    content: Syntax
+
+  ## A rendered and parse-verified source file pairing an output `path` with its `source` text.
+  rec RenderedFile
+    path: String
+    source: String
 
   # -- Private helpers --------------------------------------------------------
 
@@ -418,3 +430,253 @@ mod Std.CodeGen
   ## Construct a tuple type `Tuple(<items>)`.
   fn gen_tuple_type(items: List(Syntax)) -> Syntax =
     tuple_type(items)
+
+  # -- Fluent pipe-friendly modifiers -----------------------------------------
+
+  local fn put_attr(values: List(Attr), key: Atom, value: SynLit) -> List(Attr) =
+    match values
+      [] -> [KV(key, value)]
+      [KV(k, v) | rest] ->
+        pickup
+          k == key -> [KV(key, value) | rest]
+          else -> [KV(k, v) | put_attr(rest, key, value)]
+
+  local fn append_synlit_list(existing: SynLit, item: SynLit) -> SynLit = match existing
+    SList(items) -> SList(Std.List.append(items, [item]))
+    _ -> SList([item])
+
+  local fn append_list_attr(values: List(Attr), key: Atom, item: SynLit) -> List(Attr) =
+    match values
+      [] -> [KV(key, SList([item]))]
+      [KV(k, v) | rest] ->
+        pickup
+          k == key -> [KV(key, append_synlit_list(v, item)) | rest]
+          else -> [KV(k, v) | append_list_attr(rest, key, item)]
+
+  local fn set_node_attr(node: Syntax, key: Atom, value: SynLit) -> Syntax = match node
+    Node(tag, values, kids) -> Node(tag, put_attr(values, key, value), kids)
+    Leaf(tag, values, lit) -> Leaf(tag, put_attr(values, key, value), lit)
+    other -> other
+
+  local fn append_node_list_attr(node: Syntax, key: Atom, item: SynLit) -> Syntax = match node
+    Node(tag, values, kids) -> Node(tag, append_list_attr(values, key, item), kids)
+    Leaf(tag, values, lit) -> Leaf(tag, append_list_attr(values, key, item), lit)
+    other -> other
+
+  ## Attach a `## <text>` doc comment above `node`.
+  fn with_doc(node: Syntax, text: String) -> Syntax =
+    set_node_attr(node, :doc, SStr(text))
+
+  ## Attach a `# <text>` leading comment above `node` (call repeatedly to stack lines).
+  fn with_comment(node: Syntax, text: String) -> Syntax =
+    append_node_list_attr(node, :leading_comments, SStr(text))
+
+  ## Attach a trailing inline `# <text>` comment on the same line as `node`.
+  fn with_trailing_comment(node: Syntax, text: String) -> Syntax =
+    set_node_attr(node, :trailing_comment, SStr(text))
+
+  ## Request a blank line before `node` inside a block or module body.
+  fn with_blank_before(node: Syntax) -> Syntax =
+    set_node_attr(node, :leading_blank, SBool(true))
+
+  ## Attach a decorator `@<name>(<args>)` above `node` (call repeatedly to stack decorators).
+  fn with_decorator(node: Syntax, name: String, args: List(Syntax)) -> Syntax =
+    append_node_list_attr(node, :decorators, SSyntax(gen_decorator(name, args)))
+
+  ## Attach a `when <guard>` clause to a function definition `fn_node`.
+  fn with_guard(fn_node: Syntax, guard: Syntax) -> Syntax =
+    set_node_attr(fn_node, :guards, SSyntax(guard))
+
+  ## Mark a function definition `fn_node` as private (`local fn`).
+  fn as_local(fn_node: Syntax) -> Syntax =
+    set_node_attr(fn_node, :visibility, SAtom(:private))
+
+  ## Append a declaration `decl` to a module, proof, interface, implementation, or block `container`.
+  fn add_decl(container: Syntax, decl: Syntax) -> Syntax = match container
+    Node(tag, values, kids) -> Node(tag, values, Std.List.append(kids, [decl]))
+    other -> other
+
+  ## Append multiple declarations `decls` to a module, proof, interface, implementation, or block `container`.
+  fn add_decls(container: Syntax, decls: List(Syntax)) -> Syntax = match container
+    Node(tag, values, kids) -> Node(tag, values, Std.List.append(kids, decls))
+    other -> other
+
+  ## Append a `use <module_name>` import to `container`.
+  fn add_use(container: Syntax, module_name: String) -> Syntax =
+    add_decl(container, gen_use(module_name))
+
+  ## Thread `initial` through a list of call expressions `steps` using the `|>` pipe operator.
+  fn gen_pipe(initial: Syntax, steps: List(Syntax)) -> Syntax = match steps
+    [] -> initial
+    [step | rest] ->
+      let next = match step
+        Node(tag, values, args) ->
+          pickup
+            tag == :function_call ->
+              match attr(values, :name)
+                Found(SStr(fn_name)) -> gen_pipe_step(initial, fn_name, args)
+                _ -> gen_pipe_step(initial, "apply", [step])
+            else -> gen_pipe_step(initial, "apply", [step])
+        Leaf(tag, _, SStr(fn_name)) ->
+          pickup
+            tag == :variable -> gen_pipe_step(initial, fn_name, [])
+            else -> gen_pipe_step(initial, "apply", [step])
+        _ -> gen_pipe_step(initial, "apply", [step])
+      gen_pipe(next, rest)
+
+  # -- Value-to-Code lifting (`ToSyntax`) -------------------------------------
+
+  ## Lift a Cure runtime value into a `Std.Syntax.Syntax` literal expression.
+  interface ToSyntax(t)
+    ## Convert `value` into its Cure `Syntax` representation.
+    fn to_syntax(value: t) -> Syntax
+
+  ## `ToSyntax` implementation for `Int`.
+  implementation ToSyntax for Int
+    ## Lift an integer into an integer literal syntax node.
+    fn to_syntax(value: Int) -> Syntax = gen_int(value)
+
+  ## `ToSyntax` implementation for `Float`.
+  implementation ToSyntax for Float
+    ## Lift a float into a float literal syntax node.
+    fn to_syntax(value: Float) -> Syntax = gen_float(value)
+
+  ## `ToSyntax` implementation for `Bool`.
+  implementation ToSyntax for Bool
+    ## Lift a boolean into a boolean literal syntax node.
+    fn to_syntax(value: Bool) -> Syntax = gen_bool(value)
+
+  ## `ToSyntax` implementation for `String`.
+  implementation ToSyntax for String
+    ## Lift a string into a string literal syntax node.
+    fn to_syntax(value: String) -> Syntax = gen_string(value)
+
+  ## `ToSyntax` implementation for `Char`.
+  implementation ToSyntax for Char
+    ## Lift a character into a character literal syntax node.
+    fn to_syntax(value: Char) -> Syntax = gen_char(value)
+
+  ## `ToSyntax` implementation for `Atom`.
+  implementation ToSyntax for Atom
+    ## Lift an atom into an atom literal syntax node.
+    fn to_syntax(value: Atom) -> Syntax = gen_atom(value)
+
+  ## `ToSyntax` implementation for `Syntax` (identity).
+  implementation ToSyntax for Syntax
+    ## Return an existing `Syntax` node unchanged.
+    fn to_syntax(value: Syntax) -> Syntax = value
+
+  local fn map_to_syntax(items: List(t), f: t -> Syntax) -> List(Syntax) = match items
+    [] -> []
+    [head | rest] -> [f(head) | map_to_syntax(rest, f)]
+
+  ## Lift a `List(t)` into a list literal `[...]` using `elem_fn` for each element.
+  fn list_to_syntax(items: List(t), elem_fn: t -> Syntax) -> Syntax =
+    gen_list(map_to_syntax(items, elem_fn))
+
+  ## Lift an `Option(t)` into `Some(<val>)` or `None()` using `elem_fn`.
+  fn option_to_syntax(opt: Option(t), elem_fn: t -> Syntax) -> Syntax = match opt
+    Some(v) -> gen_call("Some", [elem_fn(v)])
+    None() -> gen_call("None", [])
+
+  ## Lift a `Result(t, e)` into `Ok(<val>)` or `Error(<err>)` using `ok_fn` and `err_fn`.
+  fn result_to_syntax(res: Result(t, e), ok_fn: t -> Syntax, err_fn: e -> Syntax) -> Syntax = match res
+    Ok(v) -> gen_call("Ok", [ok_fn(v)])
+    Error(e) -> gen_call("Error", [err_fn(e)])
+
+  # -- Identifier hygiene and case conversion ---------------------------------
+
+  ## Return `true` when `name` is a Cure reserved keyword.
+  @extern(:cure_std_codegen, :is_reserved_word, 1)
+  fn is_reserved_word(name: String) -> Bool
+
+  local fn is_ascii_upper(cp: Int) -> Bool = cp >= 65 and cp <= 90
+  local fn is_ascii_lower(cp: Int) -> Bool = cp >= 97 and cp <= 122
+  local fn is_ascii_digit(cp: Int) -> Bool = cp >= 48 and cp <= 57
+  local fn is_ident_char(cp: Int) -> Bool =
+    is_ascii_upper(cp) or is_ascii_lower(cp) or is_ascii_digit(cp) or cp == 95
+
+  local fn lower_cp(cp: Int) -> Int =
+    pickup
+      is_ascii_upper(cp) -> cp + 32
+      else -> cp
+
+  local fn upper_cp(cp: Int) -> Int =
+    pickup
+      is_ascii_lower(cp) -> cp - 32
+      else -> cp
+
+  local fn char_or(cp: Int, fallback: Char) -> Char = match Std.Char.from_code_point(cp)
+    Some(ch) -> ch
+    None() -> fallback
+
+  local fn sanitize_chars(chars: List(Char)) -> List(Char) = match chars
+    [] -> []
+    [c | rest] ->
+      let cp = Std.Char.code_point(c)
+      let clean = pickup
+        is_ident_char(cp) -> c
+        else -> '_'
+      [clean | sanitize_chars(rest)]
+
+  ## Sanitize a foreign identifier into a valid Cure identifier, escaping reserved keywords with a trailing `_`.
+  fn safe_ident(name: String) -> String =
+    let chars = sanitize_chars(Std.String.characters(name))
+    let prefixed = match chars
+      [] -> ['_']
+      [first | _] ->
+        pickup
+          is_ascii_digit(Std.Char.code_point(first)) -> ['_' | chars]
+          else -> chars
+    let candidate = Std.String.from_characters(prefixed)
+    pickup
+      is_reserved_word(candidate) -> Std.String.concat(candidate, "_")
+      else -> candidate
+
+  local fn snake_chars(chars: List(Char), prev_sep: Bool) -> List(Char) = match chars
+    [] -> []
+    [c | rest] ->
+      let cp = Std.Char.code_point(c)
+      pickup
+        cp == 45 or cp == 32 or cp == 95 ->
+          pickup
+            prev_sep -> snake_chars(rest, true)
+            else -> ['_' | snake_chars(rest, true)]
+        is_ascii_upper(cp) ->
+          let lc = char_or(lower_cp(cp), c)
+          pickup
+            prev_sep -> [lc | snake_chars(rest, false)]
+            else -> ['_', lc | snake_chars(rest, false)]
+        else -> [c | snake_chars(rest, false)]
+
+  ## Convert a camelCase, PascalCase, or kebab-case name into `snake_case`.
+  fn to_snake_case(name: String) -> String =
+    Std.String.from_characters(snake_chars(Std.String.characters(name), true))
+
+  local fn pascal_chars(chars: List(Char), cap_next: Bool) -> List(Char) = match chars
+    [] -> []
+    [c | rest] ->
+      let cp = Std.Char.code_point(c)
+      pickup
+        cp == 45 or cp == 32 or cp == 95 -> pascal_chars(rest, true)
+        cap_next -> [char_or(upper_cp(cp), c) | pascal_chars(rest, false)]
+        else -> [c | pascal_chars(rest, false)]
+
+  ## Convert a snake_case or kebab-case name into `PascalCase`.
+  fn to_pascal_case(name: String) -> String =
+    Std.String.from_characters(pascal_chars(Std.String.characters(name), true))
+
+  # -- Multi-file emission plan -----------------------------------------------
+
+  ## Construct a `GeneratedFile` entry pairing `path` with its `Syntax` tree `content`.
+  fn generated_file(path: String, content: Syntax) -> GeneratedFile =
+    GeneratedFile{path: path, content: content}
+
+  ## Atomically render, format, and parse-verify every file in `files`, returning all `RenderedFile`s or the first error.
+  fn render_all(files: List(GeneratedFile)) -> Result(List(RenderedFile), CodeGenError) = match files
+    [] -> Ok([])
+    [file | rest] -> match render_verified(file.content)
+      Error(err) -> Error(err)
+      Ok(src) -> match render_all(rest)
+        Error(err) -> Error(err)
+        Ok(rendered_rest) -> Ok([RenderedFile{path: file.path, source: src} | rendered_rest])

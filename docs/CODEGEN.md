@@ -74,3 +74,38 @@ returning `Std.Syntax.Syntax`:
   `gen_binop/3`, `gen_unop/2`, `gen_pipe_step/3`, `gen_field_access/2`,
   `gen_lambda/2`, `gen_type_ref/1`, `gen_type_app/2`, `gen_fn_type/2`,
   `gen_tuple_type/1`.
+
+## Fluent Builders, `ToSyntax`, Hygiene, and Multi-File Emission
+
+- **Pipe-friendly modifiers**: `with_doc/2`, `with_comment/2`,
+  `with_trailing_comment/2`, `with_blank_before/1`, `with_decorator/3`,
+  `with_guard/2`, `as_local/1`, `add_use/2`, `add_decl/2`, `add_decls/2`,
+  `gen_pipe/2`.
+- **Value-to-Code lifting (`ToSyntax(t)`)**: `to_syntax/1` implemented for
+  `Int`, `Float`, `Bool`, `String`, `Char`, `Atom`, and `Syntax`, plus
+  combinators `list_to_syntax/2`, `option_to_syntax/2`, and
+  `result_to_syntax/3`.
+- **Identifier hygiene & case conversion**: `is_reserved_word/1`,
+  `safe_ident/1`, `to_snake_case/1`, `to_pascal_case/1`.
+- **Multi-file emission**: `GeneratedFile`, `RenderedFile`, `generated_file/2`,
+  and `render_all/1` (atomically renders and parse-verifies every file).
+
+```cure
+use Std.CodeGen
+
+gen_mod("MyApp.Api", [])
+  |> with_doc("Auto-generated API client.")
+  |> with_decorator("group", [gen_atom(:network)])
+  |> add_use("Std.String")
+  |> add_decl(gen_section("Types"))
+  |> add_decl(gen_rec("User", [
+    gen_field("id", gen_type_ref("Int")),
+    gen_field("name", gen_type_ref("String"))
+  ]))
+  |> add_decl(
+    gen_fn("greet", [gen_param("u", gen_type_ref("User"))], gen_type_ref("String"),
+      gen_qual_call("Std.String", "concat", [gen_string("Hello, "), gen_field_access(gen_var("u"), "name")]))
+    |> with_doc("Greet a user by name.")
+  )
+  |> render_verified()
+```

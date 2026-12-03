@@ -258,4 +258,110 @@ defmodule Cure.Stdlib.CodeGenTest do
       assert verify!(mod_syn) == "mod Demo.RoundTrip\n  fn f() -> Int = 7\n"
     end
   end
+
+  describe "Phase 3: fluent pipe-friendly modifiers" do
+    test "with_doc, with_comment, with_trailing_comment, with_blank_before, with_decorator, with_guard, as_local" do
+      f =
+        @cg.gen_fn(
+          s("positive_double"),
+          [@cg.gen_param(s("x"), @cg.gen_type_ref(s("Int")))],
+          @cg.gen_type_ref(s("Int")),
+          @cg.gen_binop(s("*"), @cg.gen_var(s("x")), @cg.gen_int(2))
+        )
+        |> @cg.with_doc(s("Double a positive integer."))
+        |> @cg.with_comment(s("Internal helper"))
+        |> @cg.with_decorator(s("reducible"), [])
+        |> @cg.with_guard(@cg.gen_binop(s(">"), @cg.gen_var(s("x")), @cg.gen_int(0)))
+        |> @cg.as_local()
+
+      src = verify!(f)
+      assert src =~ "# Internal helper"
+      assert src =~ "## Double a positive integer."
+      assert src =~ "@reducible"
+      assert src =~ "local fn positive_double(x: Int) -> Int when x > 0 = x * 2"
+
+      b =
+        @cg.gen_block([
+          @cg.gen_let(s("a"), @cg.gen_int(1)) |> @cg.with_trailing_comment(s("first")),
+          @cg.gen_let(s("b"), @cg.gen_int(2)) |> @cg.with_blank_before()
+        ])
+
+      b_src = render!(b)
+      assert b_src =~ "let a = 1  # first"
+      assert b_src =~ "\n\nlet b = 2"
+    end
+
+    test "add_use, add_decl, add_decls, and gen_pipe" do
+      piped =
+        @cg.gen_pipe(@cg.gen_var(s("x")), [
+          @cg.gen_call(s("inc"), []),
+          @cg.gen_call(s("add"), [@cg.gen_int(5)]),
+          @cg.gen_var(s("to_string"))
+        ])
+
+      assert render!(piped) == "x |> inc |> add(5) |> to_string"
+
+      m =
+        @cg.gen_mod(s("Demo.Fluent"), [])
+        |> @cg.with_doc(s("Fluent module."))
+        |> @cg.with_decorator(s("group"), [@cg.gen_atom(:core)])
+        |> @cg.add_use(s("Std.String"))
+        |> @cg.add_decl(@cg.gen_section(s("Helpers")))
+        |> @cg.add_decls([
+          @cg.gen_fn(s("f"), [@cg.gen_param(s("x"), @cg.gen_type_ref(s("Int")))], @cg.gen_type_ref(s("Int")), @cg.gen_var(s("x")))
+        ])
+
+      src = verify!(m)
+      assert src =~ "## Fluent module."
+      assert src =~ "@group(:core)"
+      assert src =~ "mod Demo.Fluent"
+      assert src =~ "use Std.String"
+      assert src =~ "# -- Helpers ---"
+      assert src =~ "fn f(x: Int) -> Int = x"
+    end
+  end
+
+  describe "Phase 3: ToSyntax lifting, hygiene, case helpers, and render_all" do
+    test "list_to_syntax, option_to_syntax, and result_to_syntax" do
+      int_fn = fn n -> @cg.gen_int(n) end
+      str_fn = fn v -> @cg.gen_string(v) end
+
+      assert render!(@cg.list_to_syntax([1, 2, 3], int_fn)) == "[1, 2, 3]"
+      assert render!(@cg.option_to_syntax({:some, 42}, int_fn)) == "Some(42)"
+      assert render!(@cg.option_to_syntax(:none, int_fn)) == "None()"
+      assert render!(@cg.result_to_syntax({:ok, 7}, int_fn, str_fn)) == "Ok(7)"
+      assert render!(@cg.result_to_syntax({:error, s("bad")}, int_fn, str_fn)) == "Error(\"bad\")"
+    end
+
+    test "safe_ident, to_snake_case, to_pascal_case, is_reserved_word" do
+      assert @cg.is_reserved_word(s("match")) == true
+      assert @cg.is_reserved_word(s("hello")) == false
+
+      assert str(@cg.safe_ident(s("match"))) == "match_"
+      assert str(@cg.safe_ident(s("123abc"))) == "_123abc"
+      assert str(@cg.safe_ident(s("user-name!"))) == "user_name_"
+      assert str(@cg.safe_ident(s(""))) == "_"
+
+      assert str(@cg.to_snake_case(s("UserName"))) == "user_name"
+      assert str(@cg.to_snake_case(s("user-first-name"))) == "user_first_name"
+      assert str(@cg.to_snake_case(s("already_snake"))) == "already_snake"
+
+      assert str(@cg.to_pascal_case(s("user_name"))) == "UserName"
+      assert str(@cg.to_pascal_case(s("http-client"))) == "HttpClient"
+    end
+
+    test "render_all validates multiple generated files atomically" do
+      f1 = @cg.generated_file(s("lib/a.cure"), @cg.gen_mod(s("Demo.A"), [@cg.gen_comment(s("a"))]))
+      f2 = @cg.generated_file(s("lib/b.cure"), @cg.gen_mod(s("Demo.B"), [@cg.gen_comment(s("b"))]))
+
+      assert {:ok, [{:RenderedFile, p1, s1}, {:RenderedFile, p2, s2}]} = @cg.render_all([f1, f2])
+      assert str(p1) == "lib/a.cure"
+      assert str(s1) =~ "mod Demo.A"
+      assert str(p2) == "lib/b.cure"
+      assert str(s2) =~ "mod Demo.B"
+
+      bad = @cg.generated_file(s("lib/bad.cure"), {:Node, :unknown_bad_node, [], []})
+      assert {:error, {:PrintError, _}} = @cg.render_all([f1, bad])
+    end
+  end
 end
