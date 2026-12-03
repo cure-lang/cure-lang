@@ -109,3 +109,17 @@ gen_mod("MyApp.Api", [])
   )
   |> render_verified()
 ```
+
+## Verification & Testing
+
+- **Runtime bridge tests**: `test/cure/stdlib/cure_std_codegen_test.exs`
+- **Std.CodeGen API & Phase 3 tests**: `test/cure/stdlib/codegen_test.exs`
+- **End-to-end Cure-to-Cure codegen & fixpoint tests**: `test/cure/stdlib/codegen_e2e_test.exs`
+  - Compiles a Cure generator module (`Demo.CodeGenDriver`) using `Std.CodeGen`,
+    executes it to emit `Demo.GeneratedApi`, compiles and loads the generated
+    module on the BEAM, and invokes its generated functions.
+  - Verifies round-trip fixpoint: `render_verified -> parse_source -> render_verified`.
+- **Reusability for `Std.ASTGen`**: The shared `:cure_std_codegen` bridge
+  (`lower_for_print/1`, `parse_source/1`, `parse_expr/1`) operates directly on
+  `Std.Syntax.Syntax`, so a future `Std.ASTGen` module can compose seamlessly
+  with `Std.CodeGen` without duplicating runtime lowering or printer logic.
