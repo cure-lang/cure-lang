@@ -5,6 +5,11 @@ defmodule Cure.Doc.StdlibGroups do
   Shared by both `mix cure.docs.stdlib` (ExDoc) and `CureSite.Stdlib`
   (`https://cure-lang.org/stdlib`) so the left-hand sidebar stays identical
   across both surfaces.
+
+  The `Trusted (unproved)` group is the second-level standard library: modules
+  that are deliberately NOT kernel-checked, but annotated and audited. Its
+  label says so on every surface, because a reader who assumes `Cure.*` implies
+  `proved` would be misled by a module that is not. See `docs/TRUSTED.md`.
   """
 
   @groups [
@@ -87,6 +92,12 @@ defmodule Cure.Doc.StdlibGroups do
        "Std.Json",
        "Std.System",
        "Std.Time"
+     ]},
+    {"Trusted (unproved)",
+     [
+       "Trusted.Error",
+       "Trusted.File",
+       "Trusted.Probe"
      ]},
     {"Syntax & Metaprogramming",
      [

@@ -426,9 +426,8 @@ defmodule Cure.Compiler.Artifacts do
       |> Enum.sort()
 
     discovered =
-      root
-      |> Path.join(discovery_glob(Map.get(manifest, :kind), root))
-      |> Path.wildcard()
+      discovery_globs(Map.get(manifest, :kind), root)
+      |> Enum.flat_map(&Path.wildcard/1)
       |> Enum.map(&Path.relative_to(&1, root))
       |> MapSet.new()
 
@@ -764,14 +763,23 @@ defmodule Cure.Compiler.Artifacts do
 
   defp normalize_package_exports(_exports), do: %{}
 
-  defp discovery_glob(kind, root) do
-    if Path.basename(Path.dirname(Path.expand(root))) == ".cure_generations",
-      do: "*.beam",
-      else: flat_discovery_glob(kind)
+  # The stdlib artifact set carries TWO module namespaces -- `Cure.Std.*`
+  # (kernel-checked) and `Cure.Trusted.*` (the audited, unproved second-level
+  # library). A single glob would report every `Cure.Trusted.*.beam` as an
+  # unclaimed orphan and reject a perfectly valid generation, so discovery
+  # returns one pattern per namespace.
+  defp discovery_globs(kind, root) do
+    if Path.basename(Path.dirname(Path.expand(root))) == ".cure_generations" do
+      [Path.join(root, "*.beam")]
+    else
+      kind
+      |> flat_discovery_globs()
+      |> Enum.map(&Path.join(root, &1))
+    end
   end
 
-  defp flat_discovery_glob(:stdlib), do: "Cure.Std.*.beam"
-  defp flat_discovery_glob(_kind), do: "Cure.*.beam"
+  defp flat_discovery_globs(:stdlib), do: ["Cure.Std.*.beam", "Cure.Trusted.*.beam"]
+  defp flat_discovery_globs(_kind), do: ["Cure.*.beam"]
 
   defp safe_relative_path(%{path: path}) when is_binary(path) do
     expanded = Path.expand(path, "/artifact-root")

@@ -52,7 +52,17 @@ defmodule Cure.Compiler.SourceResolver do
     end
   end
 
-  defp stdlib_path("Std." <> _ = name) do
+  defp stdlib_path("Std." <> _ = name), do: resolve_stdlib_name(name)
+  defp stdlib_path("Trusted." <> _ = name), do: resolve_stdlib_name(name)
+
+  defp stdlib_path(_), do: :not_found
+
+  # `Std.*` and `Trusted.*` share one resolution rule (snake_case the segments,
+  # try the legacy all-downcase join as a fallback), and one directory set:
+  # `Paths.all_source_dirs/0` already unions the foundational, embedded-package,
+  # and trusted directories, so `Trusted.File` resolves to `lib/trusted/file.cure`
+  # through exactly the same search `Std.File` would use.
+  defp resolve_stdlib_name(name) do
     dirs = Paths.all_source_dirs()
 
     case dirs do
@@ -73,8 +83,6 @@ defmodule Cure.Compiler.SourceResolver do
         end
     end
   end
-
-  defp stdlib_path(_), do: :not_found
 
   defp user_path(name) do
     roots = Process.get(:cure_source_roots, [])

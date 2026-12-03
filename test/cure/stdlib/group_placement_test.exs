@@ -4,16 +4,21 @@ defmodule Cure.Stdlib.GroupPlacementTest do
   line, not inside the body (spec 2026-07-10-group-decorator-placement). This
   is the migration guard: it goes red if any file keeps the legacy in-body
   placement.
+
+  The trusted layer (`lib/trusted/`) is covered by the same rule: it is a
+  second-level library, not a second set of conventions.
   """
   use ExUnit.Case, async: true
 
-  @std_dir Path.join([File.cwd!(), "lib", "std"])
+  @source_dirs [
+    Path.join([File.cwd!(), "lib", "std"]),
+    Path.join([File.cwd!(), "lib", "trusted"])
+  ]
 
   test "no stdlib file has @group inside the mod body" do
     offenders =
-      @std_dir
-      |> Path.join("*.cure")
-      |> Path.wildcard()
+      @source_dirs
+      |> Enum.flat_map(fn dir -> Path.wildcard(Path.join(dir, "*.cure")) end)
       |> Enum.filter(&group_below_mod?/1)
 
     assert offenders == [],

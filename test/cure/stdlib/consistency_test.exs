@@ -19,8 +19,21 @@ defmodule Cure.Stdlib.ConsistencyTest do
   use ExUnit.Case, async: true
 
   @std_dir Path.join([File.cwd!(), "lib", "std"])
+  @trusted_dir Path.join([File.cwd!(), "lib", "trusted"])
+
+  # Every source directory that holds stdlib-family modules. The trusted layer
+  # (`lib/trusted/`) shares these documentation conventions: it is a second
+  # *trust level*, not a second set of rules, so a stale encoding claim or a
+  # misplaced decorator there is the same defect it is in `lib/std/`.
+  @source_dirs [@std_dir, @trusted_dir]
 
   defp source(name), do: File.read!(Path.join(@std_dir, name))
+
+  defp all_sources do
+    @source_dirs
+    |> Enum.flat_map(fn dir -> Path.wildcard(Path.join(dir, "*.cure")) end)
+    |> Enum.sort()
+  end
 
   # ---------------------------------------------------------------------------
   # Option / Result BEAM encoding
@@ -29,9 +42,7 @@ defmodule Cure.Stdlib.ConsistencyTest do
   describe "Option/Result BEAM encoding docs" do
     test "no stdlib file documents the capitalised (wrong) Some/None tags" do
       offenders =
-        @std_dir
-        |> Path.join("*.cure")
-        |> Path.wildcard()
+        all_sources()
         |> Enum.filter(fn path ->
           src = File.read!(path)
           # The capitalised tags are never the real erasure; a doc that names
@@ -111,11 +122,7 @@ defmodule Cure.Stdlib.ConsistencyTest do
 
   describe "decorator placement" do
     test "no stdlib file has @group inside the mod body" do
-      offenders =
-        @std_dir
-        |> Path.join("*.cure")
-        |> Path.wildcard()
-        |> Enum.filter(&group_below_mod?/1)
+      offenders = Enum.filter(all_sources(), &group_below_mod?/1)
 
       assert offenders == [],
              "these stdlib files still have @group inside the mod body: " <>
@@ -126,11 +133,7 @@ defmodule Cure.Stdlib.ConsistencyTest do
       # A declaration-level `@prelude` must sit directly above a `type` /
       # `typealias` / `fn`; a whole-module `@prelude` must sit above `mod`.
       # Anything else is a misplacement.
-      offenders =
-        @std_dir
-        |> Path.join("*.cure")
-        |> Path.wildcard()
-        |> Enum.filter(&floating_prelude?/1)
+      offenders = Enum.filter(all_sources(), &floating_prelude?/1)
 
       assert offenders == [],
              "these stdlib files have a mis-placed @prelude: " <>

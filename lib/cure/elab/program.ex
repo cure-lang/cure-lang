@@ -1971,6 +1971,7 @@ defmodule Cure.Elab.Program do
   defp module_filename(module_name) do
     module_name
     |> String.replace_prefix("Std.", "")
+    |> String.replace_prefix("Trusted.", "")
     |> Macro.underscore()
     |> Kernel.<>(".cure")
   end
@@ -4672,7 +4673,7 @@ defmodule Cure.Elab.Program do
 
   defp import_source_path(source) do
     case String.split(source, ".") do
-      ["Std" | segments] when segments != [] ->
+      [namespace | segments] when namespace in ["Std", "Trusted"] and segments != [] ->
         dirs = Paths.all_source_dirs()
 
         case dirs do
@@ -4691,6 +4692,11 @@ defmodule Cure.Elab.Program do
             # (`Json.Decoder`, `Http.Client`, …) unresolvable on `use` (E3). Try the
             # snake_cased path first, then the legacy join as a fallback for any file that
             # predates the convention.
+            #
+            # `Trusted.*` resolves through the SAME search: the trusted layer is a
+            # second-level standard library, not a separate namespace mechanism, so
+            # `use Trusted.File` finds `lib/trusted/file.cure` exactly as
+            # `use Std.String` finds `lib/std/string.cure`.
             candidates =
               [
                 Enum.map_join(segments, "_", &Macro.underscore/1),

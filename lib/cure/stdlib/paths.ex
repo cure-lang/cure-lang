@@ -39,6 +39,16 @@ defmodule Cure.Stdlib.Paths do
        legacy fallback, kept so Cure's own tests and scripts keep
        working when run straight from the repository checkout.
 
+  ## The trusted layer (`trusted_source_dirs/0`)
+
+  `Trusted.*` modules (`lib/trusted/*.cure`, bundled to `priv/trusted/`)
+  are the *second-level* standard library: deliberately **not** proved,
+  but annotated and audited. They are resolved through their own
+  candidate chain -- checkout, bundled `priv/trusted`, `CURE_HOME`,
+  launcher home, legacy cwd -- so `use Trusted.File` works from a
+  development checkout, a bundled release, and an escript alike.
+  `all_source_dirs/0` unions them with the foundational and embedded
+  package directories, which is what `use` resolution consults.
   ## BEAM directories (`beam_dirs/0`, `beam_dir/0`)
 
     1. `Application.get_env(:cure, :stdlib_beam_dir)` -- explicit
@@ -65,9 +75,11 @@ defmodule Cure.Stdlib.Paths do
 
   @legacy_cwd_source Path.join(["lib", "std"])
   @legacy_cwd_regex_source Path.join(["lib", "std_deps", "regex"])
+  @legacy_cwd_trusted_source Path.join(["lib", "trusted"])
   @legacy_cwd_beam Path.join(["_build", "cure", "ebin"])
   @checkout_source Path.expand("../../std", __DIR__)
   @checkout_regex_source Path.expand("../../std_deps/regex", __DIR__)
+  @checkout_trusted_source Path.expand("../../trusted", __DIR__)
   @checkout_beam Path.expand("../../../_build/cure/ebin", __DIR__)
 
   @cure_home_env_var "CURE_HOME"
@@ -94,17 +106,40 @@ defmodule Cure.Stdlib.Paths do
   @spec all_source_dirs() :: [String.t()]
   def all_source_dirs do
     cwd = current_cwd()
-    key = {cwd, source_candidates(), embedded_source_candidates()}
+    key = {cwd, source_candidates(), embedded_source_candidates(), trusted_source_candidates()}
 
     case Process.get(@all_source_dirs_cache_key) do
       {^key, dirs} ->
         dirs
 
       _missing_or_changed ->
-        dirs = Enum.uniq(source_dirs() ++ embedded_source_dirs())
+        dirs = Enum.uniq(source_dirs() ++ embedded_source_dirs() ++ trusted_source_dirs())
         Process.put(@all_source_dirs_cache_key, {key, dirs})
         dirs
     end
+  end
+
+  @doc """
+  Return source directories for the trusted (unproved) standard library.
+
+  `Trusted.*` modules live in `lib/trusted/*.cure` and are bundled to
+  `priv/trusted/`. They are resolved through the same candidate chain as
+  the foundational stdlib so `use Trusted.File` works from a checkout, a
+  bundled release, a `CURE_HOME` install, and an escript alike.
+  """
+  @spec trusted_source_dirs() :: [String.t()]
+  def trusted_source_dirs do
+    trusted_source_candidates()
+    |> Enum.reject(&is_nil/1)
+    |> Enum.uniq()
+    |> Enum.filter(&File.dir?/1)
+  end
+
+  defp trusted_source_candidates do
+    [@checkout_trusted_source, bundled_trusted_source_dir()] ++
+      cure_home_trusted_source_dirs() ++
+      launcher_home_trusted_source_dirs() ++
+      [@legacy_cwd_trusted_source]
   end
 
   @doc "Return source directories for embedded stdlib packages."
@@ -301,6 +336,15 @@ defmodule Cure.Stdlib.Paths do
   end
 
   @doc false
+  @spec bundled_trusted_source_dir() :: String.t() | nil
+  def bundled_trusted_source_dir do
+    case cure_priv_dir() do
+      nil -> nil
+      priv -> Path.join(priv, "trusted")
+    end
+  end
+
+  @doc false
   @deprecated "Use bundled_source_dir/0"
   @spec bundled_dir() :: String.t() | nil
   def bundled_dir, do: bundled_source_dir()
@@ -463,6 +507,15 @@ defmodule Cure.Stdlib.Paths do
   end
 
   @doc false
+  @spec cure_home_trusted_source_dirs() :: [String.t()]
+  def cure_home_trusted_source_dirs do
+    case cure_home() do
+      nil -> []
+      home -> [Path.join([home, "priv", "trusted"]), Path.join([home, "lib", "trusted"])]
+    end
+  end
+
+  @doc false
   @spec launcher_home_beam_dirs() :: [String.t()]
   def launcher_home_beam_dirs, do: launcher_home_beam_dirs_for(default_launcher_home())
 
@@ -501,6 +554,21 @@ defmodule Cure.Stdlib.Paths do
 
   defp launcher_home_regex_source_dirs_for(home),
     do: [Path.join([home, "priv", "std_deps", "regex"]), Path.join([home, "lib", "std_deps", "regex"])]
+
+  @doc false
+  @spec launcher_home_trusted_source_dirs() :: [String.t()]
+  def launcher_home_trusted_source_dirs,
+    do: launcher_home_trusted_source_dirs_for(default_launcher_home())
+
+  @doc false
+  @spec launcher_home_trusted_source_dirs(charlist() | String.t()) :: [String.t()]
+  def launcher_home_trusted_source_dirs(script_name),
+    do: launcher_home_trusted_source_dirs_for(launcher_home(script_name))
+
+  defp launcher_home_trusted_source_dirs_for(nil), do: []
+
+  defp launcher_home_trusted_source_dirs_for(home),
+    do: [Path.join([home, "priv", "trusted"]), Path.join([home, "lib", "trusted"])]
 
   defp default_launcher_home do
     case :persistent_term.get(@launcher_home_pt_key, :missing) do

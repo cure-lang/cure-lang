@@ -4,6 +4,39 @@ All notable changes to Cure are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+#### The trusted layer (`Cure.Trusted`)
+
+- **`Trusted.*` namespace (`lib/trusted/`, `docs/TRUSTED.md`)**: a second-level
+  standard library for operations that cannot be proved total — file I/O first.
+  `Std.*` stays kernel-checked and proof-carrying; `Trusted.*` is trusted,
+  annotated, and audited, and the namespace says which.
+- **Trust contract**: every `Trusted.*` module must (T1) keep its public surface
+  total — fallible operations return `Result(T, E)`, never a bare `Tuple`;
+  (T2) document each `@extern` with a `## Trust:` block naming the OTP contract
+  relied on; (T3) make no proof claims; (T4) keep a reviewable axiom snapshot.
+- **Namespace plumbing**: `lib/trusted/` is on the `use` resolution path
+  (`Cure.Stdlib.Paths.trusted_source_dirs/0`, `all_source_dirs/0`), swept in the
+  foundation stage (`Cure.Stdlib.Packages.trusted_sources/0`), bundled to
+  `priv/trusted/` (`mix cure.bundle_stdlib`), and claimed by the stdlib artifact
+  manifest alongside `Cure.Std.*.beam`.
+- **`:trusted` preload group**: `:all` includes the layer; selecting a `Std`
+  group does not drag it in.
+- **`Trusted.Probe`**: namespace wiring probe used by the Phase 0 gate.
+
+### Changed
+
+- **`mix cure.check.stdlib`** sweeps `lib/trusted/` in the same run as
+  `lib/std/`, so the trusted layer is gated by the existing CI step.
+- **`Cure.Doc.Coverage.stdlib_modules/1`** includes `lib/trusted/*.cure`: the
+  one layer the compiler cannot verify is the one whose docstrings must be
+  checked.
+- **`Cure.Doc.StdlibGroups`** gains a `Trusted (unproved)` group, labelled so a
+  reader is never misled about what has been proved.
+
 ## [0.37.2] -- EEP-48 Docs, ExDoc Stdlib, `Cure.toml` Entry Points & Direct REPL -- 2026-12-02
 
 ### Added

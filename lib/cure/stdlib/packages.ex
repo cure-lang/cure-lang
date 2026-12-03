@@ -6,6 +6,7 @@ defmodule Cure.Stdlib.Packages do
   alias Cure.Compiler.Artifacts.Writer
 
   @regex_source_dir Path.expand("../../std_deps/regex", __DIR__)
+  @trusted_source_dir Path.expand("../../trusted", __DIR__)
 
   # Persistent (not random-per-call) staging root for the two intermediate
   # sweeps the embedded-package path in `compile/3` needs: the foundational
@@ -41,6 +42,27 @@ defmodule Cure.Stdlib.Packages do
     |> Enum.sort()
   end
 
+  @doc "Return the trusted (unproved) library source directory."
+  @spec trusted_source_dir() :: Path.t()
+  def trusted_source_dir, do: @trusted_source_dir
+
+  @doc """
+  Return the trusted (`Trusted.*`) sources in deterministic order.
+
+  These are swept as part of the *foundation* stage, not as an embedded
+  package: `Trusted` has no proof stage to run, so a separate sweep would
+  pay a second cold cost for nothing. They land in the same `kind: :stdlib`
+  artifact set as `Std.*`, which is what lets `Cure.Trusted.*.beam` ride
+  along with the stdlib in every release without extra plumbing.
+  """
+  @spec trusted_sources() :: [Path.t()]
+  def trusted_sources do
+    @trusted_source_dir
+    |> Path.join("*.cure")
+    |> Path.wildcard()
+    |> Enum.sort()
+  end
+
   @doc """
   Compile foundational stdlib sources, then the embedded Regex package.
 
@@ -63,21 +85,24 @@ defmodule Cure.Stdlib.Packages do
   def compile(foundational_sources, output_dir, opts \\ []) do
     {embedded_packages?, opts} = Keyword.pop(opts, :embedded_packages, true)
     regex_sources = if embedded_packages?, do: regex_sources(), else: []
-    all_sources = foundational_sources ++ regex_sources
+    trusted = trusted_sources()
+    all_sources = foundational_sources ++ trusted ++ regex_sources
 
     case short_circuit_up_to_date(output_dir, all_sources, opts) do
       {:ok, %Result{} = result} ->
         {:ok, result}
 
       :miss ->
+        foundation_sources = foundational_sources ++ trusted
+
         if regex_sources == [] do
           Artifacts.sweep(
             Keyword.merge(
               [
                 module_pipeline: :canonical,
                 package: "stdlib",
-                source_paths: foundational_sources,
-                source_roots: [Path.dirname(List.first(foundational_sources) || "lib/std")],
+                source_paths: foundation_sources,
+                source_roots: foundation_source_roots(foundation_sources),
                 output_dir: output_dir,
                 kind: :stdlib,
                 repair: true
@@ -100,15 +125,14 @@ defmodule Cure.Stdlib.Packages do
           # `Writer.copy_verified/2`).
           tmp_dir = Path.join(System.tmp_dir!(), "cure_stdlib_merge_#{System.unique_integer([:positive])}")
           merged_root = Path.join(tmp_dir, "merged")
-          foundation_source_root = Path.dirname(List.first(foundational_sources) || "lib/std")
 
           foundation_opts =
             Keyword.merge(
               [
                 module_pipeline: :canonical,
                 package: "stdlib",
-                source_paths: foundational_sources,
-                source_roots: [foundation_source_root],
+                source_paths: foundation_sources,
+                source_roots: foundation_source_roots(foundation_sources),
                 output_dir: foundation_root,
                 kind: :stdlib,
                 repair: true
@@ -164,6 +188,22 @@ defmodule Cure.Stdlib.Packages do
             File.rm_rf!(tmp_dir)
           end
         end
+    end
+  end
+
+  # A foundation sweep now spans two source directories -- `lib/std/` and
+  # `lib/trusted/` -- so the root set is derived from the sources themselves
+  # rather than assumed to be a single `lib/std`. Keeping only the first
+  # source's directory would make every `Trusted.*` file look out-of-root,
+  # which the sweep reports as a missing module rather than a layout problem.
+  defp foundation_source_roots(sources) do
+    sources
+    |> Enum.map(&Path.dirname/1)
+    |> Enum.uniq()
+    |> Enum.sort()
+    |> case do
+      [] -> ["lib/std"]
+      roots -> roots
     end
   end
 

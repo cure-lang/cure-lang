@@ -182,12 +182,18 @@ defmodule Cure.Doc.Coverage do
 
   @doc """
   Extract doc maps for every stdlib `.cure` module under `root`
-  (`lib/std/*.cure` and `lib/std_deps/regex/*.cure`).
+  (`lib/std/*.cure`, `lib/std_deps/regex/*.cure`, and `lib/trusted/*.cure`).
+
+  The trusted layer is included deliberately: `Trusted.*` modules are not
+  kernel-checked, so their docstrings are the *only* contract a reader gets.
+  Leaving them out of the coverage gate would let the one layer that cannot
+  be verified by the compiler also be the one layer nothing checks at all.
   """
   @spec stdlib_modules(Path.t()) :: [map()]
   def stdlib_modules(root \\ File.cwd!()) do
     (Path.wildcard(Path.join(root, "lib/std/*.cure")) ++
-       Path.wildcard(Path.join(root, "lib/std_deps/regex/*.cure")))
+       Path.wildcard(Path.join(root, "lib/std_deps/regex/*.cure")) ++
+       Path.wildcard(Path.join(root, "lib/trusted/*.cure")))
     |> Enum.sort()
     |> Enum.flat_map(fn file ->
       with {:ok, source} <- File.read(file),

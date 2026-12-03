@@ -45,9 +45,25 @@ defmodule Cure.Stdlib.PreloadClosureTest do
              :concurrency,
              :option,
              :test,
-             :network
+             :network,
+             :trusted
            ]
 
     assert Preload.stdlib_modules(:none) == []
+  end
+
+  # `:trusted` is the second-level library (`lib/trusted/`): deliberately not
+  # kernel-checked, but annotated and audited. It is its own group precisely so
+  # a caller that wants a fully proved surface can select everything else.
+  test "the trusted layer is a group of its own, not folded into :core" do
+    trusted = Preload.stdlib_modules(:trusted)
+
+    assert :"Cure.Trusted.Probe" in trusted
+    assert Enum.all?(trusted, &String.starts_with?(Atom.to_string(&1), "Cure.Trusted."))
+
+    for group <- Preload.known_groups(), group != :trusted do
+      refute :"Cure.Trusted.Probe" in Preload.stdlib_modules(group),
+             "the trusted layer leaked into #{inspect(group)}"
+    end
   end
 end

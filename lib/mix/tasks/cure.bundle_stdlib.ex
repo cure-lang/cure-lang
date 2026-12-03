@@ -1,7 +1,8 @@
 defmodule Mix.Tasks.Cure.BundleStdlib do
   @moduledoc """
-  Copy foundational `lib/std/*.cure` sources into `priv/std/*.cure` and the
-  embedded Regex package into `priv/std_deps/regex/*.cure`.
+  Copy foundational `lib/std/*.cure` sources into `priv/std/*.cure`, the
+  embedded Regex package into `priv/std_deps/regex/*.cure`, and the trusted
+  `lib/trusted/*.cure` second-level library into `priv/trusted/*.cure`.
 
   Host applications (e.g. `:cure_site`) that embed the Cure REPL need
   the stdlib `.cure` source files at runtime in order to resolve
@@ -30,16 +31,19 @@ defmodule Mix.Tasks.Cure.BundleStdlib do
   @source_dir Path.join(["lib", "std"])
   @regex_source_dir Path.join(["lib", "std_deps", "regex"])
   @regex_destination Path.join(["priv", "std_deps", "regex"])
+  @trusted_source_dir Path.join(["lib", "trusted"])
+  @trusted_destination Path.join(["priv", "trusted"])
 
   @impl Mix.Task
   def run(_args) do
     {:ok, foundation} = bundle(@source_dir, Paths.bundle_destination())
     {:ok, regex} = bundle(@regex_source_dir, @regex_destination)
+    {:ok, trusted} = bundle(@trusted_source_dir, @trusted_destination)
 
     {:ok,
      %{
-       copied: foundation.copied + regex.copied,
-       skipped: foundation.skipped + regex.skipped
+       copied: foundation.copied + regex.copied + trusted.copied,
+       skipped: foundation.skipped + regex.skipped + trusted.skipped
      }}
   end
 

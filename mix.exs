@@ -239,6 +239,7 @@ defmodule Cure.MixProject do
         "docs/APP.md",
         "docs/DOC.md",
         "docs/STDLIB.md",
+        "docs/TRUSTED.md",
         "docs/REPL.md",
         "docs/OBSERVABILITY.md",
         "docs/PROTOCOL.md",
@@ -325,6 +326,7 @@ defmodule Cure.MixProject do
       ],
       "Packages and the standard library": [
         "docs/STDLIB.md",
+        "docs/TRUSTED.md",
         "docs/PUBLISHING.md",
         "docs/PACKAGE_REGISTRY.md",
         "docs/PROOF_CARRYING.md"

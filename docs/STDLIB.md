@@ -59,6 +59,21 @@ The stdlib source tree is split in two on purpose:
 location* differs. `Cure.Stdlib.Paths.embedded_source_dirs/0` resolves
 the embedded package independently of `source_dirs/0`.
 
+## The trusted layer (`Trusted.*`)
+
+`lib/trusted/*.cure` holds the **second-level** standard library: modules
+that are deliberately *not* kernel-checked, but *are* annotated and audited.
+They live in their own namespace so `Std.*` keeps meaning exactly one thing —
+proved — and a reader never has to ask which. `Trusted.File` is the first
+module; see [`TRUSTED.md`](TRUSTED.md) for the trust contract every module in
+the namespace must satisfy.
+
+The trusted sources are swept as part of the **foundation** stage (there is no
+proof stage to run), land in the same `kind: :stdlib` artifact set as `Std.*`,
+and are bundled to `priv/trusted/` by `mix cure.bundle_stdlib`. `:trusted` is a
+real preload group: `:all` includes it, and selecting a `Std` group does not
+drag it in.
+
 ## Decorator placement
 
 Two decorators carry placement rules:
@@ -125,6 +140,9 @@ for `Cure.Stdlib.Preload.known_groups/0`):
 - `:test` -- `Std.Test`, `Std.Gen`.
 - `:network` -- reserved; no `lib/std/*.cure` module currently declares this
   group.
+- `:trusted` -- the second-level library under `lib/trusted/`:
+  `Trusted.Error`, `Trusted.File`, and the namespace probe. These are **not**
+  kernel-checked; see [`TRUSTED.md`](TRUSTED.md).
 
 Groups are **selection tags only** — they say *which* modules a `kind:`
 pulls in, never in what order. Compile order and load closure are automatic:

@@ -1,7 +1,8 @@
 defmodule Mix.Tasks.Cure.Check.Stdlib do
   @moduledoc """
-  Regression task: compiles every `.cure` file in `lib/std/` and fails
-  if any module fails to produce a `.beam` or emits a compiler warning.
+  Regression task: compiles every `.cure` file in `lib/std/` and
+  `lib/trusted/`, and fails if any module fails to produce a `.beam` or emits a
+  compiler warning.
 
   Invoke as:
 
@@ -13,6 +14,12 @@ defmodule Mix.Tasks.Cure.Check.Stdlib do
   - any warning is fatal too (the stdlib must be warning-free so
     downstream programs can rely on clean `erl_lint` output).
 
+  The trusted layer (`Trusted.*`) is swept in the same run: it lands in the
+  same `kind: :stdlib` artifact set as `Std.*`, so checking it separately would
+  verify a generation nobody ships. "Warning-free" applies to it for the same
+  reason it applies to `Std.*` — a `Trusted` module is not proved, but it is
+  still expected to be clean.
+
   CI consumes the exit code to gate merges.
   """
 
@@ -20,9 +27,10 @@ defmodule Mix.Tasks.Cure.Check.Stdlib do
 
   alias Cure.Diagnostic.{Host, Sink}
 
-  @shortdoc "Compile every Std.* module and reject errors or warnings"
+  @shortdoc "Compile every Std.*/Trusted.* module and reject errors or warnings"
 
   @stdlib_dir "lib/std"
+  @trusted_dir "lib/trusted"
   @output_dir "_build/cure/ebin"
 
   @impl Mix.Task
@@ -33,11 +41,16 @@ defmodule Mix.Tasks.Cure.Check.Stdlib do
 
     Application.ensure_all_started(:cure)
 
+    # The trusted layer (`Trusted.*`) is swept in the same run as the
+    # foundational stdlib: it lands in the same `kind: :stdlib` artifact set, so
+    # checking it separately would verify a generation nobody ships.
+    source_roots = [@stdlib_dir, @trusted_dir] |> Enum.filter(&File.dir?/1)
+
     case Cure.Compiler.Artifacts.sweep(
            module_pipeline: :canonical,
            package: "stdlib",
            kind: :stdlib,
-           source_roots: [@stdlib_dir],
+           source_roots: source_roots,
            output_dir: @output_dir,
            repair: true,
            compile_opts: [emit_events: false]

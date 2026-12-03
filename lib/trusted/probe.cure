@@ -1,0 +1,35 @@
+@group(:trusted)
+mod Trusted.Probe
+  ## Namespace probe for the trusted (unproved) second-level standard library.
+  ##
+  ## This module exists to prove, mechanically, that the `Trusted.*` namespace
+  ## is wired end to end: that `lib/trusted/` is on the `use` resolution path,
+  ## that `Trusted.*` modules compile into the same `kind: :stdlib` artifact
+  ## set as `Std.*`, that they are preloadable under `@group(:trusted)`, and
+  ## that `Cure.Trusted.*.beam` is claimed by the stdlib manifest rather than
+  ## rejected as an orphan.
+  ##
+  ## It carries no FFI and no trust surface of its own. The first real module
+  ## is `Trusted.File`; see `docs/TRUSTED.md` for the trust contract every
+  ## module in this namespace must satisfy.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## use Trusted.Probe
+  ##
+  ## namespace()                            # => "Trusted"
+  ## is_trusted()                           # => true
+  ## ```
+
+  ## The namespace every module in this layer declares.
+  ##
+  ## Kept as a function rather than a literal so a caller can assert on it
+  ## without the compiler folding the comparison away.
+  fn namespace() -> String = "Trusted"
+
+  ## `true` when this module is part of the trusted layer.
+  ##
+  ## The audit uses this as a cheap identity check: a module that answers
+  ## `false` here has no business claiming `@group(:trusted)`.
+  fn is_trusted() -> Bool = namespace() == "Trusted"

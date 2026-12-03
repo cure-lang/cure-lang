@@ -47,10 +47,16 @@ defmodule Cure.Stdlib.Preload do
       caller asks for it explicitly.
     * `:all` -- every `Cure.Std.*` module known to the build.
     * `:core | :collections | :text | :numeric | :system |
-       :concurrency | :option | :test | :network` -- the modules tagged
-      with that group.
+       :concurrency | :option | :test | :network | :trusted` -- the modules
+      tagged with that group.
     * A list combining any of the group atoms; the union of their
       memberships with duplicates stripped.
+
+  The `:trusted` group is the second-level standard library: `Trusted.*`
+  modules that are deliberately **not** proved, but annotated and audited
+  (see `docs/TRUSTED.md`). They are loaded like any other group and are
+  part of `:all`, but they are kept in a separate group so a caller that
+  wants a fully kernel-checked surface can select everything else.
 
   The "explicit over implicit" default means the REPL starts with no
   stdlib modules pre-imported unless `.cure.repl.toml` (or the caller)
@@ -66,7 +72,8 @@ defmodule Cure.Stdlib.Preload do
 
   @stdlib_source_dir Path.expand("../../../lib/std", __DIR__)
   @regex_source_dir Path.expand("../../std_deps/regex", __DIR__)
-  @stdlib_source_dirs [@stdlib_source_dir, @regex_source_dir]
+  @trusted_source_dir Path.expand("../../trusted", __DIR__)
+  @stdlib_source_dirs [@stdlib_source_dir, @regex_source_dir, @trusted_source_dir]
 
   @known_groups [
     :core,
@@ -77,7 +84,8 @@ defmodule Cure.Stdlib.Preload do
     :concurrency,
     :option,
     :test,
-    :network
+    :network,
+    :trusted
   ]
 
   # ---------------------------------------------------------------------------
@@ -176,6 +184,7 @@ defmodule Cure.Stdlib.Preload do
           | :option
           | :test
           | :network
+          | :trusted
 
   @typedoc """
   Kind filter understood by `stdlib_modules/1` and `preload/1`.
