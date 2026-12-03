@@ -203,8 +203,23 @@ defmodule Cure.CLI do
         ["audit", "trust", module] ->
           cmd_audit_trust(module, opts)
 
+        # `cure audit trust --check` — no module, so OptionParser leaves only the
+        # flag. This runs the `Trusted.*` trust contract over `lib/trusted/`.
+        ["audit", "trust"] ->
+          if Keyword.get(opts, :check, false) do
+            cmd_audit_trust("--check", opts)
+          else
+            usage_error(
+              "Usage: cure audit trust <Module> [--format text|json] [--strict] [--target <t>]\n" <>
+                "       cure audit trust --check   (run the Trusted.* trust contract)"
+            )
+          end
+
         ["audit" | _] ->
-          usage_error("Usage: cure audit trust <Module> [--format text|json] [--strict] [--target <t>]")
+          usage_error(
+            "Usage: cure audit trust <Module> [--format text|json] [--strict] [--target <t>]\n" <>
+              "       cure audit trust --check   (run the Trusted.* trust contract)"
+          )
 
         ["migrate" | paths] ->
           case cmd_migrate(paths, opts) do
@@ -1450,6 +1465,22 @@ defmodule Cure.CLI do
 
   # `cure audit trust <Module>` — print the unproved assumptions reachable from a
   # module. `Cure.Audit.CLI.run/2` is pure; the `System.halt/1` lives here.
+  #
+  # `cure audit trust --check` (no module) runs the `Trusted.*` trust contract
+  # instead: the second-level library cannot be kernel-checked, so this is the
+  # mechanical gate that keeps it honest. CI runs it; a violation is a failure.
+  defp cmd_audit_trust("--check", _opts) do
+    case Cure.Audit.CLI.check_trusted() do
+      {:ok, text} ->
+        IO.write(text)
+        :ok
+
+      {:violations, text} ->
+        IO.write(text)
+        exit({:shutdown, 1})
+    end
+  end
+
   defp cmd_audit_trust(module, opts) do
     # `Source.locate/1` finds the module via a compile-time-baked absolute path,
     # but the elaborator resolves a module's `use Std.X` imports through
@@ -2638,6 +2669,7 @@ defmodule Cure.CLI do
       --target TARGET        `cure export-types --target` (default: protobuf);
                              `cure audit trust --target atomvm`
       --format FORMAT        `cure audit trust --format` text (default) | json
+      --check                `cure audit trust --check` runs the Trusted.* trust contract
       --out FILE             `cure export-types` / `cure snap` / `cure story` output file
       --module M             `cure replay --module` module to replay into
       --step                 `cure replay --step` step through entries interactively

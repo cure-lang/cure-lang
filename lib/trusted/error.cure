@@ -20,19 +20,22 @@ mod Trusted.Error
   ## ## Examples
   ##
   ## ```cure
-  ## use Trusted.Error
+  ## mod ErrorExample
+  ##   use Trusted.Error
   ##
-  ## classify(:enoent)                        # => NotFound()
-  ## classify(:eacces)                        # => PermissionDenied()
-  ## classify(:emfile)                        # => IoError(:emfile)
+  ##   fn missing() -> FileError = classify(:enoent)
+  ##   fn denied() -> FileError = classify(:eacces)
+  ##   fn unknown() -> FileError = classify(:emfile)
   ## ```
   ##
   ## ```cure
-  ## use Trusted.Error
+  ## mod ErrorMatchExample
+  ##   use Trusted.Error
   ##
-  ## match classify(:eisdir)
-  ##   IsDirectory() -> "that is a directory"
-  ##   _             -> "something else"
+  ##   fn describe_kind(reason: Atom) -> String =
+  ##     match classify(reason)
+  ##       IsDirectory() -> "that is a directory"
+  ##       _             -> "something else"
   ## ```
 
   ## Why a trusted filesystem operation failed.
@@ -49,11 +52,12 @@ mod Trusted.Error
   ## ## Examples
   ##
   ## ```cure
-  ## use Trusted.Error
+  ## mod ClassifyExample
+  ##   use Trusted.Error
   ##
-  ## classify(:enoent)                        # => NotFound()
-  ## classify(:enospc)                        # => NoSpace()
-  ## classify(:ewhatever)                     # => IoError(:ewhatever)
+  ##   fn missing() -> FileError = classify(:enoent)
+  ##   fn denied() -> FileError = classify(:eacces)
+  ##   fn unknown() -> FileError = classify(:ewhatever)
   ## ```
   fn classify(reason: Atom) -> FileError =
     pickup
@@ -74,10 +78,11 @@ mod Trusted.Error
   ## ## Examples
   ##
   ## ```cure
-  ## use Trusted.Error
+  ## mod DescribeExample
+  ##   use Trusted.Error
   ##
-  ## describe(NotFound())                     # => "no such file or directory"
-  ## describe(IoError(:emfile))               # => "emfile"
+  ##   fn missing() -> String = describe(NotFound())
+  ##   fn carried() -> String = describe(IoError(:emfile))
   ## ```
   fn describe(error: FileError) -> String =
     match error

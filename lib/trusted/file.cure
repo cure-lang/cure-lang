@@ -9,7 +9,7 @@ mod Trusted.File
   ## needs some used to re-declare the same four `@extern`s — and, in doing so,
   ## re-declare the same unsoundness:
   ##
-  ## ```cure
+  ## ```text
   ## fn read_file(path: String) -> String =
   ##   let chars = binary_to_chars(elem(2, raw_read_file(characters(path))))
   ##   Std.String.from_characters(chars)
@@ -39,21 +39,27 @@ mod Trusted.File
   ## ## Examples
   ##
   ## ```cure
-  ## use Trusted.File
+  ## mod ReadExample
+  ##   use Std.Result
+  ##   use Trusted.File
   ##
-  ## match read("day1.input")
-  ##   Ok(text)  -> text
-  ##   Error(_)  -> ""
+  ##   fn contents(path: String) -> String =
+  ##     match read(path)
+  ##       Ok(text)  -> text
+  ##       Error(_)  -> ""
   ## ```
   ##
   ## ```cure
-  ## use Trusted.File
-  ## use Trusted.Error
+  ## mod ReadErrorExample
+  ##   use Std.Result
+  ##   use Trusted.File
+  ##   use Trusted.Error
   ##
-  ## match read("missing.txt")
-  ##   Ok(_)              -> "found"
-  ##   Error(NotFound())  -> "no such file"
-  ##   Error(other)       -> describe(other)
+  ##   fn explain(path: String) -> String =
+  ##     match read(path)
+  ##       Ok(_)              -> "found"
+  ##       Error(NotFound())  -> "no such file"
+  ##       Error(other)       -> describe(other)
   ## ```
 
   use Std.String
@@ -231,12 +237,16 @@ mod Trusted.File
   ## ## Examples
   ##
   ## ```cure
-  ## use Trusted.File
+  ## mod ReadDocExample
+  ##   use Std.Result
+  ##   use Trusted.File
+  ##   use Trusted.Error
   ##
-  ## match read("missing.txt")
-  ##   Ok(text)          -> text
-  ##   Error(NotFound()) -> ""
-  ##   Error(_)          -> ""
+  ##   fn contents(path: String) -> String =
+  ##     match read(path)
+  ##       Ok(text)          -> text
+  ##       Error(NotFound()) -> ""
+  ##       Error(_)          -> ""
   ## ```
   fn read(path: String) -> Result(String, FileError) =
     match decode_read(raw_read_file(Std.String.characters(path)))
@@ -251,11 +261,15 @@ mod Trusted.File
   ## ## Examples
   ##
   ## ```cure
-  ## use Trusted.File
+  ## mod ReadBinaryDocExample
+  ##   use Std.Binary
+  ##   use Std.Result
+  ##   use Trusted.File
   ##
-  ## match read_binary("missing.bin")
-  ##   Ok(bytes) -> Std.Binary.byte_size(bytes)
-  ##   Error(_)  -> 0
+  ##   fn size_of(path: String) -> Int =
+  ##     match read_binary(path)
+  ##       Ok(bytes) -> Std.Binary.byte_size(bytes)
+  ##       Error(_)  -> 0
   ## ```
   fn read_binary(path: String) -> Result(Binary, FileError) =
     decode_read(raw_read_file(Std.String.characters(path)))
@@ -271,11 +285,15 @@ mod Trusted.File
   ## ## Examples
   ##
   ## ```cure
-  ## use Trusted.File
+  ## mod WriteDocExample
+  ##   use Std.Result
+  ##   use Trusted.File
+  ##   use Trusted.Error
   ##
-  ## match write("out.txt", "hello")
-  ##   Ok(_)  -> "written"
-  ##   Error(reason) -> Trusted.Error.describe(reason)
+  ##   fn save(path: String, text: String) -> String =
+  ##     match write(path, text)
+  ##       Ok(_)         -> "written"
+  ##       Error(reason) -> describe(reason)
   ## ```
   fn write(path: String, text: String) -> Result(Unit, FileError) =
     let target = Std.String.characters(path)
@@ -294,11 +312,15 @@ mod Trusted.File
   ## ## Examples
   ##
   ## ```cure
-  ## use Trusted.File
+  ## mod WriteBinaryDocExample
+  ##   use Std.Binary
+  ##   use Std.Result
+  ##   use Trusted.File
   ##
-  ## match write_binary("out.bin", Std.Binary.of_bytes([1, 2, 3]))
-  ##   Ok(_)  -> "written"
-  ##   Error(_) -> "failed"
+  ##   fn save(path: String) -> String =
+  ##     match write_binary(path, Std.Binary.of_bytes([1, 2, 3]))
+  ##       Ok(_)    -> "written"
+  ##       Error(_) -> "failed"
   ## ```
   fn write_binary(path: String, bytes: Binary) -> Result(Unit, FileError) =
     let target = Std.String.characters(path)
@@ -318,12 +340,16 @@ mod Trusted.File
   ## ## Examples
   ##
   ## ```cure
-  ## use Trusted.File
+  ## mod RemoveDocExample
+  ##   use Std.Result
+  ##   use Trusted.File
+  ##   use Trusted.Error
   ##
-  ## match remove("gone.txt")
-  ##   Ok(_)  -> "removed"
-  ##   Error(NotFound()) -> "was not there"
-  ##   Error(_) -> "failed"
+  ##   fn cleanup(path: String) -> String =
+  ##     match remove(path)
+  ##       Ok(_)             -> "removed"
+  ##       Error(NotFound()) -> "was not there"
+  ##       Error(_)          -> "failed"
   ## ```
   fn remove(path: String) -> Result(Unit, FileError) =
     decode_unit(raw_delete(Std.String.characters(path)))
@@ -337,11 +363,15 @@ mod Trusted.File
   ## ## Examples
   ##
   ## ```cure
-  ## use Trusted.File
+  ## mod MkdirDocExample
+  ##   use Std.Result
+  ##   use Trusted.File
+  ##   use Trusted.Error
   ##
-  ## match mkdir_p("out/nested/dir")
-  ##   Ok(_)  -> "ready"
-  ##   Error(reason) -> Trusted.Error.describe(reason)
+  ##   fn prepare(path: String) -> String =
+  ##     match mkdir_p(path)
+  ##       Ok(_)         -> "ready"
+  ##       Error(reason) -> describe(reason)
   ## ```
   fn mkdir_p(path: String) -> Result(Unit, FileError) =
     match decode_unit(raw_make_dir(Std.String.characters(path)))

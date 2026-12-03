@@ -54,7 +54,7 @@ defmodule Cure.CLI.Commands do
     {"export-types", "[path]", "Export type definitions (--target protobuf, --out FILE)"},
     {"snap", "<save|load|list>", "Snapshot and restore compiler state (--out FILE)"},
     {"story", "", "Narrate the project as a build story (--out FILE, --diagrams)"},
-    {"audit", "trust <Module>", "Print the unproved assumptions reachable from a module"},
+    {"audit", "trust [<Module>|--check]", "Print a module's unproved assumptions, or check the Trusted.* contract"},
     {"john", "", "Print everything: VM stats, tooling, project, logs"},
     {"version", "", "Show version"},
     {"help", "", "Show this help"}

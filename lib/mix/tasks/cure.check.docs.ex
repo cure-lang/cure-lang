@@ -100,7 +100,16 @@ defmodule Mix.Tasks.Cure.Check.Docs do
       Enum.flat_map(Snippets.markdown_files(root), &extract_markdown/1) ++
         Enum.flat_map(Snippets.cure_files(root), &extract_cure/1)
 
-    results = Enum.map(snippets, &check(&1, support, stdlib_source, stdlib_ebin, verbose?))
+    # Both stdlib source trees are on the snippet source path. `lib/std` was
+    # already here; `lib/trusted` is the second-level library, and a snippet in
+    # it that says `use Trusted.File` must resolve exactly as one in `lib/std`
+    # that says `use Std.List` does. Omitting it made every `Trusted.*` example
+    # fail as an unknown module even though the module exists.
+    snippet_roots = [Path.expand("lib", root), stdlib_source, Path.expand("lib/trusted", root)]
+
+    results =
+      Enum.map(snippets, &check(&1, support, snippet_roots, stdlib_ebin, verbose?))
+
     passed = Enum.count(results, &(&1 == :pass))
     failed = Enum.count(results, &(&1 == :fail))
 
@@ -185,7 +194,7 @@ defmodule Mix.Tasks.Cure.Check.Docs do
     end
   end
 
-  defp check(snippet, support, stdlib_source, stdlib_ebin, verbose?) do
+  defp check(snippet, support, source_roots, stdlib_ebin, verbose?) do
     label = relative_label(snippet)
     source = Snippets.source(snippet, support)
 
@@ -198,7 +207,7 @@ defmodule Mix.Tasks.Cure.Check.Docs do
         compile_and_classify(
           snippet,
           support,
-          stdlib_source,
+          source_roots,
           stdlib_ebin,
           source,
           label,
@@ -211,7 +220,7 @@ defmodule Mix.Tasks.Cure.Check.Docs do
   defp compile_and_classify(
          snippet,
          support,
-         stdlib_source,
+         source_roots,
          stdlib_ebin,
          source,
          label,
@@ -221,7 +230,7 @@ defmodule Mix.Tasks.Cure.Check.Docs do
     try do
       case Snippets.compile(snippet,
              support: support,
-             source_roots: [Path.expand("lib", File.cwd!()), stdlib_source],
+             source_roots: source_roots,
              stdlib_ebin: stdlib_ebin
            ) do
         {:ok, _module, []} when expected != nil ->

@@ -425,15 +425,35 @@ defmodule Cure.Stdlib.Paths do
 
   @doc """
   Return the candidate stdlib source directories derived from
-  `CURE_LIB`. By convention, if `CURE_LIB` points at an ebin-style
-  directory the sibling `../std` is checked for sources. Always
-  returns a list (possibly empty).
+  `CURE_LIB`. Always returns a list (possibly empty).
+
+  `CURE_LIB` names a compiled `ebin` directory, and the sources are located
+  relative to it. Two conventions are tried, because both occur in practice:
+
+    * `../std` and `../trusted` — a bundled install where `ebin` and the source
+      trees are siblings (`priv/ebin` next to `priv/std`).
+    * `../../lib/std` and `../../lib/trusted` — a development checkout, where
+      `CURE_LIB` is `_build/<env>/lib/cure/ebin` or `_build/cure/ebin` and the
+      sources are the repo's `lib/` tree.
+
+  `../trusted` (and `../../lib/trusted`) are included because `CURE_LIB` pins
+  the whole Cure installation, and the trusted layer is part of it: a session
+  that can resolve `Std.List` must be able to resolve `Trusted.File` from the
+  same pin, or the two libraries would need two different configuration knobs.
   """
   @spec cure_lib_source_dirs() :: [String.t()]
   def cure_lib_source_dirs do
     case cure_lib() do
-      nil -> []
-      dir -> [Path.expand(Path.join(dir, "../std"))]
+      nil ->
+        []
+
+      dir ->
+        [
+          Path.expand(Path.join(dir, "../std")),
+          Path.expand(Path.join(dir, "../trusted")),
+          Path.expand(Path.join(dir, "../../lib/std")),
+          Path.expand(Path.join(dir, "../../lib/trusted"))
+        ]
     end
   end
 

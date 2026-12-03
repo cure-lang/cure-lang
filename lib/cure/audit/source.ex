@@ -7,6 +7,7 @@ defmodule Cure.Audit.Source do
   """
 
   @std_dir Path.expand("../../../lib/std", __DIR__)
+  @trusted_dir Path.expand("../../trusted", __DIR__)
 
   @doc """
   The absolute stdlib source directory this module was compiled against. Baked
@@ -36,8 +37,13 @@ defmodule Cure.Audit.Source do
   def locate(module) do
     pattern = ~r/^\s*mod\s+#{Regex.escape(module)}\s*$/m
 
-    Path.join(@std_dir, "*.cure")
-    |> Path.wildcard()
+    # `Trusted.*` lives outside `lib/std/` — it is the second-level library, and
+    # `cure audit trust Trusted.File` has to reach it or the layer that most
+    # needs auditing would be the one the audit cannot see.
+    dirs = if String.starts_with?(module, "Trusted."), do: [@trusted_dir], else: [@std_dir]
+
+    dirs
+    |> Enum.flat_map(fn dir -> Path.wildcard(Path.join(dir, "*.cure")) end)
     |> Enum.sort()
     |> Enum.find(fn path -> Regex.match?(pattern, File.read!(path)) end)
     |> case do

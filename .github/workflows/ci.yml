@@ -119,6 +119,12 @@ jobs:
       - name: Cure stdlib regression check
         run: mix cure.check.stdlib
 
+      # The `Trusted.*` layer is deliberately NOT kernel-checked, so this is the
+      # mechanical gate that keeps it honest: T1 (total surface), T2 (declared
+      # boundary), T3 (no proof claims). A violation fails the build.
+      - name: Cure trusted-layer contract check
+        run: ./cure audit trust --check
+
       - name: Cure examples regression check
         run: mix cure.check.examples
 

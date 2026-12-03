@@ -16,10 +16,11 @@ mod Trusted.Probe
   ## ## Examples
   ##
   ## ```cure
-  ## use Trusted.Probe
+  ## mod ProbeExample
+  ##   use Trusted.Probe
   ##
-  ## namespace()                            # => "Trusted"
-  ## is_trusted()                           # => true
+  ##   fn layer() -> String = namespace()
+  ##   fn trusted() -> Bool = is_trusted()
   ## ```
 
   ## The namespace every module in this layer declares.

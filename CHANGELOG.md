@@ -42,10 +42,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `Error(NotFound())` rather than succeeding silently; `mkdir_p` answers
   `Ok(())` for an existing directory so the operation is idempotent.
 
+- **Trust contract enforcement (`Cure.Audit.Trusted`, `cure audit trust --check`)**:
+  the four rules from `docs/TRUSTED.md` are now mechanical. T1 rejects a public
+  function returning a bare `Tuple`/`Binary`; T2 rejects an `@extern` with no
+  `## Trust:` block; T3 rejects a `proof` container, an `Equivalent(...)` return,
+  or a `@reducible` proof. `cure audit trust --check` runs the whole contract
+  over `lib/trusted/` and exits non-zero on any violation; CI runs it after the
+  stdlib regression check. `cure audit trust Trusted.<Module>` now resolves
+  modules from `lib/trusted/` as well as `lib/std/`.
+
 ### Changed
 
 - **`mix cure.check.stdlib`** sweeps `lib/trusted/` in the same run as
   `lib/std/`, so the trusted layer is gated by the existing CI step.
+- **`mix cure.check.docs`** puts `lib/trusted` on the snippet source path
+  alongside `lib/std`, so a `Trusted.*` doc example resolves the same way a
+  `Std.*` one does.
+- **`Cure.Stdlib.Paths.cure_lib_source_dirs/0`** also derives `../trusted` and
+  `../../lib/trusted` from `CURE_LIB`, so a pinned installation resolves the
+  trusted layer from the same knob as the foundational stdlib.
 - **`Cure.Doc.Coverage.stdlib_modules/1`** includes `lib/trusted/*.cure`: the
   one layer the compiler cannot verify is the one whose docstrings must be
   checked.
