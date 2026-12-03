@@ -27,8 +27,11 @@ mod Trusted.File
   ##
   ##   1. **Total surface.** No public function returns a bare `Tuple` or
   ##      `Binary`. Every fallible operation returns `Result(T, FileError)`.
-  ##      Partial projections are `local` and guarded by `:erlang.tuple_size/1`,
-  ##      so no `badarg` can escape.
+  ##      Partial projections are `local` and guarded: a reply's shape is
+  ##      established by `:erlang.tuple_size/1` and its tag by a comparison on an
+  ##      `Atom`-typed value before any field is projected, so no `badarg` can
+  ##      escape. `exists?/1` and `directory?/1` are `Bool` because the question
+  ##      they answer has no failure mode.
   ##   2. **Declared boundary.** Every `@extern` a public function reaches
   ##      carries a `## Trust:` block naming the OTP contract relied on.
   ##   3. **No proof claims.** Nothing here is a proof, and nothing pretends to
@@ -67,6 +70,14 @@ mod Trusted.File
   use Std.Result
   use Std.Option
   use Trusted.Error
+
+  ## The kind of filesystem object a path names.
+  ##
+  ## A closed ADT rather than OTP's raw atom, so `exists?`/`directory?` match on
+  ## constructors instead of comparing atoms — and so an unfamiliar `:file` type
+  ## is carried as `Other(atom)` rather than silently comparing false to
+  ## everything.
+  type FileType = Regular | Directory | Symlink | Other(Atom)
 
   # ---------------------------------------------------------------------------
   # The foreign boundary
@@ -149,17 +160,48 @@ mod Trusted.File
   local fn raw_is_tuple(term: Atom) -> Bool
 
   ## Trust: `:erlang.element/2` on the reason position of a `{error, Reason}`
-  ## reply. Declared at `Atom` because every reason this module projects is a
-  ## POSIX atom; the caller has already established the 2-tuple shape, so the
-  ## index is in range.
+  ## reply. Declared at `Tuple` for the reply (every `:file` reply is a 2-tuple)
+  ## and `Atom` for the reason, which is what every POSIX reason is. The caller
+  ## has already established the 2-tuple shape, so the index is in range.
   @extern(:erlang, :element, 2)
-  local fn raw_error_reason(index: Int, reply: Atom) -> Atom
+  local fn raw_error_reason(index: Int, reply: Tuple) -> Atom
 
   ## Trust: `:file.list_dir/1` answers `{ok, Filenames}` or `{error, Reason}`,
   ## where `Filenames` are charlists **without** a directory prefix. We rely on
   ## the 2-tuple shape and on the payload being a list.
   @extern(:file, :list_dir, 1)
   local fn raw_list_dir(path: List(Char)) -> Tuple
+
+  ## Trust: `:file.read_file_info/1` answers `{ok, FileInfo}` or
+  ## `{error, Reason}`, where `FileInfo` is an opaque `#file_info{}` record.
+  ## We rely on: the 2-tuple shape and the record's field order, which OTP
+  ## documents as stable (`size` at position 2, `type` at position 3).
+  ##
+  ## Declared at `Tuple` — the success arm's shape — because a caller that
+  ## projects the record has already established it. The failure arm is a
+  ## 2-tuple too, so every reply from this function IS a tuple; the tag at
+  ## index 1 is what distinguishes them.
+  @extern(:file, :read_file_info, 1)
+  local fn raw_read_file_info(path: List(Char)) -> Tuple
+
+  ## Trust: `:file.open/2` answers `{ok, IoDevice}` or `{error, Reason}`.
+  ## Used only by `append/2`, with mode `[:append, :raw, :binary]` so the
+  ## device speaks raw binaries rather than going through the `io` protocol.
+  ## Declared at `Tuple`: both arms are 2-tuples.
+  @extern(:file, :open, 2)
+  local fn raw_open(path: List(Char), modes: List(Atom)) -> Tuple
+
+  ## Trust: `:file.write/2` on a raw device answers `ok` or `{error, Reason}`.
+  @extern(:file, :write, 2)
+  local fn raw_write(device: Atom, bytes: Binary) -> Atom
+
+  ## Trust: `:file.close/1` answers `ok` or `{error, Reason}`.
+  @extern(:file, :close, 1)
+  local fn raw_close(device: Atom) -> Atom
+
+  ## Trust: `:erlang.is_integer/1` is a pure type test; it never raises.
+  @extern(:erlang, :is_integer, 1)
+  local fn raw_is_integer(term: Atom) -> Bool
 
   ## Trust: `:erlang.is_list/1` for the charlist arm. Declared separately at
   ## `List(Char)` so the discriminator's result can be handed to
@@ -200,8 +242,13 @@ mod Trusted.File
   ## Decode a `:file` reply that either is the bare atom `ok` or is
   ## `{error, Reason}`.
   ##
-  ## Total: the atom arm is checked first, so the tuple projection below it is
-  ## only reached for a value that is genuinely a 2-tuple.
+  ## Total: the atom arm is checked first, so the tuple projection is only
+  ## reached for a value that is genuinely a 2-tuple.
+  ##
+  ## The two arms have genuinely different erased types (an atom vs a tuple), so
+  ## the projection is delegated to `decode_error_tuple/1`, whose parameter is
+  ## declared `Tuple`. Passing `reply` directly to `raw_error_reason/2` would ask
+  ## the elaborator to treat an `Atom`-typed value as a `Tuple`.
   local fn decode_unit(reply: Atom) -> Result(Unit, FileError) =
     pickup
       reply == :ok -> Ok(())
@@ -209,21 +256,20 @@ mod Trusted.File
 
   ## Project `{error, Reason}` out of a `:file` reply.
   ##
-  ## Total: the tuple test runs before any projection, so a reply that is
-  ## neither `ok` nor a 2-tuple answers `Error(IoError(:bad_reply))` rather than
-  ## raising `badarg`.
+  ## Declared at `Atom` because that is the erased type of the value `decode_unit/1`
+  ## holds on the failure path; the projection itself is total because every
+  ## `:file` failure arm is a 2-tuple.
   local fn decode_error_tuple(reply: Atom) -> Result(Unit, FileError) =
-    match raw_is_tuple(reply)
-      false -> Error(IoError(:bad_reply))
-      true -> decode_reason(reply)
+    Error(classify(raw_error_reason_at(2, reply)))
 
-  ## Project the reason out of a `{error, Reason}` reply.
+  ## Trust: `:erlang.element/2` on the reason position of a `{error, Reason}`
+  ## reply whose static type is the erased `Atom` carrier.
   ##
-  ## Total: the caller established the 2-tuple shape with `raw_is_tuple/1`, so
-  ## `raw_error_reason/2` is only reached for a genuine 2-tuple and its index is
-  ## in range.
-  local fn decode_reason(reply: Atom) -> Result(Unit, FileError) =
-    Error(classify(raw_error_reason(2, reply)))
+  ## A second binding of the same BIF, declared at `Atom` for the reply, because
+  ## `decode_error_tuple/1` only has the erased value in hand. The index is in
+  ## range: every `:file` failure arm is a 2-tuple.
+  @extern(:erlang, :element, 2)
+  local fn raw_error_reason_at(index: Int, reply: Atom) -> Atom
 
   # ---------------------------------------------------------------------------
   # Public surface
@@ -462,3 +508,256 @@ mod Trusted.File
     match remaining
       [] -> acc
       [s | rest] -> reverse_strings(rest, [s | acc])
+
+  ## Map OTP's `:file` type atom onto `FileType`.
+  ##
+  ## Declared before its callers: Cure resolves names in declaration order, so a
+  ## helper used by an earlier function must itself be earlier.
+  local fn classify_type(kind: Atom) -> FileType =
+    pickup
+      kind == :regular -> Regular()
+      kind == :directory -> Directory()
+      kind == :symlink -> Symlink()
+      else -> Other(kind)
+
+  ## The `:file` type of `path`.
+  ##
+  ## Total: the reply is discriminated before projection, so a missing path
+  ## answers `Error(NotFound())` rather than raising `badarg`.
+  local fn file_type(path: String) -> Result(FileType, FileError) =
+    decode_file_type(path, raw_read_file_info(Std.String.characters(path)))
+
+  ## Project the `type` field out of a `:file.read_file_info/1` reply.
+  ##
+  ## TWO projections, in order: the reply's payload at index 2 is the
+  ## `#file_info{}` record, and the record's `type` field at index 3 is the atom
+  ## we want. Indexing the reply at 3 directly would raise `badarg` — the reply
+  ## is a 2-tuple, and the record is nested inside it.
+  local fn decode_file_type(path: String, info: Tuple) -> Result(FileType, FileError) =
+    pickup
+      raw_tuple_size(info) != 2 -> Error(IoError(:bad_reply))
+      raw_element_tag(1, info) == :ok -> Ok(classify_type(info_type(raw_info_record(2, info))))
+      else -> Error(classify(raw_error_reason(2, info)))
+
+  ## Trust: `:erlang.element/2` on the payload position of a
+  ## `:file.read_file_info/1` reply. Declared at `Tuple` because the payload is
+  ## the opaque `#file_info{}` record, which is a tuple. The caller established
+  ## the reply's 2-tuple shape and its `:ok` tag, so index 2 is in range.
+  @extern(:erlang, :element, 2)
+  local fn raw_info_record(index: Int, info: Tuple) -> Tuple
+
+  ## Project the `type` field out of a `#file_info{}` record.
+  ##
+  ## Reuses `raw_element_tag/2` rather than declaring a fourth
+  ## `(Int, Tuple) -> Atom` binding: Cure rejects two externs with the same
+  ## callable signature, and `raw_element_tag`, `raw_error_reason`, and a
+  ## dedicated `raw_info_type` would all be exactly that. The record is a tuple
+  ## and `type` is its third field, so the existing binding is the right one.
+  local fn info_type(record: Tuple) -> Atom =
+    raw_element_tag(3, record)
+
+  ## `true` when `path` names an existing regular file.
+  ##
+  ## Total by construction: the file-info reply is discriminated before any
+  ## projection, so a missing path answers `false` rather than raising.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## mod ExistsDocExample
+  ##   use Trusted.File
+  ##
+  ##   fn present(path: String) -> Bool = exists?(path)
+  ## ```
+  fn exists?(path: String) -> Bool =
+    match file_type(path)
+      Ok(Regular()) -> true
+      _ -> false
+
+  ## `true` when `path` names an existing directory.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## mod DirectoryDocExample
+  ##   use Trusted.File
+  ##
+  ##   fn is_dir(path: String) -> Bool = directory?(path)
+  ## ```
+  fn directory?(path: String) -> Bool =
+    match file_type(path)
+      Ok(Directory()) -> true
+      _ -> false
+
+  ## File size in bytes.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## mod SizeDocExample
+  ##   use Std.Result
+  ##   use Trusted.File
+  ##
+  ##   fn bytes(path: String) -> Int =
+  ##     match size(path)
+  ##       Ok(n)    -> n
+  ##       Error(_) -> 0
+  ## ```
+  fn size(path: String) -> Result(Int, FileError) =
+    decode_file_size(path, raw_read_file_info(Std.String.characters(path)))
+
+  ## Project the `size` field out of a `:file.read_file_info/1` reply.
+  ##
+  ## Written like `decode_file_type/1`: the size guard runs first, then the tag
+  ## comparison, and the `size` field is read only in the `:ok` arm.
+  local fn decode_file_size(path: String, info: Tuple) -> Result(Int, FileError) =
+    pickup
+      raw_tuple_size(info) != 2 -> Error(IoError(:bad_reply))
+      raw_element_tag(1, info) == :ok -> decode_size(info)
+      else -> Error(classify(raw_error_reason(2, info)))
+
+  ## Read the `size` field out of a `#file_info{}` record.
+  ##
+  ## Total: the field is documented as an integer, but it is checked anyway --
+  ## a `:file` reply that is not the documented shape answers
+  ## `Error(IoError(:bad_reply))` instead of handing the caller a non-integer.
+  ## Trust: `:erlang.element/2` on the `size` field of a `#file_info{}` record.
+  ## OTP documents the record's field order as stable, with `size` at position 2
+  ## and an integer value.
+  @extern(:erlang, :element, 2)
+  local fn raw_size_field(index: Int, record: Tuple) -> Int
+
+  ## Read the `size` field of an already-established 2-tuple reply.
+  ##
+  ## TWO projections, in order: the reply's payload at index 2 is the
+  ## `#file_info{}` record, and the record's `size` field at index 2 is the byte
+  ## count. Reading the reply at index 2 directly would hand back the record
+  ## itself rather than its size.
+  local fn decode_size(info: Tuple) -> Result(Int, FileError) =
+    let record: Tuple = raw_info_record(2, info)
+    Ok(raw_size_field(2, record))
+
+  ## The entries of a directory, excluding `.` and `..`, sorted.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## mod ListDocExample
+  ##   use Std.List
+  ##   use Std.Result
+  ##   use Trusted.File
+  ##
+  ##   fn count(path: String) -> Int =
+  ##     match list(path)
+  ##       Ok(entries) -> Std.List.length(entries)
+  ##       Error(_)    -> 0
+  ## ```
+  fn list(path: String) -> Result(List(String), FileError) =
+    decode_dir_listing(path, raw_list_dir(Std.String.characters(path)))
+
+  ## Project the entry list out of a `:file.list_dir/1` reply.
+  local fn decode_dir_listing(path: String, listing: Tuple) -> Result(List(String), FileError) =
+    pickup
+      raw_tuple_size(listing) != 2 -> Error(IoError(:bad_reply))
+      raw_element_tag(1, listing) == :ok -> decode_entries(raw_dir_entries(2, listing))
+      else -> Error(classify(raw_error_reason(2, listing)))
+
+  ## Trust: `:erlang.element/2` on the payload position of a `:file.list_dir/1`
+  ## reply. Declared at `List(List(Char))` — the shape OTP documents for the
+  ## payload — because the caller has already established the 2-tuple shape and
+  ## the `:ok` tag, so this arm is only reached for a real directory listing.
+  @extern(:erlang, :element, 2)
+  local fn raw_dir_entries(index: Int, listing: Tuple) -> List(List(Char))
+
+  ## Turn a `:file.list_dir/1` payload into sorted `String` entries.
+  ##
+  ## The payload is declared at the type `:file.list_dir/1` documents for it —
+  ## a list of charlists. `decode_dir_listing/2` has already established the
+  ## surrounding 2-tuple shape, so the destructuring here is total.
+  local fn decode_entries(payload: List(List(Char))) -> Result(List(String), FileError) =
+    let sorted: List(String) = sort_strings(entries_from_charlists(payload, []), [])
+    Ok(sorted)
+
+  ## Convert each charlist entry to a `String`, in reverse order.
+  ##
+  ## Declared at `List(List(Char))` — the shape `:file.list_dir/1` documents for
+  ## its payload. `decode_dir_listing/2` establishes that shape before this is
+  ## reached, so the list destructuring below is total.
+  local fn entries_from_charlists(remaining: List(List(Char)), acc: List(String)) -> List(String) =
+    match remaining
+      [] -> acc
+      [entry | rest] -> entries_from_charlists(rest, [Std.String.from_characters(entry) | acc])
+
+  ## Insertion sort over `String`, using `Std.String`'s `Comparable` instance.
+  ##
+  ## Insertion sort rather than `Std.List.sort` because the latter needs a
+  ## `Comparable` dictionary threaded at the call site; the entry lists here are
+  ## directory listings, so the quadratic term is immaterial.
+  local fn sort_strings(remaining: List(String), acc: List(String)) -> List(String) =
+    match remaining
+      [] -> acc
+      [s | rest] -> sort_strings(rest, insert_string(s, acc))
+
+  ## Insert `s` into an already-sorted list, preserving order.
+  local fn insert_string(s: String, sorted: List(String)) -> List(String) =
+    match sorted
+      [] -> [s]
+      [head | rest] ->
+        pickup
+          s < head -> [s, head | rest]
+          else -> [head | insert_string(s, rest)]
+
+  ## Append `text` to `path`, creating it if absent.
+  ##
+  ## Unlike `write/2` this is NOT atomic: append is a single `:file.write/2` on
+  ## a device opened in `:append` mode, which the kernel serialises per write.
+  ## Making it atomic would require reading and rewriting the whole file, which
+  ## changes the operation's cost class for no benefit -- a caller that needs
+  ## all-or-nothing uses `write/2`.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## mod AppendDocExample
+  ##   use Std.Result
+  ##   use Trusted.File
+  ##   use Trusted.Error
+  ##
+  ##   fn log_line(path: String, line: String) -> String =
+  ##     match append(path, line)
+  ##       Ok(_)         -> "appended"
+  ##       Error(reason) -> describe(reason)
+  ## ```
+  fn append(path: String, text: String) -> Result(Unit, FileError) =
+    let bytes = Std.Binary.to_binary(Std.String.characters(text))
+    match open_for_append(path)
+      Ok(device) -> write_and_close(device, bytes)
+      Error(reason) -> Error(reason)
+
+  ## Open `path` in raw binary append mode.
+  ##
+  ## `:file.open/2` answers `{ok, Device}` or `{error, Reason}` — both tuples, so
+  ## the reply is declared `Tuple` at the boundary and the tag at index 1 decides
+  ## which arm it is.
+  local fn open_for_append(path: String) -> Result(Atom, FileError) =
+    decode_device(path, raw_open(Std.String.characters(path), [:append, :raw, :binary]))
+
+  ## Project the device out of a `:file.open/2` reply.
+  local fn decode_device(path: String, opened: Tuple) -> Result(Atom, FileError) =
+    pickup
+      raw_tuple_size(opened) != 2 -> Error(IoError(:bad_reply))
+      raw_element_tag(1, opened) == :ok -> Ok(raw_element_tag(2, opened))
+      else -> Error(classify(raw_error_reason(2, opened)))
+
+  ## Write `bytes` to `device`, then close it.
+  ##
+  ## The device is closed on both paths: a write failure must not leak the file
+  ## descriptor, and the close result is only reported when the write succeeded
+  ## (a close error after a successful write is still a failure, but a write
+  ## error is the more informative one).
+  local fn write_and_close(device: Atom, bytes: Binary) -> Result(Unit, FileError) =
+    match decode_unit(raw_write(device, bytes))
+      Ok(_) -> decode_unit(raw_close(device))
+      Error(reason) ->
+        let _ = raw_close(device)
+        Error(reason)

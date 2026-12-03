@@ -209,7 +209,18 @@ defmodule Cure.Compiler.BufferParse do
     Process.put(@key, %{context | units: units})
   end
 
-  defp user_module?(name), do: not String.starts_with?(name, "Std.") and not ModuleIndex.compiler_owned?(name)
+  # A `use` target that must be gathered from SOURCE (rather than resolved as an
+  # already-known interface) is a user module. `Std.*` is the kernel-checked
+  # standard library and `Trusted.*` is the second-level one; both are resolved
+  # through `Cure.Stdlib.Paths`, so neither is a user module. Without the
+  # `Trusted.` clause the buffer path looked for `Trusted.File` among the user
+  # source roots, failed, and reported it as `missing_module` — even though the
+  # file exists and `cure check` resolves it fine.
+  defp user_module?(name) do
+    not String.starts_with?(name, "Std.") and
+      not String.starts_with?(name, "Trusted.") and
+      not ModuleIndex.compiler_owned?(name)
+  end
 
   defp source_edition(source, opts) do
     value = Cure.Edition.pragma_edition(source) || Keyword.get(opts, :edition, Cure.Edition.current())

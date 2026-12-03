@@ -26,6 +26,10 @@ defmodule Cure.Stdlib.TrustedFileTest do
   # erased language, so every path argument is built this way.
   defp cure_string(text), do: {:String, String.to_charlist(text)}
 
+  # Read a Cure `String` back out of its erased form, for assertions that compare
+  # against plain Elixir binaries.
+  defp cure_text({:String, chars}), do: List.to_string(chars)
+
   defp file_module do
     module = :"Cure.Trusted.File"
     {:module, ^module} = :code.ensure_loaded(module)
@@ -230,6 +234,103 @@ defmodule Cure.Stdlib.TrustedFileTest do
 
       assert file_module().mkdir_p(cure_string(path)) == {:ok, :unit}
       assert file_module().mkdir_p(cure_string(path)) == {:ok, :unit}
+    end
+  end
+
+  describe "exists?/1 and directory?/1" do
+    test "a regular file is a file and not a directory" do
+      path = tmp_path("present.txt")
+      File.write!(path, "x")
+
+      assert file_module().exists?(cure_string(path)) == true
+      assert file_module().directory?(cure_string(path)) == false
+    end
+
+    test "a directory is a directory and not a file" do
+      path = tmp_path("present_dir")
+      File.mkdir_p!(path)
+
+      assert file_module().directory?(cure_string(path)) == true
+      assert file_module().exists?(cure_string(path)) == false
+    end
+
+    test "a missing path answers false for both, it does not raise" do
+      path = tmp_path("absent.txt")
+
+      assert file_module().exists?(cure_string(path)) == false
+      assert file_module().directory?(cure_string(path)) == false
+    end
+  end
+
+  describe "size/1" do
+    test "reports the byte length" do
+      path = tmp_path("sized.txt")
+      File.write!(path, "hello")
+
+      assert file_module().size(cure_string(path)) == {:ok, 5}
+    end
+
+    test "an empty file is size zero" do
+      path = tmp_path("empty.txt")
+      File.write!(path, "")
+
+      assert file_module().size(cure_string(path)) == {:ok, 0}
+    end
+
+    test "a missing file answers Error(NotFound())" do
+      path = tmp_path("absent.txt")
+
+      assert file_module().size(cure_string(path)) == {:error, :NotFound}
+    end
+  end
+
+  describe "list/1" do
+    test "returns the entries sorted, without . or .." do
+      dir = tmp_path("listing")
+      File.mkdir_p!(dir)
+      File.write!(Path.join(dir, "b.txt"), "x")
+      File.write!(Path.join(dir, "a.txt"), "x")
+      File.write!(Path.join(dir, "c.txt"), "x")
+
+      assert {:ok, entries} = file_module().list(cure_string(dir))
+
+      # Each entry is a Cure `String`, which erases to `{:String, charlist}`.
+      assert Enum.map(entries, &cure_text/1) == ["a.txt", "b.txt", "c.txt"]
+      refute Enum.any?(entries, &(cure_text(&1) in [".", ".."]))
+    end
+
+    test "an empty directory answers an empty list" do
+      dir = tmp_path("empty_dir")
+      File.mkdir_p!(dir)
+
+      assert file_module().list(cure_string(dir)) == {:ok, []}
+    end
+
+    test "a missing directory answers Error(NotFound())" do
+      assert file_module().list(cure_string(tmp_path("absent_dir"))) == {:error, :NotFound}
+    end
+  end
+
+  describe "append/2" do
+    test "creates the file when absent" do
+      path = tmp_path("append.txt")
+
+      assert file_module().append(cure_string(path), cure_string("first")) == {:ok, :unit}
+      assert file_module().read(cure_string(path)) == {:ok, cure_string("first")}
+    end
+
+    test "adds to existing contents without truncating" do
+      path = tmp_path("append.txt")
+      File.write!(path, "first")
+
+      assert file_module().append(cure_string(path), cure_string("-second")) == {:ok, :unit}
+      assert file_module().read(cure_string(path)) == {:ok, cure_string("first-second")}
+    end
+
+    test "a missing parent answers Error(NotFound())" do
+      path = Path.join([tmp_path("unused"), "nested", "f.txt"])
+
+      assert file_module().append(cure_string(path), cure_string("x")) == {:error, :NotFound}
     end
   end
 

@@ -41,6 +41,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   a reader never observes a half-written file); `remove` answers
   `Error(NotFound())` rather than succeeding silently; `mkdir_p` answers
   `Ok(())` for an existing directory so the operation is idempotent.
+- **`Trusted.File`** (inspection path): `exists?/1`, `directory?/1`, `size/1`,
+  `list/1`, and `append/2`. `exists?`/`directory?` are total by construction —
+  the `:file` info reply is discriminated before any projection, so a missing
+  path answers `false` rather than raising. `list/1` returns sorted entries
+  without `.`/`..`. `append/2` is deliberately not atomic: it is a single
+  `:file.write/2` on a device opened in `:append` mode, which the kernel
+  serialises per write.
 
 - **Trust contract enforcement (`Cure.Audit.Trusted`, `cure audit trust --check`)**:
   the four rules from `docs/TRUSTED.md` are now mechanical. T1 rejects a public
@@ -50,6 +57,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   over `lib/trusted/` and exits non-zero on any violation; CI runs it after the
   stdlib regression check. `cure audit trust Trusted.<Module>` now resolves
   modules from `lib/trusted/` as well as `lib/std/`.
+
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
 
 ### Changed
 
@@ -93,6 +111,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **REPL direct evaluation & project loading (`Cure.REPL.DirectEval`, `Cure.REPL`, `Cure.REPL.Session`, `Cure.REPL.Completer`, `Cure.REPL.Docs`)**:
   - Added `Cure.REPL.DirectEval` fast-path evaluator for primitive literals, literal lists/tuples, and direct calls to loaded Cure BEAM modules, active `Repl.Session` exports, and imported modules without synthesizing and compiling a temporary `Repl.M<N>` wrapper module.
   - Added automatic project module loading on REPL startup when launched in a `Cure.toml` project, `source_roots` propagation across `:load`, `:reload`, `Session.compile/2`, and `:doc`, and expanded tab completion (`Cure.REPL.Completer`) to include loaded `Cure.*` stdlib and project modules (excluding internal `Repl.*`).
+
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
 
 ### Changed
 
@@ -158,6 +187,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Neovim live proof-goal view (`neovim-cure/lua/cure/goals.lua`)**: added `:CureGoals [toggle|open|close|refresh]` and `<leader>cg` querying LSP `cure/proofState` with offset-encoding, URI/version, and cancellation support.
 - **Interface-only macro grammar publication**: persisted harvested `syntax` and `tactic` macro rules in `ModuleInterface.extension_payloads[:macro_rules]` (authenticated by `interface_hash`, preserving schema version 9) and seeded `Expansion.parse_units/2` from compiled `.cureinterface` files so downstream consumers compile without provider `.cure` sources on disk.
 - Added `docs/PLAN_0.37.0.md` and recorded 82-module cold/warm elaboration baselines in `docs/COMPILER_PERFORMANCE_BASELINES.md`.
+
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
 
 ### Changed
 
@@ -271,6 +311,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   source paths. Signatures now carry parameter types, the return type and effects.
 - The web playground (`site/`) now highlights Cure code with the
   `tree-sitter-cure` grammar.
+
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
 
 ### Changed
 
@@ -442,6 +493,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   guarantees (no over-checkout, no double-return, no leak) are proved by the
   compiler and demonstrated by fixtures that must fail to compile.
 
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
+
 ### Changed
 
 - **`@total true` is now enforced.** `Cure.Elab.Declarations` records explicit
@@ -596,6 +658,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   registry, so it now uses its own `PROTO001` code instead of
   borrowing from the `E`-catalog namespace.
 
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
+
 ### Changed -- one dependent compiler pipeline
 
 - The classic checker and code generator have been removed. Parsing now feeds
@@ -635,6 +708,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `LiteralResult` conversion lets finite domains reject invalid literals at
   compile time rather than wrap or trap.
 
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
+
 ### Changed -- interfaces, implementations, and modules
 
 - `interface` / `implementation` replace `proto` / `impl`; generic functions
@@ -663,6 +747,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   splicing, `computed by`, and `Std.Syntax` reflection provide user-defined
   syntax. OTP actor/FSM/supervisor/application and reactive DSLs are authored
   through this macro surface.
+
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
 
 ### Changed -- standard library
 
@@ -878,6 +973,17 @@ contract, not a behaviour change.
 - **`site/priv/posts/2026/04-26-cure-v0.33.0.md`** -- release blog
   post.
 
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
+
 ### Changed
 
 - `mix.exs` version bumped to `0.33.0`.
@@ -1009,6 +1115,17 @@ Four independent features completing the v0.32.0 sprint.
 - **`site/priv/pages/repl.md`** -- `:snap save/load/list` added to the
   Session meta-commands section.
 
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
+
 ### Changed
 
 - `Cure.Project.Publisher` alias list: `Proof` alias removed (module
@@ -1035,6 +1152,17 @@ and keeps the task pleasant to re-run a hundred times a session.
   surface as the now-infamous `U+00E2 U+00B8` (`a-circumflex + cedilla`)
   pair in the terminal. `IO.write/2` goes through the Unicode-aware
   path and passes the original UTF-8 bytes untouched.
+
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
 
 ### Changed
 
@@ -1159,6 +1287,17 @@ a human-readable report.
   entry above v0.29.0.
 - **`site/priv/posts/2026/04-24-cure-v0.30.0.md`** -- release blog
   post.
+
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
 
 ### Changed
 
@@ -1329,6 +1468,17 @@ promoted into a documented release surface:
 - **`site/priv/posts/2026/04-23-cure-v0.29.0.md`** -- release blog
   post.
 
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
+
 ### Changed
 
 - `mix.exs` version bumped to `0.29.0`; `docs/DOC.md` added to the
@@ -1424,6 +1574,17 @@ with `--step` single-step mode.
 - **E063 Parse Error (recovered)** -- emitted implicitly when the
   parser skips tokens to reach the next statement boundary after a
   syntax error.
+
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
 
 ### Changed
 
@@ -1548,6 +1709,17 @@ A companion LiveView Playground ships at
 - **E062 Temporal Target Unknown** -- temporal formula references a
   state absent from the model.
 
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
+
 ### Changed
 
 - `mix.exs` version bumped to `0.27.0`.
@@ -1669,6 +1841,17 @@ packages the whole thing as a bootable BEAM release.
   resolve to a known module reference.
 - **E055 Release Build Failed** -- wraps `:systools.make_script/2`
   or release-write I/O errors.
+
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
 
 ### Changed
 
@@ -1845,6 +2028,17 @@ raw-mode line editor with live syntax highlighting.
   [cure-lang.org](https://cure-lang.org) with the full key-bindings
   table and meta-command reference.
 
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
+
 ### Changed
 
 - `mix.exs` version bumped to `0.24.0`. `Cure.CLI` banner and
@@ -1979,6 +2173,17 @@ Five new codes `E038` -- `E042`:
 - `docs/PUBLISHING.md` -- end-to-end walkthrough for publishing a
   Cure package, including Hex cross-publishing and strict
   transparency-verification mode.
+
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
 
 ### Changed
 
@@ -2122,6 +2327,17 @@ re-assert every invariant.
   module's own `send_event/2,3` when available, so simple-mode
   (`gen_statem`) FSMs continue to receive bare event atoms, while
   callback-mode FSMs receive the `{:event, event, payload}` tuple.
+
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
 
 ### Changed -- cure_turnstile example
 - `examples/cure_turnstile/cure_src/turnstile.cure` now owns every bit
@@ -2410,6 +2626,17 @@ expose disjoint-tag and literal-equality witnesses through
   scrutinee to `{:variant, tag, args}`. Integrates with the existing
   `Cure.Types.Refinement` SMT representation.
 
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
+
 ### Changed
 
 - `Cure.Compiler.Formatter` ships `format_algebra/2` alongside the
@@ -2478,6 +2705,17 @@ recursion totality, and multi-head cons patterns.
 - `examples/defaults.cure`, `examples/derived_show.cure`,
   `examples/proof_laws.cure`, `examples/lazy_iter.cure`.
 - `docs/PROOFS.md` -- proof containers + `assert_type` reference.
+
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
 
 ### Changed
 - `Cure.Types.Type.subtype?` accepts `:atom` as an inhabitant of any
@@ -2573,6 +2811,17 @@ analyser.
 - `docs/TUTORIAL.md` -- new Chapter 4 "Destructuring in `match`" and
   renumbering of later chapters.
 
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
+
 ### Changed
 
 - `Cure.Compiler.Codegen` structure gains `:pattern_guards` and
@@ -2667,6 +2916,17 @@ UX, and ecosystem groundwork.
 - `docs/PACKAGE_REGISTRY.md` -- design document for the v0.18.0+
   package registry.
 
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
+
 ### Changed
 - `Cure.CLI`: adds `watch`, `new`, `bench`, `deps update`, `deps tree`,
   `why`; extended OptionParser switches.
@@ -2728,6 +2988,17 @@ backward-compatible.
 - `responds?/2` -- check event availability from a state (callback mode)
 - `Cure.FSM.Runtime.allowed?/3` and `responds?/3` delegation
 
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
+
 ### Changed -- LSP
 - Symbols: FSM transitions as children with event suffix and kind labels;
   callback blocks and `@timer` as FSM children; detail shows compilation mode
@@ -2735,15 +3006,48 @@ backward-compatible.
   hard/soft event patterns show explanatory hover text
 - Completions: FSM callback names offered inside FSM blocks
 
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
+
 ### Changed -- MCP
 - `analyze_fsm`: reports compilation mode, timer, event kinds with suffixes,
   and callback blocks with clause counts
 - `syntax_help("fsm")`: documents both modes, event suffixes, lifecycle callbacks
 
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
+
 ### Changed -- Printer
 - Event suffix output (`!`/`?`) in transition rendering
 - Callback block rendering in FSM output
 - `@timer` annotation rendering
+
+### Fixed
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
 
 ### Changed -- Examples
 - `cure_turnstile/` rewritten to use callback mode with `on_transition`

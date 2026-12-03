@@ -124,22 +124,21 @@ lib/trusted/
   probe.cure        Trusted.Probe   — namespace wiring probe
 ```
 
-`Trusted.File`'s surface. **Shipped** rows are implemented and tested;
-**planned** rows are the remaining Phase 2/5 work.
+`Trusted.File`'s complete surface:
 
-| Function | Signature | Status |
-|---|---|---|
-| `read` | `(String) -> Result(String, FileError)` | shipped |
-| `read_binary` | `(String) -> Result(Binary, FileError)` | shipped |
-| `write` | `(String, String) -> Result(Unit, FileError)` — atomic | shipped |
-| `write_binary` | `(String, Binary) -> Result(Unit, FileError)` — atomic | shipped |
-| `remove` | `(String) -> Result(Unit, FileError)` | shipped |
-| `mkdir_p` | `(String) -> Result(Unit, FileError)` | shipped |
-| `append` | `(String, String) -> Result(Unit, FileError)` | planned |
-| `exists?` | `(String) -> Bool` | planned |
-| `directory?` | `(String) -> Bool` | planned |
-| `size` | `(String) -> Result(Int, FileError)` | planned |
-| `list` | `(String) -> Result(List(String), FileError)` | planned |
+| Function | Signature |
+|---|---|
+| `read` | `(String) -> Result(String, FileError)` |
+| `read_binary` | `(String) -> Result(Binary, FileError)` |
+| `write` | `(String, String) -> Result(Unit, FileError)` — atomic |
+| `write_binary` | `(String, Binary) -> Result(Unit, FileError)` — atomic |
+| `append` | `(String, String) -> Result(Unit, FileError)` |
+| `remove` | `(String) -> Result(Unit, FileError)` |
+| `mkdir_p` | `(String) -> Result(Unit, FileError)` |
+| `exists?` | `(String) -> Bool` |
+| `directory?` | `(String) -> Bool` |
+| `size` | `(String) -> Result(Int, FileError)` |
+| `list` | `(String) -> Result(List(String), FileError)` |
 
 `read` decodes strictly: a file that is not valid UTF-8 answers
 `Error(InvalidUtf8())` rather than silently substituting replacement
@@ -150,6 +149,12 @@ characters. `read_binary` is the escape hatch for data that is not text.
 half-written file and a crash mid-write leaves the old contents intact. The
 staging name is derived from the target path, so the rename never crosses a
 filesystem boundary (which would silently degrade to a copy).
+
+`append` is deliberately **not** atomic: it is a single `:file.write/2` on a
+device opened in `:append` mode, which the kernel serialises per write. Making
+it atomic would require reading and rewriting the whole file, changing the
+operation's cost class for no benefit — a caller that needs all-or-nothing uses
+`write`.
 
 `remove` answers `Error(NotFound())` for a missing file rather than succeeding
 silently: "delete what is not there" is a caller mistake, and hiding it makes a
@@ -162,6 +167,29 @@ properties, both asserted in `parent_of/1`'s documentation: the parent of a path
 is **strictly shorter** than the path, and `.` / `/` are terminal. An absolute
 path stays absolute (`/tmp/a/b` → `/tmp/a`), so `mkdir_p` never creates the
 wrong tree.
+
+`exists?` and `directory?` are total by construction: the `:file` info reply is
+discriminated before any projection, so a missing path answers `false` rather
+than raising. `size` and `list` answer `Error(...)` for the same reason.
+
+### A trap worth knowing: `#file_info{}` is nested
+
+`:file.read_file_info/1` answers `{ok, #file_info{}}` — the record is the
+*payload*, not the reply. Reading the file type therefore takes **two**
+projections:
+
+```text
+element(2, reply)   # the #file_info{} record
+element(3, record)  # its `type` field
+```
+
+Indexing the reply at 3 directly raises `badarg`, because the reply is a
+2-tuple. The same applies to `size`, which is position 2 of the *record*. Both
+are written as two named steps in `Trusted.File` (`raw_info_record/2` then
+`info_type/1` or `raw_size_field/2`) rather than one nested call, so the
+projection order is visible at the call site.
+
+
 
 
 ### On `local`
