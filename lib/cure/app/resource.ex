@@ -31,7 +31,7 @@ defmodule Cure.App.Resource do
     app = project.application || %{}
     description = Map.get(app, :description, "") |> to_string()
     vsn = pick_vsn(app, meta, project)
-    mod_atom = String.to_atom("Cure.App." <> container_name)
+    mod_atom = app_mod_atom(container_name, meta)
 
     applications =
       (normalize_atoms(Map.get(app, :applications, [])) ++
@@ -56,6 +56,25 @@ defmodule Cure.App.Resource do
     case normalize_atoms(Map.get(app, :start_phases, [])) do
       [] -> base
       phases -> base ++ [{:start_phases, Enum.map(phases, &{&1, []})}]
+    end
+  end
+
+  # The OTP `Application` callback module for this app.
+  #
+  # The `app` macro lifts to a module named by the source itself — `app Demo`
+  # inside `mod Demo.App` becomes `Cure.Demo.App` — and `detect_app/2` records
+  # that name in `meta[:module]`. Prefer it: deriving `"Cure.App." <> name`
+  # instead produced a `mod` pointing at a module that does not exist, and the
+  # release died at boot with
+  #
+  #     function :"Cure.App.Demo".start/2 is undefined
+  #     (module :"Cure.App.Demo" is not available)
+  #
+  # The derived form remains as a fallback for callers that supply no module.
+  defp app_mod_atom(container_name, meta) do
+    case Keyword.get(meta, :module) do
+      mod when is_binary(mod) and mod != "" -> String.to_atom(mod)
+      _ -> String.to_atom("Cure.App." <> container_name)
     end
   end
 

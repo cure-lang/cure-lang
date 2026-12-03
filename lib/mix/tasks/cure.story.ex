@@ -25,7 +25,7 @@ defmodule Mix.Tasks.Cure.Story do
 
   use Mix.Task
 
-  alias Cure.Diagnostic.Sink
+  alias Cure.CLI.Output
 
   @shortdoc "Generate a narrative STORY.md for the current Cure project"
 
@@ -43,7 +43,7 @@ defmodule Mix.Tasks.Cure.Story do
       )
 
     if rest != [] or invalid != [] do
-      usage_error("Invalid arguments for mix cure.story: #{inspect(rest ++ invalid)}")
+      Output.usage_error("Invalid arguments for mix cure.story: #{inspect(rest ++ invalid)}")
     end
 
     Application.ensure_all_started(:cure)
@@ -63,12 +63,11 @@ defmodule Mix.Tasks.Cure.Story do
         if Keyword.get(generate_opts, :stdout, false) do
           IO.puts(result)
         else
-          Mix.shell().info("cure.story: wrote #{result}")
+          Output.info("cure.story: wrote #{result}")
         end
 
       {:error, {:file_write_error, path, reason}} ->
-        diagnostic = Cure.Diagnostic.Operational.file_write(path, reason)
-        Mix.shell().error(render_diagnostic(diagnostic))
+        Output.diagnostic(Cure.Diagnostic.Operational.file_write(path, reason))
         exit({:shutdown, 1})
     end
   end
@@ -77,12 +76,7 @@ defmodule Mix.Tasks.Cure.Story do
   defp parse_format("md"), do: :md
 
   defp parse_format(other) do
-    usage_error("Unknown story format '#{other}'. Supported formats: md, html")
-  end
-
-  defp usage_error(message) do
-    Mix.shell().error(render_diagnostic(Cure.Diagnostic.Operational.usage(message)))
-    exit({:shutdown, 1})
+    Output.usage_error("Unknown story format '#{other}'. Supported formats: md, html")
   end
 
   defp maybe_put(opts, _key, nil), do: opts
@@ -90,10 +84,5 @@ defmodule Mix.Tasks.Cure.Story do
 
   defp maybe_put_pred(opts, key, value, pred) do
     if pred.(value), do: Keyword.put(opts, key, value), else: opts
-  end
-
-  defp render_diagnostic(diagnostic) do
-    Sink.new(format: :plain, color: :auto, width: 80)
-    |> Sink.render(diagnostic)
   end
 end

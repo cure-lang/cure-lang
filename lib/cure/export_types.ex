@@ -133,34 +133,57 @@ defmodule Cure.ExportTypes do
 
   defp collect_type_defs(_), do: []
 
+  # Enum variants are written `type ReplyInference = NoCall | CallContract(List(Syntax), Syntax)`.
+  # The parser gives a *bare* variant as `{:variable, _, name}` and a variant
+  # *with a payload* as `{:function_call, _, [variant_name, args]}`. The older
+  # clause assumed every payload argument was a `{:param, meta, name}` tuple,
+  # which is only true for a declaration-shaped payload; a plain type
+  # application such as `List(Syntax)` arrives as a `{:variable, _, "Syntax"}`
+  # and blew up with a FunctionClauseError that aborted the whole export run.
+  # Payloads are therefore read positionally and any non-`param` node is kept
+  # verbatim as its own type AST.
   defp parse_enum(meta, variants) do
     name = Keyword.get(meta, :name, "Unknown")
     doc = Keyword.get(meta, :doc)
 
-    variant_defs =
-      Enum.flat_map(variants, fn
-        {:function_def, m, _} ->
-          vname = Keyword.get(m, :name, "?")
-          params = Keyword.get(m, :params, [])
-
-          payload =
-            case params do
-              [] -> nil
-              [{:param, pm, _pname}] -> Keyword.get(pm, :type)
-              many -> {:tuple_payload, Enum.map(many, fn {:param, pm, _} -> Keyword.get(pm, :type) end)}
-            end
-
-          [%{name: vname, payload: payload}]
-
-        {:variable, _, vname} ->
-          [%{name: vname, payload: nil}]
-
-        _ ->
-          []
-      end)
+    variant_defs = Enum.flat_map(variants, &parse_enum_variant/1)
 
     %{kind: :enum, name: name, doc: doc, variants: variant_defs}
   end
+
+  defp parse_enum_variant({:function_call, _m, [head, args]}) when is_list(args) do
+    vname = function_call_name(head)
+    payload = if args == [], do: nil, else: payload_of(args)
+    [%{name: vname, payload: payload}]
+  end
+
+  defp parse_enum_variant({:function_def, m, _}) do
+    vname = Keyword.get(m, :name, "?")
+
+    payload =
+      case Keyword.get(m, :params, []) do
+        [] -> nil
+        params -> payload_of(params)
+      end
+
+    [%{name: vname, payload: payload}]
+  end
+
+  defp parse_enum_variant({:variable, _, vname}) when is_binary(vname), do: [%{name: vname, payload: nil}]
+
+  defp parse_enum_variant(_), do: []
+
+  # One payload argument keeps its own type AST; several become a tuple so the
+  # emitter can render a multi-field variant.
+  defp payload_of([single]), do: param_type(single)
+  defp payload_of(many), do: {:tuple_payload, Enum.map(many, &param_type/1)}
+
+  defp param_type({:param, pm, _pname}) when is_list(pm), do: Keyword.get(pm, :type)
+  defp param_type(other), do: other
+
+  defp function_call_name({:variable, _, name}) when is_binary(name), do: name
+  defp function_call_name({:function_call, m, _}) when is_list(m), do: Keyword.get(m, :name, "?")
+  defp function_call_name(other), do: to_string(other)
 
   defp parse_record(meta, body) do
     name = Keyword.get(meta, :name, "Unknown")

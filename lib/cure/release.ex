@@ -189,12 +189,83 @@ defmodule Cure.Release do
       :logger.warning(~c"cure release: skipping apps that were not loaded: ~p", [skipped])
     end
 
+    # A copied app's `.app` file may still declare dependencies on the apps we
+    # just skipped. `:systools.make_script/2` walks those transitively and
+    # refuses the release:
+    #
+    #     {:error, :systools_make,
+    #      {:undefined_applications, [:typle, :decimal, :color, ...]}}
+    #
+    # Prune the unresolvable names from every copied `.app` so the release's
+    # dependency graph is closed over what is actually present.
+    prune_unavailable_app_dependencies!(release_lib, skipped)
+
     with :ok <- copy_verified_stdlib(release_lib, copied),
          :ok <- copy_project_dependencies(release_lib, project) do
       :ok
     end
   end
 
+  # Drop `unavailable` from the `applications` (and `included_applications`)
+  # list of every `.app` resource under `release_lib`.
+  defp prune_unavailable_app_dependencies!(_release_lib, []), do: :ok
+
+  defp prune_unavailable_app_dependencies!(release_lib, unavailable) do
+    drop = MapSet.new(unavailable)
+
+    release_lib
+    |> Path.join("*/ebin/*.app")
+    |> Path.wildcard()
+    |> Enum.each(&prune_app_file(&1, drop))
+  end
+
+  defp prune_app_file(path, drop) do
+    with {:ok, [{:application, app, props}]} <- :file.consult(String.to_charlist(path)) do
+      pruned =
+        props
+        |> Keyword.update(:applications, [], fn apps -> Enum.reject(apps, &MapSet.member?(drop, &1)) end)
+        |> Keyword.update(:included_applications, [], fn apps -> Enum.reject(apps, &MapSet.member?(drop, &1)) end)
+
+      contents = :io_lib.format(~c"~p.~n", [{:application, app, pruned}])
+      File.write!(path, IO.iodata_to_binary(contents))
+    else
+      _ -> :ok
+    end
+  end
+
+  # Replace the `cure` app's ebin contents with the verified stdlib artifact set.
+  #
+  # `copy_verified_flat/2` copies only the stdlib's `.beam`/`.cureinterface`
+  # files — it does NOT carry the `cure.app` resource. Worse, the stdlib beam
+  # directory (`_build/cure/ebin`) does not contain a `cure.app` either, so
+  # `copy_application/4` had nothing to copy in the first place. The release
+  # therefore ended up with a `cure-<vsn>/ebin` holding ~170 beams and no app
+  # spec, and `:systools.make_script/2` failed with
+  #
+  #     {:error, :systools_make, [error_reading: {:cure, {:not_found, ~c"cure.app"}}]}
+  #
+  # which the CLI flattened to the opaque
+  # `cure release failed: an unexpected operating-system error`.
+  #
+  # After the flat copy the app resource is restored if it survived, and
+  # otherwise synthesised from the loaded `:cure` application spec.
+  # Add the verified stdlib beams to the release's `cure-<vsn>/ebin`.
+  #
+  # `copy_verified_flat/2` REPLACES the destination directory with the stdlib
+  # artifact set, which contains only `Cure.Std.*` beams and `.cureinterface`
+  # files. That wiped two things the release needs:
+  #
+  #   * the `cure.app` resource, whose `mod` is `{Cure.Application, []}`;
+  #   * every `Elixir.Cure.*` module, including `Cure.Application` itself.
+  #
+  # The release then failed at boot with
+  #
+  #     {application_start_failure, cure,
+  #      {bad_return, {{'Elixir.Cure.Application', start, [normal, []]},
+  #                    {'EXIT', {undef, [{'Elixir.Cure.Application', start, …}]}}}}}
+  #
+  # Copying the stdlib beams in file-by-file (rather than flat-replacing the
+  # directory) keeps the app resource and the Elixir-side modules intact.
   defp copy_verified_stdlib(release_lib, copied_apps) do
     if :cure in copied_apps do
       with {:ok, set} <-
@@ -203,11 +274,53 @@ defmodule Cure.Release do
                candidates: Cure.Stdlib.Paths.beam_dirs()
              ),
            version <- Application.spec(:cure, :vsn) |> to_string(),
-           destination <- Path.join([release_lib, "cure-#{version}", "ebin"]),
-           {:ok, _copied} <-
-             Cure.Compiler.Artifacts.copy_verified_flat(set.artifact_root, destination) do
-        :ok
+           destination <- Path.join([release_lib, "cure-#{version}", "ebin"]) do
+        File.mkdir_p!(destination)
+
+        set.artifact_root
+        |> Path.join("*.beam")
+        |> Path.wildcard()
+        |> Enum.each(fn src ->
+          File.cp!(src, Path.join(destination, Path.basename(src)))
+        end)
+
+        copy_cure_runtime_modules(destination)
+        ensure_app_resource(destination)
       end
+    else
+      :ok
+    end
+  end
+
+  # Copy the `Elixir.Cure.*` modules (the runtime/application side of the `cure`
+  # app) into the release's `cure-<vsn>/ebin`.
+  #
+  # The stdlib artifact set holds only the `Cure.Std.*` surface, and `:cure`'s
+  # ebin in the escript has no real directory to copy the rest from. The app's
+  # own `mod` — `Cure.Application` — and everything it starts therefore had to
+  # be materialised from `:code.get_object_code/1`, exactly like any other
+  # bundled app. Without them the release dies at boot with
+  # `function Cure.Application.start/2 is undefined`.
+  defp copy_cure_runtime_modules(destination) do
+    :cure
+    |> Application.spec(:modules)
+    |> List.wrap()
+    |> Enum.each(fn mod ->
+      case :code.get_object_code(mod) do
+        {^mod, binary, _path} ->
+          File.write!(Path.join(destination, "#{mod}.beam"), binary)
+
+        _ ->
+          :ok
+      end
+    end)
+  end
+
+  # Guarantee a readable `<app>.app` in `destination`, synthesising one from the
+  # loaded spec when the directory has none.
+  defp ensure_app_resource(destination) do
+    if Path.wildcard(Path.join(destination, "cure.app")) == [] do
+      write_staged_app_resource(:cure, destination)
     else
       :ok
     end
@@ -343,41 +456,67 @@ defmodule Cure.Release do
   defp copy_application(app, release_lib, project, compile_result) do
     case locate_application(app, project, compile_result) do
       {:ok, vsn, {source_ebin, extra_files}} ->
-        dest = Path.join(release_lib, "#{app}-#{vsn}/ebin")
-        File.mkdir_p!(dest)
+        with :ok <- copy_ebin(app, source_ebin, release_lib, vsn) do
+          dest = Path.join(release_lib, "#{app}-#{vsn}/ebin")
 
-        source_ebin
-        |> File.ls!()
-        |> Enum.each(fn entry ->
-          src = Path.join(source_ebin, entry)
-          dst = Path.join(dest, entry)
-          File.cp!(src, dst)
-        end)
+          Enum.each(extra_files, fn src ->
+            File.cp!(src, Path.join(dest, Path.basename(src)))
+          end)
 
-        Enum.each(extra_files, fn src ->
-          File.cp!(src, Path.join(dest, Path.basename(src)))
-        end)
-
-        :ok
+          :ok
+        end
 
       {:ok, vsn, source_ebin} ->
-        dest = Path.join(release_lib, "#{app}-#{vsn}/ebin")
-        File.mkdir_p!(dest)
-
-        source_ebin
-        |> File.ls!()
-        |> Enum.each(fn entry ->
-          src = Path.join(source_ebin, entry)
-          dst = Path.join(dest, entry)
-          File.cp!(src, dst)
-        end)
-
-        :ok
+        copy_ebin(app, source_ebin, release_lib, vsn)
 
       {:error, reason} ->
         {:error, {:release_app_missing, app, reason}}
     end
   end
+
+  # Copy every entry of `source_ebin` into `<release_lib>/<app>-<vsn>/ebin`.
+  #
+  # `File.ls!/1` used to be called on whatever `locate_application/3` returned.
+  # That is total only while every located ebin is a real directory on disk.
+  # Inside the `cure` escript it is not: `:code.lib_dir/1` resolves an
+  # application's directory *relative to the escript archive*, so for a bundled
+  # app such as `:elixir` it yields a path like
+  # `<repo>/cure/elixir` — the escript FILE followed by a directory name. The
+  # `File.ls!` then raised
+  #
+  #     ** (File.Error) could not list directory ".../cure/elixir/ebin":
+  #        not a directory
+  #
+  # and took the whole `cure release` run down with a raw stacktrace instead of
+  # reporting the app as unavailable. A missing/unreadable ebin is exactly the
+  # `:release_app_missing` case the caller already handles (it is skipped with a
+  # warning), so report it that way and let the release continue.
+  defp copy_ebin(app, source_ebin, release_lib, vsn) do
+    dest = Path.join(release_lib, "#{app}-#{vsn}/ebin")
+
+    with {:ok, entries} <- ls_ebin(source_ebin) do
+      File.mkdir_p!(dest)
+
+      Enum.each(entries, fn entry ->
+        src = Path.join(source_ebin, entry)
+        dst = Path.join(dest, entry)
+        File.cp!(src, dst)
+      end)
+
+      :ok
+    else
+      {:error, reason} -> {:error, {:release_app_missing, app, {:ebin_unreadable, source_ebin, reason}}}
+    end
+  end
+
+  defp ls_ebin(dir) when is_binary(dir) do
+    case File.ls(dir) do
+      {:ok, entries} -> {:ok, entries}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp ls_ebin(other), do: {:error, {:not_a_path, other}}
 
   # Locate an application's ebin directory and vsn. For the project's
   # own app we look in the local `_build/cure/project/ebin`; every other app
@@ -408,21 +547,172 @@ defmodule Cure.Release do
         end
 
       true ->
-        case Application.spec(app) do
+        case load_app_spec(app) do
           nil ->
             {:error, :not_loaded}
 
           spec ->
             vsn = to_string(Keyword.get(spec, :vsn, "0.0.0"))
 
-            case :code.lib_dir(app) do
-              {:error, reason} ->
-                {:error, reason}
-
-              dir when is_list(dir) ->
-                {:ok, vsn, Path.join(List.to_string(dir), "ebin")}
+            case resolve_app_ebin(app) do
+              {:ok, ebin} -> {:ok, vsn, ebin}
+              {:error, reason} -> {:error, reason}
             end
         end
+    end
+  end
+
+  # Ensure an application's `.app` resource is loaded before asking for its
+  # spec. Inside the `cure` escript the bundled OTP/Elixir libraries are on the
+  # code path but their `.app` files are NOT loaded, so `Application.spec/1`
+  # answered `nil` and `locate_application/3` reported `:not_loaded` for
+  # `:elixir` — which is in `@default_apps` and required by the generated
+  # `.rel`. The release then silently skipped it and `:systools.make_script/2`
+  # failed with an opaque "unexpected operating-system error".
+  #
+  # `Application.load/1` is a no-op when the app is already loaded or running,
+  # so this is safe in a Mix run too. `collect_app/2` already relies on the same
+  # call for the same reason.
+  defp load_app_spec(app) do
+    case Application.spec(app) do
+      nil ->
+        _ = Application.load(app)
+        Application.spec(app)
+
+      spec ->
+        spec
+    end
+  end
+
+  # Resolve an application's ebin directory to a path that actually exists.
+  #
+  # Neither of the two obvious sources works inside the `cure` escript, because
+  # both answer with a path derived from the escript ARCHIVE location rather
+  # than a directory on disk — for a bundled app such as `:elixir` they yield
+  # `<repo>/cure/elixir`, where `cure` is the escript FILE. The beams themselves
+  # are perfectly loadable; only their on-disk location is fictitious.
+  #
+  # Three sources are therefore tried, most-trustworthy first:
+  #
+  #   1. the directory the app's own modules are actually loaded from
+  #      (`:code.which/1`), which is a real filesystem path in a Mix run;
+  #   2. `:code.lib_dir/1`, accepted only when the joined `ebin` is a directory;
+  #   3. materialising the app's beams from `:code.get_object_code/1` into a
+  #      staging directory — the escript case, where the code is loaded but has
+  #      no directory to copy from.
+  #
+  # When none succeeds the app is reported as missing, so the caller skips it
+  # with a warning instead of aborting the release.
+  defp resolve_app_ebin(app) do
+    candidates =
+      [loaded_ebin(app), lib_dir_ebin(app)]
+      |> Enum.reject(&is_nil/1)
+      |> Enum.uniq()
+
+    case Enum.find(candidates, &File.dir?/1) do
+      nil ->
+        case materialise_app_ebin(app) do
+          {:ok, staged} -> {:ok, staged}
+          :error -> {:error, {:ebin_not_found, app, candidates}}
+        end
+
+      ebin ->
+        {:ok, ebin}
+    end
+  end
+
+  # Write an app's loaded modules out as `.beam` files plus its `.app` resource,
+  # so `copy_application/4` can copy them like any other ebin directory.
+  #
+  # This is what makes `cure release` work from the escript at all: the bundled
+  # OTP/Elixir/dependency beams are loaded from the archive and have no real
+  # directory, but `:code.get_object_code/1` returns their bytes regardless.
+  defp materialise_app_ebin(app) do
+    modules = Application.spec(app, :modules) || []
+
+    if modules == [] do
+      :error
+    else
+      dir = Path.join([System.tmp_dir!(), "cure_release_ebin", "#{app}"])
+
+      written =
+        Enum.count(modules, fn mod ->
+          case :code.get_object_code(mod) do
+            {^mod, binary, _file} ->
+              path = Path.join(dir, "#{mod}.beam")
+              File.mkdir_p!(dir)
+              File.write!(path, binary)
+              true
+
+            _ ->
+              false
+          end
+        end)
+
+      if written == 0 do
+        :error
+      else
+        write_staged_app_resource(app, dir)
+        {:ok, dir}
+      end
+    end
+  end
+
+  # The `.app` resource must sit next to the beams for `:systools` to read the
+  # app's vsn and dependency list out of the staged directory.
+  defp write_staged_app_resource(app, dir) do
+    case Application.spec(app) do
+      nil ->
+        :ok
+
+      spec ->
+        props =
+          spec
+          |> Keyword.take([
+            :description,
+            :vsn,
+            :modules,
+            :registered,
+            :applications,
+            :included_applications,
+            :mod,
+            :env,
+            :maxT,
+            :maxP,
+            :start_phases
+          ])
+
+        contents = :io_lib.format(~c"~p.~n", [{:application, app, props}])
+        File.write!(Path.join(dir, "#{app}.app"), IO.iodata_to_binary(contents))
+    end
+  end
+
+  # The ebin directory of the first module this app actually exports. This is
+  # the authoritative location in every runtime, including the escript.
+  defp loaded_ebin(app) do
+    case Application.spec(app, :modules) do
+      modules when is_list(modules) and modules != [] ->
+        modules
+        |> Enum.find_value(fn mod ->
+          case :code.which(mod) do
+            path when is_list(path) and path != [] ->
+              path = List.to_string(path)
+              if Path.extname(path) == ".beam", do: Path.dirname(path), else: nil
+
+            _ ->
+              nil
+          end
+        end)
+
+      _ ->
+        nil
+    end
+  end
+
+  defp lib_dir_ebin(app) do
+    case :code.lib_dir(app) do
+      dir when is_list(dir) -> Path.join(List.to_string(dir), "ebin")
+      _ -> nil
     end
   end
 
@@ -451,6 +741,7 @@ defmodule Cure.Release do
     rel_apps =
       release
       |> resolved_apps(project)
+      |> Enum.filter(&app_resource_present?(release_dir, &1))
       |> Enum.map(fn app ->
         vsn =
           case Application.spec(app, :vsn) do
@@ -479,6 +770,21 @@ defmodule Cure.Release do
     File.write!(rel_path, IO.iodata_to_binary(contents))
 
     {:ok, rel_path}
+  end
+
+  # Whether `<release_dir>/lib/<app>-<vsn>/ebin/<app>.app` exists.
+  #
+  # `:systools.make_script/2` refuses a `.rel` that names an application whose
+  # `.app` resource is not on the search path:
+  #
+  #     {:error, :systools_make,
+  #      {:undefined_applications, [:typle, :decimal, :color, ...]}}
+  #
+  # `copy_applications/5` records what it copied, but that stash is a process
+  # dictionary entry and is not guaranteed to be visible here. Filtering the
+  # `.rel` on what is actually on disk keeps the two consistent regardless.
+  defp app_resource_present?(release_dir, app) do
+    Path.wildcard(Path.join([release_dir, "lib", "#{app}-*", "ebin", "#{app}.app"])) != []
   end
 
   # -- Boot script -----------------------------------------------------------
@@ -553,7 +859,7 @@ defmodule Cure.Release do
     env = (project.application && Map.get(project.application, :env, %{})) || %{}
     app_atom = String.to_atom(Cure.Project.app_name_for(project))
 
-    config_term =
+    project_config =
       if env == %{} do
         []
       else
@@ -572,9 +878,51 @@ defmodule Cure.Release do
         [{app_atom, env_list}]
       end
 
+    # `logger` must be configured explicitly in a release. Without these keys
+    # its `start/2` raises
+    #
+    #     could not fetch application environment :handle_otp_reports for
+    #     application :logger because configuration at :handle_otp_reports
+    #     was not set
+    #
+    # and the release dies before running anything. `relx` emits the same
+    # defaults for every release it builds.
+    config_term = [{:logger, logger_env()} | project_config]
+
     contents = :io_lib.format(~c"~p.~n", [config_term])
     File.write!(dest, IO.iodata_to_binary(contents))
     :ok
+  end
+
+  # The `logger` release configuration.
+  #
+  # `logger`'s `start/2` reads several keys with `Application.fetch_env!/2`, so
+  # a release that ships an empty `sys.config` dies at boot with
+  #
+  #     could not fetch application environment :handle_otp_reports for
+  #     application :logger because configuration at :handle_otp_reports
+  #     was not set
+  #
+  # (and then `:translators`, then `:truncate`, … one key at a time). These are
+  # the defaults from `logger.app` itself, so the release behaves exactly like
+  # a plain Erlang/Elixir node.
+  defp logger_env do
+    [
+      {:utc_log, false},
+      {:truncate, 8096},
+      {:translators, [{Elixir.Logger.Translator, :translate}]},
+      {:handle_otp_reports, true},
+      {:handle_sasl_reports, false},
+      {:always_evaluate_messages, false},
+      {:compile_time_purge_matching, []},
+      {:compile_time_application, nil},
+      {:translator_inspect_opts, []},
+      {:start_options, []},
+      {:sync_threshold, 20},
+      {:discard_threshold, 500},
+      {:discard_threshold_periodic_check, 30_000},
+      {:metadata, []}
+    ]
   end
 
   defp destination_vsn(release_dir) do
@@ -639,12 +987,32 @@ defmodule Cure.Release do
 
     ERL="${ERL:-erl}"
 
-    exec "$ERL" \\
+    # Put every release app's ebin on the code path up front.
+    #
+    # `-boot_var ROOT` only rewrites `$ROOT` references that appear *inside* the
+    # boot script. The boot script's `primLoad` instruction loads each app's
+    # modules before the corresponding `{path, …}` instruction takes effect, so
+    # the very first application to start (`elixir`, whose `.app` declares
+    # `mod: {elixir, []}`) was looked up on a code path that did not yet include
+    # the release's own `lib/elixir-<vsn>/ebin`. The result was
+    #
+    #     {bad_return, {{elixir,start,[normal,[]]},
+    #       {'EXIT',{undef,[{elixir,start,[normal,[]],[]},…]}}}}
+    #
+    # and the release died before printing anything. Passing `-pa` for every
+    # `lib/*/ebin` makes those modules resolvable from the first instruction.
+    set -- \\
       -boot "$RELEASE_ROOT/releases/$RELEASE_VSN/$RELEASE_NAME" \\
+      -boot_var ROOT "$RELEASE_ROOT" \\
       -boot_var RELEASE_LIB "$RELEASE_ROOT/lib" \\
       -config "$RELEASE_ROOT/releases/$RELEASE_VSN/sys.config" \\
-      -args_file "$RELEASE_ROOT/releases/$RELEASE_VSN/vm.args" \\
-      "$@"
+      -args_file "$RELEASE_ROOT/releases/$RELEASE_VSN/vm.args"
+
+    for ebin in "$RELEASE_ROOT"/lib/*/ebin; do
+      set -- "$@" -pa "$ebin"
+    done
+
+    exec "$ERL" "$@"
     """
 
     File.write!(path, script)

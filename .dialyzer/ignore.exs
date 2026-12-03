@@ -123,5 +123,6 @@
   {"lib/cure/elab/resolve.ex", :call_without_opaque},
   {"lib/cure/types/checker.ex", :pattern_match_cov},
   {"lib/cure/types/env.ex", :call_with_opaque},
-  {"lib/mix/tasks/antigen.ex", :no_return}
+  {"lib/mix/tasks/antigen.ex", :no_return},
+  {"lib/mix/tasks/cure.verify.ex", :no_return}
 ]

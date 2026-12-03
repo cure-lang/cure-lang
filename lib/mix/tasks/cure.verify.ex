@@ -33,7 +33,7 @@ defmodule Mix.Tasks.Cure.Verify do
 
   use Mix.Task
 
-  alias Cure.Diagnostic.Sink
+  alias Cure.CLI.Output
 
   @shortdoc "Verify .cureproof artifacts in a package tarball or dependency directory"
 
@@ -62,9 +62,7 @@ defmodule Mix.Tasks.Cure.Verify do
         verify_directory(path, strict?)
 
       true ->
-        Mix.shell().error(
-          render_diagnostic(Cure.Diagnostic.Operational.artifact_error("#{path} is not a .tar.gz file or directory"))
-        )
+        Output.diagnostic(Cure.Diagnostic.Operational.artifact_error("#{path} is not a .tar.gz file or directory"))
 
         exit({:shutdown, 1})
     end
@@ -74,7 +72,7 @@ defmodule Mix.Tasks.Cure.Verify do
 
   defp verify_current_project(strict?) do
     root = File.cwd!()
-    Mix.shell().info("Collecting proofs from #{root}...")
+    Output.info("Collecting proofs from #{root}...")
 
     case Cure.Project.Proof.collect(root) do
       {:ok, []} ->
@@ -86,7 +84,7 @@ defmodule Mix.Tasks.Cure.Verify do
   end
 
   defp verify_tarball(path, strict?) do
-    Mix.shell().info("Verifying #{path}...")
+    Output.info("Verifying #{path}...")
 
     case :erl_tar.extract(String.to_charlist(path), [:compressed, :memory]) do
       {:ok, entries} ->
@@ -107,7 +105,7 @@ defmodule Mix.Tasks.Cure.Verify do
         end
 
       {:error, reason} ->
-        Mix.shell().error(render_diagnostic(Cure.Diagnostic.Operational.file_read(path, reason)))
+        Output.diagnostic(Cure.Diagnostic.Operational.file_read(path, reason))
 
         exit({:shutdown, 1})
     end
@@ -120,7 +118,7 @@ defmodule Mix.Tasks.Cure.Verify do
       handle_missing(strict?, dir)
     else
       Enum.each(proof_files, fn file ->
-        Mix.shell().info("Verifying #{file}...")
+        Output.info("Verifying #{file}...")
         bytes = File.read!(file)
         verify_bytes(bytes, file, strict: strict?, root: dir)
       end)
@@ -133,21 +131,17 @@ defmodule Mix.Tasks.Cure.Verify do
         run_verification(certs, label, opts)
 
       {:error, :E067} ->
-        Mix.shell().error(
-          render_diagnostic(
-            Cure.Diagnostic.Operational.proof_schema_incompatible(
-              "#{label}: update Cure or ask the publisher to re-publish"
-            )
+        Output.diagnostic(
+          Cure.Diagnostic.Operational.proof_schema_incompatible(
+            "#{label}: update Cure or ask the publisher to re-publish"
           )
         )
 
         exit({:shutdown, 1})
 
       {:error, :corrupt} ->
-        Mix.shell().error(
-          render_diagnostic(
-            Cure.Diagnostic.Operational.proof_verification_failed("#{label}: proof file is corrupt or truncated")
-          )
+        Output.diagnostic(
+          Cure.Diagnostic.Operational.proof_verification_failed("#{label}: proof file is corrupt or truncated")
         )
 
         exit({:shutdown, 1})
@@ -155,25 +149,21 @@ defmodule Mix.Tasks.Cure.Verify do
   end
 
   defp run_verification(certs, label, opts \\ []) do
-    Mix.shell().info("  #{label}: #{length(certs)} certificate(s) found")
+    Output.info("  #{label}: #{length(certs)} certificate(s) found")
 
     case Cure.Project.Proof.verify(certs, opts) do
       {:ok, count} ->
-        Mix.shell().info("  #{label}: all #{count} certificate(s) verified")
+        Output.info("  #{label}: all #{count} certificate(s) verified")
 
       {:error, failures} ->
-        Mix.shell().error(
-          render_diagnostic(
-            Cure.Diagnostic.Operational.proof_verification_failed("#{label}: #{length(failures)} certificate(s) failed")
-          )
+        Output.diagnostic(
+          Cure.Diagnostic.Operational.proof_verification_failed("#{label}: #{length(failures)} certificate(s) failed")
         )
 
         Enum.each(failures, fn {mod, _statement, reason} ->
-          Mix.shell().error(
-            render_diagnostic(
-              Cure.Diagnostic.Operational.proof_verification_failed(
-                "#{label}: certificate from #{mod} failed: #{verification_reason(reason)}"
-              )
+          Output.diagnostic(
+            Cure.Diagnostic.Operational.proof_verification_failed(
+              "#{label}: certificate from #{mod} failed: #{verification_reason(reason)}"
             )
           )
         end)
@@ -183,26 +173,16 @@ defmodule Mix.Tasks.Cure.Verify do
   end
 
   defp handle_missing(true, label) do
-    Mix.shell().error(
-      render_diagnostic(Cure.Diagnostic.Operational.artifact_error("no .cureproof artifact found in #{label} (E065)"))
-    )
+    Output.diagnostic(Cure.Diagnostic.Operational.artifact_error("no .cureproof artifact found in #{label} (E065)"))
 
     exit({:shutdown, 1})
   end
 
   defp handle_missing(false, label) do
-    Mix.shell().info("cure.verify: no .cureproof artifact found in #{label} (use --strict to treat as error)")
+    Output.info("cure.verify: no .cureproof artifact found in #{label} (use --strict to treat as error)")
   end
 
-  defp render_diagnostic(diagnostic) do
-    Sink.new(format: :plain, color: :auto, width: 80)
-    |> Sink.render(diagnostic)
-  end
-
-  defp usage_error(message) do
-    Mix.shell().error(render_diagnostic(Cure.Diagnostic.Operational.usage(message)))
-    exit({:shutdown, 1})
-  end
+  defp usage_error(message), do: Output.usage_error(message)
 
   defp verification_reason(reason) when is_binary(reason), do: reason
   defp verification_reason(reason) when is_atom(reason), do: reason |> Atom.to_string() |> String.replace("_", " ")

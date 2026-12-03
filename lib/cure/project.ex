@@ -707,31 +707,45 @@ defmodule Cure.Project do
     """)
   end
 
+  # The `--app` template writes TWO files, and each one needs its own module
+  # identity: `lib/main.cure` already claims `mod <Name>`, so a second file
+  # declaring the same `mod` would be a duplicate module identity. The `app`
+  # and `sup` macros are *containers* — they must be nested inside a `mod`
+  # block, and the `children` family requires an explicit list (an empty
+  # `children` with no value is not a production the macro accepts). Both
+  # shapes below are the ones the compiler's own structured-OTP tests use, so
+  # a freshly scaffolded `--app` project passes `cure check` / `cure test` /
+  # `cure release` without edits.
   defp write_app_template(name) do
     write_lib_template(name)
     mod = String.capitalize(name)
 
     File.write!(Path.join([name, "lib", "root_sup.cure"]), """
-    ## Root supervisor for the #{mod} application. Add child specs as
-    ## the project grows.
-    sup #{mod}.Root
-      strategy = :one_for_one
-      intensity = 3
-      period = 5
-      children
+    mod #{mod}.Root
+      use Std.Supervisor
+
+      ## Root supervisor for the #{mod} application. Add child specs inside
+      ## the `children` list as the project grows.
+      sup #{mod}.Root
+        strategy = :one_for_one
+        intensity = 3
+        period = 5
+        children []
     """)
 
     File.write!(Path.join([name, "lib", "app.cure"]), """
-    ## #{mod} application.
-    ##
-    ## Compiles to `:"Cure.App.#{mod}"`, an OTP `Application` callback
-    ## module. The compiler verifies that exactly one `app` macro
-    ## exists in the project and that its name matches
-    ## `[application].name` in `Cure.toml`.
-    app #{mod}
-      vsn         = "0.1.0"
-      description = "#{mod}"
-      root        = sup #{mod}.Root
+    mod #{mod}.App
+      use Std.App
+
+      ## #{mod} application.
+      ##
+      ## Compiles to `:"Cure.App.#{mod}"`, an OTP `Application` callback
+      ## module. The `app` macro takes the application module's own dotted name
+      ## followed by a single `root <Supervisor>` field; the compiler verifies
+      ## that exactly one `app` macro exists in the project and that its name
+      ## matches `[application].name` in `Cure.toml`.
+      app #{mod}.App
+        root #{mod}.Root
     """)
   end
 
@@ -1072,11 +1086,74 @@ defmodule Cure.Project do
     end
   end
 
+  # `detect_app/2` is a LEX+PARSE pre-pass — it never runs macro expansion, so a
+  # source-level `app <Name>` is still a `{:computed_use, …}` node here, not the
+  # `{:lift_module, …}` the clause above matches. Before this clause existed the
+  # pre-pass reported `{:ok, nil}` for every scaffolded `--app` project,
+  # `maybe_write_app_resource/4` was skipped, no `<name>.app` resource was
+  # emitted, and `cure release` could not locate the project's own application:
+  # it skipped it (and, transitively, `:elixir`) and died in
+  # `:systools.make_script/2` with an opaque
+  # `cure release failed: an unexpected operating-system error`.
+  #
+  # The unexpanded node carries everything detection needs. Its body is
+  #
+  #     [{:variable, _, "derive_application_family"},
+  #      {:macro_input, [keyword: "app"],
+  #       [{:literal, _, :"Cure.<Mod>.App"}, {:family_input, _, _}]}]
+  #
+  # so the application name is the segment before the trailing `App`.
+  defp find_application_modules({:computed_use, meta, body}, file) when is_list(meta) and is_list(body) do
+    with "app" <- Keyword.get(meta, :keyword),
+         {:macro_input, mi_meta, args} <- Enum.find(body, &match?({:macro_input, _, _}, &1)),
+         "app" <- Keyword.get(mi_meta, :keyword),
+         {:literal, _, qualified} <- List.first(args),
+         name when is_binary(name) and name != "" <- app_name_from_qualified(qualified) do
+      # The `app` keyword lifts to the module named by the literal itself —
+      # `Cure.<Mod>.App` for `app Demo` in `mod Demo.App` — NOT to
+      # `Cure.App.<Name>`. The `.app` resource's `mod` must name a module that
+      # actually exists, or the release dies at boot with
+      # `function Cure.App.Demo.start/2 is undefined`.
+      [%{file: file, name: name, meta: Keyword.put(meta, :module, to_string(qualified))}]
+    else
+      _ -> []
+    end
+  end
+
   defp find_application_modules({:block, _, children}, file) when is_list(children) do
     Enum.flat_map(children, &find_application_modules(&1, file))
   end
 
+  # A `mod` block parses to `{:container, meta, body}`, NOT `{:block, …}`. Without
+  # this clause the traversal hit the catch-all below and returned `[]` for every
+  # ordinary Cure source file, so nothing inside a module was ever inspected —
+  # neither the `:lift_module` form nor the `:computed_use` one above.
+  defp find_application_modules({:container, _meta, body}, file) when is_list(body) do
+    Enum.flat_map(body, &find_application_modules(&1, file))
+  end
+
   defp find_application_modules(_, _), do: []
+
+  # `:"Cure.Demo.App"` -> `"Demo"`. The `app` keyword lifts to the application
+  # module `Cure.<Mod>.App`, whose LAST segment is the literal `App`; the
+  # application name is the segment immediately before it.
+  defp app_name_from_qualified(qualified) when is_atom(qualified) do
+    qualified |> Atom.to_string() |> app_name_from_qualified()
+  end
+
+  defp app_name_from_qualified(qualified) when is_binary(qualified) do
+    case String.split(qualified, ".") do
+      segments when length(segments) >= 2 ->
+        if List.last(segments) == "App" do
+          Enum.at(segments, -2)
+        end
+
+      _ ->
+        nil
+    end
+  end
+
+  defp app_name_from_qualified(_), do: nil
 
   defp verify_app_name(nil, _project), do: :ok
 

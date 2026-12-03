@@ -37,7 +37,7 @@ defmodule Mix.Tasks.Cure.ExportTypes do
 
   use Mix.Task
 
-  alias Cure.Diagnostic.Sink
+  alias Cure.CLI.Output
 
   @shortdoc "Export Cure type declarations to proto3 (or other schema languages)"
 
@@ -55,7 +55,7 @@ defmodule Mix.Tasks.Cure.ExportTypes do
       )
 
     if invalid != [] do
-      usage_error("Invalid options for mix cure.export_types: #{inspect(invalid)}")
+      Output.usage_error("Invalid options for mix cure.export_types: #{inspect(invalid)}")
     end
 
     target = parse_target(Keyword.get(opts, :target, "protobuf"))
@@ -75,12 +75,12 @@ defmodule Mix.Tasks.Cure.ExportTypes do
 
     case result do
       {:ok, []} ->
-        Mix.shell().info("cure.export_types: no type definitions found")
+        Output.info("cure.export_types: no type definitions found")
 
       {:ok, outputs} ->
         if dry_run? do
           Enum.each(outputs, fn {path, content} ->
-            Mix.shell().info("==> #{path}\n#{content}")
+            Output.info("==> #{path}\n#{content}")
           end)
         else
           out_dir = Keyword.get(export_opts, :out, Path.join(root, "_build/cure/export/#{target}"))
@@ -89,10 +89,10 @@ defmodule Mix.Tasks.Cure.ExportTypes do
           Enum.each(outputs, fn {path, content} ->
             File.mkdir_p!(Path.dirname(path))
             File.write!(path, content)
-            if verbose?, do: Mix.shell().info("  wrote #{path}")
+            if verbose?, do: Output.info("  wrote #{path}")
           end)
 
-          Mix.shell().info("cure.export_types: wrote #{length(outputs)} file(s) to #{out_dir}")
+          Output.info("cure.export_types: wrote #{length(outputs)} file(s) to #{out_dir}")
         end
     end
   end
@@ -100,18 +100,7 @@ defmodule Mix.Tasks.Cure.ExportTypes do
   defp parse_target("protobuf"), do: :protobuf
 
   defp parse_target(other) do
-    usage_error("Unknown export target '#{other}'. Supported targets: protobuf")
-  end
-
-  defp usage_error(message) do
-    diagnostic = Cure.Diagnostic.Operational.usage(message)
-
-    rendered =
-      Sink.new(format: :plain, color: :auto, width: 80)
-      |> Sink.render(diagnostic)
-
-    Mix.shell().error(rendered)
-    exit({:shutdown, 1})
+    Output.usage_error("Unknown export target '#{other}'. Supported targets: protobuf")
   end
 
   defp maybe_put(opts, key, value, pred) do

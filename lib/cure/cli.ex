@@ -406,18 +406,40 @@ defmodule Cure.CLI do
   defp cmd_trace([], _opts), do: usage_error("Usage: cure trace Module.fun/arity")
 
   defp cmd_trace([target | _], opts) do
-    duration = Keyword.get(opts, :duration, 10) * 1000
+    case trace_duration_ms(opts) do
+      {:ok, duration} ->
+        case parse_mfa(target) do
+          {:ok, mfa} ->
+            info("Tracing #{target} for #{div(duration, 1000)}s...")
+            Cure.Observe.Trace.start(mfa)
+            :timer.sleep(duration)
+            Cure.Observe.Trace.stop()
+            info("Trace stopped.")
 
-    case parse_mfa(target) do
-      {:ok, mfa} ->
-        info("Tracing #{target} for #{div(duration, 1000)}s...")
-        Cure.Observe.Trace.start(mfa)
-        :timer.sleep(duration)
-        Cure.Observe.Trace.stop()
-        info("Trace stopped.")
+          {:error, _} ->
+            usage_error("Cannot parse `#{target}`; expected Module.fun/arity")
+        end
 
-      {:error, _} ->
-        usage_error("Cannot parse `#{target}`; expected Module.fun/arity")
+      {:error, message} ->
+        usage_error(message)
+    end
+  end
+
+  @default_trace_seconds 10
+
+  # `--duration` is seconds (the usage line says `--duration N`); it is
+  # multiplied by 1000 to reach `:timer.sleep/1`. A negative or zero value used
+  # to reach `:timer.sleep/1` unchanged and crash the command with a raw
+  # `** (ErlangError) Erlang error: :timeout_value` stacktrace — a usage mistake
+  # reported as an internal compiler failure. Validate it here instead, so the
+  # message names the offending flag and the exit is the usual E099.
+  defp trace_duration_ms(opts) do
+    case Keyword.get(opts, :duration, @default_trace_seconds) do
+      seconds when is_integer(seconds) and seconds > 0 ->
+        {:ok, seconds * 1000}
+
+      other ->
+        {:error, "Invalid --duration #{inspect(other)}: expected a positive number of seconds."}
     end
   end
 
@@ -631,16 +653,24 @@ defmodule Cure.CLI do
   end
 
   defp cmd_draw([path | _rest], opts) do
-    filter =
-      case Keyword.get(opts, :filter) do
-        nil -> :all
-        "lifted" -> :lifted
-        "all" -> :all
-        atom when is_atom(atom) -> atom
-        _ -> :all
-      end
+    case draw_filter(opts) do
+      {:ok, filter} -> do_draw(path, Keyword.put(opts, :filter, filter))
+      {:error, message} -> usage_error(message)
+    end
+  end
 
-    do_draw(path, Keyword.put(opts, :filter, filter))
+  # `--filter` accepts exactly the two documented values. An unrecognised one
+  # used to fall through to `:all`, so `cure draw x.cure --filter bogus` silently
+  # produced a full diagram instead of telling the user the flag was wrong.
+  defp draw_filter(opts) do
+    case Keyword.get(opts, :filter) do
+      nil -> {:ok, :all}
+      "lifted" -> {:ok, :lifted}
+      "all" -> {:ok, :all}
+      :lifted -> {:ok, :lifted}
+      :all -> {:ok, :all}
+      other -> {:error, "Invalid --filter #{inspect(other)}: expected lifted or all."}
+    end
   end
 
   defp do_draw(path, opts) do
@@ -1435,20 +1465,14 @@ defmodule Cure.CLI do
 
     audit_opts = [
       strict: Keyword.get(opts, :strict, false),
-      format: Keyword.get(opts, :format, "text"),
+      format: audit_format(opts),
       verbose: Keyword.get(opts, :verbose, false)
     ]
 
     audit_opts =
-      case Keyword.get(opts, :target) do
-        nil ->
-          audit_opts
-
-        t ->
-          # `to_existing_atom/1` would raise on an unrecognized target, but
-          # `Targets.unavailable/1` already answers "nothing unavailable" for an
-          # unknown one. CLI argv is bounded input, not untrusted network input.
-          Keyword.put(audit_opts, :target, String.to_atom(t))
+      case audit_target(opts) do
+        nil -> audit_opts
+        target -> Keyword.put(audit_opts, :target, target)
       end
 
     case Cure.Audit.CLI.run(module, audit_opts) do
@@ -1464,6 +1488,43 @@ defmodule Cure.CLI do
         error_diagnostic(Cure.Diagnostic.Operational.usage("no such module: #{module}"))
 
         exit({:shutdown, 1})
+    end
+  end
+
+  # `--format` is a closed set (`text` | `json`). An unknown value used to be
+  # forwarded verbatim and silently rendered as text, so a typo produced a
+  # report in the wrong shape with a zero exit — a CI job parsing the JSON would
+  # fail much later with a confusing parse error instead of here.
+  defp audit_format(opts) do
+    case Keyword.get(opts, :format, "text") do
+      format when format in ["text", "json"] ->
+        format
+
+      other ->
+        usage_error("Invalid --format #{inspect(other)}: expected text or json.")
+    end
+  end
+
+  # `--target` is matched against the hand-maintained portability ledger in
+  # `Cure.Audit.Targets`. `Targets.unavailable/1` answers "nothing unavailable"
+  # for an unknown name, so an unchecked `--target gleam` produced a report that
+  # looked authoritative while measuring nothing at all. Reject it against
+  # `Targets.known/0` instead.
+  defp audit_target(opts) do
+    case Keyword.get(opts, :target) do
+      nil ->
+        nil
+
+      raw ->
+        known = Cure.Audit.Targets.known()
+
+        target =
+          Enum.find(known, fn t -> Atom.to_string(t) == raw end)
+
+        target ||
+          usage_error(
+            "Unknown --target #{inspect(raw)}: expected one of #{Enum.map_join(known, ", ", &Atom.to_string/1)}."
+          )
     end
   end
 
@@ -2200,17 +2261,39 @@ defmodule Cure.CLI do
   defp cmd_new([], _opts), do: usage_error("Usage: cure new <name> [--lib | --app | --fsm]")
 
   defp cmd_new([name | _], opts) do
-    template =
-      cond do
-        Keyword.get(opts, :app) -> :app
-        Keyword.get(opts, :fsm) -> :fsm
-        Keyword.get(opts, :lib) -> :lib
-        Keyword.get(opts, :template) -> String.to_atom(Keyword.get(opts, :template))
-        true -> :lib
-      end
+    case new_template(opts) do
+      {:ok, template} ->
+        Cure.Project.scaffold(name, template)
+        IO.puts(Cure.CLI.NewMessage.render(name, template))
 
-    Cure.Project.scaffold(name, template)
-    IO.puts(Cure.CLI.NewMessage.render(name, template))
+      {:error, message} ->
+        usage_error(message)
+    end
+  end
+
+  @new_templates ~w(lib app fsm)
+
+  # `--template` used to be `String.to_atom/1`-ed unchecked, so `--template nope`
+  # minted a `:nope` atom from user input and `scaffold/2` quietly fell back to
+  # the `:lib` files while the banner announced "Template: **nope**" — a
+  # project that lied about how it was generated. Validate against the closed
+  # set the templates actually implement.
+  defp new_template(opts) do
+    cond do
+      Keyword.get(opts, :app) -> {:ok, :app}
+      Keyword.get(opts, :fsm) -> {:ok, :fsm}
+      Keyword.get(opts, :lib) -> {:ok, :lib}
+      true -> new_template_from_flag(Keyword.get(opts, :template))
+    end
+  end
+
+  defp new_template_from_flag(nil), do: {:ok, :lib}
+
+  defp new_template_from_flag(name) when name in @new_templates,
+    do: {:ok, String.to_existing_atom(name)}
+
+  defp new_template_from_flag(other) do
+    {:error, "Unknown --template #{inspect(other)}: expected one of #{Enum.join(@new_templates, ", ")}."}
   end
 
   # -- bench ---------------------------------------------------------------------
@@ -2541,6 +2624,7 @@ defmodule Cure.CLI do
       --strict               Reject review-required migration warnings
       --edition YYYY         Target language edition for `migrate`
       --lib | --app | --fsm  `cure new` template selector
+      --template NAME        `cure new` template by name: lib (default) | app | fsm
       --filter PATTERN       `cure test` filter; `cure draw --filter` lifted|all
       --doctests             `cure test` includes doctests
       --cover                `cure test --cover` emits _build/cure/cover/index.html
@@ -2551,11 +2635,14 @@ defmodule Cure.CLI do
       --registry URL         Override registry base URL
       --include-erts         `cure release --include-erts` bundles ERTS
       --overwrite            `cure release --overwrite` wipes output dir (default)
-      --target TARGET        `cure export-types --target` (default: protobuf)
+      --target TARGET        `cure export-types --target` (default: protobuf);
+                             `cure audit trust --target atomvm`
+      --format FORMAT        `cure audit trust --format` text (default) | json
       --out FILE             `cure export-types` / `cure snap` / `cure story` output file
       --module M             `cure replay --module` module to replay into
       --step                 `cure replay --step` step through entries interactively
       --diagrams             `cure story --diagrams` include ASCII diagrams
+      --duration N           `cure trace --duration` seconds to trace (default 10)
       -v, --verbose          Verbose output
       -h, --help             Show help
     """)
