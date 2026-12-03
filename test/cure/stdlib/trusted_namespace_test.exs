@@ -62,6 +62,30 @@ defmodule Cure.Stdlib.TrustedNamespaceTest do
       assert Cure.Compiler.SourceResolver.module_path("Trusted.NoSuchModule") == :not_found
     end
 
+    test "a Trusted.* module whose stem matches a Std.* module resolves to the TRUSTED file" do
+      # `Trusted.Time` and `Std.Time` share the stem `time`. Before the namespace
+      # split, `all_source_dirs/0` was searched for both, and `lib/std` comes
+      # first -- so `use Trusted.Time` silently resolved to the STANDARD LIBRARY
+      # module. That is a namespace escape: the caller asked for the trusted
+      # layer and got a different module with different types.
+      assert {:ok, trusted_path} = Cure.Compiler.SourceResolver.module_path("Trusted.Time")
+      assert Path.expand(trusted_path) == Path.join(@trusted_dir, "time.cure")
+
+      assert {:ok, std_path} = Cure.Compiler.SourceResolver.module_path("Std.Time")
+      assert Path.expand(std_path) == Path.expand(Path.join([File.cwd!(), "lib", "std", "time.cure"]))
+
+      refute Path.expand(trusted_path) == Path.expand(std_path)
+    end
+
+    test "every Trusted.* module resolves inside lib/trusted" do
+      for module <- ["Trusted.Env", "Trusted.Error", "Trusted.File", "Trusted.Probe", "Trusted.Random", "Trusted.Time"] do
+        assert {:ok, path} = Cure.Compiler.SourceResolver.module_path(module)
+
+        assert String.starts_with?(Path.expand(path), @trusted_dir <> "/"),
+               "#{module} resolved outside lib/trusted: #{path}"
+      end
+    end
+
     test "Std.* resolution is unaffected by the trusted layer" do
       assert {:ok, path} = Cure.Compiler.SourceResolver.module_path("Std.String")
       assert Path.basename(path) == "string.cure"

@@ -92,6 +92,57 @@ defmodule Cure.Audit.TrustedTest do
 
       refute :t1_untotal_surface in rules(violations)
     end
+
+    test "accepts a Binary pass-through to an extern that returns Binary" do
+      # `bytes/1` in `Trusted.Random`: `:crypto.strong_rand_bytes/1` either
+      # returns exactly the requested bytes or raises, so there is no failure to
+      # put in a `Result`. A `Binary` can genuinely BE the value.
+      violations =
+        violations_for("""
+        mod Trusted.Ok
+          ## Trust: `:crypto.strong_rand_bytes/1` answers exactly n bytes.
+          @extern(:crypto, :strong_rand_bytes, 1)
+          local fn raw(size: Int) -> Binary
+
+          fn bytes(n: Int) -> Binary = raw(n)
+        """)
+
+      assert violations == []
+    end
+
+    test "rejects a Tuple pass-through, because a Tuple is never a terminal value" do
+      # A `Tuple` is always a foreign reply whose shape the caller must project.
+      # Allowing a pass-through would hand out an undecoded reply.
+      violations =
+        violations_for("""
+        mod Trusted.Bad
+          ## Trust: `:file.read_file/1` answers `{ok, Binary} | {error, Atom}`.
+          @extern(:file, :read_file, 1)
+          local fn raw(p: List(Char)) -> Tuple
+
+          fn read(p: String) -> Tuple = raw(p)
+        """)
+
+      assert :t1_untotal_surface in rules(violations)
+      assert Enum.any?(violations, &(&1.detail == "read returns bare Tuple"))
+    end
+
+    test "rejects a block-bodied Binary function, which is not a pass-through" do
+      violations =
+        violations_for("""
+        mod Trusted.Bad
+          ## Trust: `:crypto.strong_rand_bytes/1` answers exactly n bytes.
+          @extern(:crypto, :strong_rand_bytes, 1)
+          local fn raw(size: Int) -> Binary
+
+          fn bytes(n: Int) -> Binary =
+            match n < 0
+              true -> raw(0)
+              false -> raw(n)
+        """)
+
+      assert :t1_untotal_surface in rules(violations)
+    end
   end
 
   describe "T2 -- every boundary type is declared" do

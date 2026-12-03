@@ -107,9 +107,17 @@ defmodule Cure.Audit.Trusted do
   def violations_for(path, ast, source) do
     module = module_name_from_ast(ast) || module_name(path) || Path.basename(path, ".cure")
 
-    t1_untotal_surface(module, ast) ++
-      t2_undeclared_boundary(module, ast, source) ++
-      t3_proof_claim(module, ast)
+    # T1's carrier exception asks which externs return a carrier directly, so the
+    # extern table is built once per module and kept process-local.
+    _ = put_extern_return_types(ast)
+
+    try do
+      t1_untotal_surface(module, ast) ++
+        t2_undeclared_boundary(module, ast, source) ++
+        t3_proof_claim(module, ast)
+    after
+      Process.delete({__MODULE__, :extern_return_types})
+    end
   end
 
   # T1 -- no public function returns a bare Tuple or Binary.
@@ -119,23 +127,64 @@ defmodule Cure.Audit.Trusted do
   # it must project blind. A `local` function may return either: that is the
   # boundary itself, and the totality obligation is discharged by the public
   # wrapper that decodes it.
+  #
+  # There is one legitimate exception, and it is narrow: a function whose ENTIRE
+  # value is the carrier, produced by an extern that cannot fail. `bytes/1` in
+  # `Trusted.Random` is the case -- `:crypto.strong_rand_bytes/1` either returns
+  # exactly the requested bytes or raises, so there is no failure to put in a
+  # `Result`, and wrapping it would be a lie about what can go wrong. Such a
+  # function is recognized structurally: its body is a single call to an extern
+  # declared at the same carrier type, with no projection in between. Anything
+  # that decodes, projects, or combines is still rejected.
   defp t1_untotal_surface(module, ast) do
     ast
-    |> public_functions()
-    |> Enum.flat_map(fn {name, return_type} ->
-      if bare_carrier?(return_type) do
-        [
-          %{
-            module: module,
-            rule: :t1_untotal_surface,
-            detail: "#{name} returns bare #{return_type}"
-          }
-        ]
-      else
-        []
+    |> public_functions_with_bodies()
+    |> Enum.flat_map(fn {name, return_type, body} ->
+      cond do
+        not bare_carrier?(return_type) ->
+          []
+
+        produces_carrier_directly?(body, return_type) ->
+          []
+
+        true ->
+          [
+            %{
+              module: module,
+              rule: :t1_untotal_surface,
+              detail: "#{name} returns bare #{return_type}"
+            }
+          ]
       end
     end)
   end
+
+  # A public function whose body IS a single extern call returning the same
+  # carrier, with no projection. `bytes(n) = raw_strong_rand_bytes(n)` qualifies;
+  # `read(p) = decode(raw_read_file(p))` does not.
+  #
+  # The exception is deliberately limited to `Binary`. A `Binary` can genuinely
+  # BE the value -- entropy, a hash, an encoded payload -- and there is no
+  # failure to put in a `Result` when the producer cannot fail. A `Tuple` can
+  # never be a terminal value: it is always a foreign reply whose shape the
+  # caller must project, so a public `Tuple` return hands out an undecoded
+  # reply no matter how it was produced.
+  defp produces_carrier_directly?(body, carrier) do
+    String.trim(carrier) == "Binary" and
+      case call_name(body) do
+        nil -> false
+        called -> extern_returns_carrier?(called, carrier)
+      end
+  end
+
+  # The callee name of a body that is exactly one call, or `nil`.
+  #
+  # A function body arrives as a LIST of expression nodes even when it is a
+  # single expression, so the one-element list is unwrapped before the shape is
+  # inspected. Anything longer is a block, which is not a pass-through.
+  defp call_name([only]), do: call_name(only)
+  defp call_name({:function_call, meta, _args}) when is_list(meta), do: Keyword.get(meta, :name)
+  defp call_name(_body), do: nil
 
   # T2 -- every extern a public function reaches carries a `## Trust:` block.
   #
@@ -207,16 +256,17 @@ defmodule Cure.Audit.Trusted do
     end)
   end
 
-  # Public `fn` declarations with their rendered return type.
-  defp public_functions(ast) do
+  # Public `fn` declarations with their rendered return type AND body, for the
+  # T1 exception that has to look at what the function actually returns.
+  defp public_functions_with_bodies(ast) do
     ast
     |> flatten()
     |> Enum.flat_map(fn
-      {:function_def, meta, _body} when is_list(meta) ->
+      {:function_def, meta, body} when is_list(meta) ->
         with name when is_binary(name) <- Keyword.get(meta, :name),
              :public <- Keyword.get(meta, :visibility, :public),
              type when not is_nil(type) <- Keyword.get(meta, :return_type) do
-          [{name, render(type)}]
+          [{name, render(type), body}]
         else
           _ -> []
         end
@@ -224,6 +274,46 @@ defmodule Cure.Audit.Trusted do
       _ ->
         []
     end)
+  end
+
+  # Does the extern named `name` itself declare the given carrier as its return
+  # type? Both `Binary` and `Tuple` are matched, because the exception is about
+  # "the carrier IS the value", not about which carrier.
+  defp extern_returns_carrier?(name, carrier) do
+    extern_return_types()
+    |> Enum.any?(fn {extern_name, extern_type} ->
+      extern_name == name and String.trim(extern_type) == String.trim(carrier)
+    end)
+  end
+
+  # Every `@extern` declaration's `{name, rendered_return_type}`.
+  #
+  # Cached per process because `t1_untotal_surface/2` asks this once per public
+  # function and the answer depends only on the module being audited.
+  defp extern_return_types do
+    Process.get({__MODULE__, :extern_return_types}, [])
+  end
+
+  defp put_extern_return_types(ast) do
+    types =
+      ast
+      |> flatten()
+      |> Enum.flat_map(fn
+        {:function_def, meta, _body} when is_list(meta) ->
+          with name when is_binary(name) <- Keyword.get(meta, :name),
+               true <- Keyword.get(meta, :extern) != nil,
+               type when not is_nil(type) <- Keyword.get(meta, :return_type) do
+            [{name, render(type)}]
+          else
+            _ -> []
+          end
+
+        _ ->
+          []
+      end)
+
+    Process.put({__MODULE__, :extern_return_types}, types)
+    types
   end
 
   defp extern_names(ast) do

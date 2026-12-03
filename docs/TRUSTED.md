@@ -36,6 +36,19 @@ No public `Trusted.*` function returns a bare `Tuple`, `Binary`, or any type
 whose inhabitant set the compiler cannot enumerate. Every fallible operation
 returns `Result(T, E)` or `Option(T)`.
 
+**One narrow exception.** A function may return a bare `Binary` when its body is
+*exactly one call* to an extern declared at `Binary`, with no projection in
+between. `Trusted.Random.bytes/1` is the case: `:crypto.strong_rand_bytes/1`
+either returns exactly the requested bytes or raises, so there is no failure to
+put in a `Result`, and a `Binary` can genuinely *be* the value (entropy, a hash,
+an encoded payload).
+
+The exception is deliberately limited to `Binary`. A `Tuple` can never be a
+terminal value — it is always a foreign reply whose shape the caller must
+project — so a public `Tuple` return hands out an undecoded reply no matter how
+it was produced. A block-bodied function is likewise rejected: only a
+pass-through qualifies.
+
 This is the rule that matters most, because it is the one the ecosystem
 currently gets wrong. The idiom this library replaces is:
 
@@ -122,8 +135,35 @@ lib/trusted/
   error.cure        Trusted.Error   — the shared FileError type
   file.cure         Trusted.File    — read, write, list, remove, mkdir_p
   env.cure          Trusted.Env     — environment variables
+  random.cure       Trusted.Random  — OS entropy
+  time.cure         Trusted.Time    — monotonic clock and sleep
   probe.cure        Trusted.Probe   — namespace wiring probe
 ```
+
+### What is deliberately *not* here
+
+**`Trusted.Process` does not exist, and should not.** An attempt to add it was
+rejected by the compiler:
+
+```
+-- UNINDEXED PROCESS TYPE WAS RETIRED [E093]
+`Pid` belonged to Cure's unrestricted process algebra. The formal OTP surface
+uses indexed process handles and distinct reference types.
+```
+
+That rejection is correct. `Std.Otp.Raw` is documented as *"the only trust
+boundary for concurrency"*: it is sealed, every operation returns `Effect(T)`,
+and its pids are indexed (`Pid(m)`, `RawServerPid(m, q, r)`) so a message sent
+to the wrong process is a type error. A `Trusted.Process` exposing bare `Pid`
+would be a second, strictly worse trust boundary over the same BIFs — it would
+re-introduce the untyped surface the indexed algebra exists to remove.
+
+The rule this illustrates: **a `Trusted` module is justified when it fills a
+gap, not when it duplicates a better API.** `Trusted.File` and `Trusted.Env`
+fill gaps (`Std.*` has no file or environment access at all). `Trusted.Time`
+fills a narrower one (`Std.Time` models calendar time but exposes neither a
+monotonic reading nor `sleep`). `Trusted.Process` would have filled nothing.
+
 
 `Trusted.File`'s complete surface:
 

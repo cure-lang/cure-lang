@@ -52,19 +52,23 @@ defmodule Cure.Compiler.SourceResolver do
     end
   end
 
-  defp stdlib_path("Std." <> _ = name), do: resolve_stdlib_name(name)
-  defp stdlib_path("Trusted." <> _ = name), do: resolve_stdlib_name(name)
+  defp stdlib_path("Std." <> _ = name), do: resolve_stdlib_name(name, Paths.source_dirs())
+  defp stdlib_path("Trusted." <> _ = name), do: resolve_stdlib_name(name, Paths.trusted_source_dirs())
 
   defp stdlib_path(_), do: :not_found
 
-  # `Std.*` and `Trusted.*` share one resolution rule (snake_case the segments,
-  # try the legacy all-downcase join as a fallback), and one directory set:
-  # `Paths.all_source_dirs/0` already unions the foundational, embedded-package,
-  # and trusted directories, so `Trusted.File` resolves to `lib/trusted/file.cure`
-  # through exactly the same search `Std.File` would use.
-  defp resolve_stdlib_name(name) do
-    dirs = Paths.all_source_dirs()
-
+  # `Std.*` and `Trusted.*` share one resolution RULE (snake_case the segments,
+  # try the legacy all-downcase join as a fallback) but NOT one directory set.
+  #
+  # They cannot share a set: `Trusted.Time` and `Std.Time` have the same stem,
+  # and a union searched in `all_source_dirs/0` order finds `lib/std/time.cure`
+  # first — so `use Trusted.Time` would silently resolve to the STANDARD LIBRARY
+  # module. That is a namespace escape, not a near-miss: the caller asked for
+  # the trusted layer and would get a different module with different types.
+  #
+  # Each namespace therefore searches only its own tree, with the embedded
+  # package directories appended for `Std.*` (Regex lives there).
+  defp resolve_stdlib_name(name, dirs) do
     case dirs do
       [] ->
         :not_found

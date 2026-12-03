@@ -98,7 +98,9 @@ defmodule Cure.Doc.StdlibGroups do
        "Trusted.Env",
        "Trusted.Error",
        "Trusted.File",
-       "Trusted.Probe"
+       "Trusted.Probe",
+       "Trusted.Random",
+       "Trusted.Time"
      ]},
     {"Syntax & Metaprogramming",
      [

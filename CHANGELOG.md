@@ -6,6 +6,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`Trusted.*` could resolve to a `Std.*` module with the same stem**
+  (`Cure.Compiler.SourceResolver`, `Cure.Elab.Program.import_source_path/1`):
+  both namespaces searched `Paths.all_source_dirs/0`, where `lib/std` comes
+  first, so `use Trusted.Time` silently resolved to `lib/std/time.cure` — the
+  STANDARD LIBRARY module. That is a namespace escape, not a near-miss: the
+  caller asks for the trusted layer and gets a different module with different
+  types. Only a stem present in *both* trees exposes it, which is why
+  `Trusted.File`, `Trusted.Env`, and `Trusted.Random` all worked and
+  `Trusted.Time` did not. Each namespace now searches only its own tree
+  (`namespace_dirs/1`; `Std` keeps the embedded-package directories for Regex).
+
+- **`BufferParse` treated `Trusted.*` as a user module**
+  (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
+  gathers `use` targets from source only when they are *not* `Std.*`, so
+  `use Trusted.File` was looked for among the user source roots, failed, and was
+  reported as `missing_module` — even though the file exists and `cure check`
+  resolves it. The predicate now excludes `Trusted.*` alongside `Std.*`, since
+  both are resolved through `Cure.Stdlib.Paths`. This affected every
+  `mix cure.check.docs` snippet that imports the trusted layer.
+
 ### Added
 
 #### The trusted layer (`Cure.Trusted`)

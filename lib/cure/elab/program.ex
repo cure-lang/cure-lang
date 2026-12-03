@@ -4674,7 +4674,13 @@ defmodule Cure.Elab.Program do
   defp import_source_path(source) do
     case String.split(source, ".") do
       [namespace | segments] when namespace in ["Std", "Trusted"] and segments != [] ->
-        dirs = Paths.all_source_dirs()
+        # Each namespace searches only its OWN tree. They cannot share one:
+        # `Trusted.Time` and `Std.Time` have the same stem, so a union searched
+        # in `all_source_dirs/0` order finds `lib/std/time.cure` first and
+        # `use Trusted.Time` silently resolves to the STANDARD LIBRARY module.
+        # That is a namespace escape, not a near-miss -- the caller asked for the
+        # trusted layer and would get a different module with different types.
+        dirs = namespace_dirs(namespace)
 
         case dirs do
           [] ->
@@ -4692,11 +4698,6 @@ defmodule Cure.Elab.Program do
             # (`Json.Decoder`, `Http.Client`, …) unresolvable on `use` (E3). Try the
             # snake_cased path first, then the legacy join as a fallback for any file that
             # predates the convention.
-            #
-            # `Trusted.*` resolves through the SAME search: the trusted layer is a
-            # second-level standard library, not a separate namespace mechanism, so
-            # `use Trusted.File` finds `lib/trusted/file.cure` exactly as
-            # `use Std.String` finds `lib/std/string.cure`.
             candidates =
               [
                 Enum.map_join(segments, "_", &Macro.underscore/1),
@@ -4726,6 +4727,16 @@ defmodule Cure.Elab.Program do
         end
     end
   end
+
+  # The source directories that belong to one namespace.
+  #
+  # `Std.*` spans the foundational tree plus the embedded packages (Regex lives
+  # in `lib/std_deps/regex`). `Trusted.*` spans only the trusted tree. Keeping
+  # them apart is what stops a stem collision from crossing the namespace
+  # boundary.
+  defp namespace_dirs("Std"), do: Paths.all_source_dirs()
+  defp namespace_dirs("Trusted"), do: Paths.trusted_source_dirs()
+  defp namespace_dirs(_), do: []
 
   # Project modules are source imports too. The dependent pipeline searches
   # the configured source roots by declared module name rather than filename,
