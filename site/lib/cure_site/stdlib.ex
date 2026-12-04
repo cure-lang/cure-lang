@@ -27,6 +27,7 @@ defmodule CureSite.Stdlib do
   alias Cure.Doc.{Chunk, StdlibGroups}
 
   @source_base "https://github.com/cure-lang/cure-lang/blob/main/lib/std/"
+  @trusted_source_base "https://github.com/cure-lang/cure-lang/blob/main/lib/trusted/"
 
   # Curated grouping shared with `mix cure.docs.stdlib` via
   # `Cure.Doc.StdlibGroups` so ExDoc and `/stdlib` stay in sync.
@@ -45,9 +46,8 @@ defmodule CureSite.Stdlib do
             |> Enum.find(&File.dir?/1)
 
   @beam_files (if is_binary(@beam_dir) and File.dir?(@beam_dir) do
-                 @beam_dir
-                 |> Path.join("Cure.Std.*.beam")
-                 |> Path.wildcard()
+                 ["Cure.Std.*.beam", "Cure.Trusted.*.beam"]
+                 |> Enum.flat_map(&Path.wildcard(Path.join(@beam_dir, &1)))
                  |> Enum.sort()
                else
                  []
@@ -59,7 +59,7 @@ defmodule CureSite.Stdlib do
                 {:ok, %{module: mod} = doc} <- [Chunk.from_beam(beam)],
                 is_binary(mod),
                 mod != "Unknown",
-                String.starts_with?(mod, "Std.") do
+                String.starts_with?(mod, "Std.") or String.starts_with?(mod, "Trusted.") do
               doc
             end)
            |> Enum.sort_by(& &1.module)
@@ -104,19 +104,23 @@ defmodule CureSite.Stdlib do
   @spec source_url(map() | String.t(), String.t() | nil) :: String.t()
   def source_url(module, symbol \\ nil)
 
-  def source_url(%{__source_file: file}, symbol), do: build_source_url(file, symbol)
+  def source_url(%{module: "Trusted." <> _, __source_file: file}, symbol),
+    do: build_source_url(@trusted_source_base, file, symbol)
+
+  def source_url(%{__source_file: file}, symbol),
+    do: build_source_url(@source_base, file, symbol)
 
   def source_url(name, symbol) when is_binary(name) do
     case module(name) do
-      %{__source_file: file} -> build_source_url(file, symbol)
+      %{__source_file: _} = mod -> source_url(mod, symbol)
       _ -> @source_base
     end
   end
 
-  defp build_source_url(file, nil), do: @source_base <> file
+  defp build_source_url(base, file, nil), do: base <> file
 
-  defp build_source_url(file, symbol),
-    do: @source_base <> file <> "#" <> URI.encode_www_form(symbol)
+  defp build_source_url(base, file, symbol),
+    do: base <> file <> "#" <> URI.encode_www_form(symbol)
 
   @doc """
   Render the supplied markdown to HTML using `Cure.Doc.Markdown` (`:md`),

@@ -2,7 +2,7 @@ defmodule Cure.MixProject do
   use Mix.Project
 
   @app :cure
-  @version "0.37.3"
+  @version "0.38.0"
   @source_url "https://github.com/cure-lang/cure-lang"
 
   def project do

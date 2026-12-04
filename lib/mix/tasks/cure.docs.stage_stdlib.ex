@@ -41,16 +41,19 @@ defmodule Mix.Tasks.Cure.Docs.StageStdlib do
         )
 
       dir ->
-        beams = Path.wildcard(Path.join(dir, "Cure.Std.*.beam"))
+        beams =
+          ["Cure.Std.*.beam", "Cure.Trusted.*.beam"]
+          |> Enum.flat_map(&Path.wildcard(Path.join(dir, &1)))
+          |> Enum.sort()
 
         if beams == [] do
-          Mix.shell().info("cure.docs.stage_stdlib: #{dir} contains no Cure.Std.*.beam")
+          Mix.shell().info("cure.docs.stage_stdlib: #{dir} contains no Cure.Std.*/Cure.Trusted.* beams")
         else
           File.mkdir_p!(compile_path)
           Enum.each(beams, &link(&1, compile_path))
 
           Mix.shell().info(
-            "cure.docs.stage_stdlib: linked #{length(beams)} stdlib beams " <>
+            "cure.docs.stage_stdlib: linked #{length(beams)} stdlib/trusted beams " <>
               "from #{Path.relative_to_cwd(dir)}"
           )
         end

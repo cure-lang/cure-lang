@@ -5,18 +5,18 @@
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="generator" content="ExDoc v0.40.4">
-    <meta name="project" content="Cure Standard Library v0.37.2">
+    <meta name="project" content="Cure Standard Library v0.38.0">
 
       <meta name="author" content="Aleksei Matiushkin">
 
 
-    <title>Std.Sigma — Cure Standard Library v0.37.2</title>
+    <title>Std.Sigma — Cure Standard Library v0.38.0</title>
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
       <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Sigma.html" />
 
-    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="dist/sidebar_items-9AB34EAD.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 <style>
@@ -85,7 +85,7 @@
 Cure Standard Library
         </a>
         <div class="sidebar-projectVersion" translate="no">
-          v0.37.2
+          v0.38.0
         </div>
       </div>
     </div>
@@ -142,14 +142,14 @@ Cure Standard Library
   <div class="heading-with-actions top-heading">
     <h1>
       <span translate="no">Std.<wbr />Sigma</span> 
-      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.38.0)</small>
 
     </h1>
 
 
 
 
-      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/sigma.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
@@ -326,7 +326,7 @@ users write <code class="inline">p.2</code>; lowered to this global (inlined to 
       <h1 class="signature" translate="no">type Sigma(la, lb, a, b) indices ()</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L36" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/sigma.cure#L36" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -374,7 +374,7 @@ sole constructor.</p>
       <h1 class="signature" translate="no">sigma_first(la: UniverseLevel, lb: UniverseLevel, a: Type(la), b: Function(a, Type(lb)), p: Sigma(x: a, b(x))) -&gt; a</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L43" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/sigma.cure#L43" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -404,7 +404,7 @@ it to this global (inlined to <code class="inline">element(1, p)</code> at codeg
       <h1 class="signature" translate="no">sigma_second(la: UniverseLevel, lb: UniverseLevel, a: Type(la), b: Function(a, Type(lb)), p: Sigma(x: a, b(x))) -&gt; b(sigma_first(p))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L49" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/sigma.cure#L49" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -433,7 +433,7 @@ users write <code class="inline">p.2</code>; lowered to this global (inlined to 
       <h1 class="signature" translate="no">tproj2(a: Type, b: Type, r: Type, p: Sigma(x1: a, Sigma(x2: b, r))) -&gt; b</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L69" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/sigma.cure#L69" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -474,7 +474,7 @@ so the component types do not depend on earlier elements. <code class="inline">.
       <h1 class="signature" translate="no">tproj3(a: Type, b: Type, c: Type, r: Type, p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, r)))) -&gt; c</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L75" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/sigma.cure#L75" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -502,7 +502,7 @@ so the component types do not depend on earlier elements. <code class="inline">.
       <h1 class="signature" translate="no">tproj4(a: Type, b: Type, c: Type, d: Type, r: Type, p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, Sigma(x4: d, r))))) -&gt; d</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L81" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/sigma.cure#L81" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -530,7 +530,7 @@ so the component types do not depend on earlier elements. <code class="inline">.
       <h1 class="signature" translate="no">tproj5(a: Type, b: Type, c: Type, d: Type, e: Type, r: Type, p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, Sigma(x4: d, Sigma(x5: e, r)))))) -&gt; e</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L87" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/sigma.cure#L87" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -558,7 +558,7 @@ so the component types do not depend on earlier elements. <code class="inline">.
       <h1 class="signature" translate="no">tproj6(a: Type, b: Type, c: Type, d: Type, e: Type, f: Type, r: Type, p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, Sigma(x4: d, Sigma(x5: e, Sigma(x6: f, r))))))) -&gt; f</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L93" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/sigma.cure#L93" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -586,7 +586,7 @@ so the component types do not depend on earlier elements. <code class="inline">.
       <h1 class="signature" translate="no">tproj7(a: Type, b: Type, c: Type, d: Type, e: Type, f: Type, g: Type, r: Type, p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, Sigma(x4: d, Sigma(x5: e, Sigma(x6: f, Sigma(x7: g, r)))))))) -&gt; g</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L99" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/sigma.cure#L99" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -614,7 +614,7 @@ so the component types do not depend on earlier elements. <code class="inline">.
       <h1 class="signature" translate="no">tproj8(a: Type, b: Type, c: Type, d: Type, e: Type, f: Type, g: Type, h: Type, r: Type, p: Sigma(x1: a, Sigma(x2: b, Sigma(x3: c, Sigma(x4: d, Sigma(x5: e, Sigma(x6: f, Sigma(x7: g, Sigma(x8: h, r))))))))) -&gt; h</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/sigma.cure#L105" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/sigma.cure#L105" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

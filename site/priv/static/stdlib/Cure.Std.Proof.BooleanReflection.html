@@ -5,18 +5,18 @@
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="generator" content="ExDoc v0.40.4">
-    <meta name="project" content="Cure Standard Library v0.37.2">
+    <meta name="project" content="Cure Standard Library v0.38.0">
 
       <meta name="author" content="Aleksei Matiushkin">
 
 
-    <title>Std.Proof.BooleanReflection — Cure Standard Library v0.37.2</title>
+    <title>Std.Proof.BooleanReflection — Cure Standard Library v0.38.0</title>
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
       <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Proof.BooleanReflection.html" />
 
-    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="dist/sidebar_items-9AB34EAD.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 <style>
@@ -85,7 +85,7 @@
 Cure Standard Library
         </a>
         <div class="sidebar-projectVersion" translate="no">
-          v0.37.2
+          v0.38.0
         </div>
       </div>
     </div>
@@ -142,14 +142,14 @@ Cure Standard Library
   <div class="heading-with-actions top-heading">
     <h1>
       <span translate="no">Std.<wbr />Proof.<wbr />BooleanReflection</span> 
-      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.38.0)</small>
 
     </h1>
 
 
 
 
-      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_boolean_reflection.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_boolean_reflection.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
@@ -278,7 +278,7 @@ evidences: one arm makes <code class="inline">not(claim)</code> false, the other
       <h1 class="signature" translate="no">conjunction_is_true_when_both_operands_are(left: Bool, right: Bool, left_is_true: IsTrue(left), right_is_true: IsTrue(right)) -&gt; IsTrue(`and`(left, right))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_boolean_reflection.cure#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_boolean_reflection.cure#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -307,7 +307,7 @@ evidence forces <code class="inline">left</code> to <code class="inline">True()<
       <h1 class="signature" translate="no">disjunction_is_true_from_left_operand(left: Bool, right: Bool, left_is_true: IsTrue(left)) -&gt; IsTrue(`or`(left, right))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_boolean_reflection.cure#L65" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_boolean_reflection.cure#L65" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -337,7 +337,7 @@ that same reduction absorbs it, leaving nothing to infer it from at a call.</p>
       <h1 class="signature" translate="no">disjunction_is_true_from_right_operand(left: Bool, right: Bool, right_is_true: IsTrue(right)) -&gt; IsTrue(`or`(left, right))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_boolean_reflection.cure#L74" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_boolean_reflection.cure#L74" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -367,7 +367,7 @@ disjunction (to <code class="inline">True()</code> when left is true, to <code c
       <h1 class="signature" translate="no">left_operand_is_true_from_true_conjunction(left: Bool, right: Bool, conjunction_is_true: IsTrue(`and`(left, right))) -&gt; IsTrue(left)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_boolean_reflection.cure#L33" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_boolean_reflection.cure#L33" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -395,7 +395,7 @@ disjunction (to <code class="inline">True()</code> when left is true, to <code c
       <h1 class="signature" translate="no">right_operand_is_true_from_true_conjunction(left: Bool, right: Bool, conjunction_is_true: IsTrue(`and`(left, right))) -&gt; IsTrue(right)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_boolean_reflection.cure#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_boolean_reflection.cure#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -423,7 +423,7 @@ disjunction (to <code class="inline">True()</code> when left is true, to <code c
       <h1 class="signature" translate="no">true_negation_contradicts_truth(claim: Bool, negation_is_true: IsTrue(`not`(claim)), claim_is_true: IsTrue(claim)) -&gt; Empty</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/proof_boolean_reflection.cure#L82" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_boolean_reflection.cure#L82" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

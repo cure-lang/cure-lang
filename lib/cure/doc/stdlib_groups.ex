@@ -104,6 +104,7 @@ defmodule Cure.Doc.StdlibGroups do
      ]},
     {"Syntax & Metaprogramming",
      [
+       "Std.CodeGen",
        "Std.Syntax",
        "Std.Syntax.Raw"
      ]},

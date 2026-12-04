@@ -5,18 +5,18 @@
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="generator" content="ExDoc v0.40.4">
-    <meta name="project" content="Cure Standard Library v0.37.2">
+    <meta name="project" content="Cure Standard Library v0.38.0">
 
       <meta name="author" content="Aleksei Matiushkin">
 
 
-    <title>Std.Data.Suffix — Cure Standard Library v0.37.2</title>
+    <title>Std.Data.Suffix — Cure Standard Library v0.38.0</title>
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
       <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Data.Suffix.html" />
 
-    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="dist/sidebar_items-9AB34EAD.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 <style>
@@ -85,7 +85,7 @@
 Cure Standard Library
         </a>
         <div class="sidebar-projectVersion" translate="no">
-          v0.37.2
+          v0.38.0
         </div>
       </div>
     </div>
@@ -142,14 +142,14 @@ Cure Standard Library
   <div class="heading-with-actions top-heading">
     <h1>
       <span translate="no">Std.<wbr />Data.<wbr />Suffix</span> 
-      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.38.0)</small>
 
     </h1>
 
 
 
 
-      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/data_suffix.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/data_suffix.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
@@ -278,7 +278,7 @@ strict. The escaped <code class="inline">or</code> is an ordinary imported type-
       <h1 class="signature" translate="no">type Acc(t) indices (orig: List(t))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/data_suffix.cure#L40" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/data_suffix.cure#L40" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -310,7 +310,7 @@ at least one element from <code class="inline">orig</code>.</p>
       <h1 class="signature" translate="no">type Consumed(a) indices (strict: Bool, rem: List(a), orig: List(a))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/data_suffix.cure#L25" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/data_suffix.cure#L25" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -342,7 +342,7 @@ at least one element from <code class="inline">orig</code>.</p>
       <h1 class="signature" translate="no">type Step(t, e, a) indices (strict: Bool, orig: List(t))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/data_suffix.cure#L33" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/data_suffix.cure#L33" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -390,7 +390,7 @@ strictness promised by the parser even when no value is produced.</p>
       <h1 class="signature" translate="no">drop(a: Type, strict: Bool, rem: List(a), orig: List(a), head: a, proof: Consumed(a, strict, rem, orig)) -&gt; Consumed(a, True, rem, Cons(head, orig))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/data_suffix.cure#L48" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/data_suffix.cure#L48" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -419,7 +419,7 @@ proof's strictness, the result is now known to have consumed input.</p>
       <h1 class="signature" translate="no">same(a: Type, xs: List(a)) -&gt; Consumed(a, False, xs, xs)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/data_suffix.cure#L44" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/data_suffix.cure#L44" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -447,7 +447,7 @@ proof's strictness, the result is now known to have consumed input.</p>
       <h1 class="signature" translate="no">trans(a: Type, left: Bool, right: Bool, orig: List(a), mid: List(a), rem: List(a), first: Consumed(a, left, mid, orig), second: Consumed(a, right, rem, mid)) -&gt; Consumed(a, `or`(left, right), rem, orig)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/data_suffix.cure#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/data_suffix.cure#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

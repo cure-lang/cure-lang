@@ -5,18 +5,18 @@
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="generator" content="ExDoc v0.40.4">
-    <meta name="project" content="Cure Standard Library v0.37.2">
+    <meta name="project" content="Cure Standard Library v0.38.0">
 
       <meta name="author" content="Aleksei Matiushkin">
 
 
-    <title>Std.Bounded — Cure Standard Library v0.37.2</title>
+    <title>Std.Bounded — Cure Standard Library v0.38.0</title>
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
       <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Bounded.html" />
 
-    <script defer src="dist/sidebar_items-76C1F70A.js"></script>
+    <script defer src="dist/sidebar_items-9AB34EAD.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 <style>
@@ -85,7 +85,7 @@
 Cure Standard Library
         </a>
         <div class="sidebar-projectVersion" translate="no">
-          v0.37.2
+          v0.38.0
         </div>
       </div>
     </div>
@@ -142,14 +142,14 @@ Cure Standard Library
   <div class="heading-with-actions top-heading">
     <h1>
       <span translate="no">Std.<wbr />Bounded</span> 
-      <small class="app-vsn" translate="no">(Cure Standard Library v0.37.2)</small>
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.38.0)</small>
 
     </h1>
 
 
 
 
-      <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/bounded.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
@@ -387,7 +387,7 @@ The recursion follows the value itself, so no unchecked conversion from
       <h1 class="signature" translate="no">type Bounded indices (n: Nat)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L25" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/bounded.cure#L25" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -419,7 +419,7 @@ The recursion follows the value itself, so no unchecked conversion from
       <h1 class="signature" translate="no">type BoundedSum indices (left: Nat, right: Nat)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L64" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/bounded.cure#L64" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -467,7 +467,7 @@ without converting through an unchecked Nat.</p>
       <h1 class="signature" translate="no">bounded_left_at(left: Nat, right: Nat, value: Bounded(left)) -&gt; BoundedSum(left, right)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L70" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/bounded.cure#L70" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -495,7 +495,7 @@ without converting through an unchecked Nat.</p>
       <h1 class="signature" translate="no">bounded_right_at(left: Nat, right: Nat, value: Bounded(right)) -&gt; BoundedSum(left, right)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L74" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/bounded.cure#L74" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -523,7 +523,7 @@ without converting through an unchecked Nat.</p>
       <h1 class="signature" translate="no">fold_sum(left: Nat, right: Nat, a: Type, side: BoundedSum(left, right), on_left: Function(Bounded(left), a), on_right: Function(Bounded(right), a)) -&gt; a</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L119" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/bounded.cure#L119" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -552,7 +552,7 @@ without converting through an unchecked Nat.</p>
       <h1 class="signature" translate="no">inject_left(n: Nat, m: Nat, value: Bounded(n)) -&gt; Bounded(plus(n, m))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L39" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/bounded.cure#L39" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -580,7 +580,7 @@ without converting through an unchecked Nat.</p>
       <h1 class="signature" translate="no">inject_left_at(left: Nat, right: Nat, value: Bounded(left)) -&gt; Bounded(plus(left, right))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/bounded.cure#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -609,7 +609,7 @@ with explicit erased bounds.</p>
       <h1 class="signature" translate="no">inject_right(n: Nat, m: Nat, value: Bounded(m)) -&gt; Bounded(plus(n, m))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L46" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/bounded.cure#L46" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -639,7 +639,7 @@ disjoint by construction.</p>
       <h1 class="signature" translate="no">inject_right_at(left: Nat, right: Nat, value: Bounded(right)) -&gt; Bounded(plus(left, right))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L58" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/bounded.cure#L58" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -668,7 +668,7 @@ with an explicit erased right bound.</p>
       <h1 class="signature" translate="no">lift_bounded_sum(left: Nat, right: Nat, side: BoundedSum(left, right)) -&gt; BoundedSum(S(left), right)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L79" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/bounded.cure#L79" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -697,7 +697,7 @@ and leaving right values unchanged.</p>
       <h1 class="signature" translate="no">lift_bounded_sum_equivalent(left: Nat, right: Nat, source: BoundedSum(left, right), target: BoundedSum(left, right), equality: Equivalent(BoundedSum(left, right), source, target)) -&gt; Equivalent(BoundedSum(S(left), right), lift_bounded_sum(left, right, source), lift_bounded_sum(left, right, target))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L85" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/bounded.cure#L85" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -726,7 +726,7 @@ and leaving right values unchanged.</p>
       <h1 class="signature" translate="no">split_injected_left(left: Nat, right: Nat, value: Bounded(left)) -&gt; Equivalent(BoundedSum(left, right), split_sum(left, inject_left_at(left, right, value)), bounded_left_at(left, right, value))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L103" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/bounded.cure#L103" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -757,7 +757,7 @@ proof reduces <code class="inline">split_sum</code> to that exact side and value
       <h1 class="signature" translate="no">split_injected_left_at(left: Nat, right: Nat, value: Bounded(left)) -&gt; Equivalent(BoundedSum(left, right), split_sum(left, inject_left_at(left, right, value)), bounded_left_at(left, right, value))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L107" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/bounded.cure#L107" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -786,7 +786,7 @@ taking an explicit erased right bound.</p>
       <h1 class="signature" translate="no">split_injected_right(left: Nat, right: Nat, value: Bounded(right)) -&gt; Equivalent(BoundedSum(left, right), split_sum(left, inject_right_at(left, right, value)), bounded_right_at(left, right, value))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L112" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/bounded.cure#L112" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -814,7 +814,7 @@ taking an explicit erased right bound.</p>
       <h1 class="signature" translate="no">split_sum(left: Nat, right: Nat, value: Bounded(plus(left, right))) -&gt; BoundedSum(left, right)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L91" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/bounded.cure#L91" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -843,7 +843,7 @@ taking an explicit erased right bound.</p>
       <h1 class="signature" translate="no">widen(n: Nat, extra: Nat, value: Bounded(n)) -&gt; Bounded(plus(n, extra))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.37.2/lib/std/bounded.cure#L33" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/bounded.cure#L33" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
