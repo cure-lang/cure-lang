@@ -19,6 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `Trusted.Time` did not. Each namespace now searches only its own tree
   (`namespace_dirs/1`; `Std` keeps the embedded-package directories for Regex).
 
+  A first attempt at that fix narrowed `Std.*` to `Paths.source_dirs()`, which
+  excludes the embedded Regex package — so `Std.Regex.Runtime` stopped resolving
+  and two `RegexSourceTest` cases failed. The regression suite caught it;
+  `Std.*` uses `all_source_dirs/0`, which is the union that *includes* the
+  embedded packages.
+
 - **`BufferParse` treated `Trusted.*` as a user module**
   (`Cure.Compiler.BufferParse.user_module?/1`): the single-file parse path
   gathers `use` targets from source only when they are *not* `Std.*`, so
