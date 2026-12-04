@@ -1,0 +1,34 @@
+@group(:core)
+@prelude
+mod Std.Arithmetic.Int
+  ## Named prefix integer arithmetic, available without an explicit import.
+  ##
+  ## These functions wrap the same primitive operations as `+`, `-`, and `*`.
+  ## They can be used in proposition arguments as well as ordinary expressions.
+  ## Open arithmetic laws still need proofs: naming an operation does not make
+  ## identities such as `add(n, 0) = n` definitionally true.
+  ##
+  ## Keep the ambient API small. In particular, an ambient `rem` would capture
+  ## the inferred remainder index in `Std.Data.Suffix` constructor signatures.
+  ## Explicitly imported operations, such as modular arithmetic, retain their
+  ## own semantics and take precedence over these ambient names.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## add(2, 3)                                # => 5
+  ## sub(2, 3)                                # => -1
+  ## mul(4, 5)                                # => 20
+  ## ```
+
+  ## Arbitrary-precision integer addition.
+  @reducible
+  fn add(a: Int, b: Int) -> Int = a + b
+
+  ## Arbitrary-precision integer subtraction.
+  @reducible
+  fn sub(a: Int, b: Int) -> Int = a - b
+
+  ## Arbitrary-precision integer multiplication.
+  @reducible
+  fn mul(a: Int, b: Int) -> Int = a * b

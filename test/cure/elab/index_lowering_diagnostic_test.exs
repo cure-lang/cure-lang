@@ -32,24 +32,23 @@ defmodule Cure.Elab.IndexLoweringDiagnosticTest do
   end
 
   test "an unsupported operator keeps the operator expression range and suggests a total function" do
-    source = "Z + Z\n"
-    ast = {:binary_op, meta("operator.cure", 0, 5, operator: :+), [variable("Z"), variable("Z")]}
+    source = "Z ^ Z\n"
+    ast = {:binary_op, meta("operator.cure", 0, 5, operator: :^), [variable("Z"), variable("Z")]}
 
     assert {:error, {:unsupported_index_operator, details} = reason} =
              Declarations.lower_type(ast, [], Env.empty())
 
-    assert details.operator == :+
+    assert details.operator == :^
     {diagnostic, registry} = Errors.to_diagnostic(reason, "operator.cure", source)
 
     assert Renderer.plain(diagnostic, registry, width: 80) ==
              String.trim_trailing("""
-             -- `+` IS NOT SUPPORTED DIRECTLY IN AN INDEX [E093] -------------- operator.cure
+             -- `^` IS NOT SUPPORTED DIRECTLY IN AN INDEX [E093] -------------- operator.cure
 
-             The index lowerer recognizes comparisons and boolean connectives directly, but
-             `+` has no unambiguous type-level builtin in this position.
+             `^` has no supported type-level builtin in this index position.
 
              at operator.cure:1:1
-             1 | Z + Z
+             1 | Z ^ Z
                | ^^^^^ this operator has no direct index lowering
 
              Hint: Define the computation as a total function and call it from the index instead

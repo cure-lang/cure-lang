@@ -3646,17 +3646,15 @@ defmodule Cure.Elab.Declarations do
   defp idx_to_core({:binary_op, meta, [l_ast, r_ast]} = node, scope, fam, env, ctx) do
     op = Keyword.fetch!(meta, :operator)
 
-    with {:ok, l} <- idx_to_core(l_ast, scope, fam, env, ctx),
-         {:ok, r} <- idx_to_core(r_ast, scope, fam, env, ctx) do
-      case index_binop_global(op, float_operands?(l, r)) do
-        {:ok, global} ->
-          {:ok, {:app, {:app, {:global, global}, l}, r}}
-
-        {:error, {:unsupported_index_operator, ^op}} ->
-          {:error, {:unsupported_index_operator, index_problem_details(node, operator: op)}}
-      end
+    if ctx != nil and op in [:+, :-, :*, :/, :rem, :band, :bor, :bxor, :bsl, :bsr] do
+      lower_index_expression(node, scope, env, ctx)
+    else
+      lower_index_binop(node, op, l_ast, r_ast, scope, fam, env, ctx)
     end
   end
+
+  defp idx_to_core({:unary_op, _meta, _args} = node, scope, _fam, env, ctx) when not is_nil(ctx),
+    do: lower_index_expression(node, scope, env, ctx)
 
   # An expression-parsed numeric literal reaching an index position — only produced by
   # the propositional reparse above (ordinary type-position numerals arrive as stringified
@@ -3684,6 +3682,39 @@ defmodule Cure.Elab.Declarations do
 
   defp idx_to_core(other, _scope, _fam, _env, _ctx),
     do: {:error, {:unsupported_index_expr, index_problem_details(other)}}
+
+  # Reuse ordinary arithmetic dispatch: inspecting only literal syntax chooses
+  # the wrong builtin for Float variables and for nested Float expressions.
+  defp lower_index_expression(node, scope, env, ctx) do
+    with {:ok, term, _type} <-
+           Elaborator.elaborate_expr_typed(index_argument_for_term_elaboration(node), scope, ctx, env),
+         do: {:ok, term}
+  end
+
+  defp lower_index_binop(node, op, l_ast, r_ast, scope, fam, env, ctx) do
+    with {:ok, l} <- idx_to_core(l_ast, scope, fam, env, ctx),
+         {:ok, r} <- idx_to_core(r_ast, scope, fam, env, ctx) do
+      case index_binop_global(op, float_operands?(l, r)) do
+        {:ok, global} ->
+          {:ok, {:app, {:app, {:global, global}, l}, r}}
+
+        # An ARITHMETIC operator — `Equivalent(Int, h, h + 1)` and every other
+        # `Z_q`-shaped proposition. It yields a term, not a `Bool`, so it is lowered
+        # but deliberately NOT reflected into `IsTrue(·)`; see
+        # `index_arith_global/2`. Without this arm the parser fix that admits
+        # arithmetic inside a proposition's arguments would only move the failure
+        # from a parse error to `E093`.
+        {:error, {:unsupported_index_operator, ^op}} ->
+          case index_arith_global(op, float_operands?(l, r)) do
+            {:ok, global} ->
+              {:ok, {:app, {:app, {:global, global}, l}, r}}
+
+            :error ->
+              {:error, {:unsupported_index_operator, index_problem_details(node, operator: op)}}
+          end
+      end
+    end
+  end
 
   defp extend_annotation_context(nil, _domain), do: {:ok, nil}
 
@@ -3753,6 +3784,42 @@ defmodule Cure.Elab.Declarations do
   defp index_binop_global(:and, _), do: {:ok, Cure.Elab.Name.qualify("Std.Bool", :and)}
   defp index_binop_global(:or, _), do: {:ok, Cure.Elab.Name.qualify("Std.Bool", :or)}
   defp index_binop_global(op, _), do: {:error, {:unsupported_index_operator, op}}
+
+  # ARITHMETIC operators in an index position — `Equivalent(Int, h, h + 1)`, or a
+  # refinement bound like `{n: Int | n * 2 > 0}`. These are a SEPARATE table from
+  # `index_binop_global/2` on purpose, and the separation is load-bearing:
+  #
+  #   * `reflect_boolean_proposition/1` calls `index_binop_global(op, false)` as a
+  #     "does this operator produce a `Bool`?" probe, and wraps the clause in
+  #     `IsTrue(·)` only when it does. Arithmetic yields an `Int`, so admitting it
+  #     there would turn the refinement `{n: Int | n + 1}` into `IsTrue(n + 1)` —
+  #     ill-sorted, and it would break the documented `Type`-valued-clause path.
+  #   * so arithmetic is lowered by the `{:binary_op, ...}` clause below *without*
+  #     being reflected, which is exactly right: `n + 1` is a term, not a proposition.
+  #
+  # Every global named here is an existing body-less builtin op registered in
+  # `Cure.Core.Builtins` (`@int_binops` / `@float_binops`) and folded by the audited
+  # `Eval.fold` table, so an index that is closed computes to a literal and one that
+  # is open stays a well-typed neutral spine — the same contract the comparison
+  # lowering already honours. The Int/Float split mirrors `Cure.Elab.Binop`'s
+  # `@int_binop_globals` / `@float_binop_globals`; `float_rem` does not exist
+  # (Int-only, matching `infer_prim`), so `%` stays on the Int op. The bitwise ops
+  # are Int-only for the same reason.
+  defp index_arith_global(:+, false), do: {:ok, Cure.Elab.Name.qualify("Std.Builtin", :int_add)}
+  defp index_arith_global(:+, true), do: {:ok, Cure.Elab.Name.qualify("Std.Builtin", :float_add)}
+  defp index_arith_global(:-, false), do: {:ok, Cure.Elab.Name.qualify("Std.Builtin", :int_sub)}
+  defp index_arith_global(:-, true), do: {:ok, Cure.Elab.Name.qualify("Std.Builtin", :float_sub)}
+  defp index_arith_global(:*, false), do: {:ok, Cure.Elab.Name.qualify("Std.Builtin", :int_mul)}
+  defp index_arith_global(:*, true), do: {:ok, Cure.Elab.Name.qualify("Std.Builtin", :float_mul)}
+  defp index_arith_global(:/, false), do: {:ok, Cure.Elab.Name.qualify("Std.Builtin", :int_div)}
+  defp index_arith_global(:/, true), do: {:ok, Cure.Elab.Name.qualify("Std.Builtin", :float_div)}
+  defp index_arith_global(:rem, _), do: {:ok, Cure.Elab.Name.qualify("Std.Builtin", :int_rem)}
+  defp index_arith_global(:band, _), do: {:ok, Cure.Elab.Name.qualify("Std.Builtin", :int_band)}
+  defp index_arith_global(:bor, _), do: {:ok, Cure.Elab.Name.qualify("Std.Builtin", :int_bor)}
+  defp index_arith_global(:bxor, _), do: {:ok, Cure.Elab.Name.qualify("Std.Builtin", :int_bxor)}
+  defp index_arith_global(:bsl, _), do: {:ok, Cure.Elab.Name.qualify("Std.Builtin", :int_bsl)}
+  defp index_arith_global(:bsr, _), do: {:ok, Cure.Elab.Name.qualify("Std.Builtin", :int_bsr)}
+  defp index_arith_global(_op, _), do: :error
 
   # Wrap a `Bool`-typed refinement clause in `IsTrue(·)` (§3a level 1). Only
   # operators with a Bool-producing index lowering reflect;

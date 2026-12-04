@@ -607,7 +607,7 @@ defmodule Cure.Diagnostic.Adapter.Syntax do
 
     {
       "`#{operator}` is not supported directly in an index",
-      "The index lowerer recognizes comparisons and boolean connectives directly, but `#{operator}` has no unambiguous type-level builtin in this position.",
+      "`#{operator}` has no supported type-level builtin in this index position.",
       "this operator has no direct index lowering",
       "Define the computation as a total function and call it from the index instead"
     }

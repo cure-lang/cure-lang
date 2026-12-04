@@ -34,10 +34,22 @@ defmodule Cure.Stdlib.DataSuffixTest do
   """
 
   defp verdict(definitions) do
+    assert {:ok, _env} = Program.elaborate("mod SuffixProbe\n#{@foundation}\nend\n")
+
     case Program.elaborate("mod SuffixProbe\n#{@foundation}#{definitions}\nend\n") do
       {:ok, _env} -> :accept
       {:error, _reason} -> :reject
     end
+  end
+
+  test "the production module elaborates with the current arithmetic prelude" do
+    path = Path.expand("../../../lib/std/data_suffix.cure", __DIR__)
+    assert {:ok, _env} = Program.elaborate(File.read!(path), file: path)
+  end
+
+  test "suffix constructors infer their remainder index rather than an ambient function" do
+    declarations = @foundation |> String.split("  fn drop", parts: 2) |> hd()
+    assert {:ok, _env} = Program.elaborate("mod SuffixConstructors\n#{declarations}\nend\n")
   end
 
   test "Same proves that the remainder is the original input" do
@@ -51,6 +63,20 @@ defmodule Cure.Stdlib.DataSuffixTest do
     """
 
     assert verdict(definition) == :accept
+  end
+
+  for {left, right, result} <- [
+        {"False", "False", "False"},
+        {"False", "True", "True"},
+        {"True", "False", "True"},
+        {"True", "True", "True"}
+      ] do
+    test "trans computes #{left} or #{right} as #{result}" do
+      assert verdict("""
+               fn p({a: Type}, {orig: List(a)}, {mid: List(a)}, {rem: List(a)}, first: Consumed(a, #{unquote(left)}, mid, orig), second: Consumed(a, #{unquote(right)}, rem, mid)) -> Consumed(a, #{unquote(result)}, rem, orig) =
+                 trans(first, second)
+             """) == :accept
+    end
   end
 
   test "Same cannot fabricate a strict-consumption witness" do

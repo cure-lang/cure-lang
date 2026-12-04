@@ -11316,13 +11316,52 @@ defmodule Cure.Compiler.Parser do
   # proposition.
   defp parse_type_app_arg(state), do: parse_type_or_proposition(state, &parse_type_atom/1)
 
-  # Parse a type-position argument with `parse_fun`; if a comparison/boolean operator
-  # immediately follows, the argument is actually a proposition, so reparse it from the
-  # original state with the full expression parser. That yields the same `{:binary_op, ...}`
+  # Parse a type-position argument with `parse_fun`; if a comparison/boolean operator,
+  # a *term* arithmetic operator, or a term-level application follows, the argument is
+  # actually a proposition, so reparse it from the original state with the full
+  # expression parser. That yields the same `{:binary_op, ...}` / `{:function_call, ...}`
   # node an expression would, which the index elaborator routes through the type-directed
   # term elaborator (so its literals get the right primitive type and the spine folds).
-  @type_prop_ops [:eq, :neq, :lt, :gt, :lte, :gte, :and_op, :or_op]
+  #
+  # The comparison/boolean operators are the original signal (`IsTrue(5 > 0)`). The
+  # arithmetic ones (`+`, `-`, `*`, `/`, `%`, and their bitwise spellings) extend the
+  # same rule to propositions that *mention* arithmetic — the shape every `Z_q`
+  # invariant has: `Equivalent(Int, add(a, b), add(a, b))`. Without them the type
+  # grammar read `Equivalent(Int, h, h + 1)` as three type arguments and reported
+  # `Type arguments need a comma`, so no arithmetic proposition could be written at
+  # all. A term-level application (`f(x)`) is admitted the same way, because a
+  # proposition may name a function rather than an operator: `Equivalent(Nat, plus(n),
+  # n)`. The expression parser is the authority on where the term ends; the caller's
+  # `,`/`)` terminates it.
+  @type_prop_ops [
+    :eq,
+    :neq,
+    :lt,
+    :gt,
+    :lte,
+    :gte,
+    :and_op,
+    :or_op,
+    :plus,
+    :minus,
+    :star,
+    :slash,
+    :percent,
+    :bor_op,
+    :bxor_op,
+    :band_op,
+    :bsl_op,
+    :bsr_op,
+    :lparen
+  ]
   defp parse_type_or_proposition(state, parse_fun) do
+    case peek(state) do
+      %Token{type: t} when t in [:minus, :not_op, :bnot_op] -> parse_expr(state, 0)
+      _ -> parse_type_or_proposition_tail(state, parse_fun)
+    end
+  end
+
+  defp parse_type_or_proposition_tail(state, parse_fun) do
     {parsed, after_state} = parse_fun.(state)
 
     case peek(after_state) do
