@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.38.0">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Trusted.Time — Cure Standard Library v0.38.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Trusted.Time.html" />
+
+    <script defer src="dist/sidebar_items-9AB34EAD.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.38.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Trusted.<wbr />Time</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.38.0)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/time.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Clock reading and sleeping, for the trusted (unproved) library.</p><h2 id="module-why-this-module-exists" class="section-heading"><a href="#module-why-this-module-exists" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Why this module exists</span></h2><p><a href="Cure.Std.Time.html"><code class="inline">Std.Time</code></a> models calendar time: <code class="inline">Instant</code>, <code class="inline">Duration</code>, ISO 8601 parsing
+and formatting, and the wall clock. What it deliberately does not expose is
+the <em>raw</em> clock surface — a monotonic reading for measuring elapsed time,
+and <code class="inline">sleep</code>. Both are unprovable in the same way file I/O is: the value
+depends on the machine, not on the program.</p><h2 id="module-monotonic-vs-wall-clock" class="section-heading"><a href="#module-monotonic-vs-wall-clock" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Monotonic vs wall clock</span></h2><p>The distinction is load-bearing and easy to get wrong:</p><ul><li><a href="#monotonic_us/0"><code class="inline">monotonic_us/0</code></a> never goes backwards and is unaffected by NTP or a
+manual clock change. Use it to measure elapsed time.</li><li><a href="Cure.Std.Time.html#now/0"><code class="inline">Std.Time.now/0</code></a> is the wall clock. Use it to timestamp an event.</li></ul><p>Measuring a duration with the wall clock produces a negative elapsed time
+the first time the system clock is corrected backwards.</p><h2 id="module-the-trust-contract" class="section-heading"><a href="#module-the-trust-contract" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">The trust contract</span></h2><p>This module satisfies the four rules every <code class="inline">Trusted.*</code> module must meet
+(see <code class="inline">docs/TRUSTED.md</code>):</p><ol><li><strong>Total surface.</strong> Every function returns a concrete type.</li><li><strong>Declared boundary.</strong> Every <code class="inline">@extern</code> carries a <code class="inline">## Trust:</code> block.</li><li><strong>No proof claims.</strong> Nothing here is a proof.</li><li><strong>Reviewable axiom set.</strong> <code class="inline">cure audit trust Trusted.Time</code> snapshots the
+reachable externs.</li></ol><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">ElapsedExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.Time</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">measure</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">=</span><span class="w">
+    </span><span class="kd">let</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">monotonic_us</span><span class="p" data-group-id="group-2">(</span><span class="p" data-group-id="group-2">)</span><span class="w">
+    </span><span class="kd">let</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">sleep_ms</span><span class="p" data-group-id="group-3">(</span><span class="mi">10</span><span class="p" data-group-id="group-3">)</span><span class="w">
+    </span><span class="nf">elapsed_us</span><span class="p" data-group-id="group-4">(</span><span class="n">start</span><span class="p" data-group-id="group-4">)</span></code></pre><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">SleepExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Io</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.Time</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">pause</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Unit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">sleep_ms</span><span class="p" data-group-id="group-2">(</span><span class="mi">100</span><span class="p" data-group-id="group-2">)</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#ceil_millis/1" data-no-tooltip="" translate="no">ceil_millis(micros: Int) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Convert microseconds to whole milliseconds, rounding up.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#elapsed_ms/1" data-no-tooltip="" translate="no">elapsed_ms(start: Int) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Milliseconds elapsed since <code class="inline">start</code>, where <code class="inline">start</code> came from
+<a href="#monotonic_ms/0"><code class="inline">monotonic_ms/0</code></a>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#elapsed_us/1" data-no-tooltip="" translate="no">elapsed_us(start: Int) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Microseconds elapsed since <code class="inline">start</code>, where <code class="inline">start</code> came from
+<a href="#monotonic_us/0"><code class="inline">monotonic_us/0</code></a>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#monotonic_ms/0" data-no-tooltip="" translate="no">monotonic_ms() -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The monotonic clock in milliseconds.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#monotonic_us/0" data-no-tooltip="" translate="no">monotonic_us() -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The monotonic clock in microseconds.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#non_negative/1" data-no-tooltip="" translate="no">non_negative(millis: Int) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Clamp a duration at zero.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_monotonic_time/0" data-no-tooltip="" translate="no">raw_monotonic_time() -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:erlang.monotonic_time/0</code> answers an integer in
+implementation-defined native units. It is guaranteed monotonic (never
+decreasing) but its absolute value is meaningless — only differences are.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_monotonic_time_in/1" data-no-tooltip="" translate="no">raw_monotonic_time_in(unit: Atom) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:erlang.monotonic_time/1</code> answers the same reading converted to
+the named unit. OTP documents <code class="inline">:microsecond</code> as a supported unit.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_sleep/1" data-no-tooltip="" translate="no">raw_sleep(millis: Int) -&gt; Atom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:timer.sleep/1</code> blocks the calling process for the given number of
+milliseconds and answers <code class="inline">ok</code>. A negative duration is treated as zero.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#sleep_ms/1" data-no-tooltip="" translate="no">sleep_ms(millis: Int) -&gt; Unit</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Block the calling process for <code class="inline">millis</code> milliseconds.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#sleep_us/1" data-no-tooltip="" translate="no">sleep_us(micros: Int) -&gt; Unit</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Block the calling process for <code class="inline">micros</code> microseconds.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="ceil_millis/1">
+
+  <div class="detail-header">
+    <a href="#ceil_millis/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">ceil_millis(micros: Int) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/time.cure#L193" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">ceil_millis</span><span class="p" data-group-id="group-1">(</span><span class="n">micros</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Convert microseconds to whole milliseconds, rounding up.</p>
+  </section>
+</section>
+<section class="detail" id="elapsed_ms/1">
+
+  <div class="detail-header">
+    <a href="#elapsed_ms/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">elapsed_ms(start: Int) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/time.cure#L145" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">elapsed_ms</span><span class="p" data-group-id="group-1">(</span><span class="n">start</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Milliseconds elapsed since <code class="inline">start</code>, where <code class="inline">start</code> came from
+<a href="#monotonic_ms/0"><code class="inline">monotonic_ms/0</code></a>.</p><h2 id="elapsed_ms/1-examples" class="section-heading"><a href="#elapsed_ms/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">ElapsedMsExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.Time</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">measure</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">=</span><span class="w">
+    </span><span class="kd">let</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">monotonic_ms</span><span class="p" data-group-id="group-2">(</span><span class="p" data-group-id="group-2">)</span><span class="w">
+    </span><span class="kd">let</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">sleep_ms</span><span class="p" data-group-id="group-3">(</span><span class="mi">1</span><span class="p" data-group-id="group-3">)</span><span class="w">
+    </span><span class="nf">elapsed_ms</span><span class="p" data-group-id="group-4">(</span><span class="n">start</span><span class="p" data-group-id="group-4">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="elapsed_us/1">
+
+  <div class="detail-header">
+    <a href="#elapsed_us/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">elapsed_us(start: Int) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/time.cure#L129" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">elapsed_us</span><span class="p" data-group-id="group-1">(</span><span class="n">start</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Microseconds elapsed since <code class="inline">start</code>, where <code class="inline">start</code> came from
+<a href="#monotonic_us/0"><code class="inline">monotonic_us/0</code></a>.</p><p>Non-negative by construction: the monotonic clock never decreases, so the
+subtraction cannot underflow. This is the function that makes the
+monotonic/wall-clock distinction pay off — the same measurement against
+<a href="Cure.Std.Time.html#now/0"><code class="inline">Std.Time.now/0</code></a> can produce a negative result.</p><h2 id="elapsed_us/1-examples" class="section-heading"><a href="#elapsed_us/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">ElapsedUsExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.Time</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">measure</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">=</span><span class="w">
+    </span><span class="kd">let</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">monotonic_us</span><span class="p" data-group-id="group-2">(</span><span class="p" data-group-id="group-2">)</span><span class="w">
+    </span><span class="kd">let</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">sleep_ms</span><span class="p" data-group-id="group-3">(</span><span class="mi">1</span><span class="p" data-group-id="group-3">)</span><span class="w">
+    </span><span class="nf">elapsed_us</span><span class="p" data-group-id="group-4">(</span><span class="n">start</span><span class="p" data-group-id="group-4">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="monotonic_ms/0">
+
+  <div class="detail-header">
+    <a href="#monotonic_ms/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">monotonic_ms() -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/time.cure#L108" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">monotonic_ms</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>The monotonic clock in milliseconds.</p><h2 id="monotonic_ms/0-examples" class="section-heading"><a href="#monotonic_ms/0-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">MonotonicMsExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.Time</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">start</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">monotonic_ms</span><span class="p" data-group-id="group-2">(</span><span class="p" data-group-id="group-2">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="monotonic_us/0">
+
+  <div class="detail-header">
+    <a href="#monotonic_us/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">monotonic_us() -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/time.cure#L96" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">monotonic_us</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>The monotonic clock in microseconds.</p><p>Never goes backwards, and is unaffected by wall-clock corrections. Its
+absolute value is meaningless; subtract two readings to measure elapsed
+time.</p><h2 id="monotonic_us/0-examples" class="section-heading"><a href="#monotonic_us/0-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">MonotonicExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.Time</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">start</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">monotonic_us</span><span class="p" data-group-id="group-2">(</span><span class="p" data-group-id="group-2">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="non_negative/1">
+
+  <div class="detail-header">
+    <a href="#non_negative/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">non_negative(millis: Int) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/time.cure#L168" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">non_negative</span><span class="p" data-group-id="group-1">(</span><span class="n">millis</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Clamp a duration at zero.</p>
+  </section>
+</section>
+<section class="detail" id="raw_monotonic_time/0">
+
+  <div class="detail-header">
+    <a href="#raw_monotonic_time/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_monotonic_time() -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/time.cure#L66" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_monotonic_time</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:erlang.monotonic_time/0</code> answers an integer in
+implementation-defined native units. It is guaranteed monotonic (never
+decreasing) but its absolute value is meaningless — only differences are.</p>
+  </section>
+</section>
+<section class="detail" id="raw_monotonic_time_in/1">
+
+  <div class="detail-header">
+    <a href="#raw_monotonic_time_in/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_monotonic_time_in(unit: Atom) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/time.cure#L71" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_monotonic_time_in</span><span class="p" data-group-id="group-1">(</span><span class="n">unit</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:erlang.monotonic_time/1</code> answers the same reading converted to
+the named unit. OTP documents <code class="inline">:microsecond</code> as a supported unit.</p>
+  </section>
+</section>
+<section class="detail" id="raw_sleep/1">
+
+  <div class="detail-header">
+    <a href="#raw_sleep/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_sleep(millis: Int) -&gt; Atom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/time.cure#L76" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_sleep</span><span class="p" data-group-id="group-1">(</span><span class="n">millis</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Atom</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:timer.sleep/1</code> blocks the calling process for the given number of
+milliseconds and answers <code class="inline">ok</code>. A negative duration is treated as zero.</p>
+  </section>
+</section>
+<section class="detail" id="sleep_ms/1">
+
+  <div class="detail-header">
+    <a href="#sleep_ms/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">sleep_ms(millis: Int) -&gt; Unit</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/time.cure#L163" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">sleep_ms</span><span class="p" data-group-id="group-1">(</span><span class="n">millis</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Unit</span></code></pre>
+
+      </div>
+
+<p>Block the calling process for <code class="inline">millis</code> milliseconds.</p><p>A negative duration is treated as zero rather than raising: a caller that
+computed the delay from a deadline should not be able to abort the process
+by overshooting it.</p><p>This blocks the <em>process</em>, not the scheduler — other processes keep running.</p><h2 id="sleep_ms/1-examples" class="section-heading"><a href="#sleep_ms/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">SleepMsExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.Time</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">pause</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Unit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">sleep_ms</span><span class="p" data-group-id="group-2">(</span><span class="mi">100</span><span class="p" data-group-id="group-2">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="sleep_us/1">
+
+  <div class="detail-header">
+    <a href="#sleep_us/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">sleep_us(micros: Int) -&gt; Unit</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/time.cure#L188" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">sleep_us</span><span class="p" data-group-id="group-1">(</span><span class="n">micros</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Unit</span></code></pre>
+
+      </div>
+
+<p>Block the calling process for <code class="inline">micros</code> microseconds.</p><p><code class="inline">:timer.sleep/1</code> takes milliseconds, so a sub-millisecond request is
+rounded UP to 1ms rather than truncated to 0: a caller asking for 500µs
+wants a pause, and silently not pausing at all would be the more surprising
+answer.</p><h2 id="sleep_us/1-examples" class="section-heading"><a href="#sleep_us/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">SleepUsExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.Time</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">pause</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Unit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">sleep_us</span><span class="p" data-group-id="group-2">(</span><span class="mi">500</span><span class="p" data-group-id="group-2">)</span></code></pre>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

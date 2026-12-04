@@ -16,7 +16,7 @@ defmodule CureSiteWeb.Eval do
   suitable for a public-facing playground only when:
 
   1. Each request is short-lived (< 2 s wall clock).
-  2. Memory usage is bounded (64 MB heap limit).
+  2. Memory usage is bounded (128 MB heap limit).
   3. The BEAM process cannot access the file system, network, or OS
      (no NIF or port ops in the Cure stdlib).
 
@@ -27,7 +27,7 @@ defmodule CureSiteWeb.Eval do
   alias Cure.Diagnostic.{Host, Operational}
 
   @timeout_ms 2_000
-  @max_heap_words 8_000_000
+  @max_heap_words 16_000_000
 
   @type result :: {:ok, String.t(), term()} | {:error, String.t()}
 

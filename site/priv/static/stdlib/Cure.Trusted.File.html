@@ -1,0 +1,3094 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="Cure Standard Library v0.38.0">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Trusted.File — Cure Standard Library v0.38.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Trusted.File.html" />
+
+    <script defer src="dist/sidebar_items-9AB34EAD.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+<style>
+  :root {
+    --main: hsl(24, 88%, 50%);
+    --mainDark: hsl(21, 86%, 41%);
+    --mainDarkest: hsl(18, 84%, 32%);
+    --mainLight: hsl(27, 90%, 60%);
+    --mainLightest: hsl(30, 92%, 72%);
+    --searchBarFocusColor: #e86a17;
+    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
+  }
+
+  body.dark {
+    --link-color: hsl(28, 92%, 68%);
+    --link-visited-color: hsl(24, 82%, 58%);
+  }
+
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.38.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Trusted.<wbr />File</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.38.0)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Filesystem access for the trusted (unproved) standard library.</p><h2 id="module-why-this-module-exists" class="section-heading"><a href="#module-why-this-module-exists" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Why this module exists</span></h2><p>A file read cannot be proved total: the file may be missing, unreadable, or
+not valid UTF-8. <code class="inline">Std.*</code> therefore has no file I/O, and every program that
+needs some used to re-declare the same four <code class="inline">@extern</code>s — and, in doing so,
+re-declare the same unsoundness:</p><pre><code class="text">fn read_file(path: String) -&gt; String =
+  let chars = binary_to_chars(elem(2, raw_read_file(characters(path))))
+  Std.String.from_characters(chars)</code></pre><p><code class="inline">read_file/1</code> cannot fail in its type, so it fails at runtime instead: a
+missing file raises <code class="inline">badarg</code> from <code class="inline">:erlang.element/2</code>, and nothing at the
+call site suggests it might. This module writes the same operation with the
+failure in the type, exactly once.</p><h2 id="module-the-trust-contract" class="section-heading"><a href="#module-the-trust-contract" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">The trust contract</span></h2><p>This module satisfies the four rules every <code class="inline">Trusted.*</code> module must meet
+(see <code class="inline">docs/TRUSTED.md</code>):</p><ol><li><strong>Total surface.</strong> No public function returns a bare <code class="inline">Tuple</code> or
+<code class="inline">Binary</code>. Every fallible operation returns <code class="inline">Result(T, FileError)</code>.
+Partial projections are <code class="inline">local</code> and guarded: a reply's shape is
+established by <code class="inline">:erlang.tuple_size/1</code> and its tag by a comparison on an
+<code class="inline">Atom</code>-typed value before any field is projected, so no <code class="inline">badarg</code> can
+escape. <a href="#exists?/1"><code class="inline">exists?/1</code></a> and <a href="#directory?/1"><code class="inline">directory?/1</code></a> are <code class="inline">Bool</code> because the question
+they answer has no failure mode.</li><li><strong>Declared boundary.</strong> Every <code class="inline">@extern</code> a public function reaches
+carries a <code class="inline">## Trust:</code> block naming the OTP contract relied on.</li><li><strong>No proof claims.</strong> Nothing here is a proof, and nothing pretends to
+be one.</li><li><strong>Reviewable axiom set.</strong> <code class="inline">cure audit trust Trusted.File</code> snapshots the
+reachable externs; adding one requires a reviewed snapshot change.</li></ol><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">ReadExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Result</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.File</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">contents</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span><span class="w"> </span><span class="o">=</span><span class="w">
+    </span><span class="k">match</span><span class="w"> </span><span class="nf">read</span><span class="p" data-group-id="group-2">(</span><span class="n">path</span><span class="p" data-group-id="group-2">)</span><span class="w">
+      </span><span class="nc">Ok</span><span class="p" data-group-id="group-3">(</span><span class="n">text</span><span class="p" data-group-id="group-3">)</span><span class="w">  </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">text</span><span class="w">
+      </span><span class="nc">Error</span><span class="p" data-group-id="group-4">(</span><span class="n">_</span><span class="p" data-group-id="group-4">)</span><span class="w">  </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">&quot;&quot;</span></code></pre><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">ReadErrorExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Result</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.File</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.Error</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="k">explain</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span><span class="w"> </span><span class="o">=</span><span class="w">
+    </span><span class="k">match</span><span class="w"> </span><span class="nf">read</span><span class="p" data-group-id="group-2">(</span><span class="n">path</span><span class="p" data-group-id="group-2">)</span><span class="w">
+      </span><span class="nc">Ok</span><span class="p" data-group-id="group-3">(</span><span class="n">_</span><span class="p" data-group-id="group-3">)</span><span class="w">              </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">&quot;found&quot;</span><span class="w">
+      </span><span class="nc">Error</span><span class="p" data-group-id="group-4">(</span><span class="nc">NotFound</span><span class="p" data-group-id="group-5">(</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span><span class="w">  </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">&quot;no such file&quot;</span><span class="w">
+      </span><span class="nc">Error</span><span class="p" data-group-id="group-6">(</span><span class="n">other</span><span class="p" data-group-id="group-6">)</span><span class="w">       </span><span class="o">-&gt;</span><span class="w"> </span><span class="nf">describe</span><span class="p" data-group-id="group-7">(</span><span class="n">other</span><span class="p" data-group-id="group-7">)</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:FileType/0" data-no-tooltip="" translate="no">enum FileType</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The kind of filesystem object a path names.</p></div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#append/2" data-no-tooltip="" translate="no">append(path: String, text: String) -&gt; Result(Unit, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Append <code class="inline">text</code> to <code class="inline">path</code>, creating it if absent.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#classify_type/1" data-no-tooltip="" translate="no">classify_type(kind: Atom) -&gt; FileType</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Map OTP's <code class="inline">:file</code> type atom onto <code class="inline">FileType</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#create_parent_then/1" data-no-tooltip="" translate="no">create_parent_then(path: String) -&gt; Result(Unit, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Create <code class="inline">path</code>'s parent, then retry <code class="inline">path</code> itself.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decode_device/2" data-no-tooltip="" translate="no">decode_device(path: String, opened: Tuple) -&gt; Result(Atom, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Project the device out of a <code class="inline">:file.open/2</code> reply.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decode_dir_listing/2" data-no-tooltip="" translate="no">decode_dir_listing(path: String, listing: Tuple) -&gt; Result(List(String), FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Project the entry list out of a <code class="inline">:file.list_dir/1</code> reply.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decode_entries/1" data-no-tooltip="" translate="no">decode_entries(payload: List(List(Char))) -&gt; Result(List(String), FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Turn a <code class="inline">:file.list_dir/1</code> payload into sorted <code class="inline">String</code> entries.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decode_error_tuple/1" data-no-tooltip="" translate="no">decode_error_tuple(reply: Atom) -&gt; Result(Unit, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Project <code class="inline">{error, Reason}</code> out of a <code class="inline">:file</code> reply.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decode_file_size/2" data-no-tooltip="" translate="no">decode_file_size(path: String, info: Tuple) -&gt; Result(Int, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Project the <code class="inline">size</code> field out of a <code class="inline">:file.read_file_info/1</code> reply.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decode_file_type/2" data-no-tooltip="" translate="no">decode_file_type(path: String, info: Tuple) -&gt; Result(FileType, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Project the <code class="inline">type</code> field out of a <code class="inline">:file.read_file_info/1</code> reply.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decode_read/1" data-no-tooltip="" translate="no">decode_read(raw: Tuple) -&gt; Result(Binary, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Decode a <code class="inline">:file.read_file/1</code> reply into <code class="inline">Result(Binary, FileError)</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decode_size/1" data-no-tooltip="" translate="no">decode_size(info: Tuple) -&gt; Result(Int, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Read the <code class="inline">size</code> field of an already-established 2-tuple reply.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decode_text/1" data-no-tooltip="" translate="no">decode_text(binary: Binary) -&gt; Result(String, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Decode a UTF-8 <code class="inline">Binary</code> into the nominal <code class="inline">String</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#decode_unit/1" data-no-tooltip="" translate="no">decode_unit(reply: Atom) -&gt; Result(Unit, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Decode a <code class="inline">:file</code> reply that either is the bare atom <code class="inline">ok</code> or is
+<code class="inline">{error, Reason}</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#directory?/1" data-no-tooltip="" translate="no">directory?(path: String) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">true</code> when <code class="inline">path</code> names an existing directory.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#discard_staging/2" data-no-tooltip="" translate="no">discard_staging(staging: String, reason: FileError) -&gt; Result(Unit, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Preserve the operation's original failure even if best-effort cleanup fails.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#drop_last/2" data-no-tooltip="" translate="no">drop_last(remaining: List(String), acc: List(String)) -&gt; List(String)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Every segment except the last, preserving order.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#entries_from_charlists/2" data-no-tooltip="" translate="no">entries_from_charlists(remaining: List(List(Char)), acc: List(String)) -&gt; List(String)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Convert each charlist entry to a <code class="inline">String</code>, in reverse order.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#exists?/1" data-no-tooltip="" translate="no">exists?(path: String) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">true</code> when <code class="inline">path</code> names an existing regular file.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#file_type/1" data-no-tooltip="" translate="no">file_type(path: String) -&gt; Result(FileType, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The <code class="inline">:file</code> type of <code class="inline">path</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#finish_staged_write/4" data-no-tooltip="" translate="no">finish_staged_write(path: String, staging: String, device: Atom, bytes: Binary) -&gt; Result(Unit, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Write and close only the descriptor this invocation created. Rename is
+reached only after both succeeded; every failure cleans up our own sibling.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#info_type/1" data-no-tooltip="" translate="no">info_type(record: Tuple) -&gt; Atom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Project the <code class="inline">type</code> field out of a <code class="inline">#file_info{}</code> record.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#insert_string/2" data-no-tooltip="" translate="no">insert_string(s: String, sorted: List(String)) -&gt; List(String)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Insert <code class="inline">s</code> into an already-sorted list, preserving order.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#is_absolute/1" data-no-tooltip="" translate="no">is_absolute(path: String) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">true</code> when <code class="inline">path</code> begins with a separator.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#join_with_slash/2" data-no-tooltip="" translate="no">join_with_slash(segments: List(String), acc: String) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Join <code class="inline">segments</code> with <code class="inline">/</code>, starting from <code class="inline">acc</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#list/1" data-no-tooltip="" translate="no">list(path: String) -&gt; Result(List(String), FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The entries of a directory, excluding <code class="inline">.</code> and <code class="inline">..</code>, sorted.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#mkdir_p/1" data-no-tooltip="" translate="no">mkdir_p(path: String) -&gt; Result(Unit, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Create a directory and every missing parent.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#mkdir_parent/2" data-no-tooltip="" translate="no">mkdir_parent(path: String, reason: FileError) -&gt; Result(Unit, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Create <code class="inline">path</code>, falling back to creating its parent first.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#open_for_append/1" data-no-tooltip="" translate="no">open_for_append(path: String) -&gt; Result(Atom, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Open <code class="inline">path</code> in raw binary append mode.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#parent_of/1" data-no-tooltip="" translate="no">parent_of(path: String) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The parent directory of <code class="inline">path</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#publish_staged_write/2" data-no-tooltip="" translate="no">publish_staged_write(path: String, staging: String) -&gt; Result(Unit, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Publish a closed, complete staging file. A rename failure leaves the old
+target intact and removes the staging file rather than leaking it.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_characters_to_chars/1" data-no-tooltip="" translate="no">raw_characters_to_chars(binary: Binary) -&gt; List(Char)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:unicode.characters_to_list/1</code> for the charlist arm. Declared separately at
+<code class="inline">List(Char)</code> so the discriminator's result can be handed to
+<a href="Cure.Std.String.html#from_characters/1"><code class="inline">Std.String.from_characters/1</code></a> without a cast: the guard has already
+established the shape.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_characters_to_list/1" data-no-tooltip="" translate="no">raw_characters_to_list(binary: Binary) -&gt; Any</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:unicode.characters_to_list/1</code> answers a charlist for valid UTF-8,
+or <code class="inline">{error, Converted, Rest}</code> / <code class="inline">{incomplete, Converted, Rest}</code> for invalid
+or truncated input. Declared at <code class="inline">Any</code> because the failure arms are tuples,
+not lists; <a href="#decode_text/1"><code class="inline">decode_text/1</code></a> discriminates with <code class="inline">:erlang.is_list/1</code> before
+touching the value.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_close/1" data-no-tooltip="" translate="no">raw_close(device: Atom) -&gt; Atom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:file.close/1</code> answers <code class="inline">ok</code> or <code class="inline">{error, Reason}</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_delete/1" data-no-tooltip="" translate="no">raw_delete(path: List(Char)) -&gt; Atom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:file.delete/1</code> answers <code class="inline">ok</code> or <code class="inline">{error, Reason}</code>. A missing file
+answers <code class="inline">{error, :enoent}</code> rather than <code class="inline">ok</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_dir_entries/2" data-no-tooltip="" translate="no">raw_dir_entries(index: Int, listing: Tuple) -&gt; List(List(Char))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:erlang.element/2</code> on the payload position of a <code class="inline">:file.list_dir/1</code>
+reply. Declared at <code class="inline">List(List(Char))</code> — the shape OTP documents for the
+payload — because the caller has already established the 2-tuple shape and
+the <code class="inline">:ok</code> tag, so this arm is only reached for a real directory listing.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_element/2" data-no-tooltip="" translate="no">raw_element(index: Int, tuple: Tuple) -&gt; Binary</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:erlang.element/2</code> is 1-based and raises <code class="inline">badarg</code> when the index is
+out of range. Every call below is guarded by a <a href="#raw_tuple_size/1"><code class="inline">raw_tuple_size/1</code></a> check, so
+the index is always in <code class="inline">1..2</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_element_tag/2" data-no-tooltip="" translate="no">raw_element_tag(index: Int, tuple: Tuple) -&gt; Atom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:erlang.element/2</code> as <a href="#raw_element/2"><code class="inline">raw_element/2</code></a>, but for the reply's tag position, which holds
+the atom <code class="inline">:ok</code> or <code class="inline">:error</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_error_reason/2" data-no-tooltip="" translate="no">raw_error_reason(index: Int, reply: Tuple) -&gt; Atom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:erlang.element/2</code> on the reason position of a <code class="inline">{error, Reason}</code>
+reply. Declared at <code class="inline">Tuple</code> for the reply (every <code class="inline">:file</code> reply is a 2-tuple)
+and <code class="inline">Atom</code> for the reason, which is what every POSIX reason is. The caller
+has already established the 2-tuple shape, so the index is in range.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_error_reason_at/2" data-no-tooltip="" translate="no">raw_error_reason_at(index: Int, reply: Atom) -&gt; Atom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:erlang.element/2</code> on the reason position of a <code class="inline">{error, Reason}</code>
+reply whose static type is the erased <code class="inline">Atom</code> carrier.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_info_record/2" data-no-tooltip="" translate="no">raw_info_record(index: Int, info: Tuple) -&gt; Tuple</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:erlang.element/2</code> on the payload position of a
+<code class="inline">:file.read_file_info/1</code> reply. Declared at <code class="inline">Tuple</code> because the payload is
+the opaque <code class="inline">#file_info{}</code> record, which is a tuple. The caller established
+the reply's 2-tuple shape and its <code class="inline">:ok</code> tag, so index 2 is in range.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_is_integer/1" data-no-tooltip="" translate="no">raw_is_integer(term: Atom) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:erlang.is_integer/1</code> is a pure type test; it never raises.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_is_list/1" data-no-tooltip="" translate="no">raw_is_list(term: Any) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:erlang.is_list/1</code> is a pure type test; it never raises.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_is_tuple/1" data-no-tooltip="" translate="no">raw_is_tuple(term: Atom) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:erlang.is_tuple/1</code> is a pure type test; it never raises. Used to
+discriminate the <code class="inline">{error, Reason}</code> arm of a <code class="inline">:file</code> reply from the <code class="inline">ok</code>
+atom before projecting the reason.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_list_dir/1" data-no-tooltip="" translate="no">raw_list_dir(path: List(Char)) -&gt; Tuple</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:file.list_dir/1</code> answers <code class="inline">{ok, Filenames}</code> or <code class="inline">{error, Reason}</code>,
+where <code class="inline">Filenames</code> are charlists <strong>without</strong> a directory prefix. We rely on
+the 2-tuple shape and on the payload being a list.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_make_dir/1" data-no-tooltip="" translate="no">raw_make_dir(path: List(Char)) -&gt; Atom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:file.make_dir/1</code> answers <code class="inline">ok</code> or <code class="inline">{error, Reason}</code>. <code class="inline">:eexist</code> is
+reported rather than swallowed, which is what lets <a href="#mkdir_p/1"><code class="inline">mkdir_p/1</code></a> distinguish
+&quot;already there&quot; from a genuine failure.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_open/2" data-no-tooltip="" translate="no">raw_open(path: List(Char), modes: List(Atom)) -&gt; Tuple</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:file.open/2</code> answers <code class="inline">{ok, IoDevice}</code> or <code class="inline">{error, Reason}</code>.
+<a href="#append/2"><code class="inline">append/2</code></a> uses <code class="inline">[:append, :raw, :binary]</code>; atomic writes use
+<code class="inline">[:write, :exclusive, :raw, :binary]</code>. Exclusive creation fails with
+<code class="inline">:eexist</code> rather than opening any existing file or following its symlink.
+The device speaks raw binaries rather than going through the <code class="inline">io</code> protocol.
+Declared at <code class="inline">Tuple</code>: both arms are 2-tuples.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_read_file/1" data-no-tooltip="" translate="no">raw_read_file(path: List(Char)) -&gt; Tuple</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:file.read_file/1</code> answers <code class="inline">{ok, Binary}</code> on success or
+<code class="inline">{error, Reason}</code> on failure, where <code class="inline">Reason</code> is a POSIX atom.
+OTP <code class="inline">kernel</code> reference, <code class="inline">file</code> module. We rely on: (a) the 2-tuple shape,
+(b) <code class="inline">Reason</code> being an atom.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_read_file_info/1" data-no-tooltip="" translate="no">raw_read_file_info(path: List(Char)) -&gt; Tuple</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:file.read_file_info/1</code> answers <code class="inline">{ok, FileInfo}</code> or
+<code class="inline">{error, Reason}</code>, where <code class="inline">FileInfo</code> is an opaque <code class="inline">#file_info{}</code> record.
+We rely on: the 2-tuple shape and the record's field order, which OTP
+documents as stable (<code class="inline">size</code> at position 2, <code class="inline">type</code> at position 3).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_rename/2" data-no-tooltip="" translate="no">raw_rename(from: List(Char), to: List(Char)) -&gt; Atom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:file.rename/2</code> answers <code class="inline">ok</code> or <code class="inline">{error, Reason}</code>. Rename within a
+directory is atomic on every POSIX filesystem, which is what makes
+<a href="#write/2"><code class="inline">write/2</code></a> all-or-nothing.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_size_field/2" data-no-tooltip="" translate="no">raw_size_field(index: Int, record: Tuple) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Read the <code class="inline">size</code> field out of a <code class="inline">#file_info{}</code> record.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_tuple_size/1" data-no-tooltip="" translate="no">raw_tuple_size(tuple: Tuple) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:erlang.tuple_size/1</code> raises <code class="inline">badarg</code> on a non-tuple. Only ever
+called on a value <code class="inline">:file.read_file/1</code> produced, which is always a tuple.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_unique_integer/1" data-no-tooltip="" translate="no">raw_unique_integer(options: List(Atom)) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:erlang.unique_integer/1</code> with <code class="inline">[:positive, :monotonic]</code> returns
+a positive integer unique within this VM. It is NOT globally unique:
+exclusive file creation, not this suffix, establishes staging ownership
+across VMs. Collisions are retried with a bounded budget.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_write/2" data-no-tooltip="" translate="no">raw_write(device: Atom, bytes: Binary) -&gt; Atom</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:file.write/2</code> on a raw device answers <code class="inline">ok</code> or <code class="inline">{error, Reason}</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#read/1" data-no-tooltip="" translate="no">read(path: String) -&gt; Result(String, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Read a whole file as UTF-8 text.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#read_binary/1" data-no-tooltip="" translate="no">read_binary(path: String) -&gt; Result(Binary, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Read a whole file as raw bytes, with no decoding.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#remove/1" data-no-tooltip="" translate="no">remove(path: String) -&gt; Result(Unit, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Delete a file.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#reverse_strings/2" data-no-tooltip="" translate="no">reverse_strings(remaining: List(String), acc: List(String)) -&gt; List(String)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Reverse a list of strings.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#size/1" data-no-tooltip="" translate="no">size(path: String) -&gt; Result(Int, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>File size in bytes.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#sort_strings/2" data-no-tooltip="" translate="no">sort_strings(remaining: List(String), acc: List(String)) -&gt; List(String)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Insertion sort over <code class="inline">String</code>, using <a href="Cure.Std.String.html"><code class="inline">Std.String</code></a>'s <code class="inline">Comparable</code> instance.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#stage_write/3" data-no-tooltip="" translate="no">stage_write(path: String, bytes: Binary, attempts: Int) -&gt; Result(Unit, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Try at most <code class="inline">attempts</code> exclusive sibling names. A failed open does not
+confer ownership, so its path must never be cleaned up.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#terminal_path/1" data-no-tooltip="" translate="no">terminal_path(path: String) -&gt; Bool</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">true</code> when <code class="inline">path</code> is a filesystem root that cannot have a parent.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#try_staging/4" data-no-tooltip="" translate="no">try_staging(path: String, staging: String, bytes: Binary, attempts: Int) -&gt; Result(Unit, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Attempt one exclusive open. Keep collision handling separate from naming:
+an existing file or symlink belongs to someone else, even on the last try.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#write/2" data-no-tooltip="" translate="no">write(path: String, text: String) -&gt; Result(Unit, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Write <code class="inline">text</code> to <code class="inline">path</code>, replacing it atomically.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#write_and_close/2" data-no-tooltip="" translate="no">write_and_close(device: Atom, bytes: Binary) -&gt; Result(Unit, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Write <code class="inline">bytes</code> to <code class="inline">device</code>, then close it.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#write_binary/2" data-no-tooltip="" translate="no">write_binary(path: String, bytes: Binary) -&gt; Result(Unit, FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Write raw bytes to <code class="inline">path</code>, replacing it atomically.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:FileType/0">
+
+  <div class="detail-header">
+    <a href="#t:FileType/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum FileType</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L80" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">FileType</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Regular</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Directory</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Symlink</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Other</span></code></pre>
+
+      </div>
+
+<p>The kind of filesystem object a path names.</p><p>A closed ADT rather than OTP's raw atom, so <code class="inline">exists?</code>/<code class="inline">directory?</code> match on
+constructors instead of comparing atoms — and so an unfamiliar <code class="inline">:file</code> type
+is carried as <code class="inline">Other(atom)</code> rather than silently comparing false to
+everything.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="append/2">
+
+  <div class="detail-header">
+    <a href="#append/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">append(path: String, text: String) -&gt; Result(Unit, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L762" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">append</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Append <code class="inline">text</code> to <code class="inline">path</code>, creating it if absent.</p><p>Unlike <a href="#write/2"><code class="inline">write/2</code></a> this is NOT atomic: append is a single <code class="inline">:file.write/2</code> on
+a device opened in <code class="inline">:append</code> mode, which the kernel serialises per write.
+Making it atomic would require reading and rewriting the whole file, which
+changes the operation's cost class for no benefit -- a caller that needs
+all-or-nothing uses <a href="#write/2"><code class="inline">write/2</code></a>.</p><h2 id="append/2-examples" class="section-heading"><a href="#append/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">AppendDocExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Result</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.File</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.Error</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">log_line</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">line</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span><span class="w"> </span><span class="o">=</span><span class="w">
+    </span><span class="k">match</span><span class="w"> </span><span class="nf">append</span><span class="p" data-group-id="group-2">(</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="n">line</span><span class="p" data-group-id="group-2">)</span><span class="w">
+      </span><span class="nc">Ok</span><span class="p" data-group-id="group-3">(</span><span class="n">_</span><span class="p" data-group-id="group-3">)</span><span class="w">         </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">&quot;appended&quot;</span><span class="w">
+      </span><span class="nc">Error</span><span class="p" data-group-id="group-4">(</span><span class="n">reason</span><span class="p" data-group-id="group-4">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nf">describe</span><span class="p" data-group-id="group-5">(</span><span class="n">reason</span><span class="p" data-group-id="group-5">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="classify_type/1">
+
+  <div class="detail-header">
+    <a href="#classify_type/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">classify_type(kind: Atom) -&gt; FileType</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L547" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">classify_type</span><span class="p" data-group-id="group-1">(</span><span class="n">kind</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">FileType</span></code></pre>
+
+      </div>
+
+<p>Map OTP's <code class="inline">:file</code> type atom onto <code class="inline">FileType</code>.</p><p>Declared before its callers: Cure resolves names in declaration order, so a
+helper used by an earlier function must itself be earlier.</p>
+  </section>
+</section>
+<section class="detail" id="create_parent_then/1">
+
+  <div class="detail-header">
+    <a href="#create_parent_then/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">create_parent_then(path: String) -&gt; Result(Unit, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L490" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">create_parent_then</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Create <code class="inline">path</code>'s parent, then retry <code class="inline">path</code> itself.</p>
+  </section>
+</section>
+<section class="detail" id="decode_device/2">
+
+  <div class="detail-header">
+    <a href="#decode_device/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decode_device(path: String, opened: Tuple) -&gt; Result(Atom, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L777" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decode_device</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">opened</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Project the device out of a <code class="inline">:file.open/2</code> reply.</p>
+  </section>
+</section>
+<section class="detail" id="decode_dir_listing/2">
+
+  <div class="detail-header">
+    <a href="#decode_dir_listing/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decode_dir_listing(path: String, listing: Tuple) -&gt; Result(List(String), FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L690" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decode_dir_listing</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">listing</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">String</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Project the entry list out of a <code class="inline">:file.list_dir/1</code> reply.</p>
+  </section>
+</section>
+<section class="detail" id="decode_entries/1">
+
+  <div class="detail-header">
+    <a href="#decode_entries/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decode_entries(payload: List(List(Char))) -&gt; Result(List(String), FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L708" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decode_entries</span><span class="p" data-group-id="group-1">(</span><span class="n">payload</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-4">(</span><span class="nc">List</span><span class="p" data-group-id="group-5">(</span><span class="nc">String</span><span class="p" data-group-id="group-5">)</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Turn a <code class="inline">:file.list_dir/1</code> payload into sorted <code class="inline">String</code> entries.</p><p>The payload is declared at the type <code class="inline">:file.list_dir/1</code> documents for it —
+a list of charlists. <a href="#decode_dir_listing/2"><code class="inline">decode_dir_listing/2</code></a> has already established the
+surrounding 2-tuple shape, so the destructuring here is total.</p>
+  </section>
+</section>
+<section class="detail" id="decode_error_tuple/1">
+
+  <div class="detail-header">
+    <a href="#decode_error_tuple/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decode_error_tuple(reply: Atom) -&gt; Result(Unit, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L264" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decode_error_tuple</span><span class="p" data-group-id="group-1">(</span><span class="n">reply</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Project <code class="inline">{error, Reason}</code> out of a <code class="inline">:file</code> reply.</p><p>Declared at <code class="inline">Atom</code> because that is the erased type of the value <a href="#decode_unit/1"><code class="inline">decode_unit/1</code></a>
+holds on the failure path; the projection itself is total because every
+<code class="inline">:file</code> failure arm is a 2-tuple.</p>
+  </section>
+</section>
+<section class="detail" id="decode_file_size/2">
+
+  <div class="detail-header">
+    <a href="#decode_file_size/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decode_file_size(path: String, info: Tuple) -&gt; Result(Int, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L644" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decode_file_size</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">info</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Project the <code class="inline">size</code> field out of a <code class="inline">:file.read_file_info/1</code> reply.</p><p>Written like <code class="inline">decode_file_type/1</code>: the size guard runs first, then the tag
+comparison, and the <code class="inline">size</code> field is read only in the <code class="inline">:ok</code> arm.</p>
+  </section>
+</section>
+<section class="detail" id="decode_file_type/2">
+
+  <div class="detail-header">
+    <a href="#decode_file_type/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decode_file_type(path: String, info: Tuple) -&gt; Result(FileType, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L567" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decode_file_type</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">info</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">FileType</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Project the <code class="inline">type</code> field out of a <code class="inline">:file.read_file_info/1</code> reply.</p><p>TWO projections, in order: the reply's payload at index 2 is the
+<code class="inline">#file_info{}</code> record, and the record's <code class="inline">type</code> field at index 3 is the atom
+we want. Indexing the reply at 3 directly would raise <code class="inline">badarg</code> — the reply
+is a 2-tuple, and the record is nested inside it.</p>
+  </section>
+</section>
+<section class="detail" id="decode_read/1">
+
+  <div class="detail-header">
+    <a href="#decode_read/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decode_read(raw: Tuple) -&gt; Result(Binary, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L223" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decode_read</span><span class="p" data-group-id="group-1">(</span><span class="n">raw</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Binary</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Decode a <code class="inline">:file.read_file/1</code> reply into <code class="inline">Result(Binary, FileError)</code>.</p><p>Total: the size guard runs before <a href="#raw_element/2"><code class="inline">raw_element/2</code></a>, so a malformed reply
+answers <code class="inline">Error(IoError(:bad_reply))</code> instead of raising <code class="inline">badarg</code>.</p>
+  </section>
+</section>
+<section class="detail" id="decode_size/1">
+
+  <div class="detail-header">
+    <a href="#decode_size/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decode_size(info: Tuple) -&gt; Result(Int, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L667" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decode_size</span><span class="p" data-group-id="group-1">(</span><span class="n">info</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Read the <code class="inline">size</code> field of an already-established 2-tuple reply.</p><p>TWO projections, in order: the reply's payload at index 2 is the
+<code class="inline">#file_info{}</code> record, and the record's <code class="inline">size</code> field at index 2 is the byte
+count. Reading the reply at index 2 directly would hand back the record
+itself rather than its size.</p>
+  </section>
+</section>
+<section class="detail" id="decode_text/1">
+
+  <div class="detail-header">
+    <a href="#decode_text/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decode_text(binary: Binary) -&gt; Result(String, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L238" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decode_text</span><span class="p" data-group-id="group-1">(</span><span class="n">binary</span><span class="p">:</span><span class="w"> </span><span class="nc">Binary</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Decode a UTF-8 <code class="inline">Binary</code> into the nominal <code class="inline">String</code>.</p><p>Strict by design: a file that is not valid UTF-8 answers
+<code class="inline">Error(InvalidUtf8())</code> rather than silently substituting replacement
+characters. <a href="#read_binary/1"><code class="inline">read_binary/1</code></a> is the escape hatch for data that is not text.</p><p>The discriminator is <code class="inline">:erlang.is_list/1</code> on the <em>untyped</em> arm, and the
+typed arm is only read once that guard has established the shape — the same
+pattern <a href="#decode_read/1"><code class="inline">decode_read/1</code></a> uses for the reply tuple.</p>
+  </section>
+</section>
+<section class="detail" id="decode_unit/1">
+
+  <div class="detail-header">
+    <a href="#decode_unit/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">decode_unit(reply: Atom) -&gt; Result(Unit, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L254" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">decode_unit</span><span class="p" data-group-id="group-1">(</span><span class="n">reply</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Decode a <code class="inline">:file</code> reply that either is the bare atom <code class="inline">ok</code> or is
+<code class="inline">{error, Reason}</code>.</p><p>Total: the atom arm is checked first, so the tuple projection is only
+reached for a value that is genuinely a 2-tuple.</p><p>The two arms have genuinely different erased types (an atom vs a tuple), so
+the projection is delegated to <a href="#decode_error_tuple/1"><code class="inline">decode_error_tuple/1</code></a>, whose parameter is
+declared <code class="inline">Tuple</code>. Passing <code class="inline">reply</code> directly to <a href="#raw_error_reason/2"><code class="inline">raw_error_reason/2</code></a> would ask
+the elaborator to treat an <code class="inline">Atom</code>-typed value as a <code class="inline">Tuple</code>.</p>
+  </section>
+</section>
+<section class="detail" id="directory?/1">
+
+  <div class="detail-header">
+    <a href="#directory?/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">directory?(path: String) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L618" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">directory?</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p><code class="inline">true</code> when <code class="inline">path</code> names an existing directory.</p><h2 id="directory?/1-examples" class="section-heading"><a href="#directory?/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">DirectoryDocExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.File</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">is_dir</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">directory?</span><span class="p" data-group-id="group-2">(</span><span class="n">path</span><span class="p" data-group-id="group-2">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="discard_staging/2">
+
+  <div class="detail-header">
+    <a href="#discard_staging/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">discard_staging(staging: String, reason: FileError) -&gt; Result(Unit, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L404" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">discard_staging</span><span class="p" data-group-id="group-1">(</span><span class="n">staging</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">reason</span><span class="p">:</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Preserve the operation's original failure even if best-effort cleanup fails.</p>
+  </section>
+</section>
+<section class="detail" id="drop_last/2">
+
+  <div class="detail-header">
+    <a href="#drop_last/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">drop_last(remaining: List(String), acc: List(String)) -&gt; List(String)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L524" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">drop_last</span><span class="p" data-group-id="group-1">(</span><span class="n">remaining</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">String</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">acc</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">String</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">String</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Every segment except the last, preserving order.</p>
+  </section>
+</section>
+<section class="detail" id="entries_from_charlists/2">
+
+  <div class="detail-header">
+    <a href="#entries_from_charlists/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">entries_from_charlists(remaining: List(List(Char)), acc: List(String)) -&gt; List(String)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L717" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">entries_from_charlists</span><span class="p" data-group-id="group-1">(</span><span class="n">remaining</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">acc</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">String</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-5">(</span><span class="nc">String</span><span class="p" data-group-id="group-5">)</span></code></pre>
+
+      </div>
+
+<p>Convert each charlist entry to a <code class="inline">String</code>, in reverse order.</p><p>Declared at <code class="inline">List(List(Char))</code> — the shape <code class="inline">:file.list_dir/1</code> documents for
+its payload. <a href="#decode_dir_listing/2"><code class="inline">decode_dir_listing/2</code></a> establishes that shape before this is
+reached, so the list destructuring below is total.</p>
+  </section>
+</section>
+<section class="detail" id="exists?/1">
+
+  <div class="detail-header">
+    <a href="#exists?/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">exists?(path: String) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L603" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">exists?</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p><code class="inline">true</code> when <code class="inline">path</code> names an existing regular file.</p><p>Total by construction: the file-info reply is discriminated before any
+projection, so a missing path answers <code class="inline">false</code> rather than raising.</p><h2 id="exists?/1-examples" class="section-heading"><a href="#exists?/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">ExistsDocExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.File</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">present</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">exists?</span><span class="p" data-group-id="group-2">(</span><span class="n">path</span><span class="p" data-group-id="group-2">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="file_type/1">
+
+  <div class="detail-header">
+    <a href="#file_type/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">file_type(path: String) -&gt; Result(FileType, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L558" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">file_type</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">FileType</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>The <code class="inline">:file</code> type of <code class="inline">path</code>.</p><p>Total: the reply is discriminated before projection, so a missing path
+answers <code class="inline">Error(NotFound())</code> rather than raising <code class="inline">badarg</code>.</p>
+  </section>
+</section>
+<section class="detail" id="finish_staged_write/4">
+
+  <div class="detail-header">
+    <a href="#finish_staged_write/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">finish_staged_write(path: String, staging: String, device: Atom, bytes: Binary) -&gt; Result(Unit, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L391" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">finish_staged_write</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">staging</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">device</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">bytes</span><span class="p">:</span><span class="w"> </span><span class="nc">Binary</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Write and close only the descriptor this invocation created. Rename is
+reached only after both succeeded; every failure cleans up our own sibling.</p>
+  </section>
+</section>
+<section class="detail" id="info_type/1">
+
+  <div class="detail-header">
+    <a href="#info_type/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">info_type(record: Tuple) -&gt; Atom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L587" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">info_type</span><span class="p" data-group-id="group-1">(</span><span class="n">record</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Atom</span></code></pre>
+
+      </div>
+
+<p>Project the <code class="inline">type</code> field out of a <code class="inline">#file_info{}</code> record.</p><p>Reuses <a href="#raw_element_tag/2"><code class="inline">raw_element_tag/2</code></a> rather than declaring a fourth
+<code class="inline">(Int, Tuple) -&gt; Atom</code> binding: Cure rejects two externs with the same
+callable signature, and <code class="inline">raw_element_tag</code>, <code class="inline">raw_error_reason</code>, and a
+dedicated <code class="inline">raw_info_type</code> would all be exactly that. The record is a tuple
+and <code class="inline">type</code> is its third field, so the existing binding is the right one.</p>
+  </section>
+</section>
+<section class="detail" id="insert_string/2">
+
+  <div class="detail-header">
+    <a href="#insert_string/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">insert_string(s: String, sorted: List(String)) -&gt; List(String)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L733" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">insert_string</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">sorted</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">String</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">String</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Insert <code class="inline">s</code> into an already-sorted list, preserving order.</p>
+  </section>
+</section>
+<section class="detail" id="is_absolute/1">
+
+  <div class="detail-header">
+    <a href="#is_absolute/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">is_absolute(path: String) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L517" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">is_absolute</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p><code class="inline">true</code> when <code class="inline">path</code> begins with a separator.</p>
+  </section>
+</section>
+<section class="detail" id="join_with_slash/2">
+
+  <div class="detail-header">
+    <a href="#join_with_slash/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">join_with_slash(segments: List(String), acc: String) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L531" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">join_with_slash</span><span class="p" data-group-id="group-1">(</span><span class="n">segments</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">String</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">acc</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Join <code class="inline">segments</code> with <code class="inline">/</code>, starting from <code class="inline">acc</code>.</p>
+  </section>
+</section>
+<section class="detail" id="list/1">
+
+  <div class="detail-header">
+    <a href="#list/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">list(path: String) -&gt; Result(List(String), FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L686" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">list</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">String</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>The entries of a directory, excluding <code class="inline">.</code> and <code class="inline">..</code>, sorted.</p><h2 id="list/1-examples" class="section-heading"><a href="#list/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">ListDocExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.List</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Result</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.File</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">count</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">=</span><span class="w">
+    </span><span class="k">match</span><span class="w"> </span><span class="nf">list</span><span class="p" data-group-id="group-2">(</span><span class="n">path</span><span class="p" data-group-id="group-2">)</span><span class="w">
+      </span><span class="nc">Ok</span><span class="p" data-group-id="group-3">(</span><span class="n">entries</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Std.List</span><span class="p">.</span><span class="nf">length</span><span class="p" data-group-id="group-4">(</span><span class="n">entries</span><span class="p" data-group-id="group-4">)</span><span class="w">
+      </span><span class="nc">Error</span><span class="p" data-group-id="group-5">(</span><span class="n">_</span><span class="p" data-group-id="group-5">)</span><span class="w">    </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">0</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="mkdir_p/1">
+
+  <div class="detail-header">
+    <a href="#mkdir_p/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">mkdir_p(path: String) -&gt; Result(Unit, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L450" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">mkdir_p</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Create a directory and every missing parent.</p><p>An existing directory answers <code class="inline">Ok(())</code>: the post-condition is &quot;the directory
+exists&quot;, and a caller that cannot tell &quot;created&quot; from &quot;already there&quot;
+cannot make <code class="inline">mkdir_p</code> idempotent.</p><h2 id="mkdir_p/1-examples" class="section-heading"><a href="#mkdir_p/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">MkdirDocExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Result</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.File</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.Error</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">prepare</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span><span class="w"> </span><span class="o">=</span><span class="w">
+    </span><span class="k">match</span><span class="w"> </span><span class="nf">mkdir_p</span><span class="p" data-group-id="group-2">(</span><span class="n">path</span><span class="p" data-group-id="group-2">)</span><span class="w">
+      </span><span class="nc">Ok</span><span class="p" data-group-id="group-3">(</span><span class="n">_</span><span class="p" data-group-id="group-3">)</span><span class="w">         </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">&quot;ready&quot;</span><span class="w">
+      </span><span class="nc">Error</span><span class="p" data-group-id="group-4">(</span><span class="n">reason</span><span class="p" data-group-id="group-4">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nf">describe</span><span class="p" data-group-id="group-5">(</span><span class="n">reason</span><span class="p" data-group-id="group-5">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="mkdir_parent/2">
+
+  <div class="detail-header">
+    <a href="#mkdir_parent/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">mkdir_parent(path: String, reason: FileError) -&gt; Result(Unit, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L469" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">mkdir_parent</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">reason</span><span class="p">:</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Create <code class="inline">path</code>, falling back to creating its parent first.</p><p>Only <code class="inline">NotFound()</code> is retried: it means a parent is missing, which is the one
+case a recursive call fixes. Any other reason is returned unchanged, so a
+permission failure is not retried once per path segment.</p><p>The recursion is bounded by <a href="#parent_of/1"><code class="inline">parent_of/1</code></a> returning a STRICTLY SHORTER path
+at every step, and by the <code class="inline">.</code>/<code class="inline">/</code> roots being terminal. Those two properties
+are asserted in <a href="#parent_of/1"><code class="inline">parent_of/1</code></a>'s documentation; without them this function
+would loop forever on a path whose parent is itself.</p>
+  </section>
+</section>
+<section class="detail" id="open_for_append/1">
+
+  <div class="detail-header">
+    <a href="#open_for_append/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">open_for_append(path: String) -&gt; Result(Atom, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L773" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">open_for_append</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Open <code class="inline">path</code> in raw binary append mode.</p><p><code class="inline">:file.open/2</code> answers <code class="inline">{ok, Device}</code> or <code class="inline">{error, Reason}</code> — both tuples, so
+the reply is declared <code class="inline">Tuple</code> at the boundary and the tag at index 1 decides
+which arm it is.</p>
+  </section>
+</section>
+<section class="detail" id="parent_of/1">
+
+  <div class="detail-header">
+    <a href="#parent_of/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">parent_of(path: String) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L508" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">parent_of</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>The parent directory of <code class="inline">path</code>.</p><p><code class="inline">&quot;a/b/c&quot;</code> answers <code class="inline">&quot;a/b&quot;</code>; a single-segment path answers <code class="inline">&quot;.&quot;</code>. Trailing and
+repeated separators are normalised away by <a href="Cure.Std.String.html#split_on/2"><code class="inline">Std.String.split_on/2</code></a>, which
+omits empty pieces.</p><p>Two properties make this safe to recurse on:</p><ul><li><strong>An absolute path stays absolute.</strong> The leading <code class="inline">/</code> is restored from
+the original string, so <code class="inline">/tmp/a/b</code> answers <code class="inline">/tmp/a</code> rather than the
+relative <code class="inline">tmp/a</code> — which would make <code class="inline">mkdir_p</code> create the wrong tree.</li><li><strong>The result is never the input.</strong> <code class="inline">&quot;.&quot;</code> and <code class="inline">&quot;/&quot;</code> are their own
+parents, so they are terminal: <code class="inline">mkdir_p</code> stops there instead of looping.</li></ul>
+  </section>
+</section>
+<section class="detail" id="publish_staged_write/2">
+
+  <div class="detail-header">
+    <a href="#publish_staged_write/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">publish_staged_write(path: String, staging: String) -&gt; Result(Unit, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L398" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">publish_staged_write</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">staging</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Publish a closed, complete staging file. A rename failure leaves the old
+target intact and removes the staging file rather than leaking it.</p>
+  </section>
+</section>
+<section class="detail" id="raw_characters_to_chars/1">
+
+  <div class="detail-header">
+    <a href="#raw_characters_to_chars/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_characters_to_chars(binary: Binary) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L213" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_characters_to_chars</span><span class="p" data-group-id="group-1">(</span><span class="n">binary</span><span class="p">:</span><span class="w"> </span><span class="nc">Binary</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:unicode.characters_to_list/1</code> for the charlist arm. Declared separately at
+<code class="inline">List(Char)</code> so the discriminator's result can be handed to
+<a href="Cure.Std.String.html#from_characters/1"><code class="inline">Std.String.from_characters/1</code></a> without a cast: the guard has already
+established the shape.</p>
+  </section>
+</section>
+<section class="detail" id="raw_characters_to_list/1">
+
+  <div class="detail-header">
+    <a href="#raw_characters_to_list/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_characters_to_list(binary: Binary) -&gt; Any</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L126" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_characters_to_list</span><span class="p" data-group-id="group-1">(</span><span class="n">binary</span><span class="p">:</span><span class="w"> </span><span class="nc">Binary</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Any</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:unicode.characters_to_list/1</code> answers a charlist for valid UTF-8,
+or <code class="inline">{error, Converted, Rest}</code> / <code class="inline">{incomplete, Converted, Rest}</code> for invalid
+or truncated input. Declared at <code class="inline">Any</code> because the failure arms are tuples,
+not lists; <a href="#decode_text/1"><code class="inline">decode_text/1</code></a> discriminates with <code class="inline">:erlang.is_list/1</code> before
+touching the value.</p>
+  </section>
+</section>
+<section class="detail" id="raw_close/1">
+
+  <div class="detail-header">
+    <a href="#raw_close/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_close(device: Atom) -&gt; Atom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L202" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_close</span><span class="p" data-group-id="group-1">(</span><span class="n">device</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Atom</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:file.close/1</code> answers <code class="inline">ok</code> or <code class="inline">{error, Reason}</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_delete/1">
+
+  <div class="detail-header">
+    <a href="#raw_delete/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_delete(path: List(Char)) -&gt; Atom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L148" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_delete</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Atom</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:file.delete/1</code> answers <code class="inline">ok</code> or <code class="inline">{error, Reason}</code>. A missing file
+answers <code class="inline">{error, :enoent}</code> rather than <code class="inline">ok</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_dir_entries/2">
+
+  <div class="detail-header">
+    <a href="#raw_dir_entries/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_dir_entries(index: Int, listing: Tuple) -&gt; List(List(Char))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L701" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_dir_entries</span><span class="p" data-group-id="group-1">(</span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">listing</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:erlang.element/2</code> on the payload position of a <code class="inline">:file.list_dir/1</code>
+reply. Declared at <code class="inline">List(List(Char))</code> — the shape OTP documents for the
+payload — because the caller has already established the 2-tuple shape and
+the <code class="inline">:ok</code> tag, so this arm is only reached for a real directory listing.</p>
+  </section>
+</section>
+<section class="detail" id="raw_element/2">
+
+  <div class="detail-header">
+    <a href="#raw_element/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_element(index: Int, tuple: Tuple) -&gt; Binary</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L113" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_element</span><span class="p" data-group-id="group-1">(</span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">tuple</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Binary</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:erlang.element/2</code> is 1-based and raises <code class="inline">badarg</code> when the index is
+out of range. Every call below is guarded by a <a href="#raw_tuple_size/1"><code class="inline">raw_tuple_size/1</code></a> check, so
+the index is always in <code class="inline">1..2</code>.</p><p>Declared at <code class="inline">Binary</code> because the only position this module projects is the
+payload of a successful <code class="inline">{:ok, Binary}</code> reply. The tag at index 1 is read
+through <a href="#raw_element_tag/2"><code class="inline">raw_element_tag/2</code></a> below, which is declared at <code class="inline">Atom</code> for the same
+reason: the declared type is a claim about the ERASED value at that
+position, and <code class="inline">Any</code> would make <code class="inline">== :ok</code> unelaboratable.</p>
+  </section>
+</section>
+<section class="detail" id="raw_element_tag/2">
+
+  <div class="detail-header">
+    <a href="#raw_element_tag/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_element_tag(index: Int, tuple: Tuple) -&gt; Atom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L118" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_element_tag</span><span class="p" data-group-id="group-1">(</span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">tuple</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Atom</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:erlang.element/2</code> as <a href="#raw_element/2"><code class="inline">raw_element/2</code></a>, but for the reply's tag position, which holds
+the atom <code class="inline">:ok</code> or <code class="inline">:error</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_error_reason/2">
+
+  <div class="detail-header">
+    <a href="#raw_error_reason/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_error_reason(index: Int, reply: Tuple) -&gt; Atom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L167" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_error_reason</span><span class="p" data-group-id="group-1">(</span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">reply</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Atom</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:erlang.element/2</code> on the reason position of a <code class="inline">{error, Reason}</code>
+reply. Declared at <code class="inline">Tuple</code> for the reply (every <code class="inline">:file</code> reply is a 2-tuple)
+and <code class="inline">Atom</code> for the reason, which is what every POSIX reason is. The caller
+has already established the 2-tuple shape, so the index is in range.</p>
+  </section>
+</section>
+<section class="detail" id="raw_error_reason_at/2">
+
+  <div class="detail-header">
+    <a href="#raw_error_reason_at/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_error_reason_at(index: Int, reply: Atom) -&gt; Atom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L274" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_error_reason_at</span><span class="p" data-group-id="group-1">(</span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">reply</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Atom</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:erlang.element/2</code> on the reason position of a <code class="inline">{error, Reason}</code>
+reply whose static type is the erased <code class="inline">Atom</code> carrier.</p><p>A second binding of the same BIF, declared at <code class="inline">Atom</code> for the reply, because
+<a href="#decode_error_tuple/1"><code class="inline">decode_error_tuple/1</code></a> only has the erased value in hand. The index is in
+range: every <code class="inline">:file</code> failure arm is a 2-tuple.</p>
+  </section>
+</section>
+<section class="detail" id="raw_info_record/2">
+
+  <div class="detail-header">
+    <a href="#raw_info_record/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_info_record(index: Int, info: Tuple) -&gt; Tuple</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L578" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_info_record</span><span class="p" data-group-id="group-1">(</span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">info</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Tuple</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:erlang.element/2</code> on the payload position of a
+<code class="inline">:file.read_file_info/1</code> reply. Declared at <code class="inline">Tuple</code> because the payload is
+the opaque <code class="inline">#file_info{}</code> record, which is a tuple. The caller established
+the reply's 2-tuple shape and its <code class="inline">:ok</code> tag, so index 2 is in range.</p>
+  </section>
+</section>
+<section class="detail" id="raw_is_integer/1">
+
+  <div class="detail-header">
+    <a href="#raw_is_integer/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_is_integer(term: Atom) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L206" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_is_integer</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:erlang.is_integer/1</code> is a pure type test; it never raises.</p>
+  </section>
+</section>
+<section class="detail" id="raw_is_list/1">
+
+  <div class="detail-header">
+    <a href="#raw_is_list/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_is_list(term: Any) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L130" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_is_list</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">Any</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:erlang.is_list/1</code> is a pure type test; it never raises.</p>
+  </section>
+</section>
+<section class="detail" id="raw_is_tuple/1">
+
+  <div class="detail-header">
+    <a href="#raw_is_tuple/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_is_tuple(term: Atom) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L160" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_is_tuple</span><span class="p" data-group-id="group-1">(</span><span class="n">term</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:erlang.is_tuple/1</code> is a pure type test; it never raises. Used to
+discriminate the <code class="inline">{error, Reason}</code> arm of a <code class="inline">:file</code> reply from the <code class="inline">ok</code>
+atom before projecting the reason.</p>
+  </section>
+</section>
+<section class="detail" id="raw_list_dir/1">
+
+  <div class="detail-header">
+    <a href="#raw_list_dir/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_list_dir(path: List(Char)) -&gt; Tuple</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L173" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_list_dir</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Tuple</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:file.list_dir/1</code> answers <code class="inline">{ok, Filenames}</code> or <code class="inline">{error, Reason}</code>,
+where <code class="inline">Filenames</code> are charlists <strong>without</strong> a directory prefix. We rely on
+the 2-tuple shape and on the payload being a list.</p>
+  </section>
+</section>
+<section class="detail" id="raw_make_dir/1">
+
+  <div class="detail-header">
+    <a href="#raw_make_dir/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_make_dir(path: List(Char)) -&gt; Atom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L154" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_make_dir</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Atom</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:file.make_dir/1</code> answers <code class="inline">ok</code> or <code class="inline">{error, Reason}</code>. <code class="inline">:eexist</code> is
+reported rather than swallowed, which is what lets <a href="#mkdir_p/1"><code class="inline">mkdir_p/1</code></a> distinguish
+&quot;already there&quot; from a genuine failure.</p>
+  </section>
+</section>
+<section class="detail" id="raw_open/2">
+
+  <div class="detail-header">
+    <a href="#raw_open/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_open(path: List(Char), modes: List(Atom)) -&gt; Tuple</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L194" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_open</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">modes</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Tuple</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:file.open/2</code> answers <code class="inline">{ok, IoDevice}</code> or <code class="inline">{error, Reason}</code>.
+<a href="#append/2"><code class="inline">append/2</code></a> uses <code class="inline">[:append, :raw, :binary]</code>; atomic writes use
+<code class="inline">[:write, :exclusive, :raw, :binary]</code>. Exclusive creation fails with
+<code class="inline">:eexist</code> rather than opening any existing file or following its symlink.
+The device speaks raw binaries rather than going through the <code class="inline">io</code> protocol.
+Declared at <code class="inline">Tuple</code>: both arms are 2-tuples.</p>
+  </section>
+</section>
+<section class="detail" id="raw_read_file/1">
+
+  <div class="detail-header">
+    <a href="#raw_read_file/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_read_file(path: List(Char)) -&gt; Tuple</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L96" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_read_file</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Tuple</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:file.read_file/1</code> answers <code class="inline">{ok, Binary}</code> on success or
+<code class="inline">{error, Reason}</code> on failure, where <code class="inline">Reason</code> is a POSIX atom.
+OTP <code class="inline">kernel</code> reference, <code class="inline">file</code> module. We rely on: (a) the 2-tuple shape,
+(b) <code class="inline">Reason</code> being an atom.</p>
+  </section>
+</section>
+<section class="detail" id="raw_read_file_info/1">
+
+  <div class="detail-header">
+    <a href="#raw_read_file_info/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_read_file_info(path: List(Char)) -&gt; Tuple</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L185" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_read_file_info</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Tuple</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:file.read_file_info/1</code> answers <code class="inline">{ok, FileInfo}</code> or
+<code class="inline">{error, Reason}</code>, where <code class="inline">FileInfo</code> is an opaque <code class="inline">#file_info{}</code> record.
+We rely on: the 2-tuple shape and the record's field order, which OTP
+documents as stable (<code class="inline">size</code> at position 2, <code class="inline">type</code> at position 3).</p><p>Declared at <code class="inline">Tuple</code> — the success arm's shape — because a caller that
+projects the record has already established it. The failure arm is a
+2-tuple too, so every reply from this function IS a tuple; the tag at
+index 1 is what distinguishes them.</p>
+  </section>
+</section>
+<section class="detail" id="raw_rename/2">
+
+  <div class="detail-header">
+    <a href="#raw_rename/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_rename(from: List(Char), to: List(Char)) -&gt; Atom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L143" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_rename</span><span class="p" data-group-id="group-1">(</span><span class="n">from</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">to</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Char</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Atom</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:file.rename/2</code> answers <code class="inline">ok</code> or <code class="inline">{error, Reason}</code>. Rename within a
+directory is atomic on every POSIX filesystem, which is what makes
+<a href="#write/2"><code class="inline">write/2</code></a> all-or-nothing.</p>
+  </section>
+</section>
+<section class="detail" id="raw_size_field/2">
+
+  <div class="detail-header">
+    <a href="#raw_size_field/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_size_field(index: Int, record: Tuple) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L659" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_size_field</span><span class="p" data-group-id="group-1">(</span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">record</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Read the <code class="inline">size</code> field out of a <code class="inline">#file_info{}</code> record.</p><p>Total: the field is documented as an integer, but it is checked anyway --
+a <code class="inline">:file</code> reply that is not the documented shape answers
+<code class="inline">Error(IoError(:bad_reply))</code> instead of handing the caller a non-integer.
+Trust: <code class="inline">:erlang.element/2</code> on the <code class="inline">size</code> field of a <code class="inline">#file_info{}</code> record.
+OTP documents the record's field order as stable, with <code class="inline">size</code> at position 2
+and an integer value.</p>
+  </section>
+</section>
+<section class="detail" id="raw_tuple_size/1">
+
+  <div class="detail-header">
+    <a href="#raw_tuple_size/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_tuple_size(tuple: Tuple) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L101" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_tuple_size</span><span class="p" data-group-id="group-1">(</span><span class="n">tuple</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:erlang.tuple_size/1</code> raises <code class="inline">badarg</code> on a non-tuple. Only ever
+called on a value <code class="inline">:file.read_file/1</code> produced, which is always a tuple.</p>
+  </section>
+</section>
+<section class="detail" id="raw_unique_integer/1">
+
+  <div class="detail-header">
+    <a href="#raw_unique_integer/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_unique_integer(options: List(Atom)) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L137" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_unique_integer</span><span class="p" data-group-id="group-1">(</span><span class="n">options</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:erlang.unique_integer/1</code> with <code class="inline">[:positive, :monotonic]</code> returns
+a positive integer unique within this VM. It is NOT globally unique:
+exclusive file creation, not this suffix, establishes staging ownership
+across VMs. Collisions are retried with a bounded budget.</p>
+  </section>
+</section>
+<section class="detail" id="raw_write/2">
+
+  <div class="detail-header">
+    <a href="#raw_write/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_write(device: Atom, bytes: Binary) -&gt; Atom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L198" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_write</span><span class="p" data-group-id="group-1">(</span><span class="n">device</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">bytes</span><span class="p">:</span><span class="w"> </span><span class="nc">Binary</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Atom</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:file.write/2</code> on a raw device answers <code class="inline">ok</code> or <code class="inline">{error, Reason}</code>.</p>
+  </section>
+</section>
+<section class="detail" id="read/1">
+
+  <div class="detail-header">
+    <a href="#read/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">read(path: String) -&gt; Result(String, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L299" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">read</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Read a whole file as UTF-8 text.</p><p>Answers <code class="inline">Error(InvalidUtf8())</code> when the bytes are not valid UTF-8; use
+<a href="#read_binary/1"><code class="inline">read_binary/1</code></a> for data that is not text.</p><h2 id="read/1-examples" class="section-heading"><a href="#read/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">ReadDocExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Result</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.File</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.Error</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">contents</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span><span class="w"> </span><span class="o">=</span><span class="w">
+    </span><span class="k">match</span><span class="w"> </span><span class="nf">read</span><span class="p" data-group-id="group-2">(</span><span class="n">path</span><span class="p" data-group-id="group-2">)</span><span class="w">
+      </span><span class="nc">Ok</span><span class="p" data-group-id="group-3">(</span><span class="n">text</span><span class="p" data-group-id="group-3">)</span><span class="w">          </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">text</span><span class="w">
+      </span><span class="nc">Error</span><span class="p" data-group-id="group-4">(</span><span class="nc">NotFound</span><span class="p" data-group-id="group-5">(</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">&quot;&quot;</span><span class="w">
+      </span><span class="nc">Error</span><span class="p" data-group-id="group-6">(</span><span class="n">_</span><span class="p" data-group-id="group-6">)</span><span class="w">          </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">&quot;&quot;</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="read_binary/1">
+
+  <div class="detail-header">
+    <a href="#read_binary/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">read_binary(path: String) -&gt; Result(Binary, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L322" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">read_binary</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Binary</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Read a whole file as raw bytes, with no decoding.</p><p>The escape hatch for binary data and for text in an encoding other than
+UTF-8. Pair it with <a href="Cure.Std.Binary.html"><code class="inline">Std.Binary</code></a> to inspect or convert the bytes.</p><h2 id="read_binary/1-examples" class="section-heading"><a href="#read_binary/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">ReadBinaryDocExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Binary</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Result</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.File</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">size_of</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">=</span><span class="w">
+    </span><span class="k">match</span><span class="w"> </span><span class="nf">read_binary</span><span class="p" data-group-id="group-2">(</span><span class="n">path</span><span class="p" data-group-id="group-2">)</span><span class="w">
+      </span><span class="nc">Ok</span><span class="p" data-group-id="group-3">(</span><span class="n">bytes</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Std.Binary</span><span class="p">.</span><span class="nf">byte_size</span><span class="p" data-group-id="group-4">(</span><span class="n">bytes</span><span class="p" data-group-id="group-4">)</span><span class="w">
+      </span><span class="nc">Error</span><span class="p" data-group-id="group-5">(</span><span class="n">_</span><span class="p" data-group-id="group-5">)</span><span class="w">  </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">0</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="remove/1">
+
+  <div class="detail-header">
+    <a href="#remove/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">remove(path: String) -&gt; Result(Unit, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L428" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">remove</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Delete a file.</p><p>A missing file answers <code class="inline">Error(NotFound())</code> rather than succeeding silently:
+&quot;delete what is not there&quot; is a caller mistake, and hiding it makes a
+cleanup routine that never ran look like one that did.</p><h2 id="remove/1-examples" class="section-heading"><a href="#remove/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">RemoveDocExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Result</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.File</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.Error</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">cleanup</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span><span class="w"> </span><span class="o">=</span><span class="w">
+    </span><span class="k">match</span><span class="w"> </span><span class="nf">remove</span><span class="p" data-group-id="group-2">(</span><span class="n">path</span><span class="p" data-group-id="group-2">)</span><span class="w">
+      </span><span class="nc">Ok</span><span class="p" data-group-id="group-3">(</span><span class="n">_</span><span class="p" data-group-id="group-3">)</span><span class="w">             </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">&quot;removed&quot;</span><span class="w">
+      </span><span class="nc">Error</span><span class="p" data-group-id="group-4">(</span><span class="nc">NotFound</span><span class="p" data-group-id="group-5">(</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">&quot;was not there&quot;</span><span class="w">
+      </span><span class="nc">Error</span><span class="p" data-group-id="group-6">(</span><span class="n">_</span><span class="p" data-group-id="group-6">)</span><span class="w">          </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">&quot;failed&quot;</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="reverse_strings/2">
+
+  <div class="detail-header">
+    <a href="#reverse_strings/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">reverse_strings(remaining: List(String), acc: List(String)) -&gt; List(String)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L538" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">reverse_strings</span><span class="p" data-group-id="group-1">(</span><span class="n">remaining</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">String</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">acc</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">String</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">String</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Reverse a list of strings.</p>
+  </section>
+</section>
+<section class="detail" id="size/1">
+
+  <div class="detail-header">
+    <a href="#size/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">size(path: String) -&gt; Result(Int, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L637" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">size</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>File size in bytes.</p><h2 id="size/1-examples" class="section-heading"><a href="#size/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">SizeDocExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Result</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.File</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">bytes</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">=</span><span class="w">
+    </span><span class="k">match</span><span class="w"> </span><span class="nf">size</span><span class="p" data-group-id="group-2">(</span><span class="n">path</span><span class="p" data-group-id="group-2">)</span><span class="w">
+      </span><span class="nc">Ok</span><span class="p" data-group-id="group-3">(</span><span class="n">n</span><span class="p" data-group-id="group-3">)</span><span class="w">    </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">n</span><span class="w">
+      </span><span class="nc">Error</span><span class="p" data-group-id="group-4">(</span><span class="n">_</span><span class="p" data-group-id="group-4">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">0</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="sort_strings/2">
+
+  <div class="detail-header">
+    <a href="#sort_strings/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">sort_strings(remaining: List(String), acc: List(String)) -&gt; List(String)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L727" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">sort_strings</span><span class="p" data-group-id="group-1">(</span><span class="n">remaining</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">String</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">acc</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">String</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">String</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Insertion sort over <code class="inline">String</code>, using <a href="Cure.Std.String.html"><code class="inline">Std.String</code></a>'s <code class="inline">Comparable</code> instance.</p><p>Insertion sort rather than <code class="inline">Std.List.sort</code> because the latter needs a
+<code class="inline">Comparable</code> dictionary threaded at the call site; the entry lists here are
+directory listings, so the quadratic term is immaterial.</p>
+  </section>
+</section>
+<section class="detail" id="stage_write/3">
+
+  <div class="detail-header">
+    <a href="#stage_write/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">stage_write(path: String, bytes: Binary, attempts: Int) -&gt; Result(Unit, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L374" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">stage_write</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">bytes</span><span class="p">:</span><span class="w"> </span><span class="nc">Binary</span><span class="p">,</span><span class="w"> </span><span class="n">attempts</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Try at most <code class="inline">attempts</code> exclusive sibling names. A failed open does not
+confer ownership, so its path must never be cleaned up.</p>
+  </section>
+</section>
+<section class="detail" id="terminal_path/1">
+
+  <div class="detail-header">
+    <a href="#terminal_path/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">terminal_path(path: String) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L482" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">terminal_path</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+<p><code class="inline">true</code> when <code class="inline">path</code> is a filesystem root that cannot have a parent.</p><p>These are the recursion's base cases. <code class="inline">mkdir_p(&quot;.&quot;)</code> and <code class="inline">mkdir_p(&quot;/&quot;)</code>
+answer <code class="inline">Error(NotFound())</code> rather than recursing, because there is nothing
+above them to create.</p>
+  </section>
+</section>
+<section class="detail" id="try_staging/4">
+
+  <div class="detail-header">
+    <a href="#try_staging/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">try_staging(path: String, staging: String, bytes: Binary, attempts: Int) -&gt; Result(Unit, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L383" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">try_staging</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">staging</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">bytes</span><span class="p">:</span><span class="w"> </span><span class="nc">Binary</span><span class="p">,</span><span class="w"> </span><span class="n">attempts</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Attempt one exclusive open. Keep collision handling separate from naming:
+an existing file or symlink belongs to someone else, even on the last try.</p>
+  </section>
+</section>
+<section class="detail" id="write/2">
+
+  <div class="detail-header">
+    <a href="#write/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">write(path: String, text: String) -&gt; Result(Unit, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L349" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">write</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Write <code class="inline">text</code> to <code class="inline">path</code>, replacing it atomically.</p><p>Exclusively creates a unique sibling, writes and closes its descriptor,
+then renames it into place. Concurrent writers never share a staging inode,
+and existing staging entries are never opened, truncated, or deleted.
+Readers observe a complete old or new file on filesystems with atomic
+same-directory rename. This is atomic visibility, not power-loss durability:
+there is no file or directory sync. Replacement uses the newly created
+file's permissions (subject to the process umask), not the old file's mode.
+The containing directory must not be modified by an adversarial process.</p><h2 id="write/2-examples" class="section-heading"><a href="#write/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">WriteDocExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Result</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.File</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.Error</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">save</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span><span class="w"> </span><span class="o">=</span><span class="w">
+    </span><span class="k">match</span><span class="w"> </span><span class="nf">write</span><span class="p" data-group-id="group-2">(</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p" data-group-id="group-2">)</span><span class="w">
+      </span><span class="nc">Ok</span><span class="p" data-group-id="group-3">(</span><span class="n">_</span><span class="p" data-group-id="group-3">)</span><span class="w">         </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">&quot;written&quot;</span><span class="w">
+      </span><span class="nc">Error</span><span class="p" data-group-id="group-4">(</span><span class="n">reason</span><span class="p" data-group-id="group-4">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nf">describe</span><span class="p" data-group-id="group-5">(</span><span class="n">reason</span><span class="p" data-group-id="group-5">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="write_and_close/2">
+
+  <div class="detail-header">
+    <a href="#write_and_close/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">write_and_close(device: Atom, bytes: Binary) -&gt; Result(Unit, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L789" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">write_and_close</span><span class="p" data-group-id="group-1">(</span><span class="n">device</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">bytes</span><span class="p">:</span><span class="w"> </span><span class="nc">Binary</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Write <code class="inline">bytes</code> to <code class="inline">device</code>, then close it.</p><p>The device is closed on both paths: a write failure must not leak the file
+descriptor, and the close result is only reported when the write succeeded
+(a close error after a successful write is still a failure, but a write
+error is the more informative one).</p>
+  </section>
+</section>
+<section class="detail" id="write_binary/2">
+
+  <div class="detail-header">
+    <a href="#write_binary/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">write_binary(path: String, bytes: Binary) -&gt; Result(Unit, FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L369" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">write_binary</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">bytes</span><span class="p">:</span><span class="w"> </span><span class="nc">Binary</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Write raw bytes to <code class="inline">path</code>, replacing it atomically.</p><p>The byte-level twin of <a href="#write/2"><code class="inline">write/2</code></a>, for data that is not text.</p><h2 id="write_binary/2-examples" class="section-heading"><a href="#write_binary/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">WriteBinaryDocExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Binary</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Result</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.File</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">save</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span><span class="w"> </span><span class="o">=</span><span class="w">
+    </span><span class="k">match</span><span class="w"> </span><span class="nf">write_binary</span><span class="p" data-group-id="group-2">(</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="nc">Std.Binary</span><span class="p">.</span><span class="nf">of_bytes</span><span class="p" data-group-id="group-3">(</span><span class="p" data-group-id="group-4">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p" data-group-id="group-4">]</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="w">
+      </span><span class="nc">Ok</span><span class="p" data-group-id="group-5">(</span><span class="n">_</span><span class="p" data-group-id="group-5">)</span><span class="w">    </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">&quot;written&quot;</span><span class="w">
+      </span><span class="nc">Error</span><span class="p" data-group-id="group-6">(</span><span class="n">_</span><span class="p" data-group-id="group-6">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">&quot;failed&quot;</span></code></pre>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

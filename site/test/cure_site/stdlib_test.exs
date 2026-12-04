@@ -6,7 +6,7 @@ defmodule CureSite.StdlibTest do
   test "modules/0 returns all standard library modules" do
     modules = Stdlib.modules()
     assert is_list(modules)
-    assert length(modules) == 84
+    assert length(modules) == 91
 
     names = Enum.map(modules, & &1.module)
     assert "Std.Core" in names
@@ -35,6 +35,7 @@ defmodule CureSite.StdlibTest do
       "Control & Error Handling",
       "Concurrency & OTP",
       "System & I/O",
+      "Trusted (unproved)",
       "Syntax & Metaprogramming",
       "Proofs & Formal Verification",
       "Regular Expressions",
@@ -48,7 +49,7 @@ defmodule CureSite.StdlibTest do
       |> Enum.flat_map(fn {_name, mods} -> mods end)
       |> Enum.map(& &1.module)
 
-    assert length(total_grouped_modules) == 84
+    assert length(total_grouped_modules) == 91
     assert Enum.uniq(total_grouped_modules) == total_grouped_modules
   end
 
