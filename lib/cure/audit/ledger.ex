@@ -14,7 +14,7 @@ defmodule Cure.Audit.Ledger do
 
   defmodule Axiom do
     @moduledoc false
-    defstruct [:mfa, :type, :via, :bucket]
+    defstruct [:mfa, :type, :via, :bucket, :type_sha256]
     @type t :: %__MODULE__{}
   end
 
@@ -27,7 +27,9 @@ defmodule Cure.Audit.Ledger do
               absurd: 0,
               not_proven_total: [],
               unresolved: [],
-              unaudited: []
+              unaudited: [],
+              annotations: nil,
+              runtime: nil
 
     @type t :: %__MODULE__{}
   end
@@ -98,7 +100,8 @@ defmodule Cure.Audit.Ledger do
   end
 
   @spec audit_env(Env.t()) :: Report.t()
-  def audit_env(%Env{} = env) do
+  @spec audit_env(Env.t(), keyword()) :: Report.t()
+  def audit_env(%Env{} = env, opts \\ []) do
     {reachable, unresolved} = reachable(env, roots(env))
 
     axioms =
@@ -108,7 +111,9 @@ defmodule Cure.Audit.Ledger do
         {:extern, mfa} = def.body
         %Axiom{mfa: mfa, type: print_type(def.type), via: name, bucket: bucket(mfa)}
       end
-      |> Enum.uniq_by(fn a -> {a.mfa, a.type} end)
+      |> Enum.uniq_by(fn a ->
+        if Keyword.get(opts, :deduplicate_axioms, true), do: {a.mfa, a.type}, else: a.via
+      end)
       |> Enum.sort_by(&sort_key/1)
 
     scans = for name <- reachable, do: Refs.scan(Map.fetch!(env.defs, name).body)
@@ -130,7 +135,8 @@ defmodule Cure.Audit.Ledger do
   end
 
   # Sorted, stable, and independent of map iteration order.
-  defp sort_key(%Axiom{mfa: {m, f, a}, type: t}), do: {Atom.to_string(m), Atom.to_string(f), a, t}
+  defp sort_key(%Axiom{mfa: {m, f, a}, type: t, via: via}),
+    do: {Atom.to_string(m), Atom.to_string(f), a, t, via}
 
   # `Effect(T)` is a valid Core type former, but the trusted Core printer is
   # intentionally outside this audit module's ownership boundary. Keep audit

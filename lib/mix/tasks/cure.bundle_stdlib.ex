@@ -2,7 +2,8 @@ defmodule Mix.Tasks.Cure.BundleStdlib do
   @moduledoc """
   Copy foundational `lib/std/*.cure` sources into `priv/std/*.cure`, the
   embedded Regex package into `priv/std_deps/regex/*.cure`, and the trusted
-  `lib/trusted/*.cure` second-level library into `priv/trusted/*.cure`.
+  `lib/trusted/*.cure` second-level library and its `.trust` audit baselines
+  into `priv/trusted/`.
 
   Host applications (e.g. `:cure_site`) that embed the Cure REPL need
   the stdlib `.cure` source files at runtime in order to resolve
@@ -12,8 +13,8 @@ defmodule Mix.Tasks.Cure.BundleStdlib do
   copy under `priv/std/`, which Mix always propagates into dependency
   builds and OTP releases.
 
-  The task is idempotent: files are only re-copied when the source is
-  newer than the destination (mtime comparison). It is a no-op when
+  The task is idempotent: files are only re-copied when their contents differ
+  from the destination. It is a no-op when
   `lib/std/` is missing (for example, when Cure is consumed from a hex
   package whose `files:` list already bundled the stdlib somewhere
   else).
@@ -47,13 +48,18 @@ defmodule Mix.Tasks.Cure.BundleStdlib do
      }}
   end
 
+  defp bundled_files(dir) do
+    Enum.flat_map(["*.cure", "*.trust"], &Path.wildcard(Path.join(dir, &1)))
+    |> Enum.sort()
+  end
+
   @doc false
   @spec bundle(String.t(), String.t()) :: {:ok, %{copied: non_neg_integer(), skipped: non_neg_integer()}}
   def bundle(source_dir, dest_dir) do
     if File.dir?(source_dir) do
       File.mkdir_p!(dest_dir)
 
-      sources = source_dir |> Path.join("*.cure") |> Path.wildcard()
+      sources = bundled_files(source_dir)
       prune_removed_sources(sources, dest_dir)
 
       sources
@@ -76,20 +82,18 @@ defmodule Mix.Tasks.Cure.BundleStdlib do
     current = sources |> Enum.map(&Path.basename/1) |> MapSet.new()
 
     dest_dir
-    |> Path.join("*.cure")
-    |> Path.wildcard()
+    |> bundled_files()
     |> Enum.reject(&MapSet.member?(current, Path.basename(&1)))
     |> Enum.each(&File.rm!/1)
   end
 
   @doc false
-  # Exposed for tests: true when `src` is newer than `dst` (or `dst`
-  # does not exist yet). mtime comparison is deliberate so re-running
-  # `mix compile` on an unchanged tree does not thrash the build.
+  # Trust baselines and their sources must move together, including edits in
+  # the same filesystem timestamp tick or checkouts with preserved mtimes.
   @spec should_copy?(String.t(), String.t()) :: boolean()
   def should_copy?(src, dst) do
-    case {File.stat(src, time: :posix), File.stat(dst, time: :posix)} do
-      {{:ok, src_stat}, {:ok, dst_stat}} -> src_stat.mtime > dst_stat.mtime
+    case {File.read(src), File.read(dst)} do
+      {{:ok, contents}, {:ok, contents}} -> false
       {{:ok, _}, _} -> true
       _ -> false
     end

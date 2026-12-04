@@ -36,6 +36,11 @@ No public `Trusted.*` function returns a bare `Tuple`, `Binary`, or any type
 whose inhabitant set the compiler cannot enumerate. Every fallible operation
 returns `Result(T, E)` or `Option(T)`.
 
+The audit checks normalized Core result types, including inferred types and
+local, parameterized, or imported aliases. Renaming a carrier with a type alias
+does not hide it from the rule. An audit that cannot elaborate or normalize its
+target fails rather than skipping the semantic check.
+
 **One narrow exception.** A function may return a bare `Binary` when its body is
 *exactly one call* to an extern declared at `Binary`, with no projection in
 between. `Trusted.Random.bytes/1` is the case: `:crypto.strong_rand_bytes/1`
@@ -103,9 +108,16 @@ documentation. `Trusted` makes that check visible and reviewable by requiring a
 local fn raw_read_file(path: List(Char)) -> Tuple
 ```
 
-The block must name the module and function it is about, and must say *which
-part* of the documented contract the wrapper depends on. "It returns a tuple"
-is not a contract; "`{ok, Binary} | {error, atom}`" is.
+The block must name the actual module, function, and arity it is about, and must
+say *which part* of the documented contract the wrapper depends on. It must be
+attached lexical documentation on that extern; a marker in a string, an example
+fence, or another declaration's documentation does not count. "It returns a
+tuple" is not a contract; "`{ok, Binary} | {error, atom}`" is.
+
+The requirement covers reachable boundaries declared in `Trusted.*` and other
+non-`Std` providers, including an extern hidden behind an imported wrapper.
+Foundational `Std.*` externs remain visible in the semantic axiom ledger but
+are not retroactively required to carry trusted-layer annotations.
 
 ### T3 — no proof claims
 
@@ -114,6 +126,10 @@ returns, or `@reducible` proof terms. This is the honest inverse of `Std`:
 `Std` must prove what it claims, `Trusted` must not claim what it cannot prove.
 A `Trusted` module that wants to state a law states it in prose, or does not
 state it.
+
+This check also uses normalized Core types, so aliases and macro-generated
+definitions cannot hide an equality result. Compiler-generated defining
+equations remain kernel-checked compiler facts, not authored trusted axioms.
 
 ### T4 — the axiom set is a reviewable diff
 
@@ -127,6 +143,14 @@ runs `cure audit trust --check`, which fails on any diff. Adding an FFI call to
 the trusted layer therefore always requires a reviewed snapshot change: the
 trust boundary cannot grow silently, and a reviewer sees exactly which new
 external function the library now depends on.
+
+The check is read-only: it never creates or updates a baseline. Missing
+baselines, unreadable or empty source trees, failed semantic audits, and changed
+contracts are failures rather than empty successful reports. Baselines must be
+regenerated deliberately with `Cure.Audit.Trusted.snapshot/1` and their diffs
+reviewed. A trusted host-runtime helper also publishes its contract and a
+compile-time source digest, so changing the implementation behind an extern
+changes the reviewed snapshot even when the extern's signature is unchanged.
 
 ## What the layer looks like
 
@@ -185,11 +209,19 @@ monotonic reading nor `sleep`). `Trusted.Process` would have filled nothing.
 `Error(InvalidUtf8())` rather than silently substituting replacement
 characters. `read_binary` is the escape hatch for data that is not text.
 
-`write` and `write_binary` are **atomic**: they write a sibling
-`<path>.cure-tmp` and rename it into place, so a reader never observes a
-half-written file and a crash mid-write leaves the old contents intact. The
-staging name is derived from the target path, so the rename never crosses a
-filesystem boundary (which would silently degrade to a copy).
+`write` and `write_binary` provide **atomic visibility**: they exclusively
+create a uniquely named sibling staging file, write and close its owned
+descriptor, then rename it into place. An existing staging file, symlink, or
+hard link is never opened for writing or deleted; name collisions are retried
+with a bounded budget. Failure cleanup removes only a staging file that this
+operation successfully created, including when the final rename fails.
+
+The sibling location keeps the rename on the same filesystem. Concurrent
+successful writers publish complete files; the last rename wins. This is not a
+power-loss durability guarantee: there is no filesystem or directory `fsync`.
+Replacing a file also does not promise to preserve its original permissions,
+ownership, or other metadata. The directory itself must be trusted against
+adversarial renaming of entries while an operation is in progress.
 
 `append` is deliberately **not** atomic: it is a single `:file.write/2` on a
 device opened in `:append` mode, which the kernel serialises per write. Making
@@ -242,6 +274,24 @@ the two arities have genuinely different shapes despite the shared name.
 `## Trust:` block records the flat-string contract explicitly — which is how the
 mistake of documenting it as `{name, value}` pairs was caught.
 
+### Environment text and invalid names
+
+Environment values are **OTP-decoded text**, not access to the original native
+byte sequence. OTP may apply a fallback conversion to invalid native bytes
+before Cure sees them. Neither `get/1` nor `get_checked/1` claims to detect
+invalid UTF-8 in that original byte sequence; strict byte validation remains a
+property of `Trusted.File.read/1`, not of the environment API.
+
+Each read captures one `:os.getenv/1` result and decodes that same value. A
+concurrent update or deletion can change the next read, but cannot turn the
+current result into a malformed `String`. Unset and empty values remain
+distinct: `None()` versus `Some("")`.
+
+Empty names and names containing `=` or NUL are rejected before the OTP call.
+`get_checked/1` returns `Error(IoError(:badarg))`; the convenience APIs return
+`None()` from `get/1` and `false` from `has?/1`. The checked API retains its
+existing `Result(Option(String), FileError)` signature.
+
 ### On `local`
 
 The trusted layer writes its raw boundary at `local fn` to say *this is not the
@@ -281,7 +331,10 @@ file can write that decision itself, in its own code, where it is visible.
 ## Packaging
 
 `Trusted.*` sources live in `lib/trusted/` and are bundled to `priv/trusted/`
-by `mix cure.bundle_stdlib`, mirroring `lib/std/` → `priv/std/`. They are
+with their `.trust` baselines by `mix cure.bundle_stdlib`, mirroring
+`lib/std/` → `priv/std/`. Bundling compares contents rather than trusting
+timestamps, so source and contract edits cannot be skipped within one
+filesystem timestamp tick. They are
 swept as part of the **foundation** stage — `Trusted` has no proof stage to
 run, so a separate sweep would pay a second cold cost for nothing — and land in
 the same `kind: :stdlib` artifact set as `Std.*`. That is what lets
@@ -292,6 +345,19 @@ Resolution follows the same candidate chain as the foundational stdlib:
 checkout, bundled `priv/trusted`, `CURE_HOME`, launcher home, legacy cwd. So
 `use Trusted.File` works from a development checkout, a bundled release, and
 an escript alike.
+
+An explicit `:trusted_source_dir` application setting overrides trusted-source
+discovery; otherwise a configured `:stdlib_source_dir` also selects its sibling
+`trusted` tree when present. `CURE_LIB` selects the corresponding installed
+source trees. Audit lookup uses the same namespace-specific candidate order as
+the compiler and matches declared module identities, not filenames. Duplicate
+identities within the winning source tree fail rather than choosing an
+arbitrary file. The default trust check audits the active trusted installation,
+not whichever directory happens to be the current working directory.
+
+The supported layout is flat: each trusted source and its baseline live
+directly in the trusted directory. Nested `.cure` files are rejected by the
+gate rather than silently omitted.
 
 ## Preloading
 

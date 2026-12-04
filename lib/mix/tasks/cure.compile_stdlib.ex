@@ -37,7 +37,9 @@ defmodule Mix.Tasks.Cure.CompileStdlib do
     stdlib_dir = Path.join(["lib", "std"])
     cure_files = Path.wildcard(Path.join(stdlib_dir, "*.cure"))
     regex_files = Cure.Stdlib.Packages.regex_sources()
-    all_files = cure_files ++ regex_files
+    standard_files = cure_files ++ regex_files
+    trusted_files = Cure.Stdlib.Packages.trusted_sources()
+    all_files = standard_files ++ trusted_files
 
     cond do
       not compiler_available?() ->
@@ -49,7 +51,9 @@ defmodule Mix.Tasks.Cure.CompileStdlib do
         :ok
 
       true ->
-        Mix.shell().info("Compiling Cure standard library (#{length(all_files)} modules)")
+        Mix.shell().info(
+          "Compiling Cure standard and trusted libraries (#{length(standard_files)}+#{length(trusted_files)} modules)"
+        )
 
         seed_isolated_test_output(output_dir, opts)
         File.mkdir_p!(output_dir)

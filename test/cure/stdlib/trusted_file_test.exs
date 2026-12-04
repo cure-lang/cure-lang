@@ -192,6 +192,106 @@ defmodule Cure.Stdlib.TrustedFileTest do
 
       assert file_module().write(cure_string(path), cure_string("x")) == {:error, :NotFound}
     end
+
+    test "preserves an existing legacy staging file" do
+      path = tmp_path("existing-staging.txt")
+      File.write!(path <> ".cure-tmp", "belongs to someone else")
+
+      assert file_module().write(cure_string(path), cure_string("new")) == {:ok, :unit}
+      assert File.read!(path) == "new"
+      assert File.read!(path <> ".cure-tmp") == "belongs to someone else"
+    end
+
+    test "does not follow a legacy staging symlink or overwrite its victim" do
+      path = tmp_path("symlink-staging.txt")
+      victim = Path.join(Path.dirname(path), "victim")
+      File.write!(victim, "untouched")
+      File.ln_s!(victim, path <> ".cure-tmp")
+
+      assert file_module().write(cure_string(path), cure_string("new")) == {:ok, :unit}
+      assert File.read!(victim) == "untouched"
+      assert File.read_link!(path <> ".cure-tmp") == victim
+      assert File.read!(path) == "new"
+    end
+
+    test "does not truncate the target through a legacy staging hard link" do
+      path = tmp_path("hardlink-staging.txt")
+      File.write!(path, "old")
+      File.ln!(path, path <> ".cure-tmp")
+
+      assert file_module().write(cure_string(path), cure_string("new")) == {:ok, :unit}
+      assert File.read!(path) == "new"
+      assert File.read!(path <> ".cure-tmp") == "old"
+    end
+
+    test "a rename failure removes only its owned staging file" do
+      path = tmp_path("destination-dir")
+      File.mkdir!(path)
+      unrelated = path <> ".cure-tmp"
+      File.write!(unrelated, "untouched")
+
+      assert {:error, _reason} = file_module().write(cure_string(path), cure_string("new"))
+      assert File.dir?(path)
+      assert File.read!(unrelated) == "untouched"
+      assert Enum.sort(File.ls!(Path.dirname(path))) == ["destination-dir", "destination-dir.cure-tmp"]
+    end
+
+    test "exclusive collision retries without touching the existing candidate" do
+      path = tmp_path("collision.txt")
+      staging = path <> ".cure-tmp-owned-elsewhere"
+      File.write!(staging, "untouched")
+
+      # `local` is source visibility, not a BEAM export barrier. Exercise a
+      # selected collision deterministically without controlling the VM counter.
+      assert file_module().try_staging(cure_string(path), cure_string(staging), "new", 2) ==
+               {:ok, :unit}
+
+      assert File.read!(staging) == "untouched"
+      assert File.read!(path) == "new"
+    end
+
+    test "the last exclusive collision leaves a symlink and its victim intact" do
+      path = tmp_path("collision-limit.txt")
+      victim = Path.join(Path.dirname(path), "victim")
+      staging = path <> ".cure-tmp-owned-elsewhere"
+      File.write!(victim, "untouched")
+      File.ln_s!(victim, staging)
+
+      assert file_module().try_staging(cure_string(path), cure_string(staging), "new", 1) ==
+               {:error, :AlreadyExists}
+
+      assert File.read_link!(staging) == victim
+      assert File.read!(victim) == "untouched"
+      refute File.exists?(path)
+    end
+
+    test "concurrent writers publish complete payloads and clean up their own files" do
+      path = tmp_path("concurrent.bin")
+      payloads = for byte <- 1..16, do: :binary.copy(<<byte>>, 131_072)
+      File.write!(path, hd(payloads))
+      valid = MapSet.new(payloads)
+
+      reader =
+        Task.async(fn ->
+          for _ <- 1..500 do
+            assert MapSet.member?(valid, File.read!(path))
+          end
+        end)
+
+      results =
+        Task.async_stream(
+          payloads,
+          fn payload -> file_module().write_binary(cure_string(path), payload) end,
+          max_concurrency: 16,
+          timeout: 30_000
+        )
+        |> Enum.to_list()
+
+      assert Enum.all?(results, &(&1 == {:ok, {:ok, :unit}}))
+      Task.await(reader, 30_000)
+      assert MapSet.member?(valid, File.read!(path))
+      assert File.ls!(Path.dirname(path)) == ["concurrent.bin"]
+    end
   end
 
   describe "write_binary/2" do
@@ -234,6 +334,29 @@ defmodule Cure.Stdlib.TrustedFileTest do
 
       assert file_module().mkdir_p(cure_string(path)) == {:ok, :unit}
       assert file_module().mkdir_p(cure_string(path)) == {:ok, :unit}
+    end
+
+    test "an existing regular file is not a successfully created directory" do
+      path = tmp_path("regular-file")
+      File.write!(path, "untouched")
+
+      assert file_module().mkdir_p(cure_string(path)) == {:error, :AlreadyExists}
+      assert File.read!(path) == "untouched"
+    end
+
+    test "accepts a symlink to a directory but rejects a symlink to a file" do
+      path = tmp_path("link")
+      directory = Path.join(Path.dirname(path), "directory")
+      regular = Path.join(Path.dirname(path), "file")
+      File.mkdir!(directory)
+      File.write!(regular, "x")
+      File.ln_s!(directory, path <> "-directory")
+      File.ln_s!(regular, path <> "-file")
+      File.ln_s!(regular <> "-missing", path <> "-broken")
+
+      assert file_module().mkdir_p(cure_string(path <> "-directory")) == {:ok, :unit}
+      assert file_module().mkdir_p(cure_string(path <> "-file")) == {:error, :AlreadyExists}
+      assert file_module().mkdir_p(cure_string(path <> "-broken")) == {:error, :AlreadyExists}
     end
   end
 

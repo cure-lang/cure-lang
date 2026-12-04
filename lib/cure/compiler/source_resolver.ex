@@ -52,7 +52,9 @@ defmodule Cure.Compiler.SourceResolver do
     end
   end
 
-  defp stdlib_path("Std." <> _ = name), do: resolve_stdlib_name(name, Paths.all_source_dirs())
+  defp stdlib_path("Std." <> _ = name),
+    do: resolve_stdlib_name(name, Paths.standard_source_dirs())
+
   defp stdlib_path("Trusted." <> _ = name), do: resolve_stdlib_name(name, Paths.trusted_source_dirs())
 
   defp stdlib_path(_), do: :not_found

@@ -1482,13 +1482,9 @@ defmodule Cure.CLI do
   end
 
   defp cmd_audit_trust(module, opts) do
-    # `Source.locate/1` finds the module via a compile-time-baked absolute path,
-    # but the elaborator resolves a module's `use Std.X` imports through
-    # `Cure.Stdlib.Paths`, whose search chain is empty for a plain dev checkout
-    # invoked from outside the repo — so the module would locate but silently
-    # fail to elaborate and land in UNAUDITED, looking like a clean zero-axiom
-    # report. Seed the resolver with the known stdlib dir ONLY when nothing else
-    # already resolves (so a user's CURE_HOME/CURE_LIB is never shadowed).
+    # Source lookup and elaboration share the installation-aware namespace
+    # paths. Retain the legacy development seed only when no source directory
+    # resolves at all; it must never shadow a configured installation.
     case Cure.Audit.Source.import_seed_dir() do
       nil -> :ok
       dir -> Application.put_env(:cure, :stdlib_source_dir, dir)
@@ -1518,6 +1514,10 @@ defmodule Cure.CLI do
       {:error, :not_found} ->
         error_diagnostic(Cure.Diagnostic.Operational.usage("no such module: #{module}"))
 
+        exit({:shutdown, 1})
+
+      {:error, reason} ->
+        emit_host_diagnostic(reason, module)
         exit({:shutdown, 1})
     end
   end

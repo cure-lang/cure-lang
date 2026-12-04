@@ -1,0 +1,168 @@
+TRUST SNAPSHOT v1 — Trusted.File
+
+AXIOMS — OTP (28)
+  erlang:element/2         Int -> Atom -> Atom
+    type_sha256: 5395e7e9d9f3f06ad2daf41752e52f540d4886f338b764a0f8188a99b81597d4
+    Trust (Trusted.File#raw_error_reason_at): `:erlang.element/2` on the reason position of a `{error, Reason}`
+      reply whose static type is the erased `Atom` carrier.
+
+      A second binding of the same BIF, declared at `Atom` for the reply, because
+      `decode_error_tuple/1` only has the erased value in hand. The index is in
+      range: every `:file` failure arm is a 2-tuple.
+  erlang:element/2         Int -> Tuple -> Atom
+    type_sha256: 904f33fb74f4270dc9c79703f2a59b1e9d4d87782e7860573656186c14b5c04f
+    Trust (Trusted.File#raw_element_tag): `:erlang.element/2` as `raw_element/2`, but for the reply's tag position, which holds
+      the atom `:ok` or `:error`.
+  erlang:element/2         Int -> Tuple -> Atom
+    type_sha256: 904f33fb74f4270dc9c79703f2a59b1e9d4d87782e7860573656186c14b5c04f
+    Trust (Trusted.File#raw_error_reason): `:erlang.element/2` on the reason position of a `{error, Reason}`
+      reply. Declared at `Tuple` for the reply (every `:file` reply is a 2-tuple)
+      and `Atom` for the reason, which is what every POSIX reason is. The caller
+      has already established the 2-tuple shape, so the index is in range.
+  erlang:element/2         Int -> Tuple -> Binary
+    type_sha256: ddea52797883e69ba1cdfeed2028cfa11188a1c73e270fdd9241d47a9ceb2990
+    Trust (Trusted.File#raw_element): `:erlang.element/2` is 1-based and raises `badarg` when the index is
+      out of range. Every call below is guarded by a `raw_tuple_size/1` check, so
+      the index is always in `1..2`.
+
+      Declared at `Binary` because the only position this module projects is the
+      payload of a successful `{:ok, Binary}` reply. The tag at index 1 is read
+      through `raw_element_tag/2` below, which is declared at `Atom` for the same
+      reason: the declared type is a claim about the ERASED value at that
+      position, and `Any` would make `== :ok` unelaboratable.
+  erlang:element/2         Int -> Tuple -> Int
+    type_sha256: 459d5bd1adf9564e399f9599bff6b135a3452cc5776f9d5e435fa9a224e7d7bc
+    Trust (Trusted.File#raw_size_field): `:erlang.element/2` on the `size` field of a `#file_info{}` record.
+      OTP documents the record's field order as stable, with `size` at position 2
+      and an integer value.
+  erlang:element/2         Int -> Tuple -> List(List(Char))
+    type_sha256: 8e1999f6eb2afcb856340674bae12b8abae1cbcaba5ee0b6f5f86ade56451236
+    Trust (Trusted.File#raw_dir_entries): `:erlang.element/2` on the payload position of a `:file.list_dir/1`
+      reply. Declared at `List(List(Char))` — the shape OTP documents for the
+      payload — because the caller has already established the 2-tuple shape and
+      the `:ok` tag, so this arm is only reached for a real directory listing.
+  erlang:element/2         Int -> Tuple -> Tuple
+    type_sha256: 3620f15708d93ff7975f036d841338d2fdd359d2875930a8cb8279c00a551c81
+    Trust (Trusted.File#raw_info_record): `:erlang.element/2` on the payload position of a
+      `:file.read_file_info/1` reply. Declared at `Tuple` because the payload is
+      the opaque `#file_info{}` record, which is a tuple. The caller established
+      the reply's 2-tuple shape and its `:ok` tag, so index 2 is in range.
+  erlang:integer_to_list/1 Int -> List(Char)
+    type_sha256: 69ffa03ea5b78b0abc0dac51802eb65244abbf1440abb41bb6414b61703361fd
+  erlang:is_integer/1      Atom -> Bool
+    type_sha256: 54355b72fd20c69ef33b825ed70995d3c61b3ccb92b759521f35991abfb2cac0
+    Trust (Trusted.File#raw_is_integer): `:erlang.is_integer/1` is a pure type test; it never raises.
+  erlang:is_list/1         Any -> Bool
+    type_sha256: 2126ed1d0b45defd5aee1de9ad485f25e94c1278adc0b5c646471e8660aa7ba7
+    Trust (Trusted.File#raw_is_list): `:erlang.is_list/1` is a pure type test; it never raises.
+  erlang:is_tuple/1        Atom -> Bool
+    type_sha256: 54355b72fd20c69ef33b825ed70995d3c61b3ccb92b759521f35991abfb2cac0
+    Trust (Trusted.File#raw_is_tuple): `:erlang.is_tuple/1` is a pure type test; it never raises. Used to
+      discriminate the `{error, Reason}` arm of a `:file` reply from the `ok`
+      atom before projecting the reason.
+  erlang:length/1          List(Char) -> Int
+    type_sha256: 398c68df8af31b6585d095f263f53d6e7977879e29a5a67414223017a78cb22b
+  erlang:tuple_size/1      Tuple -> Int
+    type_sha256: ab3d883c4eabc9b107d4d8890199c4a9b78d0fe8aad2c9f113e2a5d8bb32bcae
+    Trust (Trusted.File#raw_tuple_size): `:erlang.tuple_size/1` raises `badarg` on a non-tuple. Only ever
+      called on a value `:file.read_file/1` produced, which is always a tuple.
+  erlang:unique_integer/1  List(Atom) -> Int
+    type_sha256: deb58fabd1677c3b305205cf938bc2e14cc42408512c20199e9cf3a7b5350a24
+    Trust (Trusted.File#raw_unique_integer): `:erlang.unique_integer/1` with `[:positive, :monotonic]` returns
+      a positive integer unique within this VM. It is NOT globally unique:
+      exclusive file creation, not this suffix, establishes staging ownership
+      across VMs. Collisions are retried with a bounded budget.
+  file:close/1             Atom -> Atom
+    type_sha256: 59eb78baff65c6c2378e12bdca0aa175a8524a0160b41db031ab4b8a0ea1b37e
+    Trust (Trusted.File#raw_close): `:file.close/1` answers `ok` or `{error, Reason}`.
+  file:delete/1            List(Char) -> Atom
+    type_sha256: 49c96a04edff577c10255b8df6ace79162ed7aa9186e76937a2c2370f3c85d04
+    Trust (Trusted.File#raw_delete): `:file.delete/1` answers `ok` or `{error, Reason}`. A missing file
+      answers `{error, :enoent}` rather than `ok`.
+  file:list_dir/1          List(Char) -> Tuple
+    type_sha256: 78c163754389d1aaf97607920d8c6e3471a80a0089f053b19523b8a7e94a11ed
+    Trust (Trusted.File#raw_list_dir): `:file.list_dir/1` answers `{ok, Filenames}` or `{error, Reason}`,
+      where `Filenames` are charlists **without** a directory prefix. We rely on
+      the 2-tuple shape and on the payload being a list.
+  file:make_dir/1          List(Char) -> Atom
+    type_sha256: 49c96a04edff577c10255b8df6ace79162ed7aa9186e76937a2c2370f3c85d04
+    Trust (Trusted.File#raw_make_dir): `:file.make_dir/1` answers `ok` or `{error, Reason}`. `:eexist` is
+      reported rather than swallowed, which is what lets `mkdir_p/1` distinguish
+      "already there" from a genuine failure.
+  file:open/2              List(Char) -> List(Atom) -> Tuple
+    type_sha256: 07743cb7c18f41aa1b2471d90710c393eea93559c3980c3b20d2cb3c9e9543db
+    Trust (Trusted.File#raw_open): `:file.open/2` answers `{ok, IoDevice}` or `{error, Reason}`.
+      `append/2` uses `[:append, :raw, :binary]`; atomic writes use
+      `[:write, :exclusive, :raw, :binary]`. Exclusive creation fails with
+      `:eexist` rather than opening any existing file or following its symlink.
+      The device speaks raw binaries rather than going through the `io` protocol.
+      Declared at `Tuple`: both arms are 2-tuples.
+  file:read_file/1         List(Char) -> Tuple
+    type_sha256: 78c163754389d1aaf97607920d8c6e3471a80a0089f053b19523b8a7e94a11ed
+    Trust (Trusted.File#raw_read_file): `:file.read_file/1` answers `{ok, Binary}` on success or
+      `{error, Reason}` on failure, where `Reason` is a POSIX atom.
+      OTP `kernel` reference, `file` module. We rely on: (a) the 2-tuple shape,
+      (b) `Reason` being an atom.
+  file:read_file_info/1    List(Char) -> Tuple
+    type_sha256: 78c163754389d1aaf97607920d8c6e3471a80a0089f053b19523b8a7e94a11ed
+    Trust (Trusted.File#raw_read_file_info): `:file.read_file_info/1` answers `{ok, FileInfo}` or
+      `{error, Reason}`, where `FileInfo` is an opaque `#file_info{}` record.
+      We rely on: the 2-tuple shape and the record's field order, which OTP
+      documents as stable (`size` at position 2, `type` at position 3).
+
+      Declared at `Tuple` — the success arm's shape — because a caller that
+      projects the record has already established it. The failure arm is a
+      2-tuple too, so every reply from this function IS a tuple; the tag at
+      index 1 is what distinguishes them.
+  file:rename/2            List(Char) -> List(Char) -> Atom
+    type_sha256: 2faa51588bbf081c709573ed07511d8023d34718e39bc12d8b62ef5cd117550b
+    Trust (Trusted.File#raw_rename): `:file.rename/2` answers `ok` or `{error, Reason}`. Rename within a
+      directory is atomic on every POSIX filesystem, which is what makes
+      `write/2` all-or-nothing.
+  file:write/2             Atom -> Binary -> Atom
+    type_sha256: 51c58330bd619728fa94ddfe583856b42ee80e9883d895aecf8c046a6c7400b7
+    Trust (Trusted.File#raw_write): `:file.write/2` on a raw device answers `ok` or `{error, Reason}`.
+  lists:append/2           List(Char) -> List(Char) -> List(Char)
+    type_sha256: 0194c8f874a15594f1260b9c18b6dd64ee6402fd4a984b8148faae98849ccee5
+  string:split/3           List(Char) -> List(Char) -> Atom -> List(List(Char))
+    type_sha256: 431b63c2f5d5f4d8fa67246339b00c02faab2f550c0a0852c2166dba1fb36caf
+  unicode:characters_to_binary/1 List(Char) -> Binary
+    type_sha256: c75a9ddfbace30e9955ef461a190baf8d2e3bde167487e87a45514004007e93c
+  unicode:characters_to_list/1 Binary -> Any
+    type_sha256: f90d6a55ad0a11d725ccc34fe15caccbc74a6ef072366b1c6d8ec2e630d4d8db
+    Trust (Trusted.File#raw_characters_to_list): `:unicode.characters_to_list/1` answers a charlist for valid UTF-8,
+      or `{error, Converted, Rest}` / `{incomplete, Converted, Rest}` for invalid
+      or truncated input. Declared at `Any` because the failure arms are tuples,
+      not lists; `decode_text/1` discriminates with `:erlang.is_list/1` before
+      touching the value.
+  unicode:characters_to_list/1 Binary -> List(Char)
+    type_sha256: 391359e8825270ec301fafbca1a300096958350425bfd51b0fdccd5557f9b996
+    Trust (Trusted.File#raw_characters_to_chars): `:unicode.characters_to_list/1` for the charlist arm. Declared separately at
+      `List(Char)` so the discriminator's result can be handed to
+      `Std.String.from_characters/1` without a cast: the guard has already
+      established the shape.
+
+AXIOMS — CURE RUNTIME (1)
+  cure_std_char:code_point/1 Char -> Int
+    type_sha256: 6e372ce09a75c15101b68595d36a4ba7fe3aea369e8998eca1a527ff7cb77a57
+
+AXIOMS — CURE BRIDGE (0)
+
+RUNTIME TRUST (0)
+
+OPAQUE TYPES (1)
+  Tuple
+
+KERNEL BUILTINS
+  22 builtin operators (Cure.Core.Builtins)
+
+HOLES (0)
+
+ABSURD (0)
+
+NOT PROVEN TOTAL (10)   — cannot be used in proofs; not assumptions
+  create_parent_then, drop_last, join_with_slash, mkdir_p, mkdir_parent, parent_of, stage_write, try_staging, write, write_binary
+
+UNRESOLVED (0)   — names a signature mentions that do not exist
+
+UNAUDITED (0)

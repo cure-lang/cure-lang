@@ -1,0 +1,26 @@
+TRUST SNAPSHOT v1 — Trusted.Error
+
+AXIOMS — OTP (1)
+  erlang:atom_to_list/1    Atom -> List(Char)
+    type_sha256: a16627909eee1d5ad1398d33106eb1adc76c98e382705b27cafee530d34a56c1
+
+AXIOMS — CURE RUNTIME (0)
+
+AXIOMS — CURE BRIDGE (0)
+
+RUNTIME TRUST (0)
+
+OPAQUE TYPES (0)
+
+KERNEL BUILTINS
+  22 builtin operators (Cure.Core.Builtins)
+
+HOLES (0)
+
+ABSURD (0)
+
+NOT PROVEN TOTAL (0)   — cannot be used in proofs; not assumptions
+
+UNRESOLVED (0)   — names a signature mentions that do not exist
+
+UNAUDITED (0)

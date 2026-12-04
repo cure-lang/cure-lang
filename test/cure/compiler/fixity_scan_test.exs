@@ -52,6 +52,18 @@ defmodule Cure.Compiler.Parser.FixityScanTest do
     assert scan(source).qualified_targets == [%{target: "Cycle.TypeB", line: 2}]
   end
 
+  test "applied defining-equation paths are not module dependencies" do
+    source = """
+    mod M
+      fn empty_equation() = vector_width.Empty()
+      fn nested_equation() = both.On.Off()
+      fn qualified_call() = Other.Mod.run()
+    end
+    """
+
+    assert scan(source).qualified_targets == [%{target: "Other.Mod", line: 4}]
+  end
+
   test "a lexer error yields the empty scan rather than raising" do
     s = FixityScan.harvest_source(~s|mod M\n  fn f() = "unterminated|, "m.cure", FixityTable.new())
 

@@ -62,6 +62,11 @@ defmodule Cure.Stdlib.TrustedNamespaceTest do
       assert Cure.Compiler.SourceResolver.module_path("Trusted.NoSuchModule") == :not_found
     end
 
+    test "a trusted-only module does not resolve through the Std namespace" do
+      assert Cure.Compiler.SourceResolver.module_path("Std.Probe") == :not_found
+      assert Cure.Compiler.SourceResolver.module_path("Std.File") == :not_found
+    end
+
     test "a Trusted.* module whose stem matches a Std.* module resolves to the TRUSTED file" do
       # `Trusted.Time` and `Std.Time` share the stem `time`. Before the namespace
       # split, `all_source_dirs/0` was searched for both, and `lib/std` comes

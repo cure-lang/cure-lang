@@ -78,14 +78,18 @@ defmodule Cure.Stdlib.Packages do
   directory, a single module under test — gets no value from that stage while
   paying its full cold cost, and its reused/rebuilt counts then describe the
   embedded package instead of the caller's own sources. Such callers pass
-  `embedded_packages: false` and get the plain foundation sweep.
+  `embedded_packages: false` and get a sweep of only the supplied sources.
+
+  `:trusted_modules` defaults to the value of `:embedded_packages`. Set it
+  explicitly to include or exclude the trusted layer independently of Regex.
   """
   @spec compile([Path.t()], Path.t(), keyword()) ::
           {:ok, Result.t()} | {:error, term()}
   def compile(foundational_sources, output_dir, opts \\ []) do
     {embedded_packages?, opts} = Keyword.pop(opts, :embedded_packages, true)
+    {trusted_modules?, opts} = Keyword.pop(opts, :trusted_modules, embedded_packages?)
     regex_sources = if embedded_packages?, do: regex_sources(), else: []
-    trusted = trusted_sources()
+    trusted = if trusted_modules?, do: trusted_sources(), else: []
     all_sources = foundational_sources ++ trusted ++ regex_sources
 
     case short_circuit_up_to_date(output_dir, all_sources, opts) do

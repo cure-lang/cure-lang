@@ -44,11 +44,11 @@ defmodule Cure.Stdlib.Paths do
   `Trusted.*` modules (`lib/trusted/*.cure`, bundled to `priv/trusted/`)
   are the *second-level* standard library: deliberately **not** proved,
   but annotated and audited. They are resolved through their own
-  candidate chain -- checkout, bundled `priv/trusted`, `CURE_HOME`,
-  launcher home, legacy cwd -- so `use Trusted.File` works from a
-  development checkout, a bundled release, and an escript alike.
-  `all_source_dirs/0` unions them with the foundational and embedded
-  package directories, which is what `use` resolution consults.
+  candidate chain -- configured override, `CURE_LIB`, checkout, bundled
+  `priv/trusted`, `CURE_HOME`, launcher home, legacy cwd -- so `use Trusted.File`
+  works from a development checkout, a bundled release, and an escript alike.
+  `all_source_dirs/0` unions all three trees for whole-library tooling;
+  `use` resolution consults each namespace's own directories.
   ## BEAM directories (`beam_dirs/0`, `beam_dir/0`)
 
     1. `Application.get_env(:cure, :stdlib_beam_dir)` -- explicit
@@ -102,20 +102,56 @@ defmodule Cure.Stdlib.Paths do
     |> Enum.filter(&File.dir?/1)
   end
 
-  @doc "Return foundational and embedded package source directories."
+  @doc false
+  @spec configured_trusted_source_dir() :: String.t() | nil
+  def configured_trusted_source_dir do
+    case Application.get_env(:cure, :trusted_source_dir) do
+      dir when is_binary(dir) ->
+        dir
+
+      _ ->
+        case configured_source_dir() do
+          nil -> nil
+          dir -> Path.join(Path.dirname(dir), "trusted")
+        end
+    end
+  end
+
+  @doc "Return foundational, embedded package, and trusted source directories."
   @spec all_source_dirs() :: [String.t()]
-  def all_source_dirs do
+  def all_source_dirs, do: cached_source_dirs(true)
+
+  @doc "Return foundational and embedded package directories, excluding the trusted layer."
+  @spec standard_source_dirs() :: [String.t()]
+  def standard_source_dirs, do: cached_source_dirs(false)
+
+  defp cached_source_dirs(include_trusted?) do
     cwd = current_cwd()
     key = {cwd, source_candidates(), embedded_source_candidates(), trusted_source_candidates()}
+    cache_key = {@all_source_dirs_cache_key, include_trusted?}
 
-    case Process.get(@all_source_dirs_cache_key) do
+    case Process.get(cache_key) do
       {^key, dirs} ->
         dirs
 
       _missing_or_changed ->
-        dirs = Enum.uniq(source_dirs() ++ embedded_source_dirs() ++ trusted_source_dirs())
-        Process.put(@all_source_dirs_cache_key, {key, dirs})
+        trusted = if include_trusted?, do: trusted_source_dirs(), else: []
+        dirs = Enum.uniq(source_dirs() ++ embedded_source_dirs() ++ trusted)
+        Process.put(cache_key, {key, dirs})
         dirs
+    end
+  end
+
+  defp cure_lib_namespace_source_dirs(namespace) do
+    case cure_lib() do
+      nil ->
+        []
+
+      dir ->
+        [
+          Path.expand(Path.join(dir, "../#{namespace}")),
+          Path.expand(Path.join(dir, "../../lib/#{namespace}"))
+        ]
     end
   end
 
@@ -125,7 +161,9 @@ defmodule Cure.Stdlib.Paths do
   `Trusted.*` modules live in `lib/trusted/*.cure` and are bundled to
   `priv/trusted/`. They are resolved through the same candidate chain as
   the foundational stdlib so `use Trusted.File` works from a checkout, a
-  bundled release, a `CURE_HOME` install, and an escript alike.
+  bundled release, a `CURE_HOME` install, and an escript alike. An explicit
+  `:trusted_source_dir` override wins; otherwise the sibling `trusted` tree of
+  a configured `:stdlib_source_dir` is considered before installation fallbacks.
   """
   @spec trusted_source_dirs() :: [String.t()]
   def trusted_source_dirs do
@@ -136,7 +174,9 @@ defmodule Cure.Stdlib.Paths do
   end
 
   defp trusted_source_candidates do
-    [@checkout_trusted_source, bundled_trusted_source_dir()] ++
+    [configured_trusted_source_dir()] ++
+      cure_lib_namespace_source_dirs("trusted") ++
+      [@checkout_trusted_source, bundled_trusted_source_dir()] ++
       cure_home_trusted_source_dirs() ++
       launcher_home_trusted_source_dirs() ++
       [@legacy_cwd_trusted_source]
@@ -226,7 +266,7 @@ defmodule Cure.Stdlib.Paths do
 
   defp source_candidates do
     [configured_source_dir()] ++
-      cure_lib_source_dirs() ++
+      cure_lib_namespace_source_dirs("std") ++
       [@checkout_source] ++
       [bundled_source_dir()] ++
       cure_home_source_dirs() ++

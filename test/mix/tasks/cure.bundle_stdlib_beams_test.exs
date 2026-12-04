@@ -58,6 +58,7 @@ defmodule Mix.Tasks.Cure.BundleStdlibBeamsTest do
       # minutes and report ITS module counts alongside these two.
       assert {:ok, %{errors: 0}} = BundleStdlibBeams.bundle(src, dst, embedded_packages: false)
       assert {:ok, set} = Cure.Compiler.Artifacts.open_verified_set(dst)
+      assert Enum.sort(Map.keys(set.modules)) == ["Std.TcaHelper", "Std.TcaUser"]
       assert File.exists?(Path.join(set.artifact_root, "Cure.Std.TcaUser.beam"))
     after
       :code.purge(:"Cure.Std.TcaHelper")

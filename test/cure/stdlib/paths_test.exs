@@ -433,6 +433,24 @@ defmodule Cure.Stdlib.PathsTest do
   end
 
   describe "CURE_LIB resolution in beam_dirs/0" do
+    test "pins trusted sources without admitting them to foundational source dirs" do
+      root = make_tmp!()
+      std = Path.join(root, "std")
+      trusted = Path.join(root, "trusted")
+      File.mkdir_p!(std)
+      File.mkdir_p!(trusted)
+
+      try do
+        System.put_env("CURE_LIB", Path.join(root, "ebin"))
+        assert hd(Paths.trusted_source_dirs()) == trusted
+        assert std in Paths.source_dirs()
+        refute trusted in Paths.source_dirs()
+        assert trusted in Paths.all_source_dirs()
+      after
+        File.rm_rf!(root)
+      end
+    end
+
     test "surfaces $CURE_LIB when it exists on disk" do
       dir = make_tmp!()
 

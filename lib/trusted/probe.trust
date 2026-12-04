@@ -1,0 +1,25 @@
+TRUST SNAPSHOT v1 — Trusted.Probe
+
+AXIOMS — OTP (0)
+
+AXIOMS — CURE RUNTIME (0)
+
+AXIOMS — CURE BRIDGE (0)
+
+RUNTIME TRUST (0)
+
+OPAQUE TYPES (0)
+
+KERNEL BUILTINS
+  22 builtin operators (Cure.Core.Builtins)
+
+HOLES (0)
+
+ABSURD (0)
+
+NOT PROVEN TOTAL (1)   — cannot be used in proofs; not assumptions
+  is_trusted
+
+UNRESOLVED (0)   — names a signature mentions that do not exist
+
+UNAUDITED (0)

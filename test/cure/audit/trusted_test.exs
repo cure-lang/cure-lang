@@ -61,7 +61,7 @@ defmodule Cure.Audit.TrustedTest do
       violations =
         violations_for("""
         mod Trusted.Bad
-          fn bytes(path: String) -> Binary
+          fn bytes(path: Binary) -> Binary = path
         """)
 
       assert :t1_untotal_surface in rules(violations)
@@ -73,11 +73,12 @@ defmodule Cure.Audit.TrustedTest do
       violations =
         violations_for("""
         mod Trusted.Ok
+          use Std.Result
           ## Trust: `:file.read_file/1` answers `{ok, Binary} | {error, Atom}`.
           @extern(:file, :read_file, 1)
           local fn raw(path: List(Char)) -> Tuple
 
-          fn read(path: String) -> Result(String, Atom)
+          fn read(path: String) -> Result(String, Atom) = Error(:unavailable)
         """)
 
       assert violations == []
@@ -87,7 +88,8 @@ defmodule Cure.Audit.TrustedTest do
       violations =
         violations_for("""
         mod Trusted.Ok
-          fn read(path: String) -> Result(Tuple, Atom)
+          use Std.Result
+          fn read(path: String) -> Result(Tuple, Atom) = Error(:unavailable)
         """)
 
       refute :t1_untotal_surface in rules(violations)
@@ -120,7 +122,7 @@ defmodule Cure.Audit.TrustedTest do
           @extern(:file, :read_file, 1)
           local fn raw(p: List(Char)) -> Tuple
 
-          fn read(p: String) -> Tuple = raw(p)
+          fn read(p: List(Char)) -> Tuple = raw(p)
         """)
 
       assert :t1_untotal_surface in rules(violations)
@@ -150,25 +152,27 @@ defmodule Cure.Audit.TrustedTest do
       violations =
         violations_for("""
         mod Trusted.Bad
+          use Std.Result
           @extern(:file, :read_file, 1)
           local fn raw(path: List(Char)) -> Tuple
 
-          fn read(path: String) -> Result(String, Atom)
+          fn read(path: String) -> Result(String, Atom) = Error(:unavailable)
         """)
 
       assert :t2_undeclared_boundary in rules(violations)
-      assert Enum.any?(violations, &(&1.detail == "raw has no `## Trust:` block"))
+      assert Enum.any?(violations, &String.starts_with?(&1.detail, "raw has no valid attached"))
     end
 
     test "accepts an extern with a ## Trust: block" do
       violations =
         violations_for("""
         mod Trusted.Ok
+          use Std.Result
           ## Trust: `:file.read_file/1` answers `{ok, Binary} | {error, Atom}`.
           @extern(:file, :read_file, 1)
           local fn raw(path: List(Char)) -> Tuple
 
-          fn read(path: String) -> Result(String, Atom)
+          fn read(path: String) -> Result(String, Atom) = Error(:unavailable)
         """)
 
       assert violations == []
@@ -186,8 +190,8 @@ defmodule Cure.Audit.TrustedTest do
           local fn raw_delete(path: List(Char)) -> Atom
         """)
 
-      assert Enum.any?(violations, &(&1.detail == "raw_delete has no `## Trust:` block"))
-      refute Enum.any?(violations, &(&1.detail == "raw_read has no `## Trust:` block"))
+      assert Enum.any?(violations, &String.starts_with?(&1.detail, "raw_delete has no valid attached"))
+      refute Enum.any?(violations, &String.starts_with?(&1.detail, "raw_read has no valid attached"))
     end
   end
 

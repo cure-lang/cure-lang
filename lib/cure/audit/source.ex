@@ -1,13 +1,15 @@
 defmodule Cure.Audit.Source do
   @moduledoc """
-  Locate a stdlib module's source by its declared `mod` header.
+  Locate a stdlib module's source by its declared `mod` header using the same
+  ordered namespace directories as compilation, including bundled releases.
 
   The filename does not determine the module name — `Std.NonEmpty` lives in
   `non_empty.cure` and `Std.CRDT` in `crdt.cure` — so the header is authoritative.
   """
 
   @std_dir Path.expand("../../../lib/std", __DIR__)
-  @trusted_dir Path.expand("../../trusted", __DIR__)
+  alias Cure.Compiler.Parser.{FixityScan, FixityTable}
+  alias Cure.Stdlib.Paths
 
   @doc """
   The absolute stdlib source directory this module was compiled against. Baked
@@ -33,22 +35,43 @@ defmodule Cure.Audit.Source do
     if is_nil(resolved), do: std_dir(), else: nil
   end
 
-  @spec locate(String.t()) :: {:ok, Path.t()} | {:error, :not_found}
+  @doc "The active trusted source directory, or nil when no installation is available."
+  @spec trusted_dir() :: Path.t() | nil
+  def trusted_dir, do: List.first(Paths.trusted_source_dirs())
+
+  @spec locate(String.t()) ::
+          {:ok, Path.t()} | {:error, :not_found | {:duplicate_module_identity, String.t(), [Path.t()]}}
   def locate(module) do
-    pattern = ~r/^\s*mod\s+#{Regex.escape(module)}\s*$/m
+    directories =
+      cond do
+        String.starts_with?(module, "Trusted.") -> Paths.trusted_source_dirs()
+        String.starts_with?(module, "Std.") -> Paths.standard_source_dirs()
+        true -> []
+      end
 
-    # `Trusted.*` lives outside `lib/std/` — it is the second-level library, and
-    # `cure audit trust Trusted.File` has to reach it or the layer that most
-    # needs auditing would be the one the audit cannot see.
-    dirs = if String.starts_with?(module, "Trusted."), do: [@trusted_dir], else: [@std_dir]
+    # A configured installation wins as a directory, not by lexical ordering
+    # against checkout paths. Multiple declarations in its winning tree fail
+    # closed rather than choosing an arbitrary filename.
+    Enum.reduce_while(directories, {:error, :not_found}, fn dir, missing ->
+      matches =
+        dir
+        |> Path.join("*.cure")
+        |> Path.wildcard()
+        |> Enum.sort()
+        |> Enum.filter(&(declared_module(&1) == module))
 
-    dirs
-    |> Enum.flat_map(fn dir -> Path.wildcard(Path.join(dir, "*.cure")) end)
-    |> Enum.sort()
-    |> Enum.find(fn path -> Regex.match?(pattern, File.read!(path)) end)
-    |> case do
-      nil -> {:error, :not_found}
-      path -> {:ok, path}
+      case matches do
+        [] -> {:cont, missing}
+        [path] -> {:halt, {:ok, path}}
+        paths -> {:halt, {:error, {:duplicate_module_identity, module, paths}}}
+      end
+    end)
+  end
+
+  defp declared_module(path) do
+    case File.read(path) do
+      {:ok, source} -> FixityScan.harvest_source(source, path, FixityTable.new()).module
+      {:error, _reason} -> nil
     end
   end
 end

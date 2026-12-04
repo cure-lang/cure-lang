@@ -10,19 +10,19 @@ defmodule Cure.Audit.CLI do
   ## The trusted layer
 
   `cure audit trust --check` runs the `Trusted.*` trust contract
-  (`Cure.Audit.Trusted`) over `lib/trusted/` and fails when any module violates
-  T1-T3. This is the CI gate that keeps the second-level library honest: the
-  layer that cannot be kernel-checked is the one that most needs a mechanical
-  check it cannot talk its way out of.
+  (`Cure.Audit.Trusted`) over the active trusted source tree and fails when any
+  module violates T1-T4. This is the CI gate that keeps the second-level library
+  honest: the layer that cannot be kernel-checked is the one that most needs a
+  mechanical check it cannot talk its way out of.
   """
 
-  alias Cure.Audit.{Format, Ledger, Source, Trusted}
+  alias Cure.Audit.{Format, Ledger, Source, Trusted, TrustSnapshot}
 
   @spec run(String.t(), keyword()) ::
-          {:ok, String.t()} | {:strict_failure, String.t()} | {:error, :not_found}
+          {:ok, String.t()} | {:strict_failure, String.t()} | {:error, term()}
   def run(module, opts) do
     with {:ok, path} <- Source.locate(module) do
-      report = Ledger.audit_source(File.read!(path), module)
+      report = report_for(module, path)
       text = Format.render(report, opts)
 
       if Keyword.get(opts, :strict, false) and report.unaudited != [] do
@@ -33,16 +33,43 @@ defmodule Cure.Audit.CLI do
     end
   end
 
-  @doc """
-  Run the `Trusted.*` trust contract over `lib/trusted/`.
+  defp report_for("Trusted." <> _ = module, path) do
+    with {:ok, checked} <- Trusted.inspect_source(path),
+         {:ok, report} <- TrustSnapshot.enrich(checked.report, checked.annotations) do
+      case checked.violations do
+        [] -> report
+        violations -> %{report | unaudited: [{module, {:trust_contract, violations}}]}
+      end
+    else
+      {:error, _path, reason} -> %Ledger.Report{unaudited: [{module, reason}]}
+      {:error, reason} -> %Ledger.Report{unaudited: [{module, reason}]}
+    end
+  end
 
-  Returns `{:ok, text}` when every module satisfies T1-T3, or
+  defp report_for(module, path), do: Ledger.audit_source(File.read!(path), module)
+
+  @doc """
+  Run the `Trusted.*` trust contract over the active installation.
+
+  Returns `{:ok, text}` when every module satisfies T1-T4, or
   `{:violations, text}` when one does not. `--check` is the CI entry point; the
   caller turns `{:violations, _}` into a non-zero exit.
   """
+  @spec check_trusted() :: {:ok, String.t()} | {:violations, String.t()}
+  def check_trusted do
+    Source.trusted_dir()
+    |> Trusted.check_dir(snapshots: true)
+    |> checked_result()
+  end
+
   @spec check_trusted(Path.t()) :: {:ok, String.t()} | {:violations, String.t()}
-  def check_trusted(root \\ File.cwd!()) do
-    result = Trusted.check(root)
+  def check_trusted(root) do
+    root
+    |> Trusted.check(snapshots: true)
+    |> checked_result()
+  end
+
+  defp checked_result(result) do
     text = render_trusted(result)
 
     if result.violations == [], do: {:ok, text}, else: {:violations, text}
@@ -56,7 +83,8 @@ defmodule Cure.Audit.CLI do
         [] ->
           "  T1 total surface:      ok\n" <>
             "  T2 declared boundary:  ok\n" <>
-            "  T3 no proof claims:    ok"
+            "  T3 no proof claims:    ok\n" <>
+            "  T4 reviewed snapshots: ok"
 
         found ->
           found

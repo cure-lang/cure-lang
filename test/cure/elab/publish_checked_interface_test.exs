@@ -18,6 +18,63 @@ defmodule Cure.Elab.PublishCheckedInterfaceTest do
 
   @stdlib_path Path.expand("lib/std/core.cure")
 
+  @tag :tmp_dir
+  test "published interfaces retain requested installed-source paths", %{tmp_dir: root} do
+    installed = Path.join(root, "std")
+    File.cp_r!("lib/std", installed)
+    previous = Application.fetch_env(:cure, :stdlib_source_dir)
+
+    on_exit(fn ->
+      case previous do
+        {:ok, value} -> Application.put_env(:cure, :stdlib_source_dir, value)
+        :error -> Application.delete_env(:cure, :stdlib_source_dir)
+      end
+    end)
+
+    original = Path.expand("lib/std/string.cure")
+    assert {:ok, published} = Program.module_interface("Std.String", original)
+    Application.put_env(:cure, :stdlib_source_dir, installed)
+    requested = Path.join(installed, "string.cure")
+
+    for _attempt <- 1..2 do
+      assert {:ok, relocated} = Program.module_interface("Std.String", requested)
+      assert relocated.path == requested
+      assert relocated.source_path == requested
+      assert relocated.source_hash == published.source_hash
+      assert relocated.interface_hash == published.interface_hash
+      assert :ok = Cure.Compiler.ModuleInterface.validate(relocated)
+    end
+
+    assert {:ok, _env} =
+             Cure.Compiler.check_source("""
+             mod InstalledInterfaces
+               use Std.String
+               use Std.Char
+               use Std.Binary
+               fn keep(value: String) -> String = value
+             end
+             """)
+
+    # Model an older path-keyed memo whose checked semantics are still valid,
+    # but whose location predates installation. A comment-only version ensures
+    # no published artifact matches, so this exercises the persistent fallback.
+    content = File.read!(requested) <> "\n# installed cache version\n"
+    File.write!(requested, content)
+    hash = :crypto.hash(:sha256, content)
+    cache_key = {Program, :module_interface, requested, Program.module_interface_cache_identity()}
+    :persistent_term.put(cache_key, {:cached, hash, {:ok, %{published | source_hash: hash}}})
+
+    try do
+      assert {:ok, cached} = Program.module_interface("Std.String", requested)
+      assert cached.path == requested
+      assert cached.source_path == requested
+      assert cached.source_hash == hash
+      assert cached.interface_hash == published.interface_hash
+    after
+      :persistent_term.erase(cache_key)
+    end
+  end
+
   test "a documentation snippet does not publish itself as the module it is documented in" do
     cache_key = {Program, :module_interface, @stdlib_path, Program.module_interface_cache_identity()}
     real_hash = :crypto.hash(:sha256, File.read!(@stdlib_path))

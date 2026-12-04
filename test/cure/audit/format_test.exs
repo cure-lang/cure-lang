@@ -149,4 +149,25 @@ defmodule Cure.Audit.FormatTest do
     assert Format.render(report(), format: "text") =~ "AXIOMS — OTP (1)"
     assert Format.render(report(), []) =~ "AXIOMS — OTP (1)"
   end
+
+  test "inline trust annotations belong to their exact extern binding" do
+    r = %Report{
+      axioms: [
+        %Axiom{mfa: {:erlang, :element, 2}, type: "Tuple -> Atom", via: :tag, bucket: :otp},
+        %Axiom{mfa: {:erlang, :element, 2}, type: "Tuple -> Binary", via: :payload, bucket: :otp}
+      ],
+      annotations: [
+        %{mfa: {:erlang, :element, 2}, via: :tag, trust: "tag contract\n\nonly an atom"},
+        %{mfa: {:erlang, :element, 2}, via: :payload, trust: "payload contract"}
+      ]
+    }
+
+    text = Format.to_text(r, [])
+    assert [_, tag_section, payload_section] = String.split(text, "\n  erlang:element/2")
+    assert tag_section =~ "tag contract"
+    refute tag_section =~ "payload contract"
+    assert payload_section =~ "payload contract"
+    refute payload_section =~ "tag contract"
+    assert Enum.all?(String.split(text, "\n"), &(&1 == String.trim_trailing(&1)))
+  end
 end

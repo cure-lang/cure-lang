@@ -3,12 +3,16 @@ defmodule Cure.Stdlib.TrustedEnvTest do
   `Trusted.Env`: environment variables for the trusted layer.
 
   The claim under test is the same one `Trusted.File` makes — that a fallible
-  operation puts its failure in the type. Here the two failure modes are
-  "unset" and "not valid UTF-8", and they are deliberately distinct:
+  operation puts its failure in the type. Unset variables and invalid names
+  are deliberately distinct:
 
     * `get/1` collapses both to `None()` for callers that only need a value;
     * `get_checked/1` keeps them apart for callers that need to tell a missing
-      setting from a malformed one.
+      setting from an invalid name.
+
+  Values follow OTP's decoded Unicode text, including native-encoding fallback.
+  `os.getenv/1` has already converted the OS bytes, so neither API promises to
+  detect invalid UTF-8 in those original bytes. Each call captures one reply.
 
   `None()` vs `Some("")` is the third distinction, and the one most easily got
   wrong: an empty variable is *set*, and confusing it with an unset one makes a
@@ -29,11 +33,6 @@ defmodule Cure.Stdlib.TrustedEnvTest do
   # A variable name unique to this test, so a concurrent suite cannot collide.
   defp unique_var(tag) do
     "CURE_TRUSTED_ENV_TEST_#{tag}_#{System.unique_integer([:positive])}"
-  end
-
-  setup do
-    on_exit(fn -> :ok end)
-    :ok
   end
 
   describe "get/1" do
@@ -87,6 +86,101 @@ defmodule Cure.Stdlib.TrustedEnvTest do
     end
   end
 
+  describe "checked environment boundaries" do
+    test "an empty value and Unicode text are preserved" do
+      name = unique_var("UNICODE")
+      on_exit(fn -> System.delete_env(name) end)
+
+      for value <- ["", "héllo 雪", "value=with=separators"] do
+        System.put_env(name, value)
+        assert env_module().get_checked(cure_string(name)) == {:ok, {:some, cure_string(value)}}
+      end
+    end
+
+    test "invalid names return typed failures rather than raising" do
+      for name <- ["", "a=b", <<0>>, "before" <> <<0>> <> "after"] do
+        assert env_module().get_checked(cure_string(name)) == {:error, {:IoError, :badarg}}
+        assert env_module().get(cure_string(name)) == :none
+        assert env_module().has?(cure_string(name)) == false
+      end
+    end
+
+    test "concurrent deletion cannot turn an already checked value into false" do
+      name = unique_var("RACE")
+      System.put_env(name, "value")
+      on_exit(fn -> System.delete_env(name) end)
+
+      writer =
+        Task.async(fn ->
+          for _ <- 1..20_000 do
+            System.put_env(name, "value")
+            System.delete_env(name)
+          end
+        end)
+
+      for _ <- 1..20_000 do
+        assert env_module().get_checked(cure_string(name)) in [
+                 {:ok, :none},
+                 {:ok, {:some, cure_string("value")}}
+               ]
+
+        assert env_module().get(cure_string(name)) in [:none, {:some, cure_string("value")}]
+      end
+
+      Task.await(writer, 30_000)
+    end
+
+    @tag skip: match?({:win32, _}, :os.type())
+    test "native non-UTF8 bytes follow OTP conversion in a child VM" do
+      name = unique_var("NATIVE_BYTES")
+      module = env_module()
+      stdlib_path = module |> :code.which() |> to_string() |> Path.dirname()
+      runtime_path = :cure_std_trusted_env |> :code.which() |> to_string() |> Path.dirname()
+
+      code = """
+      name = #{inspect(String.to_charlist(name))}
+      chars = :os.getenv(name)
+      true = is_list(chars)
+      {:ok, {:some, {:String, ^chars}}} =
+        :"Cure.Trusted.Env".get_checked({:String, name})
+      {:some, {:String, ^chars}} = :"Cure.Trusted.Env".get({:String, name})
+      IO.puts("otp-native-text")
+      """
+
+      # System.cmd's :env option insists on UTF-8. POSIX env accepts the raw
+      # binary argv value and passes those native bytes to the child instead.
+      {output, status} =
+        System.cmd(
+          System.find_executable("env"),
+          [
+            name <> "=" <> <<255>>,
+            System.find_executable("elixir"),
+            "--erl",
+            "+S 2:2",
+            "-pa",
+            runtime_path,
+            "-pa",
+            stdlib_path,
+            "-e",
+            code
+          ],
+          stderr_to_stdout: true
+        )
+
+      assert status == 0, output
+      assert output == "otp-native-text\n"
+    end
+
+    test "host helper exposes a source-bound, explicit trust contract" do
+      trust = :cure_std_trusted_env.__cure_trust__()
+      source = File.read!(Path.expand("../../../lib/cure/trusted/env.ex", __DIR__))
+
+      assert trust.source_sha256 == Base.encode16(:crypto.hash(:sha256, source), case: :lower)
+      assert trust.contract =~ ":os.getenv/1 exactly once"
+      assert trust.contract =~ "original-byte UTF-8 validity is not asserted"
+    end
+  end
+
   describe "has?/1" do
     test "true for a set variable, including an empty one" do
       set = unique_var("HAS_SET")
@@ -108,7 +202,7 @@ defmodule Cure.Stdlib.TrustedEnvTest do
     end
   end
 
-  describe "names/1" do
+  describe "names/0" do
     test "includes a variable that is set" do
       name = unique_var("NAMES")
       System.put_env(name, "x")

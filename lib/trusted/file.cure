@@ -112,7 +112,7 @@ mod Trusted.File
   @extern(:erlang, :element, 2)
   local fn raw_element(index: Int, tuple: Tuple) -> Binary
 
-  ## Trust: as `raw_element/2`, but for the reply's tag position, which holds
+  ## Trust: `:erlang.element/2` as `raw_element/2`, but for the reply's tag position, which holds
   ## the atom `:ok` or `:error`.
   @extern(:erlang, :element, 2)
   local fn raw_element_tag(index: Int, tuple: Tuple) -> Atom
@@ -129,12 +129,12 @@ mod Trusted.File
   @extern(:erlang, :is_list, 1)
   local fn raw_is_list(term: Any) -> Bool
 
-  ## Trust: `:file.write_file/2` answers `ok` or `{error, Reason}`, Reason a
-  ## POSIX atom. OTP `kernel` reference, `file` module. Declared at `Atom`
-  ## because the success arm is the bare atom `ok`; the failure arm is
-  ## discriminated by `raw_is_tuple/1` before any projection.
-  @extern(:file, :write_file, 2)
-  local fn raw_write_file(path: List(Char), bytes: Binary) -> Atom
+  ## Trust: `:erlang.unique_integer/1` with `[:positive, :monotonic]` returns
+  ## a positive integer unique within this VM. It is NOT globally unique:
+  ## exclusive file creation, not this suffix, establishes staging ownership
+  ## across VMs. Collisions are retried with a bounded budget.
+  @extern(:erlang, :unique_integer, 1)
+  local fn raw_unique_integer(options: List(Atom)) -> Int
 
   ## Trust: `:file.rename/2` answers `ok` or `{error, Reason}`. Rename within a
   ## directory is atomic on every POSIX filesystem, which is what makes
@@ -185,8 +185,10 @@ mod Trusted.File
   local fn raw_read_file_info(path: List(Char)) -> Tuple
 
   ## Trust: `:file.open/2` answers `{ok, IoDevice}` or `{error, Reason}`.
-  ## Used only by `append/2`, with mode `[:append, :raw, :binary]` so the
-  ## device speaks raw binaries rather than going through the `io` protocol.
+  ## `append/2` uses `[:append, :raw, :binary]`; atomic writes use
+  ## `[:write, :exclusive, :raw, :binary]`. Exclusive creation fails with
+  ## `:eexist` rather than opening any existing file or following its symlink.
+  ## The device speaks raw binaries rather than going through the `io` protocol.
   ## Declared at `Tuple`: both arms are 2-tuples.
   @extern(:file, :open, 2)
   local fn raw_open(path: List(Char), modes: List(Atom)) -> Tuple
@@ -203,7 +205,7 @@ mod Trusted.File
   @extern(:erlang, :is_integer, 1)
   local fn raw_is_integer(term: Atom) -> Bool
 
-  ## Trust: `:erlang.is_list/1` for the charlist arm. Declared separately at
+  ## Trust: `:unicode.characters_to_list/1` for the charlist arm. Declared separately at
   ## `List(Char)` so the discriminator's result can be handed to
   ## `Std.String.from_characters/1` without a cast: the guard has already
   ## established the shape.
@@ -322,11 +324,14 @@ mod Trusted.File
 
   ## Write `text` to `path`, replacing it atomically.
   ##
-  ## Writes to a sibling temporary file and renames it into place, so a reader
-  ## never observes a half-written file and a crash mid-write leaves the old
-  ## contents intact. The temporary name is derived from the target path, so the
-  ## rename never crosses a filesystem boundary (which would silently degrade to
-  ## a copy).
+  ## Exclusively creates a unique sibling, writes and closes its descriptor,
+  ## then renames it into place. Concurrent writers never share a staging inode,
+  ## and existing staging entries are never opened, truncated, or deleted.
+  ## Readers observe a complete old or new file on filesystems with atomic
+  ## same-directory rename. This is atomic visibility, not power-loss durability:
+  ## there is no file or directory sync. Replacement uses the newly created
+  ## file's permissions (subject to the process umask), not the old file's mode.
+  ## The containing directory must not be modified by an adversarial process.
   ##
   ## ## Examples
   ##
@@ -342,14 +347,7 @@ mod Trusted.File
   ##       Error(reason) -> describe(reason)
   ## ```
   fn write(path: String, text: String) -> Result(Unit, FileError) =
-    let target = Std.String.characters(path)
-    let staging = Std.String.characters(path <> ".cure-tmp")
-    let bytes = Std.Binary.to_binary(Std.String.characters(text))
-    match decode_unit(raw_write_file(staging, bytes))
-      Ok(_) -> decode_unit(raw_rename(staging, target))
-      Error(reason) ->
-        let _ = raw_delete(staging)
-        Error(reason)
+    write_binary(path, Std.Binary.to_binary(Std.String.characters(text)))
 
   ## Write raw bytes to `path`, replacing it atomically.
   ##
@@ -369,13 +367,43 @@ mod Trusted.File
   ##       Error(_) -> "failed"
   ## ```
   fn write_binary(path: String, bytes: Binary) -> Result(Unit, FileError) =
-    let target = Std.String.characters(path)
-    let staging = Std.String.characters(path <> ".cure-tmp")
-    match decode_unit(raw_write_file(staging, bytes))
-      Ok(_) -> decode_unit(raw_rename(staging, target))
-      Error(reason) ->
-        let _ = raw_delete(staging)
-        Error(reason)
+    stage_write(path, bytes, 128)
+
+  ## Try at most `attempts` exclusive sibling names. A failed open does not
+  ## confer ownership, so its path must never be cleaned up.
+  local fn stage_write(path: String, bytes: Binary, attempts: Int) -> Result(Unit, FileError) =
+    match attempts <= 0
+      true -> Error(AlreadyExists())
+      false ->
+        let staging = path <> ".cure-tmp-" <> Std.String.from_int(raw_unique_integer([:positive, :monotonic]))
+        try_staging(path, staging, bytes, attempts)
+
+  ## Attempt one exclusive open. Keep collision handling separate from naming:
+  ## an existing file or symlink belongs to someone else, even on the last try.
+  local fn try_staging(path: String, staging: String, bytes: Binary, attempts: Int) -> Result(Unit, FileError) =
+    match decode_device(staging, raw_open(Std.String.characters(staging), [:write, :exclusive, :raw, :binary]))
+      Ok(device) -> finish_staged_write(path, staging, device, bytes)
+      Error(AlreadyExists()) -> stage_write(path, bytes, attempts - 1)
+      Error(reason) -> Error(reason)
+
+  ## Write and close only the descriptor this invocation created. Rename is
+  ## reached only after both succeeded; every failure cleans up our own sibling.
+  local fn finish_staged_write(path: String, staging: String, device: Atom, bytes: Binary) -> Result(Unit, FileError) =
+    match write_and_close(device, bytes)
+      Ok(_) -> publish_staged_write(path, staging)
+      Error(reason) -> discard_staging(staging, reason)
+
+  ## Publish a closed, complete staging file. A rename failure leaves the old
+  ## target intact and removes the staging file rather than leaking it.
+  local fn publish_staged_write(path: String, staging: String) -> Result(Unit, FileError) =
+    match decode_unit(raw_rename(Std.String.characters(staging), Std.String.characters(path)))
+      Ok(_) -> Ok(())
+      Error(reason) -> discard_staging(staging, reason)
+
+  ## Preserve the operation's original failure even if best-effort cleanup fails.
+  local fn discard_staging(staging: String, reason: FileError) -> Result(Unit, FileError) =
+    let _ = raw_delete(Std.String.characters(staging))
+    Error(reason)
 
   ## Delete a file.
   ##
@@ -422,7 +450,10 @@ mod Trusted.File
   fn mkdir_p(path: String) -> Result(Unit, FileError) =
     match decode_unit(raw_make_dir(Std.String.characters(path)))
       Ok(_) -> Ok(())
-      Error(AlreadyExists()) -> Ok(())
+      Error(AlreadyExists()) ->
+        match directory?(path)
+          true -> Ok(())
+          false -> Error(AlreadyExists())
       Error(reason) -> mkdir_parent(path, reason)
 
   ## Create `path`, falling back to creating its parent first.

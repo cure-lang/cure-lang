@@ -1,0 +1,37 @@
+TRUST SNAPSHOT v1 — Trusted.Time
+
+AXIOMS — OTP (3)
+  erlang:monotonic_time/0  Int
+    type_sha256: 79bd8e19cf9341b2f658513ddc39b0126e144e7739af04c630c7abf054308594
+    Trust (Trusted.Time#raw_monotonic_time): `:erlang.monotonic_time/0` answers an integer in
+      implementation-defined native units. It is guaranteed monotonic (never
+      decreasing) but its absolute value is meaningless — only differences are.
+  erlang:monotonic_time/1  Atom -> Int
+    type_sha256: d82efa53ef989bbdde044a5bf26d48bd14922374622387d42635542c4b2fa17f
+    Trust (Trusted.Time#raw_monotonic_time_in): `:erlang.monotonic_time/1` answers the same reading converted to
+      the named unit. OTP documents `:microsecond` as a supported unit.
+  timer:sleep/1            Int -> Atom
+    type_sha256: 0e455ac5dedf25e7978dac62c56a9c0438995a5fcc9142ddf6dd7e13389e87c2
+    Trust (Trusted.Time#raw_sleep): `:timer.sleep/1` blocks the calling process for the given number of
+      milliseconds and answers `ok`. A negative duration is treated as zero.
+
+AXIOMS — CURE RUNTIME (0)
+
+AXIOMS — CURE BRIDGE (0)
+
+RUNTIME TRUST (0)
+
+OPAQUE TYPES (0)
+
+KERNEL BUILTINS
+  22 builtin operators (Cure.Core.Builtins)
+
+HOLES (0)
+
+ABSURD (0)
+
+NOT PROVEN TOTAL (0)   — cannot be used in proofs; not assumptions
+
+UNRESOLVED (0)   — names a signature mentions that do not exist
+
+UNAUDITED (0)

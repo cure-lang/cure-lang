@@ -21,14 +21,63 @@ defmodule Cure.Audit.Format do
     end
   end
 
+  defp signature_line(nil), do: ""
+  defp signature_line(hash), do: "\n    type_sha256: #{hash}"
+  defp signature_json(nil), do: ""
+  defp signature_json(hash), do: ",\"type_sha256\":" <> jstr(hash)
+
+  defp annotation_lines(_axiom, nil), do: ""
+
+  defp annotation_lines(axiom, annotations) do
+    annotations
+    |> Enum.filter(&(&1.mfa == axiom.mfa and &1.via == axiom.via))
+    |> Enum.map_join("", fn row ->
+      text = row.trust || "MISSING"
+      "\n    Trust (#{row.via}): " <> String.replace(text, "\n", "\n      ")
+    end)
+  end
+
+  defp runtime_section(nil), do: nil
+
+  defp runtime_section(rows) do
+    "RUNTIME TRUST (#{length(rows)})" <>
+      Enum.map_join(rows, "", fn row ->
+        "\n  #{row.module}\n    source_sha256: #{row.source_sha256}\n    " <>
+          String.replace(row.contract, "\n", "\n    ")
+      end)
+  end
+
+  defp trusted_json(%{annotations: nil}), do: ""
+
+  defp trusted_json(report) do
+    annotations =
+      Enum.map(report.annotations, fn row ->
+        %{"via" => to_string(row.via), "mfa" => mfa(%Axiom{mfa: row.mfa}), "trust" => row.trust}
+      end)
+
+    runtime =
+      Enum.map(report.runtime || [], fn row ->
+        %{
+          "module" => to_string(row.module),
+          "source_sha256" => row.source_sha256,
+          "contract" => row.contract
+        }
+      end)
+
+    ",\"trust_annotations\":" <> encode_json(annotations) <> ",\"runtime_trust\":" <> encode_json(runtime)
+  end
+
+  defp encode_json(value), do: value |> :json.encode() |> IO.iodata_to_binary()
+
   @spec to_text(Ledger.Report.t(), keyword()) :: String.t()
   def to_text(report, opts) do
     target = Keyword.get(opts, :target)
 
     [
-      bucket_section("AXIOMS — OTP", report.axioms, :otp),
-      bucket_section("AXIOMS — CURE RUNTIME", report.axioms, :cure_runtime),
-      bucket_section("AXIOMS — CURE BRIDGE", report.axioms, :cure_bridge),
+      bucket_section("AXIOMS — OTP", report.axioms, :otp, report.annotations),
+      bucket_section("AXIOMS — CURE RUNTIME", report.axioms, :cure_runtime, report.annotations),
+      bucket_section("AXIOMS — CURE BRIDGE", report.axioms, :cure_bridge, report.annotations),
+      runtime_section(report.runtime),
       list_section("OPAQUE TYPES", Enum.map(report.opaque, &Name.base/1)),
       "KERNEL BUILTINS\n  #{report.builtin_count} builtin operators (Cure.Core.Builtins)",
       list_section("HOLES", report.holes),
@@ -40,6 +89,7 @@ defmodule Cure.Audit.Format do
     ]
     |> Enum.reject(&is_nil/1)
     |> Enum.join("\n\n")
+    |> String.replace(~r/[ \t]+$/m, "")
     |> Kernel.<>("\n")
   end
 
@@ -49,7 +99,8 @@ defmodule Cure.Audit.Format do
 
     axioms =
       Enum.map(report.axioms, fn a ->
-        ~s({"mfa":#{jstr(mfa(a))},"type":#{jstr(a.type)},"via":#{jstr(a.via)},"bucket":#{jstr(a.bucket)}})
+        ~s({"mfa":#{jstr(mfa(a))},"type":#{jstr(a.type)},"via":#{jstr(a.via)},"bucket":#{jstr(a.bucket)}) <>
+          signature_json(a.type_sha256) <> "}"
       end)
 
     # `--target` must reach the JSON payload too, not just the text report; a
@@ -79,18 +130,27 @@ defmodule Cure.Audit.Format do
       ~s("unresolved":[#{Enum.map_join(report.unresolved, ",", &jstr/1)}],) <>
       ~s("unaudited":[#{Enum.map_join(report.unaudited, ",", fn {l, _} -> jstr(l) end)}],) <>
       unavailable <>
+      trusted_json(report) <>
       "}\n"
   end
 
   # -- sections --------------------------------------------------------------
 
-  defp bucket_section(title, axioms, bucket) do
+  defp bucket_section(title, axioms, bucket, annotations) do
     rows = Enum.filter(axioms, &(&1.bucket == bucket))
     header = "#{title} (#{length(rows)})"
 
     case rows do
-      [] -> header
-      _ -> header <> "\n" <> Enum.map_join(rows, "\n", &"  #{pad(mfa(&1))} #{&1.type}")
+      [] ->
+        header
+
+      _ ->
+        header <>
+          "\n" <>
+          Enum.map_join(rows, "\n", fn axiom ->
+            "  #{pad(mfa(axiom))} #{axiom.type}" <>
+              signature_line(axiom.type_sha256) <> annotation_lines(axiom, annotations)
+          end)
     end
   end
 

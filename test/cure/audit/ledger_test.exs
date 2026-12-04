@@ -19,6 +19,18 @@ defmodule Cure.Audit.LedgerTest do
     assert axiom.type == "∀ {a}. List(a) -> Int"
   end
 
+  test "trusted callers can retain distinct extern bindings before semantic normalization" do
+    env =
+      Cure.Core.Env.empty()
+      |> Map.put(:module_owner, "Test.Bindings")
+      |> Cure.Core.Env.add_def(:"Test.Bindings#first", {:binary_type}, {:extern, {:custom, :value, 0}}, [])
+      |> Cure.Core.Env.add_def(:"Test.Bindings#second", {:binary_type}, {:extern, {:custom, :value, 0}}, [])
+
+    assert [_] = Ledger.audit_env(env).axioms
+    assert [first, second] = Ledger.audit_env(env, deduplicate_axioms: false).axioms
+    assert [first.via, second.via] == [:"Test.Bindings#first", :"Test.Bindings#second"]
+  end
+
   test "widening the declared type changes the rendered line" do
     narrow = """
     mod Test.Narrow

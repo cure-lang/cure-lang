@@ -16,6 +16,19 @@ defmodule Cure.Elab.DefiningEquationTest do
   end
   """
 
+  @vector_source """
+  mod VectorHistory
+    type Nat = Zero | Succ(Nat)
+    type Vector(a: Type) indices (n: Nat)
+      Empty : Vector(a, Zero)
+      More : a -> Vector(a, n) -> Vector(a, Succ(n))
+    fn vector_width({n: Nat}, xs: Vector(Int, n)) -> Nat = match xs
+      Empty() -> Zero()
+      More(_, rest) -> Succ(vector_width(rest))
+    fn expose() = vector_width.Empty()
+  end
+  """
+
   setup do
     root = Path.join(System.tmp_dir!(), "cure_equations_#{System.unique_integer([:positive])}")
     File.mkdir_p!(root)
@@ -112,6 +125,125 @@ defmodule Cure.Elab.DefiningEquationTest do
     end
 
     assert project.(first) == project.(second)
+  end
+
+  test "dependent-vector equations follow content across repeated checks and same-path edits", %{root: root} do
+    path = Path.join(root, "vector.cure")
+    edited = String.replace(@vector_source, "Empty() -> Zero()", "Empty() -> Succ(Zero())")
+    rejected = String.replace(@vector_source, "vector_width.Empty()", "vector_width.Missing()")
+
+    snapshots =
+      for source <- [@vector_source, @vector_source, edited, @vector_source] do
+        File.write!(path, source)
+        assert {:ok, direct} = Program.elaborate(source, file: path)
+        assert {:ok, checked} = Cure.Compiler.check_source(source, file: path)
+        assert vector_equations(direct) == vector_equations(checked)
+
+        assert {:ok, interface} = Program.module_interface("VectorHistory", path)
+        assert {:ok, exported} = Cure.Compiler.ModulePipeline.Interface.to_env(interface)
+        assert vector_equations(exported) == vector_equations(checked)
+        assert_vector_equations_checked(checked)
+
+        {vector_equations(checked), interface.interface_hash}
+      end
+
+    assert [first, repeated, changed, restored] = snapshots
+    assert first == repeated
+    assert first == restored
+    refute first == changed
+
+    File.write!(path, rejected)
+
+    assert {:error, {:defining_equation_unavailable, _problem}} =
+             rejected |> Cure.Compiler.check_source(file: path) |> Program.semantic_result()
+
+    File.write!(path, @vector_source)
+    assert {:ok, restored} = Cure.Compiler.check_source(@vector_source, file: path)
+    assert vector_equations(restored) == elem(first, 0)
+  end
+
+  test "dependent-vector equations survive canonical cold/warm caches and interface-only imports", %{root: root} do
+    alias Cure.Compiler.ModulePipeline
+    alias Cure.Compiler.ModulePipeline.Interface
+
+    provider = Path.join(root, "vector.cure")
+    consumer = Path.join(root, "consumer.cure")
+
+    File.write!(consumer, """
+    mod VectorConsumer
+      use VectorHistory
+      fn expose() = vector_width.Empty()
+    end
+    """)
+
+    assert {:ok, stdlib} =
+             Cure.Compiler.Artifacts.open_verified_set(
+               kind: :stdlib,
+               candidates: Cure.Stdlib.Paths.beam_dirs()
+             )
+
+    options = [
+      module_pipeline: :canonical,
+      package: "vector-equation-history",
+      source_roots: [root],
+      interface_roots: [stdlib.artifact_root],
+      products: [],
+      cache: Path.join(root, "cache")
+    ]
+
+    edited = String.replace(@vector_source, "Empty() -> Zero()", "Empty() -> Succ(Zero())")
+
+    results =
+      for source <- [@vector_source, @vector_source, edited, @vector_source] do
+        File.write!(provider, source)
+        assert {:ok, result} = ModulePipeline.check([consumer, provider], options)
+        assert :ok = ModulePipeline.kernel_verify_interfaces(result)
+        assert {:ok, env} = Interface.environment(result.interfaces)
+        assert_vector_equations_checked(env)
+        {vector_equations(env), result}
+      end
+
+    assert [{first, cold}, {repeated, warm}, {changed, _edited}, {restored, final}] = results
+    assert first == repeated
+    assert first == restored
+    refute first == changed
+    assert Enum.sort(cold.rebuilt_modules) == ["VectorConsumer", "VectorHistory"]
+    assert warm.rebuilt_modules == []
+
+    interfaces = Path.join(root, "interfaces")
+    assert :ok = ModulePipeline.write_interfaces(final, interfaces)
+    File.rm!(provider)
+
+    assert {:ok, reloaded} =
+             ModulePipeline.check(
+               [consumer],
+               Keyword.merge(options,
+                 cache: nil,
+                 interface_roots: [interfaces, stdlib.artifact_root],
+                 forbid_source_fallback: true,
+                 forbid_beam_resolution: true,
+                 fresh_environment: true
+               )
+             )
+
+    assert :ok = ModulePipeline.kernel_verify_interfaces(reloaded)
+    assert {:ok, reloaded_env} = Interface.environment(reloaded.interfaces)
+    assert vector_equations(reloaded_env) == first
+    assert_vector_equations_checked(reloaded_env)
+
+    assert {:ok, compiled} =
+             Cure.Compiler.compile_files([consumer],
+               source_roots: [root],
+               interface_roots: [interfaces, stdlib.artifact_root],
+               output_dir: Path.join(root, "beams"),
+               load_emitted: false,
+               emit_events: false,
+               forbid_source_fallback: true,
+               forbid_beam_resolution: true,
+               fresh_environment: true
+             )
+
+    assert [{^consumer, :"Cure.VectorConsumer", _warnings}] = compiled.compiled
   end
 
   test "nested matches use complete constructor paths and ambiguous short members do not resolve" do
@@ -340,5 +472,24 @@ defmodule Cure.Elab.DefiningEquationTest do
     assert problem.owner == "flip"
     assert problem.member == "Missing"
     assert problem.equation_use
+  end
+
+  defp vector_equations(env) do
+    env
+    |> Env.equations(:vector_width)
+    |> Enum.map(&Map.take(&1, [:theorem, :constructor_path, :pattern_key, :left_core, :right_core]))
+  end
+
+  defp assert_vector_equations_checked(env) do
+    assert [empty, more] = Env.equations(env, :vector_width)
+    assert empty.theorem == :"VectorHistory#vector_width$equation$Empty"
+    assert more.theorem == :"VectorHistory#vector_width$equation$More"
+
+    for equation <- [empty, more] do
+      # Interfaces may hide the proof body from delta unfolding while retaining
+      # its checked type and totality certificate.
+      assert Env.total?(env, equation.theorem)
+      assert :ok = Kernel.check_def(env, equation.theorem)
+    end
   end
 end

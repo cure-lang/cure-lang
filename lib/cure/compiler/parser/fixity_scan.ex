@@ -230,8 +230,15 @@ defmodule Cure.Compiler.Parser.FixityScan do
 
         {:function_call, call_meta, _args} when is_list(call_meta) ->
           case qualified_owner(Keyword.get(call_meta, :name)) do
-            nil -> acc
-            owner -> [%{target: owner, line: line || 1} | acc]
+            nil ->
+              acc
+
+            owner ->
+              # Applied defining equations are flattened named calls too:
+              # `vector_width.Empty()` and `both.On.Off()` have function
+              # roots, not module owners. Match the attribute-access rule
+              # below so applying a member cannot invent a dependency.
+              if module_path?(owner), do: [%{target: owner, line: line || 1} | acc], else: acc
           end
 
         {:attribute_access, _access_meta, _children} = access ->

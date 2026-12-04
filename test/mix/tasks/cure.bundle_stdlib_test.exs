@@ -19,6 +19,36 @@ defmodule Mix.Tasks.Cure.BundleStdlibTest do
       cleanup_tmps()
     end
 
+    test "copies and prunes trust baselines alongside their sources" do
+      src = make_tmp!()
+      dst = make_tmp!()
+      write_cure!(src, "file.cure", "mod Trusted.File\n")
+      File.write!(Path.join(src, "file.trust"), "reviewed boundary\n")
+      File.write!(Path.join(dst, "removed.trust"), "obsolete\n")
+
+      assert {:ok, %{copied: 2, skipped: 0}} = BundleStdlib.bundle(src, dst)
+      assert File.read!(Path.join(dst, "file.trust")) == "reviewed boundary\n"
+      refute File.exists?(Path.join(dst, "removed.trust"))
+    after
+      cleanup_tmps()
+    end
+
+    test "updates changed baselines even when their timestamps match" do
+      src = make_tmp!()
+      dst = make_tmp!()
+      source = Path.join(src, "file.trust")
+      destination = Path.join(dst, "file.trust")
+      File.write!(source, "new boundary\n")
+      File.write!(destination, "old boundary\n")
+      {:ok, %{mtime: mtime}} = File.stat(destination, time: :posix)
+      File.touch!(source, mtime)
+
+      assert {:ok, %{copied: 1, skipped: 0}} = BundleStdlib.bundle(src, dst)
+      assert File.read!(destination) == "new boundary\n"
+    after
+      cleanup_tmps()
+    end
+
     test "is a no-op when the source directory does not exist" do
       src = Path.join(System.tmp_dir!(), "cure_bundle_test_missing_#{unique()}")
       dst = make_tmp!()
@@ -49,8 +79,7 @@ defmodule Mix.Tasks.Cure.BundleStdlibTest do
       # First run copies.
       assert {:ok, %{copied: 1, skipped: 0}} = BundleStdlib.bundle(src, dst)
 
-      # Force the destination to be strictly newer than the source so
-      # the mtime gate says "skip".
+      # Identical content is skipped even when timestamps differ.
       bump_mtime!(Path.join(dst, "list.cure"), 5)
 
       assert {:ok, %{copied: 0, skipped: 1}} = BundleStdlib.bundle(src, dst)
@@ -65,8 +94,7 @@ defmodule Mix.Tasks.Cure.BundleStdlibTest do
 
       assert {:ok, %{copied: 1}} = BundleStdlib.bundle(src, dst)
 
-      # Rewrite the source *and* bump its mtime into the future so the
-      # gate trips regardless of filesystem timestamp granularity.
+      # A changed source is copied; timestamp differences are not authority.
       File.write!(Path.join(src, "list.cure"), "mod List.Updated\n")
       bump_mtime!(Path.join(src, "list.cure"), 10)
 

@@ -3411,6 +3411,22 @@ defmodule Cure.Elab.Program do
   end
 
   defp cached_module_interface(module_name, path) do
+    case lookup_module_interface(module_name, path) do
+      {:ok, %ModuleInterface{path: ^path, source_path: ^path}} = cached ->
+        cached
+
+      {:ok, %ModuleInterface{} = interface} ->
+        # Checked semantics may come from another installation's artifact.
+        # Keep the validated request location in session bookkeeping, including
+        # when an older persistent/disk cache still carries the build path.
+        {:ok, %{interface | path: path, source_path: path}}
+
+      error ->
+        error
+    end
+  end
+
+  defp lookup_module_interface(module_name, path) do
     if stdlib_source_path?(path) do
       key = {__MODULE__, :module_interface, path, module_interface_cache_identity()}
       source_hash = current_source_hash(path)
@@ -4734,7 +4750,7 @@ defmodule Cure.Elab.Program do
   # in `lib/std_deps/regex`). `Trusted.*` spans only the trusted tree. Keeping
   # them apart is what stops a stem collision from crossing the namespace
   # boundary.
-  defp namespace_dirs("Std"), do: Paths.all_source_dirs()
+  defp namespace_dirs("Std"), do: Paths.standard_source_dirs()
   defp namespace_dirs("Trusted"), do: Paths.trusted_source_dirs()
   defp namespace_dirs(_), do: []
 

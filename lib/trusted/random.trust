@@ -1,0 +1,38 @@
+TRUST SNAPSHOT v1 — Trusted.Random
+
+AXIOMS — OTP (3)
+  binary:at/2              Binary -> Int -> Int
+    type_sha256: b3b639aa3dabf92a8958c843ec312fc62840161ffb4973cf8724bc0bde2b462f
+    Trust (Trusted.Random#raw_byte_at): `:binary.at/2` is 0-based and raises `badarg` out of range. Only
+      ever called with an index below `raw_byte_size/1`.
+  crypto:strong_rand_bytes/1 Int -> Binary
+    type_sha256: befdcbda2b88fc9584f5674f023baa9cf04c48cffb17951389f5f7daf83e48a1
+    Trust (Trusted.Random#raw_strong_rand_bytes): `:crypto.strong_rand_bytes/1` answers a `Binary` of exactly the
+      requested length, drawn from the OS CSPRNG. OTP `crypto` reference. It
+      raises `error(badarg)` for a negative or non-integer size, which
+      `bytes/1` prevents by checking the size before the call.
+  erlang:byte_size/1       Binary -> Int
+    type_sha256: c7261035e4000837091a142b12927e4090ab9715f0e4eddb91310950cdee9989
+    Trust (Trusted.Random#raw_byte_size): `:erlang.byte_size/1` is a pure total function on a `Binary`.
+
+AXIOMS — CURE RUNTIME (0)
+
+AXIOMS — CURE BRIDGE (0)
+
+RUNTIME TRUST (0)
+
+OPAQUE TYPES (0)
+
+KERNEL BUILTINS
+  22 builtin operators (Cure.Core.Builtins)
+
+HOLES (0)
+
+ABSURD (0)
+
+NOT PROVEN TOTAL (9)   — cannot be used in proofs; not assumptions
+  accumulate_bytes, byte_space, byte_width, draw_attempt, draw_below, draw_in, int_in, power_of_256, wide_byte_width
+
+UNRESOLVED (0)   — names a signature mentions that do not exist
+
+UNAUDITED (0)
