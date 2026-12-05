@@ -64,6 +64,7 @@ defmodule Cure.CLI do
           strict: :boolean,
           edition: :string,
           target: :string,
+          path: :string,
           format: :string,
           registry: :string,
           include_erts: :boolean,
@@ -210,14 +211,14 @@ defmodule Cure.CLI do
             cmd_audit_trust("--check", opts)
           else
             usage_error(
-              "Usage: cure audit trust <Module> [--format text|json] [--strict] [--target <t>]\n" <>
+              "Usage: cure audit trust <Module> [--format text|json] [--strict] [--target <t>] [--path <dir>]\n" <>
                 "       cure audit trust --check   (run the Trusted.* trust contract)"
             )
           end
 
         ["audit" | _] ->
           usage_error(
-            "Usage: cure audit trust <Module> [--format text|json] [--strict] [--target <t>]\n" <>
+            "Usage: cure audit trust <Module> [--format text|json] [--strict] [--target <t>] [--path <dir>]\n" <>
               "       cure audit trust --check   (run the Trusted.* trust contract)"
           )
 
@@ -1488,6 +1489,14 @@ defmodule Cure.CLI do
     case Cure.Audit.Source.import_seed_dir() do
       nil -> :ok
       dir -> Application.put_env(:cure, :stdlib_source_dir, dir)
+    end
+
+    # `--path` pins a project tree explicitly. Without it, `Source.locate/1`
+    # falls back to the conventional `lib/` / `src/` / `.` probe, so
+    # `cure audit trust MyApp.Core` works from a project root.
+    case Keyword.get(opts, :path) do
+      nil -> :ok
+      dir -> Application.put_env(:cure, :project_source_dir, Path.expand(dir))
     end
 
     audit_opts = [

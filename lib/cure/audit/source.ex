@@ -46,9 +46,22 @@ defmodule Cure.Audit.Source do
       cond do
         String.starts_with?(module, "Trusted.") -> Paths.trusted_source_dirs()
         String.starts_with?(module, "Std.") -> Paths.standard_source_dirs()
-        true -> []
+        true -> project_source_dirs()
       end
 
+    locate_in(directories, module)
+  end
+
+  @doc """
+  Locate a module's source inside an explicit list of directories.
+
+  Exposed so callers that already know the tree they mean (the audit CLI, when
+  the operator passes `--path`) can reuse the same header-authoritative matching
+  and the same fail-closed duplicate detection as `locate/1`.
+  """
+  @spec locate_in([Path.t()], String.t()) ::
+          {:ok, Path.t()} | {:error, :not_found | {:duplicate_module_identity, String.t(), [Path.t()]}}
+  def locate_in(directories, module) do
     # A configured installation wins as a directory, not by lexical ordering
     # against checkout paths. Multiple declarations in its winning tree fail
     # closed rather than choosing an arbitrary filename.
@@ -66,6 +79,29 @@ defmodule Cure.Audit.Source do
         paths -> {:halt, {:error, {:duplicate_module_identity, module, paths}}}
       end
     end)
+  end
+
+  @doc """
+  Candidate source directories for a PROJECT-local module (neither `Std.` nor
+  `Trusted.`).
+
+  An explicit `:project_source_dir` (set from `cure audit trust --path`) wins.
+  Otherwise the conventional project layout is probed: `lib/` and `src/` under
+  the working directory, then the working directory itself. Only existing
+  directories are returned, so a project with no `lib/` simply yields `[]` and
+  `locate/1` degrades to `:not_found` exactly as before.
+  """
+  @spec project_source_dirs() :: [Path.t()]
+  def project_source_dirs do
+    case Application.get_env(:cure, :project_source_dir) do
+      dir when is_binary(dir) ->
+        [dir]
+
+      _ ->
+        ["lib", "src", "."]
+        |> Enum.map(&Path.expand/1)
+        |> Enum.filter(&File.dir?/1)
+    end
   end
 
   defp declared_module(path) do
