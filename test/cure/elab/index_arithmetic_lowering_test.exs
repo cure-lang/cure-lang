@@ -33,6 +33,7 @@ defmodule Cure.Elab.IndexArithmeticLoweringTest do
   for {expression, value} <- [
         {"8 - 3", "5"},
         {"4 * 5", "20"},
+        {"2 * 3 * 4", "24"},
         {"7 / 2", "3"},
         {"7 % 3", "1"},
         {"-7 / 2", "-3"},
