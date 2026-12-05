@@ -120,7 +120,8 @@ inspection without rebuilding the stdlib from source.
 Pushing the tag triggers `.github/workflows/release.yml`, which builds the
 `cure` escript with `mix escript.build` from the tagged tree, refuses to
 continue unless `cure version` matches the tag, and creates the GitHub release
-with `cure-v0.36.0-linux-x86_64` and its `.sha256` attached. The binary handed
+with the portable `cure-v0.36.0.escript` (and legacy `cure-v0.36.0-linux-x86_64`)
+assets and their `.sha256` checksums attached. The binary handed
 to users is therefore built by the release job, never uploaded by hand from a
 workstation. Re-run the workflow via `workflow_dispatch` with the same tag if
 the job fails for an environmental reason; never move the tag to force a

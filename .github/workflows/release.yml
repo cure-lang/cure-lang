@@ -111,8 +111,10 @@ jobs:
       - name: Package escript
         run: |
           mkdir -p dist
+          cp cure "dist/cure-${TAG}.escript"
           cp cure "dist/cure-${TAG}-linux-x86_64"
           cd dist
+          sha256sum "cure-${TAG}.escript" > "cure-${TAG}.escript.sha256"
           sha256sum "cure-${TAG}-linux-x86_64" > "cure-${TAG}-linux-x86_64.sha256"
         env:
           TAG: ${{ steps.tag.outputs.name }}
@@ -134,5 +136,7 @@ jobs:
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
+            dist/cure-${{ steps.tag.outputs.name }}.escript
+            dist/cure-${{ steps.tag.outputs.name }}.escript.sha256
             dist/cure-${{ steps.tag.outputs.name }}-linux-x86_64
             dist/cure-${{ steps.tag.outputs.name }}-linux-x86_64.sha256

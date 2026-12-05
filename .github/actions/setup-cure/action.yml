@@ -1,0 +1,215 @@
+name: Setup Cure toolchain
+description: Install Z3, Erlang/OTP, Elixir, and download or build the Cure compiler escript
+
+inputs:
+  cure-ref:
+    description: >-
+      Cure release or git ref to install: `latest`, a release tag (e.g. `v0.38.0`
+      or `0.38.0`), a branch name (e.g. `main`), or a commit SHA. Defaults to the
+      ref used to invoke this action (or `main`).
+    required: false
+    default: ""
+  elixir-version:
+    description: Elixir version for erlef/setup-beam
+    required: false
+    default: "1.20"
+  otp-version:
+    description: Erlang/OTP version for erlef/setup-beam
+    required: false
+    default: "29"
+  install-z3:
+    description: Whether to install the Z3 SMT solver (`true` or `false`)
+    required: false
+    default: "true"
+
+outputs:
+  cure-ref:
+    description: Resolved Cure git ref or release tag
+    value: ${{ steps.resolve-cure.outputs.ref }}
+  cure-sha:
+    description: Resolved commit SHA of cure-lang/cure-lang
+    value: ${{ steps.resolve-cure.outputs.sha }}
+  cure-version:
+    description: Version string reported by `cure version`
+    value: ${{ steps.expose-cure.outputs.version }}
+  install-method:
+    description: How the Cure escript was obtained (`cache`, `release`, or `source`)
+    value: ${{ steps.expose-cure.outputs.method }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install Z3 (Linux)
+      if: inputs.install-z3 == 'true' && runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y z3
+
+    - name: Install Z3 (macOS)
+      if: inputs.install-z3 == 'true' && runner.os == 'macOS'
+      shell: bash
+      run: brew install z3
+
+    - name: Set up Elixir and Erlang/OTP
+      uses: erlef/setup-beam@v1
+      with:
+        elixir-version: ${{ inputs.elixir-version }}
+        otp-version: ${{ inputs.otp-version }}
+
+    - name: Resolve cure-lang revision
+      id: resolve-cure
+      shell: bash
+      env:
+        CURE_REF: ${{ inputs.cure-ref || github.action_ref || 'main' }}
+      run: |
+        set -euo pipefail
+        ref="$CURE_REF"
+
+        if [ "$ref" = "latest" ]; then
+          latest_url="$(curl -fsSL -o /dev/null -w '%{url_effective}' \
+            https://github.com/cure-lang/cure-lang/releases/latest)"
+          ref="${latest_url##*/}"
+          if [ -z "$ref" ] || [ "$ref" = "latest" ] || [ "$ref" = "releases" ]; then
+            echo "::error::Failed to resolve latest Cure release tag from ${latest_url}"
+            exit 1
+          fi
+        fi
+
+        # Normalize bare semver (e.g. 0.38.0 -> v0.38.0) when the v-prefixed tag exists.
+        if [[ "$ref" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+          v_tag_check="$(git ls-remote --tags https://github.com/cure-lang/cure-lang.git "refs/tags/v${ref}")"
+          if [ -n "$v_tag_check" ]; then
+            ref="v${ref}"
+          fi
+        fi
+
+        tag_sha="$(git ls-remote --tags https://github.com/cure-lang/cure-lang.git \
+          "refs/tags/${ref}" "refs/tags/${ref}^{}" \
+          | awk '$2 ~ /\^\{\}$/ { peeled=$1 } !($2 ~ /\^\{\}$/) { raw=$1 } END { print (peeled != "" ? peeled : raw) }')"
+
+        if [ -n "$tag_sha" ]; then
+          sha="$tag_sha"
+          is_tag="true"
+        else
+          branch_sha="$(git ls-remote --heads https://github.com/cure-lang/cure-lang.git \
+            "refs/heads/${ref}" \
+            | awk 'NR==1 {print $1}')"
+          sha="${branch_sha:-$ref}"
+          is_tag="false"
+        fi
+
+        echo "ref=${ref}" >> "$GITHUB_OUTPUT"
+        echo "sha=${sha}" >> "$GITHUB_OUTPUT"
+        echo "is_tag=${is_tag}" >> "$GITHUB_OUTPUT"
+
+    - name: Cache Cure escript
+      id: cache-cure
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/cure-bin
+        key: ${{ runner.os }}-cure-escript-${{ inputs.elixir-version }}-${{ inputs.otp-version }}-${{ steps.resolve-cure.outputs.sha }}
+
+    - name: Download prebuilt Cure escript
+      id: download-cure
+      if: steps.cache-cure.outputs.cache-hit != 'true' && steps.resolve-cure.outputs.is_tag == 'true'
+      shell: bash
+      env:
+        CURE_TAG: ${{ steps.resolve-cure.outputs.ref }}
+        CURE_BIN_DIR: ${{ runner.temp }}/cure-bin
+      run: |
+        set -euo pipefail
+        tmp_dir="$(mktemp -d)"
+        trap 'rm -rf "$tmp_dir"' EXIT
+
+        compute_sha256() {
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum "$1" | awk '{print $1}'
+          else
+            shasum -a 256 "$1" | awk '{print $1}'
+          fi
+        }
+
+        base_url="https://github.com/cure-lang/cure-lang/releases/download/${CURE_TAG}"
+        downloaded="false"
+
+        # Prefer the portable escript asset; fall back to the legacy linux-x86_64
+        # asset name used by releases prior to v0.39.0 (still a BEAM escript).
+        for asset in "cure-${CURE_TAG}.escript" "cure-${CURE_TAG}-linux-x86_64"; do
+          bin_path="${tmp_dir}/${asset}"
+          sha_path="${tmp_dir}/${asset}.sha256"
+
+          if ! curl -fsSL -o "$bin_path" "${base_url}/${asset}" 2>/dev/null; then
+            continue
+          fi
+
+          if curl -fsSL -o "$sha_path" "${base_url}/${asset}.sha256" 2>/dev/null; then
+            expected="$(awk '{print $1}' "$sha_path")"
+            actual="$(compute_sha256 "$bin_path")"
+            if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
+              echo "::warning::SHA-256 mismatch for ${asset} (expected ${expected}, got ${actual})"
+              rm -f "$bin_path" "$sha_path"
+              continue
+            fi
+          fi
+
+          chmod +x "$bin_path"
+          if "$bin_path" version >/dev/null 2>&1; then
+            mkdir -p "$CURE_BIN_DIR"
+            cp "$bin_path" "$CURE_BIN_DIR/cure"
+            chmod +x "$CURE_BIN_DIR/cure"
+            downloaded="true"
+            echo "Downloaded prebuilt Cure escript (${asset})"
+            break
+          else
+            echo "::notice::Prebuilt asset ${asset} could not run on this OTP/Elixir runtime; falling back to source build."
+          fi
+        done
+
+        echo "downloaded=${downloaded}" >> "$GITHUB_OUTPUT"
+
+    - name: Build Cure compiler escript from source
+      if: steps.cache-cure.outputs.cache-hit != 'true' && steps.download-cure.outputs.downloaded != 'true'
+      shell: bash
+      env:
+        CURE_REF: ${{ steps.resolve-cure.outputs.ref }}
+        CURE_DIR: ${{ runner.temp }}/cure-lang
+        CURE_BIN_DIR: ${{ runner.temp }}/cure-bin
+        MIX_ENV: dev
+      run: |
+        set -euo pipefail
+        rm -rf "$CURE_DIR"
+        git clone --depth 1 --branch "$CURE_REF" https://github.com/cure-lang/cure-lang.git "$CURE_DIR" 2>/dev/null || {
+          git clone https://github.com/cure-lang/cure-lang.git "$CURE_DIR"
+          git -C "$CURE_DIR" checkout "$CURE_REF"
+        }
+        cd "$CURE_DIR"
+        mix deps.get
+        mix compile
+        mix escript.build
+        mkdir -p "$CURE_BIN_DIR"
+        cp cure "$CURE_BIN_DIR/cure"
+        chmod +x "$CURE_BIN_DIR/cure"
+
+    - name: Expose cure on PATH
+      id: expose-cure
+      shell: bash
+      env:
+        CACHE_HIT: ${{ steps.cache-cure.outputs.cache-hit }}
+        DOWNLOADED: ${{ steps.download-cure.outputs.downloaded }}
+      run: |
+        set -euo pipefail
+        echo "${{ runner.temp }}/cure-bin" >> "$GITHUB_PATH"
+        version="$("${{ runner.temp }}/cure-bin/cure" version)"
+        echo "$version"
+
+        if [ "$CACHE_HIT" = "true" ]; then
+          method="cache"
+        elif [ "$DOWNLOADED" = "true" ]; then
+          method="release"
+        else
+          method="source"
+        fi
+
+        echo "version=${version}" >> "$GITHUB_OUTPUT"
+        echo "method=${method}" >> "$GITHUB_OUTPUT"
