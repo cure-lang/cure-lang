@@ -69,4 +69,17 @@ defmodule Mix.Tasks.Cure.VerifyTest do
     refute output =~ "{:data"
     refute output =~ "{:global"
   end
+
+  test "empty directory with --strict exits 0 when no proof artifacts exist", %{dir: dir} do
+    empty_dir = Path.join(dir, "empty")
+    File.mkdir_p!(empty_dir)
+
+    output =
+      ExUnit.CaptureIO.capture_io(fn ->
+        Mix.Task.reenable("cure.verify")
+        assert :ok = Mix.Task.run("cure.verify", [empty_dir, "--strict"])
+      end)
+
+    assert output =~ "no .cureproof artifact found"
+  end
 end

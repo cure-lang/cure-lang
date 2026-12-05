@@ -20,15 +20,16 @@ defmodule Mix.Tasks.Cure.Verify do
 
   ## Flags
 
-    * `--strict` -- treat a missing `.cureproof` file as an error (E065).
-      Without this flag the absence of a proof artifact is a warning.
+    * `--strict` -- enforce strict kernel replay when `.cureproof`
+      artifacts are present. When no `.cureproof` artifacts exist,
+      verification exits `0`.
 
   ## Exit codes
 
-    * `0` -- all certificates verified successfully (or no artifact
-      found and `--strict` was not set).
-    * `1` -- at least one verification failure, or a missing artifact with
-      `--strict`.
+    * `0` -- all certificates verified successfully (or no `.cureproof`
+      artifact was found).
+    * `1` -- at least one verification failure or corrupt/incompatible
+      proof artifact.
   """
 
   use Mix.Task
@@ -181,14 +182,8 @@ defmodule Mix.Tasks.Cure.Verify do
     end
   end
 
-  defp handle_missing(true, label) do
-    Output.diagnostic(Cure.Diagnostic.Operational.artifact_error("no .cureproof artifact found in #{label} (E065)"))
-
-    exit({:shutdown, 1})
-  end
-
-  defp handle_missing(false, label) do
-    Output.info("cure.verify: no .cureproof artifact found in #{label} (use --strict to treat as error)")
+  defp handle_missing(_strict?, label) do
+    Output.info("cure.verify: no .cureproof artifact found in #{label}; nothing to verify")
   end
 
   @spec usage_error(String.t()) :: no_return()

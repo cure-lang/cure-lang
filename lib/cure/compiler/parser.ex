@@ -3101,6 +3101,11 @@ defmodule Cure.Compiler.Parser do
         state = skip_newlines(state)
         parse_documented(state, [node | acc], doc_text)
 
+      %Token{type: :doc_comment} ->
+        {more_doc, state} = collect_all_doc_comments(state)
+        state = skip_newlines(state)
+        parse_documented(state, acc, doc_text <> "\n\n" <> more_doc)
+
       _ ->
         state = mark_seen_if_stmt(state)
         prev_errors = length(state.errors)
@@ -14670,14 +14675,12 @@ defmodule Cure.Compiler.Parser do
   #       fn add(a: Int, b: Int) -> Int = a + b
   defp parse_definition_block_with_lead_doc(state) do
     {leading_doc, state} = collect_leading_docs(state)
-    {pending_first_doc, state} = collect_leading_docs(state)
+    {pending_first_doc, leading_comments, state} = collect_remaining_leading_trivia(state, "", [])
 
     {leading_doc, pending_first_doc} =
       if pending_first_doc == "" and leading_doc != "" and doc_touches_next_line?(state),
         do: {"", leading_doc},
         else: {leading_doc, pending_first_doc}
-
-    {leading_comments, state} = collect_leading_line_comments(state)
 
     case peek(state) do
       %Token{type: :indent} ->
@@ -14686,13 +14689,29 @@ defmodule Cure.Compiler.Parser do
         {stmts, state} = parse_block_body(state, token.value)
         state = expect_dedent(state)
 
-        stmts = prepend_line_comments(stmts, leading_comments)
         stmts = attach_leading_doc(stmts, pending_first_doc)
+        stmts = prepend_line_comments(stmts, leading_comments)
 
         {stmts, leading_doc, state}
 
       _ ->
         {[], leading_doc, state}
+    end
+  end
+
+  defp collect_remaining_leading_trivia(state, doc_acc, comment_acc) do
+    case peek(state) do
+      %Token{type: :doc_comment} ->
+        {doc, state} = collect_leading_docs(state)
+        merged = if doc_acc == "", do: doc, else: doc_acc <> "\n\n" <> doc
+        collect_remaining_leading_trivia(state, merged, comment_acc)
+
+      %Token{type: :line_comment} ->
+        {comments, state} = collect_leading_line_comments(state)
+        collect_remaining_leading_trivia(state, doc_acc, comment_acc ++ comments)
+
+      _ ->
+        {doc_acc, comment_acc, state}
     end
   end
 
@@ -15447,6 +15466,11 @@ defmodule Cure.Compiler.Parser do
         {node, state} = consume_line_comment(state)
         state = skip_newlines(state)
         parse_block_documented(state, [node | acc], indent, doc_text)
+
+      %Token{type: :doc_comment} ->
+        {more_doc, state} = collect_all_doc_comments(state)
+        state = skip_newlines(state)
+        parse_block_documented(state, acc, indent, doc_text <> "\n\n" <> more_doc)
 
       _ ->
         prev_errors = length(state.errors)

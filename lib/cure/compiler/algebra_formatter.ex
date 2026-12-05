@@ -58,7 +58,7 @@ defmodule Cure.Compiler.AlgebraFormatter do
         sequence_doc(children, indent, 0, fixity)
 
       {:container, meta, body} ->
-        maybe_prepend_doc(meta, container_doc(meta, body, indent, 0, fixity))
+        container_doc(meta, body, indent, 0, fixity)
 
       {:comment, _meta, text} when is_binary(text) ->
         Algebra.string("# " <> text)
@@ -103,7 +103,7 @@ defmodule Cure.Compiler.AlgebraFormatter do
   end
 
   defp single_node_doc({:container, meta, body}, indent, depth, fixity) do
-    maybe_prepend_doc(meta, container_doc(meta, body, indent, depth, fixity))
+    container_doc(meta, body, indent, depth, fixity)
   end
 
   defp single_node_doc({:block, _meta, children}, indent, depth, fixity) do
@@ -127,17 +127,59 @@ defmodule Cure.Compiler.AlgebraFormatter do
       type when type in [:module, :protocol, :trait, :proof] ->
         header = container_header(meta)
         body_doc = sequence_doc(body, indent, depth + 1, fixity)
+        inner_doc = prepend_module_doc(meta, body, body_doc)
 
-        Algebra.concat([
-          header,
-          Algebra.line(),
-          Algebra.string(indent),
-          Algebra.nest(body_doc, String.length(indent))
-        ])
+        mod_doc =
+          if inner_doc == Algebra.empty() do
+            header
+          else
+            Algebra.concat([
+              header,
+              Algebra.line(),
+              Algebra.string(indent),
+              Algebra.nest(inner_doc, String.length(indent))
+            ])
+          end
+
+        case Keyword.get(meta, :decorator) do
+          nil ->
+            mod_doc
+
+          dec ->
+            Algebra.concat([printed_doc(dec, indent, fixity), Algebra.line(), mod_doc])
+        end
 
       _ ->
-        printed_doc({:container, meta, body}, indent, fixity)
+        maybe_prepend_doc(meta, printed_doc({:container, meta, body}, indent, fixity))
     end
+  end
+
+  defp prepend_module_doc(meta, body, body_doc) do
+    case Keyword.get(meta, :doc) do
+      doc when is_binary(doc) and doc != "" ->
+        doc_block = doc_comment_doc(doc)
+
+        if body == [] do
+          doc_block
+        else
+          Algebra.concat([doc_block, Algebra.line(2), body_doc])
+        end
+
+      _ ->
+        body_doc
+    end
+  end
+
+  defp doc_comment_doc(doc) do
+    doc
+    |> String.trim_trailing("\n")
+    |> String.split("\n")
+    |> Enum.map(fn
+      "" -> Algebra.string("##")
+      line -> Algebra.string("## " <> line)
+    end)
+    |> intersperse(Algebra.line())
+    |> Algebra.concat()
   end
 
   defp container_header(meta) do

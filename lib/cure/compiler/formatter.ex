@@ -164,18 +164,81 @@ defmodule Cure.Compiler.Formatter do
   end
 
   # Comment-aware equivalence: the algebra formatter may re-flow
-  # comments but must not change the AST's structural content. We
-  # strip comment nodes from both sides before comparing.
+  # comments and reorder metadata keys, but must not change the AST's
+  # structural content. We strip comments and source-position metadata
+  # (including spans inside macro rule maps and 2-tuple nodes like
+  # `{:unit_value, meta}`) and sort keyword-list metadata before comparing.
   defp verify_algebra(original, formatted) do
     with {:ok, a} <- parse(original),
          {:ok, b} <- parse(formatted) do
-      if strip(strip_comments(a)) == strip(strip_comments(b)) do
+      if normalize_for_verify(a) == normalize_for_verify(b) do
         :ok
       else
         {:error, {:verification_failed, :ast_mismatch}}
       end
     else
       {:error, reason} -> {:error, {:verification_failed, reason}}
+    end
+  end
+
+  @verify_position_keys [
+    :line,
+    :col,
+    :source_span,
+    :name_span,
+    :head_span,
+    :body_span,
+    :span,
+    :source_info
+  ]
+
+  defp normalize_for_verify(ast) do
+    ast
+    |> strip_comments()
+    |> strip()
+    |> normalize_ast_meta()
+  end
+
+  defp normalize_ast_meta(%Cure.Diagnostic.Span{}), do: :span
+  defp normalize_ast_meta(%Cure.MetaAST.SourceInfo{}), do: :source_info
+  defp normalize_ast_meta(%Cure.Compiler.Token{type: type, value: value}), do: {:token, type, value}
+
+  defp normalize_ast_meta({type, meta, children}) when is_list(meta) and is_list(children) do
+    {type, normalize_keyword(meta), Enum.map(children, &normalize_ast_meta/1)}
+  end
+
+  defp normalize_ast_meta({type, meta, child}) when is_list(meta) do
+    {type, normalize_keyword(meta), normalize_ast_meta(child)}
+  end
+
+  defp normalize_ast_meta({type, meta}) when is_atom(type) and is_list(meta) do
+    {type, normalize_keyword(meta)}
+  end
+
+  defp normalize_ast_meta({tag, value}) when is_atom(tag) do
+    {tag, normalize_ast_meta(value)}
+  end
+
+  defp normalize_ast_meta(list) when is_list(list) do
+    Enum.map(list, &normalize_ast_meta/1)
+  end
+
+  defp normalize_ast_meta(map) when is_map(map) and not is_struct(map) do
+    map
+    |> Map.drop(@verify_position_keys)
+    |> Map.new(fn {k, v} -> {k, normalize_ast_meta(v)} end)
+  end
+
+  defp normalize_ast_meta(other), do: other
+
+  defp normalize_keyword(meta) do
+    if Keyword.keyword?(meta) do
+      meta
+      |> Keyword.drop(@verify_position_keys)
+      |> Enum.map(fn {k, v} -> {k, normalize_ast_meta(v)} end)
+      |> Enum.sort_by(&elem(&1, 0))
+    else
+      Enum.map(meta, &normalize_ast_meta/1)
     end
   end
 

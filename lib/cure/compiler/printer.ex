@@ -377,7 +377,7 @@ defmodule Cure.Compiler.Printer do
 
   defp to_string({:literal, meta, value}, _depth, _indent) do
     case Keyword.get(meta, :subtype) do
-      :integer -> Integer.to_string(value)
+      :integer -> Keyword.get(meta, :exact_integer) || Integer.to_string(value)
       :float -> float_to_string(value)
       :string -> ~s("#{escape_string(value)}")
       :boolean -> Atom.to_string(value)
@@ -636,6 +636,12 @@ defmodule Cure.Compiler.Printer do
     labels = Keyword.get(meta, :arg_labels)
 
     cond do
+      # Function type: (A, B) -> C
+      Keyword.get(meta, :function_type) == true and args != [] ->
+        {param_types, [ret_type]} = Enum.split(args, -1)
+        params_str = Enum.map_join(param_types, ", ", &render(&1, depth, indent))
+        "(#{params_str}) -> #{render(ret_type, depth, indent)}"
+
       # Record construction: Name{field: val}
       Keyword.get(meta, :record) == true ->
         fields_str = pairs_to_string(args, depth, indent)
@@ -669,6 +675,20 @@ defmodule Cure.Compiler.Printer do
           [] ->
             name
         end
+
+      Keyword.get(meta, :callee) != nil ->
+        callee = Keyword.fetch!(meta, :callee)
+
+        callee_str =
+          case callee do
+            {tag, _, _} when tag in [:function_call, :variable, :attribute_access] ->
+              render(callee, depth, indent)
+
+            _ ->
+              "(#{render(callee, depth, indent)})"
+          end
+
+        "#{callee_str}(#{call_args_to_string(args, depth, indent, labels)})"
 
       true ->
         "#{quote_if_reserved(name)}(#{call_args_to_string(args, depth, indent, labels)})"
@@ -863,8 +883,9 @@ defmodule Cure.Compiler.Printer do
     source = Keyword.get(meta, :source)
     items = Keyword.get(meta, :items)
     alias_name = Keyword.get(meta, :alias)
+    prefix = if Keyword.get(meta, :public), do: "public use", else: "use"
 
-    base = "use #{source}"
+    base = "#{prefix} #{source}"
 
     base =
       if items && items != [] do
@@ -1193,7 +1214,12 @@ defmodule Cure.Compiler.Printer do
         # the call site) yet retained (ω). Parallel to `:named_dom` but braced.
         {:implicit_dom, dom_meta, [inner]} ->
           dname = Keyword.fetch!(dom_meta, :name)
-          "{#{dname}: #{render_binder_domain(inner, depth, indent)}}"
+          inner_rendered = render_binder_domain(inner, depth, indent)
+
+          case Keyword.get(dom_meta, :grade) do
+            nil -> "{#{dname}: #{inner_rendered}}"
+            grade -> "{@#{grade} #{dname}: #{inner_rendered}}"
+          end
 
         # A function-typed constructor FIELD must stay grouped away from the
         # constructor's own arrow telescope. Without this outer pair, a field
@@ -1238,7 +1264,12 @@ defmodule Cure.Compiler.Printer do
   # the call site) yet retained (ω). Parallel to `:named_dom` but braced.
   defp to_string({:implicit_dom, meta, [inner]}, depth, indent) do
     name = Keyword.fetch!(meta, :name)
-    "{#{name}: #{render_binder_domain(inner, depth, indent)}}"
+    inner_rendered = render_binder_domain(inner, depth, indent)
+
+    case Keyword.get(meta, :grade) do
+      nil -> "{#{name}: #{inner_rendered}}"
+      grade -> "{@#{grade} #{name}: #{inner_rendered}}"
+    end
   end
 
   # -- Indexed (GADT) type family --------------------------------------------
@@ -1284,16 +1315,28 @@ defmodule Cure.Compiler.Printer do
   defp to_string({:interface, meta, body}, depth, indent) do
     name = Keyword.get(meta, :name)
     params = Keyword.get(meta, :params, [])
+    requires = Keyword.get(meta, :requires, [])
 
     params_str = if params == [], do: "", else: "(#{Enum.join(params, ", ")})"
+
+    requires_str =
+      if requires == [] do
+        ""
+      else
+        " requires " <>
+          Enum.map_join(requires, ", ", fn req ->
+            if params == [], do: req, else: "#{req}(#{Enum.join(params, ", ")})"
+          end)
+      end
+
     pad = String.duplicate(indent, depth + 1)
 
     body_str =
       body
-      |> Enum.map(&render(&1, depth + 1, indent))
+      |> Enum.map(&render_with_doc(&1, depth + 1, indent))
       |> Enum.join("\n#{pad}")
 
-    "interface #{name}#{params_str}\n#{pad}#{body_str}"
+    "interface #{name}#{params_str}#{requires_str}\n#{pad}#{body_str}"
   end
 
   # -- Implementation (typeclass instance) -----------------------------------
@@ -1320,7 +1363,7 @@ defmodule Cure.Compiler.Printer do
 
     body_str =
       body
-      |> Enum.map(&render(&1, depth + 1, indent))
+      |> Enum.map(&render_with_doc(&1, depth + 1, indent))
       |> Enum.join("\n#{pad}")
 
     head =
@@ -1433,10 +1476,17 @@ defmodule Cure.Compiler.Printer do
     rendered =
       cases
       |> Enum.map(fn {:induction_case, _case_meta, [pattern, body]} ->
-        body_text = if is_nil(body), do: "impossible", else: render(body, depth + 1, indent)
+        body_text = if is_nil(body), do: "impossible", else: render(body, 0, indent)
 
         if String.contains?(body_text, "\n") do
-          nested = body_text |> String.split("\n") |> Enum.map_join("\n", &(pad <> indent <> &1))
+          nested =
+            body_text
+            |> String.split("\n")
+            |> Enum.map_join("\n", fn
+              "" -> ""
+              line -> pad <> indent <> line
+            end)
+
           "#{pad}case #{render(pattern, depth + 1, indent)} =>\n#{nested}"
         else
           "#{pad}case #{render(pattern, depth + 1, indent)} => #{body_text}"
@@ -1709,6 +1759,9 @@ defmodule Cure.Compiler.Printer do
 
   defp macro_rule_lines(%{kind: :literal, segments: segments, template: template}, depth, indent),
     do: ["literal #{macro_segments_to_string(segments)} becomes #{render(template, depth, indent)}"]
+
+  defp macro_rule_lines(%{kind: :computed_literal, segments: segments, elab: elab}, depth, indent),
+    do: ["literal #{macro_segments_to_string(segments)} computed by #{render(elab, depth, indent)}"]
 
   defp macro_rule_lines(%{kind: :explain, clauses: clauses}, depth, indent) do
     pad = String.duplicate(indent, depth + 1)
@@ -2360,6 +2413,7 @@ defmodule Cure.Compiler.Printer do
     visibility = Keyword.get(meta, :visibility, :public)
     params = Keyword.get(meta, :params, [])
     return_type = Keyword.get(meta, :return_type)
+    effects = Keyword.get(meta, :effects, [])
     guard = Keyword.get(meta, :guards)
     constraints = Keyword.get(meta, :constraints, [])
     clauses = Keyword.get(meta, :clauses)
@@ -2369,6 +2423,13 @@ defmodule Cure.Compiler.Printer do
     prefix = if visibility == :private, do: "local fn", else: "fn"
     params_str = typed_params_to_string(params, depth, indent)
     ret_str = if return_type, do: " -> #{render(return_type, depth, indent)}", else: ""
+
+    effects_str =
+      if is_list(effects) and effects != [] do
+        " ! " <> Enum.map_join(effects, ", ", &(Atom.to_string(&1) |> String.capitalize()))
+      else
+        ""
+      end
 
     guard_str =
       if guard, do: " when #{render(guard, depth, indent)}", else: ""
@@ -2381,7 +2442,7 @@ defmodule Cure.Compiler.Printer do
         ""
       end
 
-    sig = "#{prefix} #{quote_if_reserved(name)}(#{params_str})#{ret_str}#{guard_str}#{constraints_str}"
+    sig = "#{prefix} #{quote_if_reserved(name)}(#{params_str})#{ret_str}#{effects_str}#{guard_str}#{constraints_str}"
 
     result =
       cond do
@@ -2520,9 +2581,15 @@ defmodule Cure.Compiler.Printer do
           _ -> ""
         end
 
+      grade_prefix =
+        case Keyword.get(meta, :grade) do
+          nil -> ""
+          grade -> "@#{grade} "
+        end
+
       type_str = if type_ast, do: ": #{render(type_ast, depth, indent)}", else: ""
       default_str = if default, do: " = #{render(default, depth, indent)}", else: ""
-      rendered = "#{prefix}#{name}#{type_str}#{default_str}"
+      rendered = "#{grade_prefix}#{prefix}#{name}#{type_str}#{default_str}"
 
       # An implicit parameter (`{n: Nat}`, `{T: Type}`) is brace-delimited; the
       # braces are what mark it implicit, so dropping them silently turns it into
@@ -2576,9 +2643,8 @@ defmodule Cure.Compiler.Printer do
   # that fails to reparse — which surfaced as `cure migrate` aborting any file
   # containing an `opaque type` (the whole-file verify reprint could not
   # round-trip).
-  defp opaque_to_string(meta, _body, _depth, _indent) do
-    tp = Keyword.get(meta, :type_params)
-    tp_str = if tp && tp != [], do: "(#{Enum.join(tp, ", ")})", else: ""
+  defp opaque_to_string(meta, _body, depth, indent) do
+    tp_str = container_type_params_to_string(meta, depth, indent)
     "opaque type #{Keyword.get(meta, :name)}#{tp_str}"
   end
 
@@ -2624,15 +2690,8 @@ defmodule Cure.Compiler.Printer do
 
   defp record_to_string(meta, fields, depth, indent) do
     name = Keyword.get(meta, :name)
-    type_params = Keyword.get(meta, :type_params)
     pad = String.duplicate(indent, depth + 1)
-
-    tp_str =
-      if type_params && type_params != [] do
-        "(#{Enum.join(type_params, ", ")})"
-      else
-        ""
-      end
+    tp_str = container_type_params_to_string(meta, depth, indent)
 
     fields_str =
       fields
@@ -2647,20 +2706,20 @@ defmodule Cure.Compiler.Printer do
 
   defp enum_to_string(meta, variants, depth, indent) do
     name = Keyword.get(meta, :name)
-    type_params = Keyword.get(meta, :type_params)
-
-    tp_str =
-      if type_params && type_params != [] do
-        "(#{Enum.join(type_params, ", ")})"
-      else
-        ""
-      end
+    tp_str = container_type_params_to_string(meta, depth, indent)
 
     variants_str =
       case variants do
         [] ->
           # The empty (uninhabited) type is written `type Empty = |`.
           "|"
+
+        [{:variable, vmeta, "unit"}] ->
+          if name == "Unit" and Keyword.get(vmeta, :variant) do
+            "()"
+          else
+            variant_to_string({:variable, vmeta, "unit"}, depth, indent)
+          end
 
         _ ->
           variants
@@ -2670,6 +2729,44 @@ defmodule Cure.Compiler.Printer do
 
     "type #{name}#{tp_str} = #{variants_str}"
   end
+
+  defp container_type_params_to_string(meta, depth, indent) do
+    case {Keyword.get(meta, :params), Keyword.get(meta, :type_params)} do
+      {params, _} when is_list(params) and params != [] ->
+        "(#{typed_params_to_string(params, depth, indent)})"
+
+      {_, type_params} when is_list(type_params) and type_params != [] ->
+        "(#{Enum.join(type_params, ", ")})"
+
+      _ ->
+        ""
+    end
+  end
+
+  defp render_with_doc({_tag, meta, _children} = node, depth, indent) when is_list(meta) do
+    rendered = render(node, depth, indent)
+
+    case Keyword.get(meta, :doc) do
+      doc when is_binary(doc) and doc != "" ->
+        pad = String.duplicate(indent, depth)
+
+        doc_str =
+          doc
+          |> String.trim_trailing("\n")
+          |> String.split("\n")
+          |> Enum.map_join("\n" <> pad, fn
+            "" -> "##"
+            line -> "## " <> line
+          end)
+
+        "#{doc_str}\n#{pad}#{rendered}"
+
+      _ ->
+        rendered
+    end
+  end
+
+  defp render_with_doc(node, depth, indent), do: render(node, depth, indent)
 
   defp variant_to_string({:function_def, meta, []}, depth, indent) do
     name = Keyword.get(meta, :name)
