@@ -27,7 +27,7 @@ defmodule Cure.Project.Proof do
   @magic "CUREPROOF\0"
   @vsn <<0x01>>
 
-  @type kind :: :equality | :smt | :totality | :release_receipt
+  @type kind :: :equality | :smt | :totality | :release_receipt | :kernel_proof
 
   @type certificate :: %{
           module: String.t(),
@@ -41,14 +41,14 @@ defmodule Cure.Project.Proof do
   # -- Collection ----------------------------------------------------------------
 
   @doc """
-  Compile every `.cure` source under `root` in `proof_collect` mode,
-  accumulating proof certificates emitted by the type-checker.
+  Check every `.cure` source under `root` through the canonical module
+  pipeline and export kernel-replayable `:kernel_proof` certificates for
+  every `proof` container in the project.
 
-  Returns `{:ok, [certificate()]}` on success. Parse or type errors in
-  individual files are silently skipped (they would already have been
-  reported by `cure publish`'s prior compile step).
+  Returns `{:ok, [certificate()]}` on success, or `{:error, reason}` when
+  type-checking fails. Compile errors are never silently suppressed.
   """
-  @spec collect(String.t()) :: {:ok, [certificate()]}
+  @spec collect(String.t()) :: {:ok, [certificate()]} | {:error, term()}
   def collect(root \\ ".") when is_binary(root) do
     cure_files =
       root
@@ -56,16 +56,107 @@ defmodule Cure.Project.Proof do
       |> Path.wildcard()
       |> Enum.sort()
 
-    # Create (or reset) the collection ETS table.
-    try_create_ets()
+    reset_ets()
 
-    Enum.each(cure_files, fn file ->
-      _ = Cure.Compiler.compile_file(file, proof_collect: true, emit_events: false)
-    end)
+    if cure_files == [] do
+      {:ok, []}
+    else
+      lib_root = Path.expand(Path.join(root, "lib"))
 
-    certs = drain_ets()
-    {:ok, certs}
+      result =
+        Enum.reduce_while(cure_files, :ok, fn file, :ok ->
+          abs_file = Path.expand(file)
+          source = File.read!(abs_file)
+
+          with {:ok, ast} <- Cure.Compiler.parse_source(source, file: abs_file),
+               {:ok, %Cure.Core.Env{} = env} <-
+                 Cure.Compiler.check_source(source, file: abs_file, source_roots: [lib_root]) do
+            if proof_container_ast?(ast) do
+              case build_kernel_certificate(ast, env) do
+                {:ok, cert} -> deposit(cert)
+                :skip -> :ok
+              end
+            end
+
+            {:cont, :ok}
+          else
+            {:error, reason} ->
+              {:halt, {:error, {file, reason}}}
+          end
+        end)
+
+      case result do
+        :ok ->
+          {:ok, drain_ets()}
+
+        {:error, _reason} = error ->
+          _ = drain_ets()
+          error
+      end
+    end
   end
+
+  defp build_kernel_certificate(ast, %Cure.Core.Env{} = env) do
+    case container_module_name(ast) do
+      nil ->
+        :skip
+
+      module_name ->
+        theorems =
+          env.defs
+          |> Enum.filter(fn {name, def_entry} ->
+            Cure.Elab.Name.owner(name) == module_name and
+              is_map(def_entry) and
+              def_entry.body != nil and
+              not match?({:extern, _}, def_entry.body) and
+              not Cure.Elab.Erase.has_hole?(def_entry.body)
+          end)
+          |> Enum.sort_by(&elem(&1, 0))
+          |> Enum.map(fn {name, def_entry} ->
+            %{name: name, type: def_entry.type}
+          end)
+
+        if theorems == [] do
+          :skip
+        else
+          {:ok,
+           %{
+             module: module_name,
+             kind: :kernel_proof,
+             statement: %{
+               module: module_name,
+               theorems: theorems
+             },
+             witness: %{
+               schema: 1,
+               env: env
+             }
+           }}
+        end
+    end
+  end
+
+  defp container_module_name({:container, meta, _children}) when is_list(meta) do
+    case Keyword.get(meta, :name) do
+      name when is_binary(name) -> name
+      name when is_atom(name) and not is_nil(name) -> Atom.to_string(name)
+      _ -> nil
+    end
+  end
+
+  defp container_module_name({:block, _meta, children}) when is_list(children) do
+    Enum.find_value(children, &container_module_name/1)
+  end
+
+  defp container_module_name(_), do: nil
+
+  defp proof_container_ast?({:container, meta, _children}) when is_list(meta),
+    do: Keyword.get(meta, :container_type) == :proof
+
+  defp proof_container_ast?({:block, _meta, children}) when is_list(children),
+    do: Enum.any?(children, &proof_container_ast?/1)
+
+  defp proof_container_ast?(_), do: false
 
   # -- Serialization -------------------------------------------------------------
 
@@ -88,8 +179,26 @@ defmodule Cure.Project.Proof do
   def deserialize(<<@magic, version::binary-size(1), rest::binary>>) do
     if version == @vsn do
       try do
-        certs = rest |> :zlib.gunzip() |> :erlang.binary_to_term([:safe])
-        {:ok, certs}
+        payload = :zlib.gunzip(rest)
+
+        certs =
+          try do
+            :erlang.binary_to_term(payload, [:safe])
+          rescue
+            ArgumentError ->
+              # Kernel proof certificates carry user-authored Core atom keys
+              # (e.g. :"MlKem.NttProof#forward_seven") that may not yet be
+              # interned in a fresh consumer VM, analogous to `.curei`
+              # compiler interfaces. Every decoded term is validated structurally
+              # below and re-checked by `Cure.Core.Kernel.check_def/2`.
+              :erlang.binary_to_term(payload)
+          end
+
+        if valid_certificate_list?(certs) do
+          {:ok, certs}
+        else
+          {:error, :corrupt}
+        end
       rescue
         _ -> {:error, :corrupt}
       end
@@ -99,6 +208,19 @@ defmodule Cure.Project.Proof do
   end
 
   def deserialize(_), do: {:error, :corrupt}
+
+  defp valid_certificate_list?(certs) when is_list(certs) do
+    Enum.all?(certs, fn
+      %{module: mod, kind: kind, statement: _, witness: _}
+      when is_binary(mod) and is_atom(kind) ->
+        true
+
+      _ ->
+        false
+    end)
+  end
+
+  defp valid_certificate_list?(_), do: false
 
   @doc """
   Build a release-bound `.cureproof` receipt binding a release's name,
@@ -179,21 +301,27 @@ defmodule Cure.Project.Proof do
   # -- ETS helpers ---------------------------------------------------------------
 
   @doc false
-  # Called by the compiler's proof_collect hook to deposit a certificate.
+  # Called by the proof collector to deposit a certificate without clobbering
+  # previously collected entries.
   @spec deposit(certificate()) :: true
   def deposit(cert) do
-    try_create_ets()
+    ensure_ets()
     :ets.insert(@ets_table, {make_ref(), cert})
   end
 
-  defp try_create_ets do
+  defp ensure_ets do
     case :ets.info(@ets_table) do
       :undefined ->
         :ets.new(@ets_table, [:named_table, :public, :bag])
 
       _ ->
-        :ets.delete_all_objects(@ets_table)
+        @ets_table
     end
+  end
+
+  defp reset_ets do
+    ensure_ets()
+    :ets.delete_all_objects(@ets_table)
   end
 
   defp drain_ets do

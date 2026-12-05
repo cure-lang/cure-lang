@@ -79,7 +79,16 @@ defmodule Mix.Tasks.Cure.Verify do
         handle_missing(strict?, "(current project)")
 
       {:ok, certs} ->
-        run_verification(certs, "(current project)")
+        run_verification(certs, "(current project)", strict: strict?)
+
+      {:error, reason} ->
+        Output.diagnostic(
+          Cure.Diagnostic.Operational.proof_verification_failed(
+            "(current project): proof collection failed: #{verification_reason(reason)}"
+          )
+        )
+
+        exit({:shutdown, 1})
     end
   end
 
@@ -100,7 +109,7 @@ defmodule Mix.Tasks.Cure.Verify do
         else
           Enum.each(proof_entries, fn {name, bytes} ->
             label = to_string(name)
-            verify_bytes(bytes, label)
+            verify_bytes(bytes, label, strict: strict?)
           end)
         end
 
@@ -125,7 +134,7 @@ defmodule Mix.Tasks.Cure.Verify do
     end
   end
 
-  defp verify_bytes(bytes, label, opts \\ []) do
+  defp verify_bytes(bytes, label, opts) do
     case Cure.Project.Proof.deserialize(bytes) do
       {:ok, certs} ->
         run_verification(certs, label, opts)
@@ -148,7 +157,7 @@ defmodule Mix.Tasks.Cure.Verify do
     end
   end
 
-  defp run_verification(certs, label, opts \\ []) do
+  defp run_verification(certs, label, opts) do
     Output.info("  #{label}: #{length(certs)} certificate(s) found")
 
     case Cure.Project.Proof.verify(certs, opts) do

@@ -54,6 +54,10 @@ defmodule Cure.Project.Proof.Verifier do
     verify_release_receipt(statement, witness, Keyword.get(opts, :root))
   end
 
+  def verify_one(%{kind: :kernel_proof, module: mod, statement: statement, witness: witness}, _opts) do
+    verify_kernel_proof(mod, statement, witness)
+  end
+
   def verify_one(%{kind: unknown}, _opts) do
     {:error, {:unknown_kind, unknown}}
   end
@@ -162,4 +166,49 @@ defmodule Cure.Project.Proof.Verifier do
       end)
     end
   end
+
+  # -- Kernel-replayable proof certificates --------------------------------------
+
+  defp verify_kernel_proof(
+         mod,
+         %{module: stmt_mod, theorems: theorems},
+         %{schema: 1, env: %Cure.Core.Env{} = env}
+       )
+       when is_binary(mod) and stmt_mod == mod and is_list(theorems) and theorems != [] do
+    Enum.reduce_while(theorems, :ok, fn theorem, :ok ->
+      case verify_kernel_theorem(mod, env, theorem) do
+        :ok -> {:cont, :ok}
+        {:error, _reason} = error -> {:halt, error}
+      end
+    end)
+  end
+
+  defp verify_kernel_proof(_mod, _statement, _witness), do: {:error, :malformed_kernel_proof}
+
+  defp verify_kernel_theorem(mod, env, %{name: name, type: stated_type}) when is_atom(name) do
+    with true <- Cure.Elab.Name.owner(name) == mod || {:error, {:foreign_theorem, name}},
+         {:ok, def_entry} <- fetch_kernel_def(env, name),
+         true <- def_entry.type == stated_type || {:error, {:statement_mismatch, name}},
+         true <- valid_kernel_body?(def_entry.body) || {:error, {:incomplete_proof_body, name}},
+         true <- Cure.Core.Env.total?(env, name) || {:error, {:proof_not_total, name}},
+         :ok <- Cure.Core.Kernel.check_def_type(env, name),
+         :ok <- Cure.Core.Kernel.check_def(env, name) do
+      :ok
+    else
+      {:error, _reason} = error -> error
+    end
+  end
+
+  defp verify_kernel_theorem(_mod, _env, _other), do: {:error, :malformed_kernel_theorem}
+
+  defp fetch_kernel_def(env, name) do
+    case Map.fetch(env.defs, name) do
+      {:ok, def_entry} when is_map(def_entry) -> {:ok, def_entry}
+      _ -> {:error, {:missing_theorem, name}}
+    end
+  end
+
+  defp valid_kernel_body?(nil), do: false
+  defp valid_kernel_body?({:extern, _}), do: false
+  defp valid_kernel_body?(body), do: not Cure.Elab.Erase.has_hole?(body)
 end

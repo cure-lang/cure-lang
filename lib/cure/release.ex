@@ -83,11 +83,12 @@ defmodule Cure.Release do
 
   defp maybe_write_proof_receipt(release, project, release_dir, opts) do
     if Keyword.get(opts, :emit_proof_receipt, false) do
-      {:ok, certs} = Cure.Project.Proof.collect(project.root)
-      receipt = Cure.Project.Proof.build_release_receipt(release.name, release.vsn, release_dir)
-      bytes = Cure.Project.Proof.serialize(certs ++ [receipt])
-      path = Path.join([release_dir, "releases", to_string(release.vsn), "#{release.name}.cureproof"])
-      File.write(path, bytes)
+      with {:ok, certs} <- Cure.Project.Proof.collect(project.root) do
+        receipt = Cure.Project.Proof.build_release_receipt(release.name, release.vsn, release_dir)
+        bytes = Cure.Project.Proof.serialize(certs ++ [receipt])
+        path = Path.join([release_dir, "releases", to_string(release.vsn), "#{release.name}.cureproof"])
+        File.write(path, bytes)
+      end
     else
       :ok
     end

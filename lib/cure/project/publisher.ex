@@ -63,34 +63,39 @@ defmodule Cure.Project.Publisher do
           {String.to_charlist(Path.join(name_ver, relative)), body}
         end)
 
-      proof_entries =
+      proof_entries_result =
         if include_proofs? do
           case Cure.Project.Proof.collect(root) do
             {:ok, []} ->
-              []
+              {:ok, []}
 
             {:ok, certs} ->
               proof_file = "#{project.name}.cureproof"
               bytes = Cure.Project.Proof.serialize(certs)
-              [{String.to_charlist(Path.join(name_ver, proof_file)), bytes}]
+              {:ok, [{String.to_charlist(Path.join(name_ver, proof_file)), bytes}]}
+
+            {:error, _reason} = error ->
+              error
           end
         else
-          []
+          {:ok, []}
         end
 
-      all_entries = tar_entries ++ proof_entries
+      with {:ok, proof_entries} <- proof_entries_result do
+        all_entries = tar_entries ++ proof_entries
 
-      tmp = Path.join(System.tmp_dir!(), "cure_pkg_#{:erlang.unique_integer([:positive])}.tar.gz")
+        tmp = Path.join(System.tmp_dir!(), "cure_pkg_#{:erlang.unique_integer([:positive])}.tar.gz")
 
-      case :erl_tar.create(String.to_charlist(tmp), all_entries, [:compressed]) do
-        :ok ->
-          bytes = File.read!(tmp)
-          _ = File.rm(tmp)
-          sha = :crypto.hash(:sha256, bytes) |> Base.encode16(case: :lower)
-          {:ok, bytes, sha, manifest}
+        case :erl_tar.create(String.to_charlist(tmp), all_entries, [:compressed]) do
+          :ok ->
+            bytes = File.read!(tmp)
+            _ = File.rm(tmp)
+            sha = :crypto.hash(:sha256, bytes) |> Base.encode16(case: :lower)
+            {:ok, bytes, sha, manifest}
 
-        {:error, _} = err ->
-          err
+          {:error, _} = err ->
+            err
+        end
       end
     end
   end
