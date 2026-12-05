@@ -10757,7 +10757,7 @@ defmodule Cure.Compiler.Parser do
             case peek(state) do
               %Token{type: :bar} = bar_token ->
                 s = advance(state)
-                {bar_token, skip_newlines(s)}
+                {bar_token, skip_variant_trivia(s)}
 
               _ ->
                 {nil, state}
@@ -10778,7 +10778,11 @@ defmodule Cure.Compiler.Parser do
             else
               # Parse as ADT variants (A(T) | B | C) or type alias
               {first_variant, state} = parse_type_variant(state)
-              state = skip_newlines(state)
+              # `skip_variant_trivia`, not `skip_newlines`: a comment trailing the
+              # first variant (`| Done  # terminal`) must not hide the `|` that
+              # follows it, or the multi-variant type silently degrades to a
+              # single-constructor ADT / alias and the rest is a stray-token error.
+              state = skip_variant_trivia(state)
 
               case peek(state) do
                 %Token{type: :bar} ->
@@ -11437,20 +11441,43 @@ defmodule Cure.Compiler.Parser do
 
   # v0.21.0: skip any newlines before peeking for the next `|` so multi-line
   # ADT declarations parse identically to their single-line counterparts.
+  #
+  # Comments are skipped too, not just newlines. `##`/`###` doc comments are
+  # ALWAYS emitted as `:doc_comment` tokens, and plain `#` comments surface as
+  # `:line_comment` tokens whenever the caller sets `preserve_comments: true`
+  # (the formatter path). A comment can never begin a variant, but it can sit
+  # between two of them — trailing after a constructor (`| Done  # terminal`)
+  # or on its own line. Skipping only newlines left `peek` on the comment, so
+  # the loop reported "no more variants" and the NEXT `|` was left unconsumed,
+  # surfacing as `Unexpected token "|"` on every following variant. The same
+  # declarations without the comment parsed fine, which made the failure look
+  # like a constructor-syntax problem rather than a trivia problem.
   defp parse_more_variants(state) do
-    state = skip_newlines(state)
+    state = skip_variant_trivia(state)
 
     case peek(state) do
       %Token{type: :bar} ->
         state = advance(state)
-        state = skip_newlines(state)
+        state = skip_variant_trivia(state)
         {variant, state} = parse_type_variant(state)
-        state = skip_newlines(state)
+        state = skip_variant_trivia(state)
         {rest, state} = parse_more_variants(state)
         {[variant | rest], state}
 
       _ ->
         {[], state}
+    end
+  end
+
+  # Newlines and comment tokens, for the ADT variant list. A comment here is
+  # trivia: it belongs to the constructor it follows (or precedes) and must not
+  # terminate the variant list. Mirrors `skip_macro_trivia/1`.
+  defp skip_variant_trivia(state) do
+    case peek(state) do
+      %Token{type: :newline} -> skip_variant_trivia(advance(state))
+      %Token{type: :doc_comment} -> skip_variant_trivia(advance(state))
+      %Token{type: :line_comment} -> skip_variant_trivia(advance(state))
+      _ -> state
     end
   end
 
