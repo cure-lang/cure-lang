@@ -30,6 +30,20 @@ defmodule Cure.Stdlib.TrustedEnvTest do
     module
   end
 
+  # Under `:cover` (e.g. `mix coveralls`), `:code.which/1` returns
+  # `:cover_compiled` instead of the on-disk `.beam` path, so fall back to
+  # locating the `.beam` file directly on the code path.
+  defp beam_dir(module) do
+    path =
+      case :code.which(module) do
+        beam when is_list(beam) -> beam
+        _other -> :code.where_is_file(~c"#{module}.beam")
+      end
+
+    true = is_list(path)
+    path |> List.to_string() |> Path.dirname()
+  end
+
   # A variable name unique to this test, so a concurrent suite cannot collide.
   defp unique_var(tag) do
     "CURE_TRUSTED_ENV_TEST_#{tag}_#{System.unique_integer([:positive])}"
@@ -134,8 +148,8 @@ defmodule Cure.Stdlib.TrustedEnvTest do
     test "native non-UTF8 bytes follow OTP conversion in a child VM" do
       name = unique_var("NATIVE_BYTES")
       module = env_module()
-      stdlib_path = module |> :code.which() |> to_string() |> Path.dirname()
-      runtime_path = :cure_std_trusted_env |> :code.which() |> to_string() |> Path.dirname()
+      stdlib_path = beam_dir(module)
+      runtime_path = beam_dir(:cure_std_trusted_env)
 
       code = """
       name = #{inspect(String.to_charlist(name))}
