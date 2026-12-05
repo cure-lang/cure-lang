@@ -3096,6 +3096,11 @@ defmodule Cure.Compiler.Parser do
       %Token{type: type} when type in [:eof, :dedent] ->
         {Enum.reverse(acc), state}
 
+      %Token{type: :line_comment} ->
+        {node, state} = consume_line_comment(state)
+        state = skip_newlines(state)
+        parse_documented(state, [node | acc], doc_text)
+
       _ ->
         state = mark_seen_if_stmt(state)
         prev_errors = length(state.errors)
@@ -7316,7 +7321,7 @@ defmodule Cure.Compiler.Parser do
         state = advance(state)
         state = skip_newlines(state)
         {body, state} = parse_expr_or_block(state)
-        block = {:block, [line: token.line, col: token.col], [assignment, body]}
+        block = {:block, [line: token.line, col: token.col, let_in: true], [assignment, body]}
         {block, state}
 
       _ ->
@@ -10757,7 +10762,13 @@ defmodule Cure.Compiler.Parser do
             case peek(state) do
               %Token{type: :bar} = bar_token ->
                 s = advance(state)
-                {bar_token, skip_variant_trivia(s)}
+                after_trivia = skip_variant_trivia(s)
+
+                if no_more_variants?(after_trivia) do
+                  {bar_token, skip_newlines(s)}
+                else
+                  {bar_token, after_trivia}
+                end
 
               _ ->
                 {nil, state}
@@ -10778,16 +10789,18 @@ defmodule Cure.Compiler.Parser do
             else
               # Parse as ADT variants (A(T) | B | C) or type alias
               {first_variant, state} = parse_type_variant(state)
-              # `skip_variant_trivia`, not `skip_newlines`: a comment trailing the
-              # first variant (`| Done  # terminal`) must not hide the `|` that
-              # follows it, or the multi-variant type silently degrades to a
-              # single-constructor ADT / alias and the rest is a stray-token error.
-              state = skip_variant_trivia(state)
+              # Look ahead past newlines and comments without committing them
+              # unless another `|` actually follows. A comment trailing the
+              # first variant (`| Done  # terminal`) must not hide a following
+              # `|`, but comments/doc-comments after a single-variant ADT or
+              # type alias belong to the next sibling declaration and must not
+              # be consumed here.
+              next_state = skip_variant_trivia(state)
 
-              case peek(state) do
+              case peek(next_state) do
                 %Token{type: :bar} ->
                   # ADT: multiple variants separated by |
-                  {rest_variants, state} = parse_more_variants(state)
+                  {rest_variants, state} = parse_more_variants(next_state)
                   variants = [first_variant | rest_variants]
                   meta = [container_type: :enum, name: name, line: token.line, col: token.col]
                   meta = if type_params != [], do: Keyword.put(meta, :type_params, type_params), else: meta
@@ -10795,6 +10808,8 @@ defmodule Cure.Compiler.Parser do
                   {{:container, meta, variants}, state}
 
                 _ ->
+                  state = skip_newlines(state)
+
                   if variant_ctor?(first_variant) do
                     # Single-constructor ADT: `type Box = MkBox(Nat)` is a one-ctor
                     # inductive family, not a type alias. (A constructor variant carries
@@ -10829,7 +10844,7 @@ defmodule Cure.Compiler.Parser do
 
     state =
       Enum.reduce(1..close_count//1, state, fn
-        _, acc when close_count > 0 -> acc |> skip_newlines() |> expect_dedent()
+        _, acc when close_count > 0 -> acc |> skip_variant_trivia() |> expect_dedent()
         _, acc -> acc
       end)
 
@@ -11453,19 +11468,21 @@ defmodule Cure.Compiler.Parser do
   # declarations without the comment parsed fine, which made the failure look
   # like a constructor-syntax problem rather than a trivia problem.
   defp parse_more_variants(state) do
-    state = skip_variant_trivia(state)
+    next_state = skip_variant_trivia(state)
 
-    case peek(state) do
+    case peek(next_state) do
       %Token{type: :bar} ->
-        state = advance(state)
+        state = advance(next_state)
         state = skip_variant_trivia(state)
         {variant, state} = parse_type_variant(state)
-        state = skip_variant_trivia(state)
         {rest, state} = parse_more_variants(state)
         {[variant | rest], state}
 
       _ ->
-        {[], state}
+        # Do not consume comments/doc-comments after the final variant: they
+        # belong to the next sibling declaration (e.g. `## Trust:` on an
+        # `@extern` following a single-line `type`).
+        {[], skip_newlines(state)}
     end
   end
 
@@ -15403,26 +15420,7 @@ defmodule Cure.Compiler.Parser do
         # single docstring.
         {doc_text, state} = collect_all_doc_comments(state)
         state = skip_newlines(state)
-
-        case peek(state) do
-          %Token{type: type} when type in [:dedent, :eof] ->
-            {Enum.reverse(acc), state}
-
-          _ ->
-            prev_errors = length(state.errors)
-            {expr, state} = parse_expr(state, 0)
-            expr = attach_doc(expr, doc_text)
-            # If this expression introduced new parse errors, skip to the next
-            # statement boundary (E063 recovery) so the broken statement cannot
-            # consume tokens that belong to subsequent well-formed definitions.
-            state =
-              if length(state.errors) > prev_errors,
-                do: synchronize_to_statement(state),
-                else: state
-
-            state = skip_newlines(state)
-            parse_block_body(state, [expr | acc], indent)
-        end
+        parse_block_documented(state, acc, indent, doc_text)
 
       _ ->
         prev_errors = length(state.errors)
@@ -15430,6 +15428,33 @@ defmodule Cure.Compiler.Parser do
         # Recovery: if this expression introduced parse errors, synchronize to
         # the next statement boundary before continuing so subsequent
         # well-formed definitions are not consumed as part of the failed parse.
+        state =
+          if length(state.errors) > prev_errors,
+            do: synchronize_to_statement(state),
+            else: state
+
+        state = skip_newlines(state)
+        parse_block_body(state, [expr | acc], indent)
+    end
+  end
+
+  defp parse_block_documented(state, acc, indent, doc_text) do
+    case peek(state) do
+      %Token{type: type} when type in [:dedent, :eof] ->
+        {Enum.reverse(acc), state}
+
+      %Token{type: :line_comment} ->
+        {node, state} = consume_line_comment(state)
+        state = skip_newlines(state)
+        parse_block_documented(state, [node | acc], indent, doc_text)
+
+      _ ->
+        prev_errors = length(state.errors)
+        {expr, state} = parse_expr(state, 0)
+        expr = attach_doc(expr, doc_text)
+        # If this expression introduced new parse errors, skip to the next
+        # statement boundary (E063 recovery) so the broken statement cannot
+        # consume tokens that belong to subsequent well-formed definitions.
         state =
           if length(state.errors) > prev_errors,
             do: synchronize_to_statement(state),

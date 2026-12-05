@@ -355,7 +355,22 @@ defmodule :cure_std_codegen do
     end
   end
 
-  defp format_source(source, true), do: Formatter.format_algebra(source)
+  defp format_source(source, true) do
+    case Formatter.format_algebra(source) do
+      {:ok, formatted} ->
+        {:ok, formatted}
+
+      {:error, {:lex_error, reason}} ->
+        {:error, {:ParseError, to_cure_string("lex error: #{inspect(reason)}")}}
+
+      {:error, {:parse_error, reason}} ->
+        {:error, {:ParseError, to_cure_string("parse error: #{inspect(reason)}")}}
+
+      {:error, reason} ->
+        {:error, {:PrintError, to_cure_string("format error: #{inspect(reason)}")}}
+    end
+  end
+
   defp format_source(source, false), do: Formatter.format(source)
 
   defp maybe_format(source, true), do: Formatter.format(source)

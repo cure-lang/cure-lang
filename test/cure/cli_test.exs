@@ -796,6 +796,34 @@ defmodule Cure.CLITest do
       end)
     end
 
+    test "cure fmt and cure fmt --check fail without modifying disk on parse error" do
+      path =
+        Path.join(
+          System.tmp_dir!(),
+          "cure_fmt_broken_#{System.unique_integer([:positive])}.cure"
+        )
+
+      broken = "fn (((\n"
+      File.write!(path, broken)
+      on_exit(fn -> File.rm_rf!(path) end)
+
+      stderr_fmt =
+        capture_io(:stderr, fn ->
+          assert catch_exit(Cure.CLI.main(["fmt", path])) == {:shutdown, 1}
+        end)
+
+      assert stderr_fmt =~ "parse error"
+      assert File.read!(path) == broken
+
+      stderr_check =
+        capture_io(:stderr, fn ->
+          assert catch_exit(Cure.CLI.main(["fmt", "--check", path])) == {:shutdown, 1}
+        end)
+
+      assert stderr_check =~ "parse error"
+      assert File.read!(path) == broken
+    end
+
     test "cure doc on a missing file exits 1 without crashing" do
       output =
         capture_io(:stderr, fn ->

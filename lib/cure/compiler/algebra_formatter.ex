@@ -26,7 +26,7 @@ defmodule Cure.Compiler.AlgebraFormatter do
   Callers are expected to round-trip the result: re-lex, re-parse,
   and compare the AST (modulo comment placement) against the input.
   `Cure.Compiler.Formatter.format_algebra/2` performs that check and
-  falls back to the original buffer on any mismatch.
+  returns `{:error, reason}` on any parse or round-trip mismatch.
   """
 
   alias Cure.Compiler.{Algebra, Printer}
@@ -58,7 +58,7 @@ defmodule Cure.Compiler.AlgebraFormatter do
         sequence_doc(children, indent, 0, fixity)
 
       {:container, meta, body} ->
-        container_doc(meta, body, indent, 0, fixity)
+        maybe_prepend_doc(meta, container_doc(meta, body, indent, 0, fixity))
 
       {:comment, _meta, text} when is_binary(text) ->
         Algebra.string("# " <> text)
@@ -103,11 +103,15 @@ defmodule Cure.Compiler.AlgebraFormatter do
   end
 
   defp single_node_doc({:container, meta, body}, indent, depth, fixity) do
-    container_doc(meta, body, indent, depth, fixity)
+    maybe_prepend_doc(meta, container_doc(meta, body, indent, depth, fixity))
   end
 
   defp single_node_doc({:block, _meta, children}, indent, depth, fixity) do
     sequence_doc(children, indent, depth, fixity)
+  end
+
+  defp single_node_doc({_tag, meta, _children} = node, indent, _depth, fixity) when is_list(meta) do
+    maybe_prepend_doc(meta, printed_doc(node, indent, fixity))
   end
 
   defp single_node_doc(node, indent, _depth, fixity) do
@@ -183,6 +187,26 @@ defmodule Cure.Compiler.AlgebraFormatter do
       line -> Algebra.concat(Algebra.line(), Algebra.string(line))
     end)
     |> then(&Algebra.concat([Algebra.string(first) | &1]))
+  end
+
+  defp maybe_prepend_doc(meta, doc_node) when is_list(meta) do
+    case Keyword.get(meta, :doc) do
+      doc when is_binary(doc) and doc != "" ->
+        doc_lines =
+          doc
+          |> String.trim_trailing("\n")
+          |> String.split("\n")
+          |> Enum.map(fn
+            "" -> Algebra.string("##")
+            line -> Algebra.string("## " <> line)
+          end)
+          |> intersperse(Algebra.line())
+
+        Algebra.concat(doc_lines ++ [Algebra.line(), doc_node])
+
+      _ ->
+        doc_node
+    end
   end
 
   defp intersperse([], _sep), do: []

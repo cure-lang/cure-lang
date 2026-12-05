@@ -109,8 +109,14 @@ defmodule Cure.Compiler.Formatter do
     end
   end
 
+  @type algebra_error ::
+          {:lex_error, term()}
+          | {:parse_error, term()}
+          | {:verification_failed, term()}
+          | {:exception, Exception.t() | {atom(), term()}}
+
   @doc """
-  Algebra-based formatter (v0.20.0, opt-in behind `cure fmt --algebra`).
+  Algebra-based formatter (v0.20.0, default for `cure fmt` since v0.21.0).
 
   Lexes the source with comment preservation enabled, parses it into a
   comment-aware AST, renders that AST through `Cure.Compiler.AlgebraFormatter`
@@ -119,27 +125,42 @@ defmodule Cure.Compiler.Formatter do
   ASTs modulo comment placement and position metadata.
 
   Returns `{:ok, formatted}` when the rewrite is safe; returns
-  `{:ok, source}` unchanged when verification fails, so callers can
-  treat the algebra formatter as non-destructive.
+  `{:error, reason}` when lexing, parsing, rendering, or round-trip
+  verification fails so callers can report the failure without modifying
+  the source file.
   """
-  @spec format_algebra(binary(), keyword()) :: {:ok, binary()}
+  @spec format_algebra(binary(), keyword()) :: {:ok, binary()} | {:error, algebra_error()}
   def format_algebra(source, opts \\ []) when is_binary(source) do
     try do
-      with {:ok, tokens} <-
-             Cure.Compiler.Lexer.tokenize(source, emit_events: false, preserve_comments: true),
-           {:ok, ast} <- Cure.Compiler.Parser.parse(tokens, emit_events: false),
-           formatted when is_binary(formatted) <-
-             Cure.Compiler.AlgebraFormatter.format(ast, opts),
-           true <- verify_algebra(source, formatted) do
+      with {:ok, tokens} <- lex_algebra(source),
+           {:ok, ast} <- parse_algebra(tokens),
+           {:ok, formatted} <- render_algebra(ast, opts),
+           :ok <- verify_algebra(source, formatted) do
         {:ok, formatted}
-      else
-        _ -> {:ok, source}
       end
     rescue
-      _ -> {:ok, source}
+      e -> {:error, {:exception, e}}
     catch
-      _, _ -> {:ok, source}
+      kind, reason -> {:error, {:exception, {kind, reason}}}
     end
+  end
+
+  defp lex_algebra(source) do
+    case Cure.Compiler.Lexer.tokenize(source, emit_events: false, preserve_comments: true) do
+      {:ok, tokens} -> {:ok, tokens}
+      {:error, reason} -> {:error, {:lex_error, reason}}
+    end
+  end
+
+  defp parse_algebra(tokens) do
+    case Cure.Compiler.Parser.parse(tokens, emit_events: false) do
+      {:ok, ast} -> {:ok, ast}
+      {:error, reason} -> {:error, {:parse_error, reason}}
+    end
+  end
+
+  defp render_algebra(ast, opts) do
+    {:ok, Cure.Compiler.AlgebraFormatter.format(ast, opts)}
   end
 
   # Comment-aware equivalence: the algebra formatter may re-flow
@@ -148,9 +169,13 @@ defmodule Cure.Compiler.Formatter do
   defp verify_algebra(original, formatted) do
     with {:ok, a} <- parse(original),
          {:ok, b} <- parse(formatted) do
-      strip(strip_comments(a)) == strip(strip_comments(b))
+      if strip(strip_comments(a)) == strip(strip_comments(b)) do
+        :ok
+      else
+        {:error, {:verification_failed, :ast_mismatch}}
+      end
     else
-      _ -> false
+      {:error, reason} -> {:error, {:verification_failed, reason}}
     end
   end
 

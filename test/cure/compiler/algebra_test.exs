@@ -99,15 +99,20 @@ defmodule Cure.Compiler.AlgebraTest do
       assert String.contains?(formatted, "# header")
     end
 
-    test "degrades to original source when verification fails" do
+    test "returns an error when input fails to parse" do
       # Deliberately broken source (unbalanced delimiters — cannot parse). The
-      # algebra formatter must not emit garbage; it must return the original
-      # unchanged. (An earlier fixture used the symbol run `*&^`, which the
-      # generic-operator lexer now tokenises as a legitimate operator, so it no
-      # longer fails to parse — structural breakage exercises the same guard.)
+      # algebra formatter must surface the parse error rather than silently
+      # returning the input unchanged. (An earlier fixture used the symbol run
+      # `*&^`, which the generic-operator lexer now tokenises as a legitimate
+      # operator, so it no longer fails to parse — structural breakage exercises
+      # the same guard.)
       source = "fn ((("
-      {:ok, returned} = Formatter.format_algebra(source)
-      assert returned == source
+      assert {:error, {:parse_error, _reason}} = Formatter.format_algebra(source)
+    end
+
+    test "returns an error when input fails to lex" do
+      source = "mod Demo\n  fn f() -> String = \"unterminated\n"
+      assert {:error, {:lex_error, _reason}} = Formatter.format_algebra(source)
     end
   end
 end

@@ -160,10 +160,57 @@ defmodule Cure.Compiler.SumTypeCommentParseTest do
     assert variant_count(ast, "Level") == 2
   end
 
-  test "the formatter round-trips a commented sum type without falling back" do
-    # `Formatter.format_algebra/1` silently returns the input unchanged when the
-    # reparse fails, which is how this bug stayed hidden. Assert the formatted
-    # output is a real reprint (still parses, same variant count).
+  test "a doc comment on the declaration after a sum type is preserved" do
+    src = """
+    mod X
+      type FileType = Regular | Directory | Symlink | Other(Atom)
+
+      ## Doc for next declaration.
+      fn id(x: FileType) -> FileType = x
+    """
+
+    assert {:ok, ast} = parse_default(src)
+    assert variant_count(ast, "FileType") == 4
+    assert {_tag, meta, _ch} = find_named(ast, "id")
+    assert Keyword.get(meta, :doc) == "Doc for next declaration."
+  end
+
+  test "a doc comment after an indented sum type with a trailing comment is preserved" do
+    src = """
+    mod X
+      type Level =
+        | Done
+        | L2(Level)   # last
+
+      ## Doc after indented sum type.
+      fn id(x: Level) -> Level = x
+    """
+
+    assert {:ok, ast} = parse_preserving_comments(src)
+    assert variant_count(ast, "Level") == 2
+    assert {_tag, meta, _ch} = find_named(ast, "id")
+    assert Keyword.get(meta, :doc) == "Doc after indented sum type."
+  end
+
+  test "a doc comment after an empty sum type is preserved" do
+    src = """
+    mod X
+      type Empty = |
+
+      ## Doc after empty type.
+      fn unit() -> Int = 0
+    """
+
+    assert {:ok, ast} = parse_default(src)
+    assert variant_count(ast, "Empty") == 0
+    assert {_tag, meta, _ch} = find_named(ast, "unit")
+    assert Keyword.get(meta, :doc) == "Doc after empty type."
+  end
+
+  test "the formatter round-trips a commented sum type cleanly" do
+    # `Formatter.format_algebra/1` now returns `{:error, _}` on parse or
+    # round-trip failure instead of silently returning the input unchanged.
+    # Assert the formatted output succeeds and preserves all three variants.
     src = """
     mod X
       type Level =

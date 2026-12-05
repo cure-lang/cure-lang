@@ -410,6 +410,14 @@ defmodule Cure.Compiler.Printer do
   # after the last statement). With no trivia attached (e.g. the corpus fixpoint
   # gate), every `blank?` is false, so output is byte-identical to a plain
   # "\n"<>pad join.
+  defp to_string({:block, meta, [{:assignment, _, _} = assignment, body]}, depth, indent) do
+    if Keyword.get(meta, :let_in) do
+      "#{render(assignment, depth, indent)} in #{render(body, depth, indent)}"
+    else
+      render_stmt_list([assignment, body], depth, indent)
+    end
+  end
+
   defp to_string({:block, _meta, exprs}, depth, indent) do
     render_stmt_list(exprs, depth, indent)
   end
@@ -1785,7 +1793,7 @@ defmodule Cure.Compiler.Printer do
     |> Enum.map(fn example ->
       use_site = macro_use_site_to_string(example.use_site)
       expected = render(elem(example.expected, 1), depth + 1, indent)
-      "#{String.duplicate(indent, max(depth - 1, 0))}example #{use_site} expands #{expected}"
+      "#{indent}example #{use_site} expands #{expected}"
     end)
   end
 
@@ -2929,8 +2937,14 @@ defmodule Cure.Compiler.Printer do
   # its patterns in meta: the enclosing `parent_patterns` and the `pattern`
   # matched against the with-scrutinee, joined by `|` in surface syntax.
   defp match_arm_head({:with_rematch_arm, meta, [_body]}, depth, indent) do
-    rematch_patterns(meta)
-    |> Enum.map_join(" | ", &render(&1, depth, indent))
+    parents =
+      meta
+      |> Keyword.get(:parent_patterns, [])
+      |> Enum.map_join(", ", &render(&1, depth, indent))
+
+    with_pat = render(Keyword.get(meta, :pattern), depth, indent)
+
+    if parents == "", do: with_pat, else: parents <> " | " <> with_pat
   end
 
   defp match_arm_rhs_inline({:match_arm, meta, [body]}, depth, indent) do
@@ -2955,10 +2969,6 @@ defmodule Cure.Compiler.Printer do
     inner_pad = String.duplicate(indent, depth + 1)
     body_str = wrapped_body_to_string(body, depth, indent)
     head <> " ->\n" <> inner_pad <> body_str
-  end
-
-  defp rematch_patterns(meta) do
-    Keyword.get(meta, :parent_patterns, []) ++ [Keyword.get(meta, :pattern)]
   end
 
   # A space after a prefix operator unless it is a purely symbolic

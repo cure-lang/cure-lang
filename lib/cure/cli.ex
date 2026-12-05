@@ -2114,21 +2114,37 @@ defmodule Cure.CLI do
   # v0.21.0: algebra formatter is now the default. It renders the
   # buffer from the AST using `Cure.Compiler.Algebra` and
   # `Cure.Compiler.AlgebraFormatter`, with round-trip verification that
-  # falls back to the original source when the rewrite would change
-  # program structure.
+  # refuses to overwrite the file and exits non-zero on any parse or
+  # round-trip failure.
   defp fmt_algebra(files) do
-    Enum.each(files, fn file ->
-      source = read_source_or_exit(file)
+    failed =
+      Enum.reduce(files, 0, fn file, errors ->
+        source = read_source_or_exit(file)
 
-      case Cure.Compiler.Formatter.format_algebra(source) do
-        {:ok, ^source} ->
-          :ok
+        case Cure.Compiler.Formatter.format_algebra(source) do
+          {:ok, ^source} ->
+            errors
 
-        {:ok, formatted} ->
-          File.write!(file, formatted)
-          info("  formatted (algebra) #{file}")
-      end
-    end)
+          {:ok, formatted} ->
+            File.write!(file, formatted)
+            info("  formatted (algebra) #{file}")
+            errors
+
+          {:error, reason} ->
+            error_diagnostic(
+              Cure.Diagnostic.Operational.command_failure(
+                "cure fmt",
+                "#{file}: #{format_algebra_error(reason)}"
+              )
+            )
+
+            errors + 1
+        end
+      end)
+
+    if failed > 0 do
+      exit({:shutdown, 1})
+    end
   end
 
   defp fmt_safe(files) do
@@ -2150,30 +2166,46 @@ defmodule Cure.CLI do
   # for every file that would be reformatted, without touching disk.
   # Exits with code 1 when any file has pending changes (CI-friendly).
   defp fmt_diff(files) do
-    changed =
-      Enum.reduce(files, 0, fn file, count ->
+    {changed, failed} =
+      Enum.reduce(files, {0, 0}, fn file, {count, errors} ->
         source = read_source_or_exit(file)
-        {:ok, formatted} = Cure.Compiler.Formatter.format_algebra(source)
 
-        if formatted == source do
-          count
-        else
-          render_unified_diff(file, source, formatted)
-          count + 1
+        case Cure.Compiler.Formatter.format_algebra(source) do
+          {:ok, ^source} ->
+            {count, errors}
+
+          {:ok, formatted} ->
+            render_unified_diff(file, source, formatted)
+            {count + 1, errors}
+
+          {:error, reason} ->
+            error_diagnostic(
+              Cure.Diagnostic.Operational.command_failure(
+                "cure fmt --diff",
+                "#{file}: #{format_algebra_error(reason)}"
+              )
+            )
+
+            {count, errors + 1}
         end
       end)
 
-    if changed == 0 do
-      info("All files are formatted")
-    else
-      error_diagnostic(
-        Cure.Diagnostic.Operational.command_failure(
-          "cure fmt --diff",
-          "#{changed} file(s) would be reformatted"
-        )
-      )
+    cond do
+      failed > 0 ->
+        exit({:shutdown, 1})
 
-      exit({:shutdown, 1})
+      changed == 0 ->
+        info("All files are formatted")
+
+      true ->
+        error_diagnostic(
+          Cure.Diagnostic.Operational.command_failure(
+            "cure fmt --diff",
+            "#{changed} file(s) would be reformatted"
+          )
+        )
+
+        exit({:shutdown, 1})
     end
   end
 
@@ -2209,20 +2241,36 @@ defmodule Cure.CLI do
   end
 
   # v0.21.0: `cure fmt --check` runs through the algebra formatter so
-  # it agrees with the new default. Falls back to the original source
-  # internally when round-trip verification fails, so it never reports
-  # a file as "needs formatting" solely because of a known-unsupported
-  # layout edge case.
+  # it agrees with the default. Parse and round-trip verification
+  # failures are reported as errors and fail the check.
   defp fmt_check(files) do
-    mismatched =
-      Enum.filter(files, fn file ->
+    {mismatched, failed} =
+      Enum.reduce(files, {[], 0}, fn file, {bad, errors} ->
         source = read_source_or_exit(file)
-        {:ok, formatted} = Cure.Compiler.Formatter.format_algebra(source)
-        formatted != source
+
+        case Cure.Compiler.Formatter.format_algebra(source) do
+          {:ok, ^source} ->
+            {bad, errors}
+
+          {:ok, _formatted} ->
+            {[file | bad], errors}
+
+          {:error, reason} ->
+            error_diagnostic(
+              Cure.Diagnostic.Operational.command_failure(
+                "cure fmt --check",
+                "#{file}: #{format_algebra_error(reason)}"
+              )
+            )
+
+            {bad, errors + 1}
+        end
       end)
 
-    case mismatched do
-      [] ->
+    mismatched = Enum.reverse(mismatched)
+
+    case {mismatched, failed} do
+      {[], 0} ->
         info("All files are formatted")
 
       _ ->
@@ -2230,6 +2278,18 @@ defmodule Cure.CLI do
         exit({:shutdown, 1})
     end
   end
+
+  defp format_algebra_error({:lex_error, reason}), do: "lex error: #{inspect(reason)}"
+  defp format_algebra_error({:parse_error, reason}), do: "parse error: #{inspect(reason)}"
+
+  defp format_algebra_error({:verification_failed, :ast_mismatch}),
+    do: "round-trip verification failed: formatted AST differs from original"
+
+  defp format_algebra_error({:verification_failed, reason}),
+    do: "round-trip verification failed: #{inspect(reason)}"
+
+  defp format_algebra_error({:exception, %_{} = e}), do: "formatter exception: #{Exception.message(e)}"
+  defp format_algebra_error({:exception, reason}), do: "formatter exception: #{inspect(reason)}"
 
   defp fmt_aggressive(files) do
     error_diagnostic(Cure.Diagnostic.Operational.destructive_format_warning(%{files: files}))
