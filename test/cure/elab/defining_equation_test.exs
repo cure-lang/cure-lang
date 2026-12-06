@@ -1,7 +1,7 @@
 defmodule Cure.Elab.DefiningEquationTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Env, Kernel, Validator}
+  alias Cure.Core.{Env, Kernel, Normalise, Validator}
   alias Cure.Elab.{Equation, Program}
 
   @source """
@@ -44,6 +44,45 @@ defmodule Cure.Elab.DefiningEquationTest do
     end)
 
     {:ok, root: root}
+  end
+
+  test "equation generation preserves expensive constructor-field computations" do
+    count = Enum.reduce(1..12, "Z()", fn _, term -> "S(#{term})" end)
+
+    source = """
+    mod EquationComputationBoundary
+      use Std.List
+      type N = Z | S(N)
+      type Tree = Leaf | Node(Tree, Tree)
+      @total true
+      fn grow(n: N, x: Tree) -> Tree = match n
+        Z() -> x
+        S(k) -> Node(grow(k, x), grow(k, x))
+      fn mapped(xs: List(Tree)) -> List(Tree) = match xs
+        [] -> []
+        [x | rest] -> [grow(#{count}, x) | mapped(rest)]
+    end
+    """
+
+    assert {:ok, env} = Program.elaborate(source)
+    owner = :"EquationComputationBoundary#mapped"
+    fresh = %{env | equations: Map.delete(env.equations, owner)}
+
+    assert {:ok, generated} =
+             Normalise.with_fuel(2_000, fn ->
+               Equation.generate(fresh, owner, name: "mapped")
+             end)
+
+    assert [_, _] = equations = Env.equations(generated, owner)
+
+    assert Enum.any?(equations, fn equation ->
+             {:global, :"EquationComputationBoundary#grow"} in Validator.nodes(equation.right_core)
+           end)
+
+    for equation <- equations do
+      assert Env.certified?(generated, equation.theorem)
+      assert :ok = Kernel.check_def(generated, equation.theorem)
+    end
   end
 
   test "flat decision-tree branches become certified ordinary equality definitions" do

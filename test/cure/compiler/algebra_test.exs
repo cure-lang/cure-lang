@@ -74,6 +74,28 @@ defmodule Cure.Compiler.AlgebraTest do
   # -- AlgebraFormatter ------------------------------------------------------
 
   describe "Cure.Compiler.AlgebraFormatter" do
+    test "multiline functions have no trailing layout whitespace and stay canonical" do
+      source = """
+      mod Multiline
+        fn choose(value: Int) -> Int =
+          let first = value + 1
+          let second = first + 1
+          second
+      """
+
+      assert {:ok, formatted} = Formatter.format_algebra(source)
+      refute Regex.match?(~r/[ \t]+\r?$/m, formatted)
+      assert {:ok, ^formatted} = Formatter.format_algebra(formatted)
+    end
+
+    test "algebra whitespace cleanup preserves spaces inside multiline strings" do
+      source = "mod Spaces\n  fn text() -> String = \"first   \nsecond  \"\n"
+      assert {:ok, formatted} = Formatter.format_algebra(source)
+      assert formatted =~ "first   "
+      assert formatted =~ "second  "
+      assert {:ok, ^formatted} = Formatter.format_algebra(formatted)
+    end
+
     test "round-trips a module with a comment above a function" do
       source = """
       mod Demo

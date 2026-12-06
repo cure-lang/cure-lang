@@ -593,7 +593,8 @@ defmodule Cure.Core.Kernel do
               if Conv.conv_values?(actual, expected, Context.length(ctx), sig) do
                 {:ok, {:vctor, cname, field_vals}}
               else
-                {:error, {:conversion_failure, actual, expected}}
+                depth = Context.length(ctx)
+                {:error, {:conversion_failure, Quote.reify(actual, depth, sig), Quote.reify(expected, depth, sig)}}
               end
             end
 

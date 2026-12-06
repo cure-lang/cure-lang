@@ -4151,23 +4151,35 @@ defmodule Cure.Elab.Declarations do
   defp idx_to_core_expected({:variable, _meta, spelling} = ast, expected, scope, fam, env, ctx) do
     case numeric_index_value(spelling) do
       {:ok, value} ->
-        expected_value = Eval.eval(expected, Context.env(ctx))
-        bounded = {:bounded_lit, value}
+        # `expected` is a constructor field domain that may still carry an
+        # unsolved metavariable (`{:meta, id}`) when the enclosing constructor's
+        # result indices are not yet determined. `Eval.eval/2` is the TRUSTED
+        # evaluator and deliberately has no `{:meta, _}` clause (metavariables
+        # never reach the kernel), so evaluating such a domain would crash the
+        # compiler. There is no expected type to direct the literal against in
+        # that case, so fall through to the ordinary lowering, which leaves the
+        # meta for the field-type fixpoint to solve.
+        if index_term_has_meta?(expected) do
+          idx_to_core(ast, scope, fam, env, ctx)
+        else
+          expected_value = Eval.eval(expected, Context.env(ctx))
+          bounded = {:bounded_lit, value}
 
-        case Kernel.check(ctx, bounded, expected_value) do
-          :ok ->
-            {:ok, bounded}
+          case Kernel.check(ctx, bounded, expected_value) do
+            :ok ->
+              {:ok, bounded}
 
-          {:error, {:bounded_lit_out_of_range, _value, _bound}} = error ->
-            error
+            {:error, {:bounded_lit_out_of_range, _value, _bound}} = error ->
+              error
 
-          {:error, _not_bounded} ->
-            integer = {:int_lit, value}
+            {:error, _not_bounded} ->
+              integer = {:int_lit, value}
 
-            case Kernel.check(ctx, integer, expected_value) do
-              :ok -> {:ok, integer}
-              {:error, _not_integer} -> idx_to_core(ast, scope, fam, env, ctx)
-            end
+              case Kernel.check(ctx, integer, expected_value) do
+                :ok -> {:ok, integer}
+                {:error, _not_integer} -> idx_to_core(ast, scope, fam, env, ctx)
+              end
+          end
         end
 
       _ ->

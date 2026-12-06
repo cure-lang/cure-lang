@@ -160,7 +160,8 @@ defmodule Cure.Compiler.Formatter do
   end
 
   defp render_algebra(ast, opts) do
-    {:ok, Cure.Compiler.AlgebraFormatter.format(ast, opts)}
+    rendered = Cure.Compiler.AlgebraFormatter.format(ast, opts)
+    {:ok, strip_trailing_whitespace(rendered, scan_spans(rendered))}
   end
 
   # Comment-aware equivalence: the algebra formatter may re-flow

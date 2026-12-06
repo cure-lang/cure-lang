@@ -1,7 +1,7 @@
 defmodule Cure.Elab.Equation do
   @moduledoc "Generates kernel-checked defining equations from certified decision trees."
 
-  alias Cure.Core.{Context, Env, Eval, Grade, Inductive, Kernel, Quote, Term}
+  alias Cure.Core.{Context, Env, Eval, Grade, Inductive, Kernel, Normalise, Quote, Term}
   alias Cure.Elab.{Name, Rewrite, SourceMetadata, Subst}
   alias Cure.MetaAST.Metadata
 
@@ -129,7 +129,7 @@ defmodule Cure.Elab.Equation do
     end)
   end
 
-  defp install(env, owner, telescope, result, quantities, equation, meta, surfaces) do
+  defp install(env, owner, telescope, result, quantities, equation, meta, surfaces, normalization \\ :head) do
     arity = equation.arity
     parameter_count = length(telescope)
     {field_telescope, field_quantities} = equation_fields(env, telescope, equation.steps, parameter_count)
@@ -187,8 +187,18 @@ defmodule Cure.Elab.Equation do
         {:error, _} -> carrier
       end
 
+    # A defining equation exposes the owner's constructor branch, not the full
+    # normal form of every computation in its result fields. Restrict delta to
+    # the owner so, for example, a vector-map equation does not execute the NTT.
+    # Retain the old normalization as a fallback for rejected convoy candidates.
+    reduced =
+      case normalization do
+        :head -> Normalise.whnf(theorem_ctx, left, delta_allow: MapSet.new([owner]))
+        :full -> Kernel.normalize(theorem_ctx, left)
+      end
+
     right =
-      case Kernel.normalize(theorem_ctx, left) do
+      case reduced do
         :fuel_exhausted -> right
         normal -> normal
       end
@@ -253,8 +263,14 @@ defmodule Cure.Elab.Equation do
       # Some compiled decision-tree branches carry convoy refinements that
       # cannot yet be re-abstracted as a closed standalone theorem. Never
       # publish an unchecked approximation; leave that branch unavailable.
-      false -> {:ok, env}
-      {:error, _reason} -> {:ok, env}
+      false ->
+        {:ok, env}
+
+      {:error, _reason} when normalization == :head ->
+        install(env, owner, telescope, result, quantities, equation, meta, surfaces, :full)
+
+      {:error, _reason} ->
+        {:ok, env}
     end
   end
 

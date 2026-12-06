@@ -116,13 +116,32 @@ defmodule Cure.Core.ParamIndexSplitTest do
     env = param_env()
     ctx = Context.empty(env)
     a_val = {:vdata, :Dec, []}
-    causal_val = {:vctor, :Causal, []}
     wrong_index_val = {:vctor, :Dcoupled, []}
     term = {:ctor, :wrap, [{:ctor, :Dcoupled, []}]}
     expected = {:vdata, :P, [a_val, wrong_index_val]}
 
-    assert {:error, {:conversion_failure, {:vdata, :P, [^a_val, ^causal_val]}, ^expected}} =
+    assert {:error,
+            {:conversion_failure, {:data, :P, [{:data, :Dec, [], []}], [{:ctor, :Causal, []}]},
+             {:data, :P, [{:data, :Dec, [], []}], [{:ctor, :Dcoupled, []}]}}} =
              Kernel.check(ctx, term, expected)
+  end
+
+  test "conversion failure under a binder reifies de Bruijn levels at context depth (no negative ?-1)" do
+    env = param_env()
+    ctx = Context.empty(env)
+    ctx1 = Context.extend(ctx, {:vdata, :Dec, []})
+    # Under one binder `x : Dec` (level 0), checking `wrap(Dcoupled)` (which
+    # produces index `Causal`) against `P(Dec, x)` must reify `x` as `{:var, 0}`
+    # rather than returning raw `{:vneutral, {:nvar, 0}}` (which downstream
+    # formatters at depth 0 turn into `{:var, -1}` / `?-1`).
+    a_val = {:vdata, :Dec, []}
+    term = {:ctor, :wrap, [{:ctor, :Dcoupled, []}]}
+    expected = {:vdata, :P, [a_val, {:vneutral, {:nvar, 0}}]}
+
+    assert {:error,
+            {:conversion_failure, {:data, :P, [{:data, :Dec, [], []}], [{:ctor, :Causal, []}]},
+             {:data, :P, [{:data, :Dec, [], []}], [{:var, 0}]}}} =
+             Kernel.check(ctx1, term, expected)
   end
 
   # Test 1 (spec §7.1): a parameter survives matching unchanged. Match on a

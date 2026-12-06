@@ -486,12 +486,20 @@ defmodule Cure.Elab.Unify do
   # ever tried. So on a congruence failure, fall back to deciding the WHOLE applications by
   # δ/ι-convertibility (sound: `conv?` is the trusted decision, and only meta-free terms qualify).
   defp do_unify_struct({:app, f1, x1} = t1, {:app, f2, x2} = t2, ctx, sig, depth) do
-    case with {:ok, ctx} <- unify_d(f1, f2, ctx, sig, depth), do: unify_d(x1, x2, ctx, sig, depth) do
-      {:ok, _} = ok ->
-        ok
+    # Distinct rigid heads cannot benefit from comparing their partial spines
+    # first: eta-conversion of those prefixes may expand large worker bodies.
+    # Try the complete applications first, but preserve the old congruence path
+    # on a miss (including meta-bearing calls that still need argument solving).
+    if different_application_globals?(t1, t2) and delta_convertible?(t1, t2, ctx, sig, depth) do
+      {:ok, ctx}
+    else
+      case with {:ok, ctx} <- unify_d(f1, f2, ctx, sig, depth), do: unify_d(x1, x2, ctx, sig, depth) do
+        {:ok, _} = ok ->
+          ok
 
-      {:error, _} = err ->
-        if delta_convertible?(t1, t2, ctx, sig, depth), do: {:ok, ctx}, else: err
+        {:error, _} = err ->
+          if delta_convertible?(t1, t2, ctx, sig, depth), do: {:ok, ctx}, else: err
+      end
     end
   end
 
@@ -522,6 +530,17 @@ defmodule Cure.Elab.Unify do
       {:ok, ctx}
     else
       {:error, {:cannot_unify, t1, t2}}
+    end
+  end
+
+  defp application_global({:app, function, _argument}), do: application_global(function)
+  defp application_global({:global, name}), do: {:ok, name}
+  defp application_global(_term), do: :none
+
+  defp different_application_globals?(left, right) do
+    case {application_global(left), application_global(right)} do
+      {{:ok, left}, {:ok, right}} -> left != right
+      _ -> false
     end
   end
 

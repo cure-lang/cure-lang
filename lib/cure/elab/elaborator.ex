@@ -4622,7 +4622,7 @@ defmodule Cure.Elab.Elaborator do
     sigma_fam = Inductive.builtin(env, :sigma)
 
     with false <- is_nil(sigma_fam),
-         {:ok, dom, cod} <- sigma_data_dom_cod(Kernel.normalize(ctx, expected_core), sigma_fam),
+         {:ok, dom, cod} <- sigma_data_dom_cod(Normalise.whnf(ctx, expected_core), sigma_fam),
          # Exclude a flat tuple / bare nested-pair Σ (`Tuple(T1,…,Tn)` lowers to a
          # unit-terminated Σ telescope that shares this shape). Its instantiated
          # second component is itself a Σ, which `ProofSearch` would happily "prove"
@@ -4782,7 +4782,7 @@ defmodule Cure.Elab.Elaborator do
   # True when the expected Core type normalises to the Sigma family itself (so no
   # coercion is needed — the refined value is already at the expected type).
   defp sigma_typed?(expected_core, sigma_fam, ctx) do
-    match?({:data, ^sigma_fam, _, []}, Kernel.normalize(ctx, expected_core))
+    match?({:data, ^sigma_fam, _, []}, Normalise.whnf(ctx, expected_core))
   end
 
   # Up-to-conversion equality of two Core types, mirroring proof_search.ex:317.
@@ -4924,7 +4924,7 @@ defmodule Cure.Elab.Elaborator do
   # re-verified by `Kernel.check/3`, so the elaborator stays untrusted: a wrong
   # injection is caught, not silently accepted.
   defp maybe_inject_union(term, type, expected_core, ctx, env) do
-    with {:data, ukey, [], []} <- Kernel.normalize(ctx, expected_core),
+    with {:data, ukey, [], []} <- Normalise.whnf(ctx, expected_core),
          true <- Cure.Elab.Union.union_family?(ukey) do
       member_term = Quote.reify(type, Context.length(ctx), Context.signature(ctx))
 
@@ -5007,9 +5007,30 @@ defmodule Cure.Elab.Elaborator do
   end
 
   defp elaborate_global_app_expected_eager(env, atom, args, names, ctx, expected) do
-    case profile_attempt(atom, :goal_bidirectional, fn ->
-           elaborate_implicit_app_bidirectional(env, atom, args, names, ctx, expected)
-         end) do
+    goal_result =
+      profile_attempt(atom, :goal_bidirectional, fn ->
+        elaborate_implicit_app_bidirectional(env, atom, args, names, ctx, expected)
+      end)
+
+    goal_result =
+      if expected != nil and not checked_goal_application?(goal_result, expected, ctx) do
+        case Kernel.normalize(ctx, expected) do
+          :fuel_exhausted ->
+            goal_result
+
+          ^expected ->
+            goal_result
+
+          normalized ->
+            profile_attempt(atom, :goal_normalized_bidirectional, fn ->
+              elaborate_implicit_app_bidirectional(env, atom, args, names, ctx, normalized)
+            end)
+        end
+      else
+        goal_result
+      end
+
+    case goal_result do
       {:ok, _, _} = ok ->
         ok
 
@@ -5028,6 +5049,11 @@ defmodule Cure.Elab.Elaborator do
         end
     end
   end
+
+  defp checked_goal_application?({:ok, term, _type}, expected, ctx),
+    do: Kernel.check(ctx, term, Eval.eval(expected, Context.env(ctx))) == :ok
+
+  defp checked_goal_application?(_result, _expected, _ctx), do: false
 
   defp call_placeholder?({:variable, _meta, "_"}), do: true
   defp call_placeholder?(_arg), do: false
@@ -16721,11 +16747,12 @@ defmodule Cure.Elab.Elaborator do
     # goal-first implicit solve. Refinement aliases are the load-bearing case:
     # `PositiveNatural` normalizes to `Sigma(Nat, IsPositive)`, which determines
     # the hidden predicate of `refine` before its proof argument is checked.
-    # `finish_global_app` already performs this normalization for its final solve;
-    # doing the same in the pre-pass prevents argument order from hiding that goal.
+    # Only expose the HEAD: fully normalizing an already-visible indexed family
+    # evaluates its endpoints (e.g. an entire NTT pipeline inside Equivalent)
+    # before unification has a chance to solve them structurally.
     expected_for_goal =
       if expected != nil do
-        case Kernel.normalize(ctx, expected) do
+        case Cure.Core.Normalise.whnf(ctx, expected) do
           :fuel_exhausted -> expected
           normalized -> normalized
         end
@@ -18328,7 +18355,7 @@ defmodule Cure.Elab.Elaborator do
     # metavariables and cannot cause an unsound accept.
     expected_for_unify =
       if expected != nil do
-        case Kernel.normalize(ctx, expected) do
+        case Cure.Core.Normalise.whnf(ctx, expected) do
           :fuel_exhausted -> expected
           normalized -> normalized
         end
@@ -18347,6 +18374,29 @@ defmodule Cure.Elab.Elaborator do
     mctx = solve_universe_level_metas(name, chosen, mctx, ctx, env)
 
     args = Enum.map(chosen, &Unify.zonk(&1, mctx))
+
+    # Computed result indices can reveal a hidden argument only after reduction
+    # (e.g. positivity of multiply(S(n), m) determines a summand). Keep that
+    # completeness fallback, but never expand an already-solved goal.
+    args =
+      if expected != nil and Enum.any?(args, &has_meta?/1) do
+        case Kernel.normalize(ctx, expected) do
+          :fuel_exhausted ->
+            args
+
+          normalized ->
+            case Unify.unify(Subst.instantiate(codomain, chosen), normalized, mctx, env) do
+              {:ok, solved} ->
+                solved = solve_universe_level_metas(name, chosen, solved, ctx, env)
+                Enum.map(chosen, &Unify.zonk(&1, solved))
+
+              {:error, _} ->
+                args
+            end
+        end
+      else
+        args
+      end
 
     if Enum.any?(args, &has_meta?/1) do
       {:error, {:unsolved_metavariables, name}}
