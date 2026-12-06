@@ -253,15 +253,6 @@ defmodule Antigen.Generators.Term do
     end
   end
 
-  # INDIR: saturate a certified-def head into the goal. v1 heads: plus/2, dbl/1.
-  # We generate all arguments at their (dependent) domain types, then accept iff
-  # the saturated application's inferred type converges with the goal.
-  defp indir_rules(ctx, goal, size) when size > 1 do
-    Enum.flat_map([:plus, :dbl], fn head ->
-      saturate(ctx, {:global, head}, def_type(ctx, head), goal, size)
-    end)
-  end
-
   # Weight for the redex-producing eliminations (β-`app`, ι-`case`, δ-INDIR).
   # Deliberately higher than the leaf/intro weights so a comfortable majority of
   # generated terms contain a firing redex — keeps the reduction-activity health
@@ -269,7 +260,61 @@ defmodule Antigen.Generators.Term do
   # it (which made it flaky at weight 2). Tuning, not floor-lowering (spec §11).
   @redex_weight 5
 
+  # INDIR: saturate a certified-def head into the goal. v1 heads: plus/2, dbl/1.
+  # We generate all arguments at their (dependent) domain types, then accept iff
+  # the saturated application's inferred type converges with the goal. When a
+  # head's non-dependent return type already fails to convert with `goal`, skip
+  # generating and type-checking the argument trees and emit the same canonical
+  # fallback directly (preserving the rule weights and distribution).
+  defp indir_rules(ctx, goal, size) when size > 1 do
+    Enum.flat_map([:plus, :dbl], fn head ->
+      ty = def_type(ctx, head)
+
+      if return_type_compatible?(ctx, ty, goal) do
+        saturate(ctx, {:global, head}, ty, goal, size)
+      else
+        [{@redex_weight, Gen.return(SigMenu.canon(ctx, goal))}]
+      end
+    end)
+  end
+
   defp indir_rules(_ctx, _goal, _size), do: []
+
+  defp return_type_compatible?(ctx, ty, goal) do
+    {ret, binders} = peel_pi_return(ty, 0)
+
+    if free_var_below?(ret, binders) do
+      true
+    else
+      unshifted = if binders == 0, do: ret, else: Cure.Core.Term.shift(ret, -binders, 0)
+
+      case Cure.Core.Conv.conv_within?(
+             unshifted,
+             goal,
+             Context.env(ctx),
+             Context.length(ctx),
+             Context.signature(ctx),
+             @gen_fuel
+           ) do
+        {:ok, true} -> true
+        _ -> false
+      end
+    end
+  end
+
+  defp peel_pi_return({:pi, _g, _dom, cod}, n), do: peel_pi_return(cod, n + 1)
+  defp peel_pi_return(ret, n), do: {ret, n}
+
+  defp free_var_below?(_term, 0), do: false
+  defp free_var_below?({:var, k}, limit), do: k < limit
+  defp free_var_below?({:lam, _g, dom, body}, limit), do: free_var_below?(dom, limit) or free_var_below?(body, limit + 1)
+  defp free_var_below?({:pi, _g, dom, cod}, limit), do: free_var_below?(dom, limit) or free_var_below?(cod, limit + 1)
+
+  defp free_var_below?(t, limit) when is_tuple(t),
+    do: t |> Tuple.to_list() |> tl() |> Enum.any?(&free_var_below?(&1, limit))
+
+  defp free_var_below?(l, limit) when is_list(l), do: Enum.any?(l, &free_var_below?(&1, limit))
+  defp free_var_below?(_, _limit), do: false
 
   # Plain application (manufactures β-redexes INDIR cannot): apply a freshly
   # generated lambda. Restricted to a Nat goal so the Nat-typed binder can be

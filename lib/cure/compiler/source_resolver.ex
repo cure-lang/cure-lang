@@ -82,7 +82,7 @@ defmodule Cure.Compiler.SourceResolver do
         dirs
         |> Enum.flat_map(fn dir -> Enum.map(stems, &Path.join(dir, &1 <> ".cure")) end)
         |> Enum.uniq()
-        |> Enum.find(&File.exists?/1)
+        |> Enum.find(&File.exists?(&1, [:raw]))
         |> case do
           nil -> :not_found
           path -> {:ok, path}

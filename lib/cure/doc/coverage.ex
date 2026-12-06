@@ -195,15 +195,20 @@ defmodule Cure.Doc.Coverage do
        Path.wildcard(Path.join(root, "lib/std_deps/regex/*.cure")) ++
        Path.wildcard(Path.join(root, "lib/trusted/*.cure")))
     |> Enum.sort()
-    |> Enum.flat_map(fn file ->
-      with {:ok, source} <- File.read(file),
-           {:ok, tokens} <-
-             Cure.Compiler.Lexer.tokenize(source, file: file, emit_events: false),
-           {:ok, ast} <- Cure.Compiler.Parser.parse(tokens, file: file, emit_events: false) do
-        [Extractor.extract(ast)]
-      else
-        _ -> []
-      end
-    end)
+    |> Task.async_stream(
+      fn file ->
+        with {:ok, source} <- File.read(file),
+             {:ok, tokens} <-
+               Cure.Compiler.Lexer.tokenize(source, file: file, emit_events: false),
+             {:ok, ast} <- Cure.Compiler.Parser.parse(tokens, file: file, emit_events: false) do
+          [Extractor.extract(ast)]
+        else
+          _ -> []
+        end
+      end,
+      ordered: true,
+      timeout: :infinity
+    )
+    |> Enum.flat_map(fn {:ok, docs} -> docs end)
   end
 end

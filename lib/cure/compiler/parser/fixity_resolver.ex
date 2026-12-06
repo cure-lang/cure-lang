@@ -65,7 +65,7 @@ defmodule Cure.Compiler.Parser.FixityResolver do
 
   defp cached_harvest(path, base) do
     stat =
-      case File.stat(path, time: :posix) do
+      case File.stat(path, [:raw, time: :posix]) do
         {:ok, %File.Stat{size: size, mtime: mtime}} -> {size, mtime}
         _ -> :nostat
       end
