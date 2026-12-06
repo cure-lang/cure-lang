@@ -307,7 +307,10 @@ defmodule Antigen.Generators.Term do
 
   defp free_var_below?(_term, 0), do: false
   defp free_var_below?({:var, k}, limit), do: k < limit
-  defp free_var_below?({:lam, _g, dom, body}, limit), do: free_var_below?(dom, limit) or free_var_below?(body, limit + 1)
+
+  defp free_var_below?({:lam, _g, dom, body}, limit),
+    do: free_var_below?(dom, limit) or free_var_below?(body, limit + 1)
+
   defp free_var_below?({:pi, _g, dom, cod}, limit), do: free_var_below?(dom, limit) or free_var_below?(cod, limit + 1)
 
   defp free_var_below?(t, limit) when is_tuple(t),
