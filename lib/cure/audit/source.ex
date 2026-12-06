@@ -104,10 +104,48 @@ defmodule Cure.Audit.Source do
     end
   end
 
+  @header_cache_table :cure_fixity_harvest_cache
+
   defp declared_module(path) do
     case File.read(path) do
-      {:ok, source} -> FixityScan.harvest_source(source, path, FixityTable.new()).module
-      {:error, _reason} -> nil
+      {:ok, source} ->
+        key = {:audit_declared_module, :erlang.md5(source)}
+
+        case lookup_header_cache(key) do
+          {:ok, cached} ->
+            cached
+
+          :miss ->
+            module = FixityScan.harvest_source(source, path, FixityTable.new()).module
+            store_header_cache(key, module)
+            module
+        end
+
+      {:error, _reason} ->
+        nil
+    end
+  end
+
+  defp lookup_header_cache(key) do
+    case :ets.whereis(@header_cache_table) do
+      :undefined ->
+        case Process.get({__MODULE__, key}, :miss) do
+          :miss -> :miss
+          cached -> {:ok, cached}
+        end
+
+      tid ->
+        case :ets.lookup(tid, key) do
+          [{^key, cached}] -> {:ok, cached}
+          [] -> :miss
+        end
+    end
+  end
+
+  defp store_header_cache(key, value) do
+    case :ets.whereis(@header_cache_table) do
+      :undefined -> Process.put({__MODULE__, key}, value)
+      tid -> :ets.insert(tid, {key, value})
     end
   end
 end

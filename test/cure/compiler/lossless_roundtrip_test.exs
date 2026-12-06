@@ -108,6 +108,26 @@ defmodule Cure.Compiler.LosslessRoundtripTest do
     assert _ = parse!(o1, "lam.cure")
   end
 
+  test "doc comments inside interface and implementation blocks are not duplicated on trivia-attached reprint" do
+    src = """
+    mod DocIdempotent
+      interface Additive(t)
+        ## `a + b`.
+        fn `+`(a: t, b: t) -> t
+
+      implementation Additive for Int
+        ## Add two ints.
+        fn `+`(a: Int, b: Int) -> Int = a + b
+    """
+
+    o1 = reprint(src, "doc_idempotent.cure")
+    o2 = reprint(o1, "doc_idempotent.cure")
+
+    assert o1 == o2, "reprint not idempotent:\n  o1: #{inspect(o1)}\n  o2: #{inspect(o2)}"
+    assert length(String.split(o1, "## `a + b`.")) == 2
+    assert length(String.split(o1, "## Add two ints.")) == 2
+  end
+
   property "parse and print are invariant under generated diagnostic metadata positions" do
     check all(
             leading_blanks <- integer(0..3),

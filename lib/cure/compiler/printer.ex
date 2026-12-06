@@ -2746,27 +2746,45 @@ defmodule Cure.Compiler.Printer do
   defp render_with_doc({_tag, meta, _children} = node, depth, indent) when is_list(meta) do
     rendered = render(node, depth, indent)
 
-    case Keyword.get(meta, :doc) do
-      doc when is_binary(doc) and doc != "" ->
-        pad = String.duplicate(indent, depth)
+    # When trivia has been attached (`Trivia.attach/2`), doc comments live in
+    # `meta[:leading]` as `{:doc_comment, ...}` items and were already emitted
+    # by `render/3`. Emitting `meta[:doc]` again would duplicate them on every
+    # print pass.
+    if has_doc_trivia?(meta) do
+      rendered
+    else
+      case Keyword.get(meta, :doc) do
+        doc when is_binary(doc) and doc != "" ->
+          pad = String.duplicate(indent, depth)
 
-        doc_str =
-          doc
-          |> String.trim_trailing("\n")
-          |> String.split("\n")
-          |> Enum.map_join("\n" <> pad, fn
-            "" -> "##"
-            line -> "## " <> line
-          end)
+          doc_str =
+            doc
+            |> String.trim_trailing("\n")
+            |> String.split("\n")
+            |> Enum.map_join("\n" <> pad, fn
+              "" -> "##"
+              line -> "## " <> line
+            end)
 
-        "#{doc_str}\n#{pad}#{rendered}"
+          "#{doc_str}\n#{pad}#{rendered}"
 
-      _ ->
-        rendered
+        _ ->
+          rendered
+      end
     end
   end
 
   defp render_with_doc(node, depth, indent), do: render(node, depth, indent)
+
+  defp has_doc_trivia?(meta) do
+    case Keyword.get(meta, :leading) do
+      items when is_list(items) ->
+        Enum.any?(items, &match?({:doc_comment, _, _, _}, &1))
+
+      _ ->
+        false
+    end
+  end
 
   defp variant_to_string({:function_def, meta, []}, depth, indent) do
     name = Keyword.get(meta, :name)

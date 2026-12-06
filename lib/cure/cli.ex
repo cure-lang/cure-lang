@@ -22,6 +22,7 @@ defmodule Cure.CLI do
   defp version, do: Cure.version()
 
   @doc "Entry point for escript."
+  @spec main(any()) :: no_return()
   def main(args) do
     # Ensure the application is started
     Application.ensure_all_started(:cure)

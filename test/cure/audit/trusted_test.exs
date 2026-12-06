@@ -33,9 +33,10 @@ defmodule Cure.Audit.TrustedTest do
     end
 
     test "discovers every trusted module" do
-      assert "Trusted.Error" in Trusted.check().modules
-      assert "Trusted.File" in Trusted.check().modules
-      assert "Trusted.Probe" in Trusted.check().modules
+      modules = Trusted.check().modules
+      assert "Trusted.Error" in modules
+      assert "Trusted.File" in modules
+      assert "Trusted.Probe" in modules
     end
 
     test "every discovered module is actually named Trusted.*" do
