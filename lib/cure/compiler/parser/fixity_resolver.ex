@@ -65,9 +65,13 @@ defmodule Cure.Compiler.Parser.FixityResolver do
 
   defp cached_harvest(path, base) do
     stat =
-      case File.stat(path, [:raw, time: :posix]) do
-        {:ok, %File.Stat{size: size, mtime: mtime}} -> {size, mtime}
-        _ -> :nostat
+      case :file.read_file_info(path, [:raw, {:time, :posix}]) do
+        {:ok, info} ->
+          %File.Stat{size: size, mtime: mtime} = File.Stat.from_record(info)
+          {size, mtime}
+
+        _ ->
+          :nostat
       end
 
     key = {path, stat, :erlang.phash2(base)}
