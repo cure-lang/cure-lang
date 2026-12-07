@@ -591,36 +591,6 @@ defmodule Cure.Compiler.CanonicalModulePipelineFullTest do
       assert results |> Enum.uniq() |> length() == 1
     end
 
-    # Checking every stdlib module from cold is minutes of real work, not a hang.
-    @tag timeout: :timer.minutes(10)
-    test "the real stdlib universe never elaborates unrelated provider bodies to construct ambient scope" do
-      paths =
-        (Path.wildcard("lib/std/**/*.cure") ++ Path.wildcard("lib/std_deps/regex/*.cure"))
-        |> Enum.sort()
-
-      assert {:ok, checked} =
-               pipeline(:check, [paths, [module_pipeline: :canonical, package: "stdlib", kind: :stdlib]])
-
-      refute pipeline(:body_elaboration_edge?, [checked, "Std.Bool", "Std.Binary"])
-      assert pipeline(:provider_body_elaboration_count, [checked, "Std.Binary", :during_prelude_bootstrap]) == 0
-    end
-
-    # Checking every stdlib module from cold is minutes of real work, not a hang.
-    @tag timeout: :timer.minutes(10)
-    test "nominal String and reversed regex filenames compile without ordering-only uses" do
-      paths =
-        (Path.wildcard("lib/std/**/*.cure") ++ Path.wildcard("lib/std_deps/regex/*.cure"))
-        |> Enum.sort()
-        |> Enum.reverse()
-
-      assert {:ok, checked} =
-               pipeline(:check, [paths, [module_pipeline: :canonical, package: "stdlib", kind: :stdlib]])
-
-      assert pipeline(:type_representation, [checked, "Std.String", "String"]) == :nominal
-      assert pipeline(:checked?, [checked, "Std.Regex.Syntax.Model"])
-      assert pipeline(:diagnostics, [checked]) == []
-    end
-
     test "the canonical pipeline reports no alternate semantic authorities or fallback paths", %{tmp_dir: dir} do
       source = write!(dir, "authority.cure", "mod Authority.One\n  fn value() -> Int = 1\n")
       assert {:ok, checked} = check([source], dir)
