@@ -55,8 +55,7 @@ defmodule Cure.ExportTypes do
       case Keyword.get(opts, :files) do
         nil ->
           root
-          |> Path.join("lib/**/*.cure")
-          |> Path.wildcard()
+          |> Cure.Project.source_files_at()
           |> Enum.sort()
 
         explicit ->

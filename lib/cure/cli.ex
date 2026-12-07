@@ -63,6 +63,7 @@ defmodule Cure.CLI do
           token: :string,
           cover: :boolean,
           strict: :boolean,
+          proofs: :boolean,
           edition: :string,
           target: :string,
           path: :string,
@@ -1189,15 +1190,14 @@ defmodule Cure.CLI do
     String.contains?(expanded, "/test/oracle/") or String.contains?(expanded, "/test/fixtures/")
   end
 
-  # Compile and load every `lib/**/*.cure` in the current project so
-  # test bodies can call into user modules without each test having to
-  # bootstrap the project itself. Failures are surfaced as warnings
-  # rather than aborting the whole `cure test` run -- a broken module
-  # in `lib/` will already produce a follow-up `:undef` from the test
-  # that depends on it, which is more actionable than a single
-  # "compilation error" line.
+  # Compile and load every project `.cure` source (lib/, proofs/, and any legacy
+  # proof files) so test bodies can call into user modules without each test
+  # having to bootstrap the project itself. Failures are surfaced as warnings
+  # rather than aborting the whole `cure test` run -- a broken module in `lib/`
+  # will already produce a follow-up `:undef` from the test that depends on it,
+  # which is more actionable than a single "compilation error" line.
   defp load_project_lib(project) do
-    files = Path.wildcard("lib/**/*.cure")
+    files = project_cure_files(project)
 
     result =
       case project do
@@ -1212,7 +1212,7 @@ defmodule Cure.CLI do
             module_pipeline: :canonical,
             output_dir: "_build/cure/project/ebin",
             emit_events: false,
-            source_roots: ["lib"],
+            source_roots: ["lib", "proofs"],
             continue_on_error: true,
             verify_stdlib: true,
             stdlib_artifact_digest: Cure.Compiler.Artifacts.stdlib_fingerprint()
@@ -1237,7 +1237,7 @@ defmodule Cure.CLI do
   end
 
   defp run_doctests(filter) do
-    Path.wildcard("lib/**/*.cure")
+    project_cure_files()
     |> Enum.flat_map(fn file ->
       case Cure.Doc.Doctests.extract(file) do
         [] ->
@@ -1291,7 +1291,7 @@ defmodule Cure.CLI do
     cure_files =
       case paths do
         [] ->
-          Path.wildcard("lib/**/*.cure") ++ Path.wildcard("lib/std/*.cure")
+          project_cure_files()
 
         _ ->
           expand_cure_targets(paths)
@@ -1393,6 +1393,29 @@ defmodule Cure.CLI do
   #
   #   * `--check`: dry-run that prints which files would change without
   #     rewriting them. Uses the algebra formatter in v0.21.0.
+  # -- Project corpus discovery ----------------------------------------------
+
+  # Every `.cure` file of the project in the current directory, honouring its
+  # `Cure.toml` (`source_paths` + `proof_paths` + legacy `lib/**/*_proof.cure`).
+  #
+  # This is the ONE place `cure` commands discover the project corpus. Six
+  # separate call sites in this file used to inline
+  # `Path.wildcard("lib/**/*.cure")`, which is exactly how the `lib`-only
+  # assumption kept reappearing: `cure test`, doctests, `cure doc`, `cure fmt`
+  # and `cure migrate` each silently skipped proof modules living elsewhere.
+  #
+  # A project-less directory falls back to the historic `lib/**` scan so
+  # standalone-file workflows are unchanged.
+  defp project_cure_files do
+    case Cure.Project.load(".") do
+      {:ok, %Cure.Project{} = project} -> Cure.Project.source_files(project)
+      _ -> Path.wildcard("lib/**/*.cure")
+    end
+  end
+
+  defp project_cure_files(%Cure.Project{} = project), do: Cure.Project.source_files(project)
+  defp project_cure_files(_), do: project_cure_files()
+
   # Expand explicit path arguments (for `fmt`/`doc`) to a list of .cure files: a
   # directory expands to its .cure files, a plain path is kept. A path that does
   # not exist is a user error (a typo'd filename) — report it and exit non-zero,
@@ -1435,7 +1458,7 @@ defmodule Cure.CLI do
     cure_files =
       case paths do
         [] ->
-          Path.wildcard("lib/**/*.cure") ++ Path.wildcard("test/**/*.cure")
+          project_cure_files() ++ Path.wildcard("test/**/*.cure")
 
         _ ->
           expand_cure_targets(paths)
@@ -1577,6 +1600,71 @@ defmodule Cure.CLI do
   # non-zero exit for CI).
   @doc false
   def cmd_migrate(paths, opts) do
+    # `--proofs` is a standalone codemod: it relocates legacy
+    # `lib/**/*_proof.cure` modules into `proofs/` and stamps `proof_paths`
+    # into `Cure.toml`. It is orthogonal to the edition-crossing machinery
+    # below (which rewrites source ASTs), so it returns before any edition
+    # resolution happens.
+    if Keyword.get(opts, :proofs, false) do
+      migrate_proofs_codemod(opts)
+    else
+      migrate_editions(paths, opts)
+    end
+  end
+
+  @doc false
+  # The `cure migrate --proofs` codemod. Honours `--dry-run` so CI can assert
+  # the planned moves without touching the tree.
+  def migrate_proofs_codemod(opts) do
+    dry_run? = Keyword.get(opts, :dry_run, false)
+
+    with {:ok, project} <- Cure.Project.load(".") do
+      case Cure.Project.migrate_proofs(project, dry_run: dry_run?) do
+        {:ok, []} ->
+          info("No legacy proof modules found under lib/: nothing to migrate")
+          :ok
+
+        {:ok, moves} ->
+          Enum.each(moves, fn {from, to} ->
+            info("#{Path.relative_to(from, project.root)} -> #{Path.relative_to(to, project.root)}")
+          end)
+
+          if dry_run? do
+            info("dry run: #{length(moves)} file(s) would move")
+            :ok
+          else
+            stamp_proof_paths(project, length(moves))
+          end
+
+        {:error, reason} ->
+          error_diagnostic(Cure.Diagnostic.Operational.file_read("Cure.toml", reason))
+          {:error, reason}
+      end
+    else
+      {:error, :no_project_file} ->
+        usage_error("cure migrate --proofs must be run inside a project (no Cure.toml found)")
+
+      {:error, reason} ->
+        error_diagnostic(Cure.Diagnostic.Operational.file_read("Cure.toml", reason))
+        {:error, reason}
+    end
+  end
+
+  defp stamp_proof_paths(project, count) do
+    manifest = Path.join(project.root, "Cure.toml")
+
+    case Cure.Project.ensure_proof_paths(manifest) do
+      :ok ->
+        info("migrated #{count} proof module(s) into proofs/")
+        :ok
+
+      {:error, reason} ->
+        error_diagnostic(Cure.Diagnostic.Operational.file_read(manifest, reason))
+        {:error, reason}
+    end
+  end
+
+  defp migrate_editions(paths, opts) do
     check? = Keyword.get(opts, :check, false)
     print? = Keyword.get(opts, :print, false)
     strict? = Keyword.get(opts, :strict, false)
@@ -1761,11 +1849,11 @@ defmodule Cure.CLI do
   end
 
   # Target selection mirrors cmd_fmt/2 exactly (explicit paths with dir
-  # expansion, else the lib/** + test/** corpus under cwd).
+  # expansion, else the project corpus plus test/**).
   defp migrate_targets(paths) do
     case paths do
       [] ->
-        Path.wildcard("lib/**/*.cure") ++ Path.wildcard("test/**/*.cure")
+        project_cure_files() ++ Path.wildcard("test/**/*.cure")
 
       _ ->
         Enum.flat_map(paths, fn p ->

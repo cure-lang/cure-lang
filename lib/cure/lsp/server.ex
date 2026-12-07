@@ -726,7 +726,7 @@ defmodule Cure.LSP.Server do
 
   # Directories that may hold the modules a document refers to: its own
   # directory, the source paths and dependencies of the nearest `Cure.toml`,
-  # and the workspace root with its default `lib/` source path.
+  # and the workspace root with its default `lib/` and `proofs/` roots.
   defp source_roots(uri, root) do
     document =
       case uri_to_path(uri) do
@@ -734,14 +734,14 @@ defmodule Cure.LSP.Server do
         path -> [Path.dirname(path) | project_source_roots(path)]
       end
 
-    workspace = if root, do: [root, Path.join(root, "lib")], else: []
+    workspace = if root, do: [root, Path.join(root, "lib"), Path.join(root, "proofs")], else: []
     Enum.uniq(document ++ workspace)
   end
 
   defp project_source_roots(path) do
     with root when is_binary(root) <- Cure.Project.find_root(path),
          {:ok, project} <- Cure.Project.load(root) do
-      Cure.Project.source_roots(project) ++ Cure.Project.dependency_source_paths(project)
+      Cure.Project.compile_roots(project) ++ Cure.Project.dependency_source_paths(project)
     else
       _ -> []
     end

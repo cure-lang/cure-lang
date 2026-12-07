@@ -86,10 +86,13 @@ defmodule Cure.Audit.Source do
   `Trusted.`).
 
   An explicit `:project_source_dir` (set from `cure audit trust --path`) wins.
-  Otherwise the conventional project layout is probed: `lib/` and `src/` under
-  the working directory, then the working directory itself. Only existing
-  directories are returned, so a project with no `lib/` simply yields `[]` and
-  `locate/1` degrades to `:not_found` exactly as before.
+  Otherwise the conventional project layout is probed: `lib/`, `src/` and
+  `proofs/` under the working directory, then the working directory itself.
+  `proofs/` is included because proof modules are ordinary importable modules
+  declaring `mod` containers; omitting it made `cure audit trust` degrade to
+  `:not_found` for every module that moved there. Only existing directories are
+  returned, so a project with none of them simply yields `[]` and `locate/1`
+  degrades to `:not_found` exactly as before.
   """
   @spec project_source_dirs() :: [Path.t()]
   def project_source_dirs do
@@ -98,7 +101,7 @@ defmodule Cure.Audit.Source do
         [dir]
 
       _ ->
-        ["lib", "src", "."]
+        ["lib", "src", "proofs", "."]
         |> Enum.map(&Path.expand/1)
         |> Enum.filter(&File.dir?/1)
     end

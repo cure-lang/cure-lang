@@ -181,12 +181,17 @@ defmodule Cure.Project.Publisher do
   # -- Helpers ---------------------------------------------------------------
 
   defp collect_files(root) do
+    # `proofs/` MUST be listed: proof modules are ordinary importable modules, so
+    # omitting them yields a package that publishes and installs cleanly and then
+    # fails to verify, because the modules its `use` statements reference are
+    # absent from the tarball.
     patterns = [
       "Cure.toml",
       "README.md",
       "LICENSE",
       "lib/**/*.cure",
       "lib/**/*.ex",
+      "proofs/**/*.cure",
       "docs/**/*.md"
     ]
 

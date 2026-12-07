@@ -36,8 +36,7 @@ defmodule Cure.Story.Outline do
   def build(root \\ ".") when is_binary(root) do
     files =
       root
-      |> Path.join("lib/**/*.cure")
-      |> Path.wildcard()
+      |> Cure.Project.source_files_at()
       |> Enum.sort()
 
     Enum.reduce(files, empty_outline(), fn file, outline ->

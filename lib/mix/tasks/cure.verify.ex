@@ -71,9 +71,26 @@ defmodule Mix.Tasks.Cure.Verify do
 
   # -- Verification paths -------------------------------------------------------
 
+  # Surface the deprecation notice for proofs still living under `lib/`. The
+  # collector discovers them either way, so this is advisory only -- it never
+  # fails the run.
+  defp warn_legacy_proof_location(root) do
+    case Cure.Project.load(root) do
+      {:ok, project} ->
+        case Cure.Project.legacy_proof_warning(project) do
+          nil -> :ok
+          message -> Output.info(message)
+        end
+
+      _ ->
+        :ok
+    end
+  end
+
   defp verify_current_project(strict?) do
     root = File.cwd!()
     Output.info("Collecting proofs from #{root}...")
+    warn_legacy_proof_location(root)
 
     case Cure.Project.Proof.collect(root) do
       {:ok, []} ->

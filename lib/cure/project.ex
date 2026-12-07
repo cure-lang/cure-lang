@@ -8,6 +8,8 @@ defmodule Cure.Project do
       [project]
       name = "my_app"
       version = "0.1.0"
+      source_paths = ["lib"]     # default
+      proof_paths  = ["proofs"]  # default
 
       [dependencies]
       utils = { path = "../shared/utils" }
@@ -15,6 +17,21 @@ defmodule Cure.Project do
       [compiler]
       type_check = true
       optimize = true
+
+  ## Source roots and proof roots
+
+  `source_paths` (default `["lib"]`) and `proof_paths` (default
+  `["proofs"]`) are separate keys on purpose. Proof modules are ordinary
+  importable modules -- `Std.Regex.Proof` exports dependent types its
+  consumers use directly -- so they compile and ship exactly like `lib/`
+  sources. Keeping the keys distinct lets proof diagnostics be worded
+  distinctly and leaves room for emit/ship policy to diverge later without a
+  second migration.
+
+  During the deprecation window, proof modules still living under `lib/`
+  (`lib/**/*_proof.cure`) are discovered as well, so a project mid-migration
+  compiles once and keeps working. `Cure.Project.legacy_proof_warning/1`
+  reports them; `cure migrate --proofs` relocates them.
 
   ## Application and release sections (v0.26.0)
 
@@ -56,6 +73,21 @@ defmodule Cure.Project do
 
   require Logger
 
+  # Canonical top-level directory for proof modules (see
+  # `Cure.Project.proof_roots/1`). Proofs are ordinary importable modules, so
+  # they are compiled and shipped like `lib/` sources; the separate root exists
+  # so tooling can word proof diagnostics distinctly and so emit/ship policy can
+  # diverge later without a second migration.
+  @default_proof_path "proofs"
+
+  # Legacy proof location, discovered during the deprecation window. Narrow on
+  # purpose: `lib/**/proof*.cure` would sweep up foundation modules such as
+  # `lib/std/proof.cure`, which are not leaf proofs and are imported by ordinary
+  # library code.
+  # `lib/std/proof.cure`, which are not leaf proofs and are imported by ordinary
+  # library code.
+  @legacy_proof_glob "lib/**/*_proof.cure"
+
   defstruct [
     :name,
     :version,
@@ -63,6 +95,7 @@ defmodule Cure.Project do
     dependencies: [],
     compiler_opts: [],
     source_paths: ["lib"],
+    proof_paths: [@default_proof_path],
     root: ".",
     application: nil,
     release: nil,
@@ -396,11 +429,213 @@ defmodule Cure.Project do
   end
 
   @doc """
+  Return the project's proof-module roots.
+
+  These are `[project] proof_paths` (default `["proofs"]`), expanded against the
+  project root and filtered to directories that exist -- the exact mirror of
+  `source_roots/1` for the proof tier.
+
+  Proof modules are ordinary importable modules, so these roots must be passed
+  to the compiler *together with* `source_roots/1` for cross-root `use`
+  resolution to work. `Cure.Compiler.SourceResolver` already indexes every root
+  it is given and treats a module name declared in two roots as ambiguous rather
+  than silently picking one, so no resolver change is needed.
+
+  Kept distinct from `source_roots/1` so that (a) proof diagnostics can be
+  worded distinctly and (b) emit/ship policy can diverge later without a second
+  migration.
+  """
+  @spec proof_roots(t()) :: [Path.t()]
+  def proof_roots(%__MODULE__{} = project) do
+    project
+    |> default_proof_paths()
+    |> Enum.map(&Path.expand/1)
+    |> Enum.filter(&File.dir?/1)
+    |> Enum.uniq()
+    |> Enum.sort()
+  end
+
+  @doc """
+  Every root a compile of this project must index: source roots first, then
+  proof roots. Order is preserved (roots are expanded and de-duplicated, not
+  re-sorted) so a caller that cares about precedence sees `lib` before
+  `proofs`.
+  """
+  @spec compile_roots(t()) :: [Path.t()]
+  def compile_roots(%__MODULE__{} = project) do
+    (source_roots(project) ++ proof_roots(project))
+    |> Enum.uniq()
+  end
+
+  @doc """
+  Every `.cure` file this project compiles, as absolute paths.
+
+  This is THE single discovery helper for tooling (CLI, `cure fix`, type export,
+  doctor, story outline). Before it existed, six call sites in `Cure.CLI` alone
+  each inlined `Path.wildcard("lib/**/*.cure")`, which is precisely how the
+  `lib`-only assumption kept recurring.
+
+  Includes legacy proof files still living under `lib/` (see
+  `legacy_proof_files/1`) so a project mid-migration compiles exactly once.
+  """
+  @spec source_files(t()) :: [Path.t()]
+  def source_files(%__MODULE__{} = project) do
+    compile_roots(project)
+    |> Enum.flat_map(fn root -> Path.wildcard(Path.join(root, "**/*.cure")) end)
+    |> Enum.map(&Path.expand/1)
+    |> Enum.uniq()
+    |> Enum.sort()
+  end
+
+  @doc """
+  `source_files/1` for a bare directory, loading its `Cure.toml` first.
+
+  A directory with no `Cure.toml` falls back to the historic `lib/**/*.cure`
+  scan, so standalone-tree workflows (`cure fix ./some/dir`) are unchanged.
+  """
+  @spec source_files_at(Path.t()) :: [Path.t()]
+  def source_files_at(root) when is_binary(root) do
+    abs_root = Path.expand(root)
+
+    case load(abs_root) do
+      {:ok, %__MODULE__{} = project} -> source_files(project)
+      _ -> Path.wildcard(Path.join(abs_root, "lib/**/*.cure")) |> Enum.sort()
+    end
+  end
+
+  @doc """
+  Relocate legacy proof modules from `lib/**/*_proof.cure` into the project's
+  proof root (`proofs/` by default), preserving subpaths.
+
+  Module names are independent of directory in Cure, so no `use` path is
+  rewritten: `lib/std/proof_int_order.cure` becomes
+  `proofs/std/proof_int_order.cure` and still declares `Std.Proof.IntOrder`.
+
+  Returns `{:ok, moves}` where `moves` is a list of `{from, to}` relative paths,
+  or `{:error, reason}`. With `dry_run: true` the filesystem is untouched and the
+  planned moves are returned. An empty `moves` list means there was nothing to
+  migrate, which is a success, not an error.
+  """
+  @spec migrate_proofs(t(), keyword()) :: {:ok, [{Path.t(), Path.t()}]} | {:error, term()}
+  def migrate_proofs(%__MODULE__{} = project, opts \\ []) do
+    dry_run? = Keyword.get(opts, :dry_run, false)
+    legacy = legacy_proof_files(project)
+    dest_root = project |> default_proof_paths() |> List.first()
+
+    moves =
+      Enum.map(legacy, fn from ->
+        {from, Path.join(dest_root, proof_subpath(from, project.root))}
+      end)
+
+    if dry_run? do
+      {:ok, moves}
+    else
+      Enum.reduce_while(moves, {:ok, moves}, fn {from, to}, acc ->
+        with :ok <- File.mkdir_p(Path.dirname(to)),
+             :ok <- File.rename(from, to) do
+          {:cont, acc}
+        else
+          {:error, reason} -> {:halt, {:error, {:proof_move_failed, from, to, reason}}}
+        end
+      end)
+    end
+  end
+
+  # The path a legacy proof keeps after the move: relative to the project root
+  # with the leading `lib/` segment stripped, so `lib/std/x_proof.cure` lands at
+  # `proofs/std/x_proof.cure` rather than the redundant `proofs/lib/std/...`.
+  defp proof_subpath(from, root) do
+    from
+    |> Path.relative_to(root)
+    |> Path.split()
+    |> case do
+      ["lib" | rest] -> Path.join(rest)
+      other -> Path.join(other)
+    end
+  end
+
+  @doc """
+  Ensure the `Cure.toml` at `path` declares `proof_paths`, inserting
+  `proof_paths = ["proofs"]` under `[project]` when absent.
+
+  A no-op when the key is already present (including an explicit override such
+  as `proof_paths = ["lib"]`), so running the codemod twice cannot fight a user's
+  deliberate choice. Returns `:ok` or `{:error, reason}`.
+  """
+  @spec ensure_proof_paths(Path.t()) :: :ok | {:error, term()}
+  def ensure_proof_paths(path) do
+    with {:ok, body} <- File.read(path) do
+      if Regex.match?(~r/^\s*proof_paths\s*=/m, body) do
+        :ok
+      else
+        lines = String.split(body, "\n")
+        File.write(path, Enum.join(insert_proof_paths(lines), "\n"))
+      end
+    end
+  end
+
+  # Insert after the `[project]` header so the key lands in the right table.
+  # Falls back to prepending a `[project]` table when the manifest has none.
+  defp insert_proof_paths(lines) do
+    case Enum.find_index(lines, &project_header?/1) do
+      nil ->
+        ["[project]", "proof_paths = [\"#{@default_proof_path}\"]" | lines]
+
+      idx ->
+        List.insert_at(lines, idx + 1, "proof_paths = [\"#{@default_proof_path}\"]")
+    end
+  end
+
+  @doc """
+  Legacy proof modules still sitting under `lib/` (`lib/**/*_proof.cure`).
+
+  Discovered during the deprecation window so existing projects keep working;
+  `cure migrate --proofs` relocates them. Empty once a project has migrated.
+  """
+  @spec legacy_proof_files(t()) :: [Path.t()]
+  def legacy_proof_files(%__MODULE__{root: root}) do
+    root
+    |> Path.join(@legacy_proof_glob)
+    |> Path.wildcard()
+    |> Enum.map(&Path.expand/1)
+    |> Enum.uniq()
+    |> Enum.sort()
+  end
+
+  @doc """
+  The warning text for a project whose proofs still live under `lib/`, or `nil`
+  when there is nothing to report.
+
+  Consolidated rather than per-file: a project with thirteen proof modules would
+  otherwise emit thirteen identical warnings. The escape hatch named in the
+  message (`proof_paths = ["lib"]`) makes the warning both actionable and
+  suppressible.
+  """
+  @spec legacy_proof_warning(t()) :: String.t() | nil
+  def legacy_proof_warning(%__MODULE__{} = project) do
+    case legacy_proof_files(project) do
+      [] ->
+        nil
+
+      files ->
+        count = length(files)
+        example = files |> hd() |> Path.relative_to(project.root)
+
+        "#{count} proof module(s) found under lib/ (e.g. #{example}).\n" <>
+          "Proofs now live in the top-level #{@default_proof_path}/ directory. " <>
+          "Move them with `cure migrate --proofs`, or keep them in place by " <>
+          "setting [project] proof_paths = [\"lib\"] in Cure.toml."
+    end
+  end
+
+  @doc """
   Return the source roots of installed dependencies.
 
-  Path dependencies resolve directly from their package `lib/` directory.
-  Git and registry dependencies resolve from their installed `_build/deps`
-  trees. The result is deterministic and contains only existing directories.
+  Path dependencies resolve directly from their package `lib/` and `proofs/`
+  directories. Git and registry dependencies resolve from their installed
+  `_build/deps` trees. A dependency's proof modules are importable from the
+  consumer, so their root is included alongside `lib/`. The result is
+  deterministic and contains only existing directories.
   """
   @spec dependency_source_paths(t()) :: [Path.t()]
   def dependency_source_paths(%__MODULE__{dependencies: deps, root: root}) do
@@ -408,21 +643,34 @@ defmodule Cure.Project do
     |> Enum.flat_map(fn dep ->
       name = Map.get(dep, :name, "")
 
-      cond do
-        is_binary(Map.get(dep, :path)) and String.trim(dep.path) != "" ->
-          [Path.join(Path.expand(dep.path, root), "lib")]
-
-        is_binary(Map.get(dep, :git)) and String.trim(dep.git) != "" ->
-          [Path.join([root, "_build", "deps", name, "lib"])]
-
-        true ->
-          Path.wildcard(Path.join([root, "_build", "deps", "#{name}-*", "**", "lib"]))
+      case dep_roots(dep, name, root) do
+        nil -> []
+        dep_root -> Enum.map(["lib", @default_proof_path], &Path.join(dep_root, &1))
       end
     end)
     |> Enum.map(&Path.expand/1)
     |> Enum.filter(&File.dir?/1)
     |> Enum.uniq()
     |> Enum.sort()
+  end
+
+  # The single installed root of `dep`, or `nil` when it cannot be resolved.
+  # Registry deps may match several `_build/deps/<name>-*` trees; the first is
+  # used, matching the historic `Path.wildcard` head behaviour.
+  defp dep_roots(dep, name, root) do
+    cond do
+      is_binary(Map.get(dep, :path)) and String.trim(dep.path) != "" ->
+        Path.expand(dep.path, root)
+
+      is_binary(Map.get(dep, :git)) and String.trim(dep.git) != "" ->
+        Path.join([root, "_build", "deps", name])
+
+      true ->
+        case Path.wildcard(Path.join([root, "_build", "deps", "#{name}-*"])) do
+          [first | _] -> first
+          [] -> nil
+        end
+    end
   end
 
   @doc "Return installed dependency BEAM directories for runtime/codegen loading."
@@ -925,8 +1173,13 @@ defmodule Cure.Project do
     output_dir =
       Keyword.get(opts, :output_dir, Path.join(project.root, "_build/cure/project/ebin"))
 
+    # Source roots first, then proof roots, then legacy proof files still under
+    # `lib/`. Proof modules are ordinary importable modules, so they must be
+    # discovered here or a `use Std.Proof`-style import from `lib/` fails.
     extra_paths =
-      Keyword.get_lazy(opts, :paths, fn -> default_source_paths(project) end)
+      Keyword.get_lazy(opts, :paths, fn ->
+        default_source_paths(project) ++ default_proof_paths(project)
+      end)
 
     emit_events? = Keyword.get(opts, :emit_events, false)
     check? = Keyword.get(opts, :check_types, false)
@@ -950,6 +1203,9 @@ defmodule Cure.Project do
       |> Enum.flat_map(fn dir ->
         if File.dir?(dir), do: Path.wildcard(Path.join(dir, "**/*.cure")), else: []
       end)
+      |> Kernel.++(legacy_proof_files(project))
+      |> Enum.map(&Path.expand/1)
+      |> Enum.uniq()
 
     cure_files_result = {:ok, Enum.sort(discovered)}
 
@@ -966,7 +1222,7 @@ defmodule Cure.Project do
              emit_events?,
              check?,
              declared_phases(project),
-             extra_paths,
+             compile_roots(project),
              project.root,
              dependency_sets
            ),
@@ -1073,6 +1329,10 @@ defmodule Cure.Project do
 
   defp default_source_paths(%__MODULE__{root: root, source_paths: paths}) do
     Enum.map(paths || ["lib"], &Path.join(root, &1))
+  end
+
+  defp default_proof_paths(%__MODULE__{root: root, proof_paths: paths}) do
+    Enum.map(paths || [@default_proof_path], &Path.join(root, &1))
   end
 
   defp find_application_modules({:lift_module, meta, _body}, file) when is_list(meta) do
@@ -1358,6 +1618,12 @@ defmodule Cure.Project do
         _ -> ["lib"]
       end
 
+    proof_paths =
+      case Map.get(parsed.project, "proof_paths") do
+        list when is_list(list) and list != [] -> Enum.map(list, &to_string/1)
+        _ -> [@default_proof_path]
+      end
+
     %__MODULE__{
       name: Map.get(parsed.project, "name", "unnamed"),
       version: Map.get(parsed.project, "version", "0.1.0"),
@@ -1365,6 +1631,7 @@ defmodule Cure.Project do
       dependencies: parsed.deps,
       compiler_opts: parsed.compiler,
       source_paths: source_paths,
+      proof_paths: proof_paths,
       application: application_map,
       release: release_map,
       doc: doc_map,
@@ -1415,13 +1682,13 @@ defmodule Cure.Project do
         acc
 
       {key, val} ->
-        # `source_paths = ["a", "b"]` is the only project-level key that
-        # currently expects a non-scalar value; route it through
-        # `parse_scalar/1` so the array form parses, while every other
+        # `source_paths = ["a", "b"]` and `proof_paths = ["proofs"]` are the
+        # only project-level keys that expect a non-scalar value; route them
+        # through `parse_scalar/1` so the array form parses, while every other
         # field stays a plain string with quotes stripped.
         value =
           case key do
-            "source_paths" -> parse_scalar(val)
+            key when key in ["source_paths", "proof_paths"] -> parse_scalar(val)
             _ -> strip_quotes(val)
           end
 

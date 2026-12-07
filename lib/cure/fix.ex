@@ -51,7 +51,7 @@ defmodule Cure.Fix do
     rewrites = Keyword.get(opts, :rewrites, @default_rewrites)
 
     files =
-      Path.wildcard(Path.join(root, "lib/**/*.cure")) ++
+      Cure.Project.source_files_at(root) ++
         Path.wildcard(Path.join(root, "test/**/*.cure"))
 
     Enum.map(files, fn file -> fix_file(file, rewrites, dry_run?) end)

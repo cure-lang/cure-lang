@@ -247,7 +247,7 @@ defmodule Cure.Doctor do
   # -- Source checks ----------------------------------------------------------
 
   defp source_checks(root) do
-    cure_files = Path.wildcard(Path.join(root, "lib/**/*.cure"))
+    cure_files = Cure.Project.source_files_at(root)
 
     Enum.flat_map(cure_files, fn file ->
       case File.read(file) do

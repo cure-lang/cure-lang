@@ -41,19 +41,34 @@ defmodule Cure.Project.Proof do
   # -- Collection ----------------------------------------------------------------
 
   @doc """
-  Check every `.cure` source under `root` through the canonical module
-  pipeline and export kernel-replayable `:kernel_proof` certificates for
+  Check every `.cure` source of the project at `root` through the canonical
+  module pipeline and export kernel-replayable `:kernel_proof` certificates for
   every `proof` container in the project.
+
+  Discovery honours the project's own `Cure.toml`: `source_paths` (default
+  `["lib"]`) plus `proof_paths` (default `["proofs"]`) plus any legacy
+  `lib/**/*_proof.cure` still awaiting `cure migrate --proofs`. Every one of
+  those roots is passed to the type-checker as a `source_root`, so a proof
+  module in `proofs/` that `use`s a module in `lib/` (or vice versa) resolves.
+
+  Before this was project-aware it globbed a hardcoded `root/lib/**/*.cure`,
+  so a project declaring `source_paths = ["src"]` collected zero proofs and
+  emitted an empty `.cureproof` without complaining.
 
   Returns `{:ok, [certificate()]}` on success, or `{:error, reason}` when
   type-checking fails. Compile errors are never silently suppressed.
   """
   @spec collect(String.t()) :: {:ok, [certificate()]} | {:error, term()}
   def collect(root \\ ".") when is_binary(root) do
+    project = load_project(root)
+    source_roots = Cure.Project.compile_roots(project)
+
     cure_files =
-      root
-      |> Path.join("lib/**/*.cure")
-      |> Path.wildcard()
+      project
+      |> Cure.Project.source_files()
+      |> Kernel.++(Cure.Project.legacy_proof_files(project))
+      |> Enum.map(&Path.expand/1)
+      |> Enum.uniq()
       |> Enum.sort()
 
     reset_ets()
@@ -61,8 +76,6 @@ defmodule Cure.Project.Proof do
     if cure_files == [] do
       {:ok, []}
     else
-      lib_root = Path.expand(Path.join(root, "lib"))
-
       result =
         Enum.reduce_while(cure_files, :ok, fn file, :ok ->
           abs_file = Path.expand(file)
@@ -70,7 +83,7 @@ defmodule Cure.Project.Proof do
 
           with {:ok, ast} <- Cure.Compiler.parse_source(source, file: abs_file),
                {:ok, %Cure.Core.Env{} = env} <-
-                 Cure.Compiler.check_source(source, file: abs_file, source_roots: [lib_root]) do
+                 Cure.Compiler.check_source(source, file: abs_file, source_roots: source_roots) do
             if proof_container_ast?(ast) do
               case build_kernel_certificate(ast, env) do
                 {:ok, cert} -> deposit(cert)
@@ -93,6 +106,22 @@ defmodule Cure.Project.Proof do
           _ = drain_ets()
           error
       end
+    end
+  end
+
+  # A missing or unreadable `Cure.toml` falls back to the defaults
+  # (`source_paths = ["lib"]`, `proof_paths = ["proofs"]`) rather than
+  # aborting: `cure verify` is documented to work on a bare directory of
+  # sources, and a project-less tree must still collect what it can. The root is
+  # normalised to an absolute path so `source_files/1` and
+  # `legacy_proof_files/1` glob the directory the caller meant regardless of
+  # cwd.
+  defp load_project(root) do
+    abs_root = Path.expand(root)
+
+    case Cure.Project.load(abs_root) do
+      {:ok, %Cure.Project{} = project} -> project
+      _ -> %Cure.Project{root: abs_root}
     end
   end
 
