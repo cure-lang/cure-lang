@@ -33,9 +33,15 @@ defmodule Cure.MCP.McpTest do
       assert "get_stdlib_docs" in names
     end
 
-    test "unknown method returns error" do
+    test "unknown method returns JSON-RPC -32601 error" do
       resp = Server.handle_request(%{"method" => "unknown/thing", "id" => 3, "params" => %{}})
-      assert resp["result"]["error"]
+      assert resp["error"]["code"] == -32_601
+      assert resp["error"]["message"] =~ "unknown/thing"
+    end
+
+    test "ping returns empty result" do
+      resp = Server.handle_request(%{"method" => "ping", "id" => 4, "params" => %{}})
+      assert resp["result"] == %{}
     end
 
     test "invalid tool arguments return a machine-readable usage diagnostic" do

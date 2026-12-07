@@ -2,7 +2,7 @@
   "name": "vscode-cure",
   "displayName": "Cure Language Support",
   "description": "Rich language support, LSP diagnostics, MCP AI tooling, and interactive REPL for Cure",
-  "version": "0.34.0",
+  "version": "0.39.0",
   "publisher": "cure-lang",
   "icon": "images/icon.png",
   "repository": {
@@ -107,6 +107,11 @@
       "type": "object",
       "title": "Cure Configuration",
       "properties": {
+        "cure.cli.path": {
+          "type": "string",
+          "default": "cure",
+          "description": "Path to the cure CLI executable binary used for the interactive REPL."
+        },
         "cure.lsp.path": {
           "type": "string",
           "default": "cure-lsp",

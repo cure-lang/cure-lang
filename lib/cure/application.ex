@@ -5,8 +5,12 @@ defmodule Cure.Application do
 
   @impl Application
   def start(_type, _args) do
-    ensure_cache_table(:cure_fixity_harvest_cache)
-    ensure_cache_table(:cure_public_reexport_cache)
+    ensure_cache_table(:cure_fixity_harvest_cache, :set)
+    ensure_cache_table(:cure_public_reexport_cache, :set)
+    ensure_cache_table(:cure_macro_fuzz_cache, :set)
+    ensure_cache_table(:cure_journal, :ordered_set)
+    ensure_cache_table(:cure_trace_registry, :set)
+    ensure_cache_table(:cure_otel_spans, :ordered_set)
 
     children = [
       {Registry, keys: :duplicate, name: Cure.Pipeline.Events.Registry}
@@ -16,10 +20,10 @@ defmodule Cure.Application do
     Supervisor.start_link(children, opts)
   end
 
-  defp ensure_cache_table(name) do
+  defp ensure_cache_table(name, type) do
     case :ets.whereis(name) do
       :undefined ->
-        :ets.new(name, [:named_table, :public, :set, read_concurrency: true, write_concurrency: true])
+        :ets.new(name, [:named_table, :public, type, read_concurrency: true, write_concurrency: true])
 
       _tid ->
         name

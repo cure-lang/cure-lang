@@ -36,48 +36,51 @@ defmodule Cure.Observe.Replay do
   """
   @spec replay(module(), list(), keyword()) :: {:ok, list()} | {:ok, :quit} | {:error, term()}
   def replay(fsm_module, entries, opts \\ []) do
-    step? = Keyword.get(opts, :step, false)
+    step? = Keyword.get(opts, :step, false) in [true, :step]
     print? = Keyword.get(opts, :print, true)
     on_event = Keyword.get(opts, :on_event)
 
     case start_fsm(fsm_module) do
       {:ok, pid} ->
-        results =
-          entries
-          |> Enum.with_index(1)
-          |> Enum.map(fn {{_actor_id, from, event, to, _ts}, n} ->
-            _ = send_event(pid, event)
-            {actual_from, _payload} = fsm_state(pid)
+        try do
+          results =
+            entries
+            |> Enum.with_index(1)
+            |> Enum.map(fn {{_actor_id, from, event, to, _ts}, n} ->
+              _ = send_event(pid, event)
+              {actual_from, _payload} = fsm_state(pid)
 
-            outcome =
-              cond do
-                actual_from == to -> :ok
-                actual_from == from -> {:error, :state_unchanged}
-                true -> {:error, {:unexpected_state, actual_from}}
+              outcome =
+                cond do
+                  actual_from == to -> :ok
+                  actual_from == from -> {:error, :state_unchanged}
+                  true -> {:error, {:unexpected_state, actual_from}}
+                end
+
+              if print? do
+                print_step(n, from, event, to, outcome)
               end
 
-            if print? do
-              print_step(n, from, event, to, outcome)
-            end
-
-            if is_function(on_event, 5) do
-              on_event.(n, from, event, to, outcome)
-            end
-
-            if step? do
-              IO.write("  [Enter to continue, q to quit] ")
-
-              case IO.gets("") do
-                "q\n" -> throw(:quit)
-                _ -> :ok
+              if is_function(on_event, 5) do
+                on_event.(n, from, event, to, outcome)
               end
-            end
 
-            {from, event, to, outcome}
-          end)
+              if step? do
+                IO.write("  [Enter to continue, q to quit] ")
 
-        GenServer.stop(pid, :normal)
-        {:ok, results}
+                case IO.gets("") do
+                  "q\n" -> throw(:quit)
+                  _ -> :ok
+                end
+              end
+
+              {from, event, to, outcome}
+            end)
+
+          {:ok, results}
+        after
+          stop_fsm(pid)
+        end
 
       {:error, _} = err ->
         err
@@ -118,10 +121,17 @@ defmodule Cure.Observe.Replay do
   defp send_event(pid, event) do
     try do
       GenServer.cast(pid, {:event, event, nil})
-      :timer.sleep(10)
       :ok
     rescue
       e -> {:error, Exception.message(e)}
+    end
+  end
+
+  defp stop_fsm(pid) do
+    try do
+      GenServer.stop(pid, :normal)
+    catch
+      :exit, _ -> :ok
     end
   end
 

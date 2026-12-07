@@ -30,6 +30,7 @@ defmodule Mix.Tasks.Cure.Check.Projects do
     cure_forge
     cure_moneta
     cure_motif
+    cure_pool/elixir
     cure_spline
     cure_turnstile
   )
@@ -37,6 +38,7 @@ defmodule Mix.Tasks.Cure.Check.Projects do
   @pure_projects ~w(
     cure_calc
     cure_exchange/cure
+    cure_pool/cure
   )
 
   @impl Mix.Task

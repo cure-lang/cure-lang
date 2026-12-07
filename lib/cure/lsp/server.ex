@@ -163,6 +163,7 @@ defmodule Cure.LSP.Server do
         "codeActionProvider" => %{
           "codeActionKinds" => ["quickfix"]
         },
+        "codeLensProvider" => %{"resolveProvider" => false},
         "completionProvider" => %{
           "triggerCharacters" => [".", ":", "?"]
         }
@@ -237,7 +238,6 @@ defmodule Cure.LSP.Server do
     state = Map.put(state, :documents, Map.delete(docs, uri))
     state = Map.update(state, :ast_cache, %{}, &Map.delete(&1, uri))
     state = Map.update(state, :document_versions, %{}, &Map.delete(&1, uri))
-    state = Map.put(state, :ast_cache, %{})
 
     # Clear diagnostics
     publish_diagnostics(uri, [])

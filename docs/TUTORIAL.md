@@ -94,36 +94,38 @@ loaded examples/recursion.cure -> Cure.Recursion
 ```
 Type `:help` for the full meta-command list. History is persisted to
 `~/.cure_history`.
-## 6. Refinement types (removed)
-Refinement types (predicate-constrained base types such as
-`{x: Int | x != 0}`) and their stdlib aliases have been removed for now,
-pending SMTCoq-style proof reconstruction. Until they return, use a plain
-base type and enforce the invariant with a guard or a runtime check.
-## 7. Path-sensitive refinement (removed)
-Path-sensitive refinement (narrowing a variable's type along an `if`/`match`
-branch) was part of the same removed feature; see section 6.
-## 8. Sigma types
-A Sigma type pairs a value with a type that may depend on it:
+## 6. Refinements (`Std.Refine`)
+The old SMT-backed `{x: T | pred}` refinement syntax was retired so Z3 stays
+strictly outside the trusted computing base. Instead, `Std.Refine` expresses
+refinements as ordinary kernel-checked dependent pairs (`Sigma`): `refine/4`
+pairs a value with compiler-checked evidence of its predicate, and
+`refined_value/3` / `refinement_proof/3` project the value and its proof back
+out. For simple runtime validation, pair a plain base type with a guard or a
+`Result`-returning smart constructor.
+## 7. Sigma types
+A Sigma type pairs a value with a second component whose type may depend on the
+first. For plain records without index dependencies, use `rec`:
 ```cure
 rec Sized
   length: Nat
   values: List(Int)
 ```
-Use Sigma when a piece of data must carry the index it parametrises.
-The type checker keeps `n` connected to the vector length through
-the rest of the program.
-## 9. Pi types and dependent return
+When a value must carry the index it parametrises (such as a length-indexed
+`Std.Vector`), use `Sigma(n: Nat, Vector(Int, n))` so the type checker keeps
+`n` connected to the vector's length throughout the program.
+## 8. Pi types and dependent return
+Ordinary functions map values to values:
 ```text
 use Std.List
 
 fn append(xs: List(Int), ys: List(Int)) -> List(Int) =
   xs <> ys
 ```
-The return type references the parameter names. At the call site, Cure
-substitutes the actual values, normalises the resulting Core term, and compares
-it by definitional equality. This means
-`append(threeVec, threeVec)` is checked against `Vector(T, 6)`.
-## 10. Holes and totality
+With dependent Pi types (as in `Std.Vector.append`), the return type references
+the parameter names (`Vector(T, plus(m, n))`). At the call site, Cure
+substitutes the actual indices, normalises the resulting Core term, and compares
+it by definitional equality.
+## 9. Holes and totality
 While writing a function you don't yet know how to finish, leave a
 hole:
 ```cure E014
@@ -171,13 +173,13 @@ See `docs/BINARIES.md` for the authoritative reference and
 `fsm` is an auto-preluded macro that creates a transparent lifted
 `gen_statem` module:
 ```text
-fsm Turnstile
-  state Int
-  events
-    Coin -> :keep_state_and_data
+fsm Turnstile with Int
+  initial Locked
+  Locked --Coin--> Unlocked
+  Unlocked --Push--> Locked
 ```
-Each event branch is checked as an `FsmAction` (`Keep`, `Next`, or `Stop`).
-Transition tables are a library-level macro over the same generated
+Callback-mode event branches are checked as an `FsmAction` (`Keep`, `Next`, or
+`Stop`). Transition tables are a library-level macro over the same generated
 `gen_statem` substrate rather than compiler syntax.
 ## 13. Documenting your modules
 `cure doc` produces a browsable, ExDoc-like documentation site from

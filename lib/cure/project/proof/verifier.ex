@@ -31,6 +31,14 @@ defmodule Cure.Project.Proof.Verifier do
   @spec verify_one(Proof.certificate(), keyword()) :: :ok | {:error, term()}
   def verify_one(cert, opts \\ [])
 
+  def verify_one(%{kind: :equality, statement: %{lhs: lhs, rhs: rhs}, witness: witness}, _opts) do
+    cond do
+      not equality_witness?(witness) -> {:error, {:not_reflexive, witness}}
+      lhs != rhs -> {:error, {:equality_mismatch, lhs, rhs}}
+      true -> :ok
+    end
+  end
+
   def verify_one(%{kind: :equality, witness: witness}, _opts) do
     # An equality proof is valid when the witness is `:cure_refl` or any
     # term that encodes a reflexivity token (future-proofing for named
@@ -81,7 +89,7 @@ defmodule Cure.Project.Proof.Verifier do
     end
   end
 
-  defp verify_smt(_statement, _witness, false), do: :ok
+  defp verify_smt(_statement, _witness, false), do: {:error, :malformed_smt_certificate}
 
   defp find_z3 do
     case System.find_executable("z3") do
@@ -104,9 +112,9 @@ defmodule Cure.Project.Proof.Verifier do
   defp verify_totality(_statement, _witness, true), do: {:error, :unverified_strict}
   defp verify_totality(_statement, _witness, false), do: :ok
 
-  defp scc_total?(scc, _idx) when is_list(scc) and length(scc) == 1, do: true
   defp scc_total?(%{decreasing_param: p}, idx), do: p == idx
-  defp scc_total?(_, _), do: true
+  defp scc_total?(%{recursive: false}, _idx), do: true
+  defp scc_total?(_, _), do: false
 
   # -- Release receipts (P3.2) ---------------------------------------------------
 

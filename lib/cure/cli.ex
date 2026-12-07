@@ -34,6 +34,7 @@ defmodule Cure.CLI do
           type_check: :boolean,
           optimize: :boolean,
           verbose: :boolean,
+          version: :boolean,
           help: :boolean,
           goal: :string,
           ctx: :string,
@@ -86,7 +87,6 @@ defmodule Cure.CLI do
           # flag-following value collapses to boolean `true`, which then leaks into
           # the argv handed to the delegated Mix task in place of a filename.
           out: :string,
-          target: :string,
           diagrams: :boolean,
           step: :boolean,
           raw: :boolean,
@@ -96,250 +96,262 @@ defmodule Cure.CLI do
           no_history: :boolean,
           error_device: :string
         ],
-        aliases: [o: :output_dir, v: :verbose, h: :help, f: :filter, t: :template]
+        aliases: [o: :output_dir, v: :verbose, V: :version, h: :help, f: :filter, t: :template]
       )
 
     if invalid != [] do
       usage_error("Invalid command options: #{format_invalid_options(invalid)}")
     end
 
-    if opts[:help] do
-      help()
-    else
-      case rest do
-        ["compile" | paths] ->
-          cmd_compile(paths, opts)
+    cond do
+      opts[:version] ->
+        cmd_version()
 
-        ["run"] ->
-          cmd_run_entry(opts)
+      opts[:help] ->
+        case rest do
+          [cmd | _] -> help_for(cmd)
+          [] -> help()
+        end
 
-        ["run" | [path]] ->
-          cmd_run(path, opts)
+      true ->
+        case rest do
+          ["compile" | paths] ->
+            cmd_compile(paths, opts)
 
-        # Wrong argument count for a fixed-arity command is a usage error, not an
-        # unknown command — without this fallback it fell through to the generic
-        # catch-all and misblamed `run` (a valid command) as unknown.
-        ["run" | _] ->
-          usage_error("Usage: cure run [<file>]")
+          ["run"] ->
+            cmd_run_entry(opts)
 
-        ["check" | [path]] ->
-          cmd_check(path, opts)
+          ["run" | [path]] ->
+            cmd_run(path, opts)
 
-        ["check" | _] ->
-          usage_error("Usage: cure check <file>")
+          # Wrong argument count for a fixed-arity command is a usage error, not an
+          # unknown command — without this fallback it fell through to the generic
+          # catch-all and misblamed `run` (a valid command) as unknown.
+          ["run" | _] ->
+            usage_error("Usage: cure run [<file>]")
 
-        ["lsp"] ->
-          cmd_lsp()
+          ["check"] ->
+            cmd_check_many([], opts)
 
-        # A fixed-arity command's extra positional arg is a usage error, not an
-        # unknown command — without this fallback it fell through to the generic
-        # catch-all and misblamed the (valid) command as unknown.
-        ["lsp" | _] ->
-          usage_error("Usage: cure lsp")
+          ["check" | [path]] ->
+            if File.dir?(path), do: cmd_check_many([path], opts), else: cmd_check(path, opts)
 
-        ["mcp"] ->
-          cmd_mcp()
+          ["check" | paths] ->
+            cmd_check_many(paths, opts)
 
-        ["mcp" | _] ->
-          usage_error("Usage: cure mcp")
+          ["lsp"] ->
+            cmd_lsp()
 
-        ["stdlib"] ->
-          cmd_stdlib(opts)
+          # A fixed-arity command's extra positional arg is a usage error, not an
+          # unknown command — without this fallback it fell through to the generic
+          # catch-all and misblamed the (valid) command as unknown.
+          ["lsp" | _] ->
+            usage_error("Usage: cure lsp")
 
-        ["stdlib" | _] ->
-          usage_error("Usage: cure stdlib")
+          ["mcp"] ->
+            cmd_mcp()
 
-        ["version"] ->
-          cmd_version()
+          ["mcp" | _] ->
+            usage_error("Usage: cure mcp")
 
-        ["version" | _] ->
-          usage_error("Usage: cure version")
+          ["stdlib"] ->
+            cmd_stdlib(opts)
 
-        ["init" | [name]] ->
-          cmd_init(name)
+          ["stdlib" | _] ->
+            usage_error("Usage: cure stdlib")
 
-        ["init" | _] ->
-          usage_error("Usage: cure init <name>")
+          ["version"] ->
+            cmd_version()
 
-        ["deps"] ->
-          cmd_deps()
+          ["version" | _] ->
+            usage_error("Usage: cure version")
 
-        ["deps", "update"] ->
-          cmd_deps_update()
+          ["init" | [name]] ->
+            cmd_init(name)
 
-        ["deps", "tree"] ->
-          cmd_deps_tree()
+          ["init" | _] ->
+            usage_error("Usage: cure init <name>")
 
-        # A `deps` invocation with an unrecognised subcommand must name the real
-        # offender and fail, not fall through to the generic catch-all (which
-        # would bind `unknown = "deps"`, blame a valid command, and exit 0).
-        ["deps" | rest] ->
-          usage_error("Unknown deps subcommand: #{Enum.join(rest, " ")}. Known: update, tree.")
+          ["deps"] ->
+            cmd_deps()
 
-        ["test"] ->
-          cmd_test(opts)
+          ["deps", "update"] ->
+            cmd_deps_update()
 
-        ["test" | _] ->
-          usage_error("Usage: cure test")
+          ["deps", "tree"] ->
+            cmd_deps_tree()
 
-        ["explain"] ->
-          cmd_explain_all()
+          # A `deps` invocation with an unrecognised subcommand must name the real
+          # offender and fail, not fall through to the generic catch-all (which
+          # would bind `unknown = "deps"`, blame a valid command, and exit 0).
+          ["deps" | rest] ->
+            usage_error("Unknown deps subcommand: #{Enum.join(rest, " ")}. Known: update, tree.")
 
-        ["explain" | [code]] ->
-          cmd_explain(code)
+          ["test"] ->
+            cmd_test([], opts)
 
-        ["explain" | _] ->
-          usage_error("Usage: cure explain [<error-code>]")
+          ["test" | paths] ->
+            cmd_test(paths, opts)
 
-        ["doc" | paths] ->
-          cmd_doc(paths, opts)
+          ["explain"] ->
+            cmd_explain_all()
 
-        ["repl"] ->
-          cmd_repl(opts)
+          ["explain" | [code]] ->
+            cmd_explain(code)
 
-        ["repl" | _] ->
-          usage_error("Usage: cure repl")
+          ["explain" | _] ->
+            usage_error("Usage: cure explain [<error-code>]")
 
-        ["fmt" | paths] ->
-          cmd_fmt(paths, opts)
+          ["doc" | paths] ->
+            cmd_doc(paths, opts)
 
-        ["audit", "trust", module] ->
-          cmd_audit_trust(module, opts)
+          ["repl"] ->
+            cmd_repl(opts)
 
-        # `cure audit trust --check` — no module, so OptionParser leaves only the
-        # flag. This runs the `Trusted.*` trust contract over `lib/trusted/`.
-        ["audit", "trust"] ->
-          if Keyword.get(opts, :check, false) do
-            cmd_audit_trust("--check", opts)
-          else
+          ["repl" | _] ->
+            usage_error("Usage: cure repl")
+
+          ["fmt" | paths] ->
+            cmd_fmt(paths, opts)
+
+          ["audit", "trust", module] ->
+            cmd_audit_trust(module, opts)
+
+          # `cure audit trust --check` — no module, so OptionParser leaves only the
+          # flag. This runs the `Trusted.*` trust contract over `lib/trusted/`.
+          ["audit", "trust"] ->
+            if Keyword.get(opts, :check, false) do
+              cmd_audit_trust("--check", opts)
+            else
+              usage_error(
+                "Usage: cure audit trust <Module> [--format text|json] [--strict] [--target <t>] [--path <dir>]\n" <>
+                  "       cure audit trust --check   (run the Trusted.* trust contract)"
+              )
+            end
+
+          ["audit" | _] ->
             usage_error(
               "Usage: cure audit trust <Module> [--format text|json] [--strict] [--target <t>] [--path <dir>]\n" <>
                 "       cure audit trust --check   (run the Trusted.* trust contract)"
             )
-          end
 
-        ["audit" | _] ->
-          usage_error(
-            "Usage: cure audit trust <Module> [--format text|json] [--strict] [--target <t>] [--path <dir>]\n" <>
-              "       cure audit trust --check   (run the Trusted.* trust contract)"
-          )
-
-        ["migrate" | paths] ->
-          case cmd_migrate(paths, opts) do
-            :ok -> :ok
-            # `exit({:shutdown, 1})` (not `System.halt(1)`) — every other
-            # non-zero exit in this module uses the graceful form, which lets
-            # the VM run its shutdown hooks and flush output. `System.halt/1`
-            # was the lone exception here.
-            {:error, _} -> exit({:shutdown, 1})
-          end
-
-        ["watch" | rest] ->
-          cmd_watch(rest, opts)
-
-        ["new" | rest] ->
-          cmd_new(rest, opts)
-
-        ["bench" | rest] ->
-          cmd_bench(rest, opts)
-
-        ["why"] ->
-          cmd_explain_all()
-
-        ["why" | [code]] ->
-          cmd_explain(code)
-
-        ["why" | _] ->
-          usage_error("Usage: cure why [<error-code>]")
-
-        ["doctor"] ->
-          cmd_doctor(opts)
-
-        ["doctor" | _] ->
-          usage_error("Usage: cure doctor")
-
-        ["fix"] ->
-          cmd_fix(opts)
-
-        ["fix" | _] ->
-          usage_error("Usage: cure fix")
-
-        ["publish" | _] ->
-          cmd_publish(opts)
-
-        ["search" | [query]] ->
-          cmd_search(query, opts)
-
-        ["search" | _] ->
-          usage_error("Usage: cure search <query>")
-
-        ["info" | [name]] ->
-          cmd_info(name, opts)
-
-        ["info" | _] ->
-          usage_error("Usage: cure info <name>")
-
-        ["keys", "generate", handle] ->
-          cmd_keys_generate(handle)
-
-        ["keys", "list"] ->
-          cmd_keys_list()
-
-        # Any other `keys` shape (bare, missing handle, unknown/extra subcommand)
-        # must give a keys-specific usage error and fail — not fall through to the
-        # generic catch-all, which would misblame `keys` as an unknown command.
-        ["keys" | _rest] ->
-          usage_error("Usage: cure keys generate <handle> | cure keys list")
-
-        ["release" | rest] ->
-          cmd_release(rest, opts)
-
-        ["john"] ->
-          cmd_john(opts)
-
-        ["john" | _] ->
-          usage_error("Usage: cure john")
-
-        ["trace" | rest] ->
-          cmd_trace(rest, opts)
-
-        ["replay" | rest] ->
-          cmd_replay(rest, opts)
-
-        ["draw" | rest] ->
-          cmd_draw(rest, opts)
-
-        ["verify" | rest] ->
-          cmd_verify(rest, opts)
-
-        ["export-types" | rest] ->
-          cmd_export_types(rest, opts)
-
-        ["snap" | rest] ->
-          cmd_snap(rest, opts)
-
-        ["story" | _] ->
-          cmd_story(opts)
-
-        ["help" | _] ->
-          # Extra args to `help` show help (standard CLI behavior), never fall
-          # through to the catch-all and misblame `help` as an unknown command.
-          help()
-
-        [] ->
-          help()
-
-        [unknown | _] ->
-          known_commands = Cure.CLI.Commands.names()
-
-          suffix =
-            case Cure.Compiler.Errors.suggest(unknown, known_commands) do
-              nil -> ""
-              suggestion -> " Did you mean '#{suggestion}'?"
+          ["migrate" | paths] ->
+            case cmd_migrate(paths, opts) do
+              :ok -> :ok
+              # `exit({:shutdown, 1})` (not `System.halt(1)`) — every other
+              # non-zero exit in this module uses the graceful form, which lets
+              # the VM run its shutdown hooks and flush output. `System.halt/1`
+              # was the lone exception here.
+              {:error, _} -> exit({:shutdown, 1})
             end
 
-          usage_error("Unknown command: #{unknown}.#{suffix} Run 'cure help' for usage.")
-      end
+          ["watch" | rest] ->
+            cmd_watch(rest, opts)
+
+          ["new" | rest] ->
+            cmd_new(rest, opts)
+
+          ["bench" | rest] ->
+            cmd_bench(rest, opts)
+
+          ["why"] ->
+            cmd_explain_all()
+
+          ["why" | [code]] ->
+            cmd_explain(code)
+
+          ["why" | _] ->
+            usage_error("Usage: cure why [<error-code>]")
+
+          ["doctor"] ->
+            cmd_doctor(opts)
+
+          ["doctor" | _] ->
+            usage_error("Usage: cure doctor")
+
+          ["fix"] ->
+            cmd_fix(opts)
+
+          ["fix" | _] ->
+            usage_error("Usage: cure fix")
+
+          ["publish" | _] ->
+            cmd_publish(opts)
+
+          ["search" | [query]] ->
+            cmd_search(query, opts)
+
+          ["search" | _] ->
+            usage_error("Usage: cure search <query>")
+
+          ["info" | [name]] ->
+            cmd_info(name, opts)
+
+          ["info" | _] ->
+            usage_error("Usage: cure info <name>")
+
+          ["keys", "generate", handle] ->
+            cmd_keys_generate(handle)
+
+          ["keys", "list"] ->
+            cmd_keys_list()
+
+          # Any other `keys` shape (bare, missing handle, unknown/extra subcommand)
+          # must give a keys-specific usage error and fail — not fall through to the
+          # generic catch-all, which would misblame `keys` as an unknown command.
+          ["keys" | _rest] ->
+            usage_error("Usage: cure keys generate <handle> | cure keys list")
+
+          ["release" | rest] ->
+            cmd_release(rest, opts)
+
+          ["john"] ->
+            cmd_john(opts)
+
+          ["john" | _] ->
+            usage_error("Usage: cure john")
+
+          ["trace" | rest] ->
+            cmd_trace(rest, opts)
+
+          ["replay" | rest] ->
+            cmd_replay(rest, opts)
+
+          ["draw" | rest] ->
+            cmd_draw(rest, opts)
+
+          ["verify" | rest] ->
+            cmd_verify(rest, opts)
+
+          ["export-types" | rest] ->
+            cmd_export_types(rest, opts)
+
+          ["snap" | rest] ->
+            cmd_snap(rest, opts)
+
+          ["story" | _] ->
+            cmd_story(opts)
+
+          ["help", cmd | _] ->
+            help_for(cmd)
+
+          ["help"] ->
+            help()
+
+          [] ->
+            help()
+
+          [unknown | _] ->
+            known_commands = Cure.CLI.Commands.names()
+
+            suffix =
+              case Cure.Compiler.Errors.suggest(unknown, known_commands) do
+                nil -> ""
+                suggestion -> " Did you mean '#{suggestion}'?"
+              end
+
+            usage_error("Unknown command: #{unknown}.#{suffix} Run 'cure help' for usage.")
+        end
     end
   end
 
@@ -649,7 +661,7 @@ defmodule Cure.CLI do
       {:ok, module} ->
         if function_exported?(module, :main, 0) do
           result = module.main()
-          if result != :ok and result != nil, do: IO.inspect(result)
+          if result != :ok and result != nil, do: IO.puts(inspect(result))
         else
           info("Module #{module} compiled (no main/0 function)")
         end
@@ -815,6 +827,20 @@ defmodule Cure.CLI do
 
   # -- check -------------------------------------------------------------------
 
+  defp cmd_check_many(paths, opts) do
+    files =
+      case paths do
+        [] -> project_cure_files()
+        _ -> expand_cure_targets(paths)
+      end
+
+    if files == [] do
+      usage_error("No .cure files found to check. Usage: cure check [<file|dir>...]")
+    else
+      Enum.each(files, &cmd_check(&1, opts))
+    end
+  end
+
   @dialyzer {:nowarn_function, cmd_check: 2}
   defp cmd_check(path, opts) do
     project =
@@ -908,6 +934,7 @@ defmodule Cure.CLI do
   # -- lsp ---------------------------------------------------------------------
 
   defp cmd_lsp do
+    _ = Cure.Stdlib.Preload.preload(kind: :all)
     {:ok, _pid} = Cure.LSP.Server.start_link()
     Process.sleep(:infinity)
   end
@@ -1073,7 +1100,12 @@ defmodule Cure.CLI do
 
   # -- test --------------------------------------------------------------------
 
-  defp cmd_test(opts) do
+  defp cmd_test(paths, opts) do
+    case Enum.find(paths, &(not File.exists?(&1))) do
+      nil -> :ok
+      missing -> usage_error("Test path not found: #{missing}. Usage: cure test [path...]")
+    end
+
     filter = Keyword.get(opts, :filter, nil)
     doctests? = Keyword.get(opts, :doctests, false)
     cover? = Keyword.get(opts, :cover, false)
@@ -1102,11 +1134,17 @@ defmodule Cure.CLI do
     end
 
     test_files =
-      Path.wildcard("test/**/*.cure")
-      # Oracle and fixture sources are compiled by their dedicated regression
-      # runners; many are intentionally invalid and must not be executable
-      # project tests.
-      |> Enum.reject(&non_runnable_test_source?/1)
+      case paths do
+        [] ->
+          Path.wildcard("test/**/*.cure")
+          # Oracle and fixture sources are compiled by their dedicated regression
+          # runners; many are intentionally invalid and must not be executable
+          # project tests.
+          |> Enum.reject(&non_runnable_test_source?/1)
+
+        explicit ->
+          expand_cure_targets(explicit)
+      end
 
     results =
       if test_files == [] do
@@ -1316,7 +1354,12 @@ defmodule Cure.CLI do
               []
             end
           else
-            _ -> []
+            {:error, reason} ->
+              IO.puts(:stderr, "warning: skipping #{file} during doc generation (#{inspect(reason)})")
+              []
+
+            _ ->
+              []
           end
         end)
 
@@ -2808,10 +2851,13 @@ defmodule Cure.CLI do
       --action ACTION        Watch action: compile (default) | check | test
       --poll-ms N            Watch poll interval (default 500)
       --debounce N           Watch coalesce window (default 200)
-      --check                Report pending formatting or migrations without writing
+      --check                `fmt`/`migrate` check without writing; `audit trust --check`
+      --safe | --aggressive  `cure fmt` mode (--algebra default, --ast)
       --print                Print migrated source without writing
-      --strict               Reject review-required migration warnings
+      --strict               Strict mode (`check`, `migrate`, `verify`, `audit trust`)
       --edition YYYY         Target language edition for `migrate`
+      --title / --main       `cure doc` HTML title and landing page (--extras PATH)
+      --raw | --theme NAME   `cure repl` terminal mode, theme, --mode emacs|vi, --history PATH, --no-history
       --lib | --app | --fsm  `cure new` template selector
       --template NAME        `cure new` template by name: lib (default) | app | fsm
       --filter PATTERN       `cure test` filter; `cure draw --filter` lifted|all
@@ -2827,15 +2873,40 @@ defmodule Cure.CLI do
       --target TARGET        `cure export-types --target` (default: protobuf);
                              `cure audit trust --target atomvm`
       --format FORMAT        `cure audit trust --format` text (default) | json
-      --check                `cure audit trust --check` runs the Trusted.* trust contract
+      --path DIR             `cure audit trust --path` extra project source root
       --out FILE             `cure export-types` / `cure snap` / `cure story` output file
       --module M             `cure replay --module` module to replay into
       --step                 `cure replay --step` step through entries interactively
       --diagrams             `cure story --diagrams` include ASCII diagrams
       --duration N           `cure trace --duration` seconds to trace (default 10)
+      --width N              `cure john --width` output width
       -v, --verbose          Verbose output
+      -V, --version          Show version
       -h, --help             Show help
     """)
+  end
+
+  defp help_for(cmd) do
+    case Cure.CLI.Commands.for_name(cmd) do
+      [] ->
+        help()
+
+      entries ->
+        lines =
+          Enum.map_join(entries, "\n", fn {name, args, desc} ->
+            usage = String.trim("cure #{name} #{args}")
+            "  #{usage}\n    #{desc}"
+          end)
+
+        IO.puts("""
+        Cure #{version()} -- Help for `#{cmd}`
+
+        Usage:
+        #{lines}
+
+        Run `cure help` for the full command and option list.
+        """)
+    end
   end
 
   # -- verify (v0.32.0) ---------------------------------------------------------

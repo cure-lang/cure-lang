@@ -56,7 +56,7 @@ defmodule Cure.CLI.Output do
   @spec diagnostic(Cure.Diagnostic.t()) :: :ok
   def diagnostic(%Cure.Diagnostic{} = diagnostic) do
     rendered =
-      Cure.Diagnostic.Sink.new(format: :plain, color: :auto, width: 80)
+      Cure.Diagnostic.Sink.new(format: :terminal, color: :auto)
       |> Cure.Diagnostic.Sink.render(diagnostic)
 
     error(rendered)

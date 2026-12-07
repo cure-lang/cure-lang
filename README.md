@@ -106,11 +106,20 @@ mod MyApp.Math
 ## Usage
 
 ```bash
+# Build the standalone `cure` CLI binary
+mix deps.get
+mix compile
+mix escript.build
+
 # Compile a Cure source file to BEAM bytecode
-mix cure.compile path/to/file.cure
+./cure compile path/to/file.cure
 
 # Compile all .cure files in a directory
-mix cure.compile path/to/dir/ --output-dir _build/cure/project/ebin
+./cure compile path/to/dir/ --output-dir _build/cure/project/ebin
+
+# Start the Language Server (LSP) or Model Context Protocol (MCP) server
+./cure lsp
+./cure mcp
 ```
 
 ## Interactive REPL (v0.24.0)
@@ -122,7 +131,7 @@ completion, and a minimal vi mode:
 
 ```text
 cure(1)> fn add_ints(a: Int, b: Int) -> Int = a + b
-defined add/2
+defined add_ints/2
 cure(2)> :t add_ints(1, 2)
 add_ints(1, 2) : Int
 cure(3)> :bench Std.List.map([1, 2], fn (x) -> x + 1) 10000
@@ -249,8 +258,8 @@ Compile it with `mix cure.compile_stdlib`.
   and child-spec builders it expands into
 - **`Std.App`** (7 functions) -- ensure_all_started, stop, env,
   env_int, env_atom, env_bool, env_string. Effect-typed wrappers over
-  `:application`, alongside the `app` macro described on the
-  [Applications](/applications) page
+  `:application`, alongside the `app` macro described in
+  [`docs/APP.md`](docs/APP.md)
 
 ## Examples
 
@@ -300,8 +309,8 @@ See the `examples/` directory for sample Cure programs:
   `on_phase :warm_cache`), end-to-end message passing between actors
   through the Melquiades Operator `<-|`, `Std.App` environment reads,
   and `cure release` packaging
-- `cure_motif/` -- length-indexed step sequencer showcase: refinement
-  types for every MIDI-domain primitive, `Std.Vector`-backed
+- `cure_motif/` -- length-indexed step sequencer showcase: domain-typed
+  MIDI primitives, `Std.Vector`-backed
   `Pattern(n)` helpers with observable length claims, an
   `@record`-annotated callback-mode `Envelope` FSM, `Cure.Temporal`
   liveness proofs over the FSM graph, a three-actor supervision tree
@@ -375,21 +384,21 @@ All four run in CI (Dialyzer on Linux, where the PLT is built and cached).
 
 The classic checker/code-generator has been removed. Every source file now
 passes through the dependent elaborator, trusted Core validator, erasure, and
-BEAM emitter. **v0.36.0** delivers full Agda-style universe polymorphism
-(removing the fixed three-level ceiling), interactive proof tooling and
-extensible tactics (goal-state introspection across CLI/REPL/LSP/VS Code,
-template and typed computed tactic macros, checked solvers including bounded
-`omega`, explicit `@simp` admission, and automatic proof-admission totality),
-a 238-module Agda soundness and executable certificate-replay development in
-[`proof/`](proof/), and broad editor/LSP/formatter upgrades across Neovim,
-VS Code, Zed, and the web playground. See [`CHANGELOG.md`](CHANGELOG.md) for the
-full inventory and [`blog/2026-11-26-cure-v0.36.0.md`](blog/2026-11-26-cure-v0.36.0.md)
-for the release narrative. The 0.34 dependent-pipeline work (indexed families,
-quantitative binders, interfaces and implementations, structural derivation,
-canonical module interfaces, macro expansion, structured diagnostics) is
-described in [`ROADMAP-0.34.md`](ROADMAP-0.34.md).
+BEAM emitter. **v0.39.0** builds on full Agda-style universe polymorphism,
+interactive proof tooling and extensible tactics, the `Trusted.*` FFI trust
+boundary (`cure audit trust --check`), first-class `proofs/` source roots,
+a 238-module Agda soundness development in [`proof/`](proof/), and broad
+editor/LSP/MCP/formatter tooling. See [`CHANGELOG.md`](CHANGELOG.md) for the
+full inventory and [`blog/2026-12-07-cure-v0.39.0.md`](blog/2026-12-07-cure-v0.39.0.md)
+for the latest release narrative.
 
 ### Release history
+- **v0.37.0 – v0.39.0 -- Trusted FFI Boundary, Kernel-Checked Refinements & Proof Tooling**:
+  introduced the audited `Trusted.*` FFI layer with SHA-256 `.trust` snapshots
+  (`cure audit trust --check`), `Std.Refine` (`Sigma`-backed kernel-checked
+  refinements), `Std.CRDT.Proof`, first-class `proofs/` source-root tier,
+  MCP proof-state & tactic tools (`docs/MCP.md`), and major stdlib/elaboration
+  performance improvements. See [`CHANGELOG.md`](CHANGELOG.md) for details.
 - **v0.36.0 -- Universe Polymorphism, Interactive Tactics & Mechanised Verification**:
   end-to-end Agda-style universe polymorphism (`Cure.Core.UniverseLevel`,
   unbounded cumulativity with `Universe.ceiling/0` removed, surface universe

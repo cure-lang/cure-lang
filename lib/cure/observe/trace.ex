@@ -110,6 +110,8 @@ defmodule Cure.Observe.Trace do
       _ ->
         :ok
     end
+  rescue
+    ArgumentError -> :ok
   end
 
   defp ensure_dbg do

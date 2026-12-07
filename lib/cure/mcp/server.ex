@@ -13,12 +13,11 @@ defmodule Cure.MCP.Server do
   - `try_tactic` -- test a candidate tactic at a hole (or on a proof buffer) with kernel checking and `simp?` traces
   - `validate_syntax` -- quick syntax validation (lex + parse only)
   - `get_syntax_help` -- get help on a Cure syntax topic
-  - `get_examples` -- list or show example programs
   - `get_stdlib_docs` -- get documentation for a stdlib module
 
   ## Usage
 
-      mix cure.mcp
+      cure mcp
   """
 
   alias Cure.Compiler.{Lexer, Parser}
@@ -121,6 +120,7 @@ defmodule Cure.MCP.Server do
   @doc "Start the MCP server (blocking, reads from stdio)."
   def start do
     Application.ensure_all_started(:cure)
+    _ = Cure.Stdlib.Preload.preload(kind: :all)
     :io.setopts(:standard_io, binary: true, encoding: :latin1)
     loop()
   end
@@ -133,8 +133,14 @@ defmodule Cure.MCP.Server do
   @spec handle_request(map()) :: map() | nil
   def handle_request(%{"method" => method, "id" => id} = req) do
     params = Map.get(req, "params", %{})
-    result = dispatch(method, params)
-    %{"jsonrpc" => "2.0", "id" => id, "result" => result}
+
+    case dispatch(method, params) do
+      {:rpc_error, code, message} ->
+        %{"jsonrpc" => "2.0", "id" => id, "error" => %{"code" => code, "message" => message}}
+
+      result ->
+        %{"jsonrpc" => "2.0", "id" => id, "result" => result}
+    end
   end
 
   def handle_request(%{"method" => method} = req) do
@@ -196,7 +202,11 @@ defmodule Cure.MCP.Server do
     call_tool(name, %{})
   end
 
-  defp dispatch(_method, _params), do: %{"error" => "unknown method"}
+  defp dispatch("ping", _params), do: %{}
+
+  defp dispatch("notifications/initialized", _params), do: :ok
+
+  defp dispatch(method, _params), do: {:rpc_error, -32_601, "Method not found: #{method}"}
 
   # -- Tool Implementations ----------------------------------------------------
 
@@ -503,9 +513,14 @@ defmodule Cure.MCP.Server do
     type Color = Red | Green | Blue
     type Option(T) = Some(T) | None
 
-    # Refinement type
-    type NonZero = {x: Int | x != 0}
-    type Positive = {x: Int | x > 0}
+    # Indexed / dependent type
+    type Vector(T, n: Nat) =
+      | VNil : Vector(T, Z)
+      | VCons(head: T, tail: Vector(T, k)) : Vector(T, S(k))
+
+    # Dependent pair / refinement via Std.Refine
+    # (value + kernel-checked proof witness)
+    type Refined(T, P: T -> Type) = Sigma(x: T, P(x))
 
     # Type alias
     type Name = String
@@ -584,32 +599,100 @@ defmodule Cure.MCP.Server do
     """
   end
 
+  defp syntax_help("records") do
+    """
+    === Records ===
+    rec Point
+      x: Int
+      y: Int
+
+    # Construction
+    let p = Point{x: 1, y: 2}
+
+    # Field access & functional update
+    let x = p.x
+    let q = Point{p | x: 10}
+
+    # Pattern matching
+    match p
+      Point{x: a, y: b} -> a + b
+    """
+  end
+
   defp syntax_help(_topic) do
-    "Available topics: functions, types, fsm, interfaces, pattern_matching, modules"
+    "Available topics: functions, types, fsm, interfaces, pattern_matching, modules, records"
   end
 
   # -- Stdlib Docs -------------------------------------------------------------
 
-  defp stdlib_docs("Std.Core"), do: read_stdlib_file("core")
-  defp stdlib_docs("Std.List"), do: read_stdlib_file("list")
-  defp stdlib_docs("Std.Math"), do: read_stdlib_file("math")
-  defp stdlib_docs("Std.String"), do: read_stdlib_file("string")
-  defp stdlib_docs("Std.Io"), do: read_stdlib_file("io")
-  defp stdlib_docs("Std.Pair"), do: read_stdlib_file("pair")
-  defp stdlib_docs("Std.Show"), do: read_stdlib_file("show")
-  defp stdlib_docs("Std.System"), do: read_stdlib_file("system")
-  defp stdlib_docs("Std.Fsm"), do: read_stdlib_file("fsm")
+  defp stdlib_docs(module_name) when is_binary(module_name) do
+    case find_stdlib_source(module_name) do
+      {:ok, path} ->
+        case File.read(path) do
+          {:ok, content} -> content
+          {:error, _} -> "Source file not found: #{path}"
+        end
 
-  defp stdlib_docs(_) do
-    "Available modules: Std.Core, Std.List, Std.Math, Std.String, Std.Io, Std.Pair, Std.Show, Std.System, Std.Fsm"
+      :error ->
+        available = list_stdlib_modules() |> Enum.join(", ")
+        "Module '#{module_name}' not found. Available modules: #{available}"
+    end
   end
 
-  defp read_stdlib_file(name) do
-    path = Path.join(["lib", "std", "#{name}.cure"])
+  defp stdlib_docs(_), do: stdlib_docs("")
 
+  defp find_stdlib_source(module_name) do
+    stem =
+      module_name
+      |> String.replace_prefix("Std.", "")
+      |> String.replace_prefix("Trusted.", "")
+      |> String.split(".")
+      |> Enum.map_join("_", &Macro.underscore/1)
+
+    candidate_names = ["#{stem}.cure"]
+
+    stdlib_source_files()
+    |> Enum.find(fn path ->
+      Path.basename(path) in candidate_names or
+        extract_module_name(path) == module_name
+    end)
+    |> case do
+      nil -> :error
+      path -> {:ok, path}
+    end
+  end
+
+  defp list_stdlib_modules do
+    stdlib_source_files()
+    |> Enum.map(&extract_module_name/1)
+    |> Enum.reject(&is_nil/1)
+    |> Enum.uniq()
+    |> Enum.sort()
+  end
+
+  defp stdlib_source_files do
+    dirs =
+      case Cure.Stdlib.Paths.source_dir() do
+        nil -> ["lib/std", "lib/trusted"]
+        dir -> [dir, Path.join(Path.dirname(dir), "trusted")]
+      end
+
+    dirs
+    |> Enum.filter(&File.dir?/1)
+    |> Enum.flat_map(&Path.wildcard(Path.join(&1, "*.cure")))
+    |> Enum.sort()
+  end
+
+  defp extract_module_name(path) do
     case File.read(path) do
-      {:ok, content} -> content
-      {:error, _} -> "Source file not found: #{path}"
+      {:ok, content} ->
+        case Regex.run(~r/^\s*mod\s+([A-Z][A-Za-z0-9_.]*)/m, content) do
+          [_, mod] -> mod
+          _ -> nil
+        end
+
+      _ ->
+        nil
     end
   end
 end

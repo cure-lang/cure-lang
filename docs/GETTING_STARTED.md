@@ -39,8 +39,9 @@ mix compile
 mix escript.build
 ```
 
-`mix compile` also compiles the self-hosted standard library (69 modules under
-`lib/std/`, plus the 11-module embedded Regex package -- 80 modules total) into
+`mix compile` also compiles the self-hosted standard and trusted libraries
+(75 modules under `lib/std/`, 6 `Trusted.*` modules under `lib/trusted/`, plus
+the 11-module embedded Regex package -- 92 modules total) into
 `_build/cure/ebin/`. `mix escript.build` produces a single executable `cure` in
 the repository root:
 
@@ -49,7 +50,7 @@ the repository root:
 ```
 
 ```text
-Cure 0.34.0
+Cure 0.39.0
 ```
 
 Put it on your `PATH` for the rest of this document. The recommended form

@@ -23,7 +23,7 @@ defmodule Cure.CLI.Commands do
   @commands [
     {"compile", "<file|dir>", "Compile .cure files to BEAM bytecode"},
     {"run", "[<file>]", "Compile and execute a .cure file (default: [entry] in Cure.toml)"},
-    {"check", "<file>", "Type-check without compiling"},
+    {"check", "[<file|dir>...]", "Type-check files or the current project without compiling"},
     {"lsp", "", "Start the Language Server Protocol server"},
     {"mcp", "", "Start the Model Context Protocol server"},
     {"stdlib", "", "Compile the standard library"},
@@ -35,7 +35,7 @@ defmodule Cure.CLI.Commands do
     {"new", "<name>", "Scaffold a new project (--lib | --app | --fsm)"},
     {"init", "<name>", "Same as `new --lib`"},
     {"deps", "", "Resolve project dependencies"},
-    {"test", "[--cover]", "Run .cure tests under test/, optionally with coverage"},
+    {"test", "[path...] [--cover]", "Run .cure tests under test/ or given paths, optionally with coverage"},
     {"bench", "[path]", "Run .cure benchmarks under bench/"},
     {"explain", "<Eddd>", "Explain an error code"},
     {"why", "<Eddd>", "Alias for `explain`"},
@@ -57,8 +57,14 @@ defmodule Cure.CLI.Commands do
     {"audit", "trust [<Module>|--check]", "Print a module's unproved assumptions, or check the Trusted.* contract"},
     {"john", "", "Print everything: VM stats, tooling, project, logs"},
     {"version", "", "Show version"},
-    {"help", "", "Show this help"}
+    {"help", "[<command>]", "Show general or per-command help"}
   ]
+
+  @doc "Look up help entries for a specific command name."
+  @spec for_name(String.t()) :: [command()]
+  def for_name(name) when is_binary(name) do
+    Enum.filter(@commands, fn {cmd, _args, _desc} -> cmd == name end)
+  end
 
   @doc "The full command registry, in display order."
   @spec all() :: [command()]

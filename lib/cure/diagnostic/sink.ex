@@ -9,7 +9,7 @@ defmodule Cure.Diagnostic.Sink do
             format: :terminal,
             output_device: :standard_error,
             color: :auto,
-            width: 80,
+            width: nil,
             position_encoding: :utf16
 
   @type format :: :terminal | :plain | :json | :code | :lsp
@@ -19,7 +19,7 @@ defmodule Cure.Diagnostic.Sink do
           format: format(),
           output_device: atom() | pid(),
           color: :auto | :always | :never | boolean(),
-          width: pos_integer(),
+          width: pos_integer() | nil,
           position_encoding: :utf8 | :utf16 | :utf32
         }
 
@@ -30,7 +30,7 @@ defmodule Cure.Diagnostic.Sink do
       format: Keyword.get(opts, :format, :terminal),
       output_device: Keyword.get(opts, :output_device, :standard_error),
       color: Keyword.get(opts, :color, :auto),
-      width: Keyword.get(opts, :width, 80),
+      width: Keyword.get(opts, :width),
       position_encoding: Keyword.get(opts, :position_encoding, :utf16)
     }
   end
@@ -48,11 +48,13 @@ defmodule Cure.Diagnostic.Sink do
 
   @spec render(t(), Diagnostic.t()) :: iodata() | String.t() | map()
   def render(%__MODULE__{} = sink, %Diagnostic{} = diagnostic) do
-    opts = [color: sink.color, width: sink.width, output_device: sink.output_device]
+    base_opts = [color: sink.color, output_device: sink.output_device]
+    opts = if is_integer(sink.width), do: Keyword.put(base_opts, :width, sink.width), else: base_opts
+    plain_opts = if is_integer(sink.width), do: [width: sink.width], else: []
 
     case sink.format do
       :terminal -> Renderer.terminal(diagnostic, sink.registry, opts)
-      :plain -> Renderer.plain(diagnostic, sink.registry, width: sink.width)
+      :plain -> Renderer.plain(diagnostic, sink.registry, plain_opts)
       :json -> Renderer.to_map(diagnostic)
       :code -> Renderer.code_diagnostic(diagnostic)
       :lsp -> Renderer.lsp(diagnostic, sink.registry, sink.position_encoding)

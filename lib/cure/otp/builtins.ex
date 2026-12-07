@@ -12,10 +12,15 @@ defmodule Cure.Otp.Builtins do
   their typed surface. Callable from Cure via `@extern(Elixir.Cure.Otp.Builtins, …)`.
   """
 
+  @type subject :: {pid(), reference()}
+  @type selector :: {:selector, %{optional(reference()) => (term() -> term())}}
+
   @doc "Mint a fresh subject owned by the calling process: `{self(), make_ref()}`."
+  @spec subject_new() :: subject()
   def subject_new, do: {self(), make_ref()}
 
   @doc "Deliver a tagged message to the subject's owner. Returns `:ok`."
+  @spec subject_send(subject(), term()) :: :ok
   def subject_send({owner, tag}, message) do
     send(owner, {tag, message})
     :ok
@@ -23,15 +28,22 @@ defmodule Cure.Otp.Builtins do
 
   @doc """
   Tagged selective receive with a millisecond `timeout`. Only the owning process
-  should call this. Returns the Cure `Option` representation — `{:some, message}`
-  on receipt, `:none` on timeout.
+  may call this; calling from another process raises `ArgumentError`. Returns
+  the Cure `Option` representation — `{:some, message}` on receipt, `:none` on
+  timeout.
   """
-  def subject_receive({_owner, tag}, timeout) do
+  @spec subject_receive(subject(), timeout()) :: {:some, term()} | :none
+  def subject_receive({owner, tag}, timeout) when owner == self() do
     receive do
       {^tag, message} -> {:some, message}
     after
       timeout -> :none
     end
+  end
+
+  def subject_receive({owner, _tag}, _timeout) do
+    raise ArgumentError,
+          "subject_receive/2 must be called by the owning process #{inspect(owner)}, got #{inspect(self())}"
   end
 
   # -- Selector: typed selective receive over several heterogeneous subjects -------------------------------
@@ -42,17 +54,25 @@ defmodule Cure.Otp.Builtins do
   # (the Subject-shaped case of Gleam's `gleam_erlang_ffi:select`). Unregistered messages stay in the mailbox.
 
   @doc "An empty selector."
+  @spec selector_new() :: selector()
   def selector_new, do: {:selector, %{}}
 
   @doc "Register `subject`'s messages, mapping each into the common payload via `transform`."
-  def selector_select_map({:selector, handlers}, {_owner, tag}, transform) do
+  @spec selector_select_map(selector(), subject(), (term() -> term())) :: selector()
+  def selector_select_map({:selector, handlers}, {owner, tag}, transform) when owner == self() do
     {:selector, Map.put(handlers, tag, transform)}
+  end
+
+  def selector_select_map({:selector, _handlers}, {owner, _tag}, _transform) do
+    raise ArgumentError,
+          "selector_select_map/3 must be called by the owning process #{inspect(owner)}, got #{inspect(self())}"
   end
 
   @doc """
   Receive from whichever registered subject arrives first, within `timeout` ms, applying that subject's
   transform. Returns `{:some, payload}` or `:none` on timeout. Unregistered messages stay in the mailbox.
   """
+  @spec selector_receive(selector(), timeout()) :: {:some, term()} | :none
   def selector_receive({:selector, handlers}, timeout) do
     receive do
       # NB: Elixir's `is_map_key/2` is `(map, key)` — the reverse of Erlang's `is_map_key(key, map)`.

@@ -438,7 +438,7 @@ defmodule Cure.Compiler.MacroValidate do
   def check_expansion_proofs(ast, env) do
     collect_macro_defs(ast)
     |> Enum.reduce_while(:ok, fn macro_def, :ok ->
-      case MacroFuzz.check_expansion_proof(macro_def, env) do
+      case check_expansion_proof(macro_def, env) do
         :ok -> {:cont, :ok}
         {:error, _} = error -> {:halt, error}
       end

@@ -8,7 +8,7 @@
 # Neovim (via nvim-lspconfig):
 #   require('lspconfig.configs').cure = {
 #     default_config = {
-#       cmd = { '/opt/Proyectos/Oeditus/cure/cure-lsp' },
+#       cmd = { 'cure-lsp' },
 #       filetypes = { 'cure' },
 #       root_dir = function(fname)
 #         return vim.fs.dirname(fname)

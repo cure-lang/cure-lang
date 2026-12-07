@@ -186,7 +186,20 @@ defmodule Cure.Temporal.CheckerTest do
   end
 
   describe "until" do
-    test "A until B succeeds when B is reachable via A-only states" do
+    test "A until B succeeds when every path from A reaches B via A-only states" do
+      model =
+        Checker.from_fsm(
+          [
+            %{from: "A", to: "B"}
+          ],
+          "A"
+        )
+
+      {:ok, f} = Parser.parse_one("A until B")
+      assert {:ok, :holds} = Checker.check(f, model)
+    end
+
+    test "A until B fails when a self-loop can stay in A forever without reaching B" do
       model =
         Checker.from_fsm(
           [
@@ -197,7 +210,7 @@ defmodule Cure.Temporal.CheckerTest do
         )
 
       {:ok, f} = Parser.parse_one("A until B")
-      assert {:ok, :holds} = Checker.check(f, model)
+      assert {:violation, ["A", "A"]} = Checker.check(f, model)
     end
   end
 

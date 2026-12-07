@@ -17,7 +17,8 @@ defmodule Cure.REPL.Completer do
   @meta_commands ~w(
     :t :type :doc :effects :load :reload :use :holes :goals :env :reset :fmt
     :help :h :quit :q :exit :history :clear :save :edit :time :bench
-    :ast :theme :mode :color :search
+    :ast :theme :mode :color :search :browse :apropos :printdef :total
+    :defs :imports :stdlib :snap :john :let
   )
 
   @keywords ~w(
@@ -108,7 +109,7 @@ defmodule Cure.REPL.Completer do
       Regex.match?(~r/^:(load|save|edit)\s+$/, trimmed) ->
         :path
 
-      Regex.match?(~r/^:(use|doc)\s+$/, trimmed) ->
+      Regex.match?(~r/^:(use|doc|browse|printdef|total)\s+$/, trimmed) ->
         :module
 
       Regex.match?(~r/^:theme\s+$/, trimmed) ->

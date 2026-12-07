@@ -55,8 +55,9 @@ defmodule Cure.Observe.Journal do
   def record(actor_id, state_before, event, state_after) do
     ensure_started()
     ts = :erlang.monotonic_time(:microsecond)
+    seq = :erlang.unique_integer([:monotonic, :positive])
     entry = {actor_id, state_before, event, state_after, ts}
-    :ets.insert(@table, {ts, entry})
+    :ets.insert(@table, {{ts, seq}, entry})
     :ok
   end
 
@@ -64,7 +65,7 @@ defmodule Cure.Observe.Journal do
   @spec entries() :: [{term(), atom(), atom(), atom(), integer()}]
   def entries do
     ensure_started()
-    :ets.tab2list(@table) |> Enum.sort_by(fn {ts, _} -> ts end) |> Enum.map(&elem(&1, 1))
+    :ets.tab2list(@table) |> Enum.sort_by(fn {key, _} -> key end) |> Enum.map(&elem(&1, 1))
   end
 
   @doc "Return journal entries for a specific actor process."
@@ -106,7 +107,7 @@ defmodule Cure.Observe.Journal do
     case File.read(path) do
       {:ok, bin} ->
         try do
-          {:ok, :erlang.binary_to_term(bin)}
+          {:ok, :erlang.binary_to_term(bin, [:safe])}
         rescue
           _ -> {:error, :invalid_format}
         end

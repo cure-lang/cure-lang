@@ -35,8 +35,14 @@ defmodule Cure.REPL.History do
   def load(path) do
     entries =
       case File.read(path) do
-        {:ok, content} -> content |> String.split("\n", trim: true) |> Enum.take(-@cap)
-        _ -> []
+        {:ok, content} ->
+          content
+          |> String.split("\n", trim: true)
+          |> Enum.map(&unescape_entry/1)
+          |> Enum.take(-@cap)
+
+        _ ->
+          []
       end
 
     %H{entries: entries, path: path}
@@ -45,13 +51,16 @@ defmodule Cure.REPL.History do
   @doc "Append an entry (dedup consecutive duplicates). Persists to disk."
   @spec append(t(), String.t()) :: t()
   def append(%H{} = h, ""), do: h
-  def append(%H{entries: [last | _]} = h, entry) when entry == last, do: h
 
   def append(%H{} = h, entry) do
-    entries = Enum.take(h.entries ++ [entry], -@cap)
-    new = %{h | entries: entries, cursor: 0, draft: ""}
-    _ = persist(new)
-    new
+    if List.last(h.entries) == entry do
+      %{h | cursor: 0, draft: ""}
+    else
+      entries = Enum.take(h.entries ++ [entry], -@cap)
+      new = %{h | entries: entries, cursor: 0, draft: ""}
+      _ = persist(new)
+      new
+    end
   end
 
   @doc "Persist the entire in-memory history to disk (atomic)."
@@ -60,7 +69,7 @@ defmodule Cure.REPL.History do
 
   def persist(%H{path: path, entries: entries}) do
     tmp = path <> ".tmp"
-    content = Enum.join(entries, "\n")
+    content = Enum.map_join(entries, "\n", &escape_entry/1)
 
     with :ok <- File.write(tmp, content),
          :ok <- File.rename(tmp, path) do
@@ -68,6 +77,20 @@ defmodule Cure.REPL.History do
     end
   rescue
     e -> {:error, e}
+  end
+
+  defp escape_entry(entry) do
+    entry
+    |> String.replace("\\", "\\\\")
+    |> String.replace("\n", "\\n")
+  end
+
+  defp unescape_entry(line) do
+    # Single-pass unescape so `\\n` becomes `\n` (literal) while `\n` becomes newline.
+    Regex.replace(~r/\\(\\|n)/, line, fn
+      "\\\\", _ -> "\\"
+      "\\n", _ -> "\n"
+    end)
   end
 
   @doc "Number of entries."

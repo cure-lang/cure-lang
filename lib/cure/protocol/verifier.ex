@@ -51,6 +51,7 @@ defmodule Cure.Protocol.Verifier do
       |> check_role_usage(script)
       |> check_role_membership(script)
       |> check_reachability(script)
+      |> check_deadlocks(script)
 
     case errors do
       [] -> :ok
@@ -130,6 +131,33 @@ defmodule Cure.Protocol.Verifier do
       rescue
         ArgumentError ->
           [protocol_error(name, role, "role projection failed") | acc]
+      end
+    end)
+  end
+
+  defp check_deadlocks(errors, %Script{roles: roles, name: name} = script) do
+    Enum.reduce(roles, errors, fn role, acc ->
+      try do
+        transitions = Script.project(script, role)
+        graph = build_graph(transitions)
+
+        deadlocked =
+          transitions
+          |> collect_states()
+          |> Enum.reject(&(&1 == "END" or Map.get(graph, &1, []) != []))
+
+        Enum.reduce(deadlocked, acc, fn state, acc2 ->
+          [
+            protocol_error(
+              name,
+              role,
+              "state '#{state}' in #{role}'s projection has no outgoing transition (deadlock)"
+            )
+            | acc2
+          ]
+        end)
+      rescue
+        ArgumentError -> acc
       end
     end)
   end

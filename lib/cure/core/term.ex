@@ -495,8 +495,8 @@ defmodule Cure.Core.Term do
       _ -> raise ArgumentError, "ill-formed external Core term"
     end
   rescue
-    FunctionClauseError -> raise ArgumentError, "ill-formed external Core node"
-    Protocol.UndefinedError -> raise ArgumentError, "ill-formed external Core collection"
+    FunctionClauseError -> reraise ArgumentError, [message: "ill-formed external Core node"], __STACKTRACE__
+    Protocol.UndefinedError -> reraise ArgumentError, [message: "ill-formed external Core collection"], __STACKTRACE__
   end
 
   @doc "Import historical external syntax explicitly; no certification survives this translation."

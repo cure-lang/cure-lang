@@ -60,6 +60,7 @@ defmodule Mix.Tasks.Cure.Escript do
         if up_to_date?(output) do
           Mix.shell().info("Escript up to date: #{output} (#{format_bytes(File.stat!(output).size)})")
         else
+          cleanup_dangling_staged_beams()
           Mix.Task.run("escript.build", [])
           report_built(output, default_path)
         end
@@ -67,6 +68,20 @@ defmodule Mix.Tasks.Cure.Escript do
       {:error, reason} ->
         Mix.raise("refusing to build an escript with an invalid stdlib artifact set: #{inspect(reason)}")
     end
+  end
+
+  defp cleanup_dangling_staged_beams do
+    for path <- Path.wildcard("_build/*/lib/cure/ebin/Cure.*.beam") do
+      case File.lstat(path) do
+        {:ok, %File.Stat{type: :symlink}} ->
+          unless File.exists?(path), do: File.rm(path)
+
+        _ ->
+          :ok
+      end
+    end
+
+    :ok
   end
 
   defp report_built(output, default_path) do

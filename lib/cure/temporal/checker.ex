@@ -171,7 +171,7 @@ defmodule Cure.Temporal.Checker do
   defp do_always([], _visited, _p, _edges, _bound, _depth), do: {:ok, :holds}
 
   defp do_always(_frontier, _visited, _p, _edges, bound, depth) when depth > bound,
-    do: {:ok, :holds}
+    do: {:error, :bound_exceeded}
 
   defp do_always([{node, trail} | rest], visited, p, edges, bound, depth) do
     # Check P at this node (not the initial trail's last frame; we
@@ -195,66 +195,76 @@ defmodule Cure.Temporal.Checker do
     end
   end
 
-  # -- Liveness: eventually P -----------------------------------------------
-  # Forward BFS; succeed on the first state satisfying P, fail when
-  # the frontier is exhausted.
+  # -- Liveness: eventually P (universal AF P) ------------------------------
+  # DFS verifying that every maximal path from `state` reaches a state
+  # satisfying `P` without looping or dead-ending first.
 
   defp check_eventually(p, state, edges, bound) do
-    do_eventually([{state, [state]}], MapSet.new([state]), p, edges, bound, 0)
+    do_eventually_all(state, [state], MapSet.new([state]), p, edges, bound, 0)
   end
 
-  defp do_eventually([], _visited, _p, _edges, _bound, _depth),
-    do: {:violation, []}
-
-  defp do_eventually(_frontier, _visited, _p, _edges, bound, depth) when depth > bound,
+  defp do_eventually_all(_node, _trail, _path_set, _p, _edges, bound, depth) when depth > bound,
     do: {:error, :bound_exceeded}
 
-  defp do_eventually([{node, trail} | rest], visited, p, edges, bound, depth) do
+  defp do_eventually_all(node, trail, path_set, p, edges, bound, depth) do
     case do_check(p, node, edges, bound) do
       {:ok, :holds} ->
         {:ok, :holds}
 
       {:violation, _} ->
-        successors =
-          edges
-          |> Map.get(node, [])
-          |> Enum.reject(&MapSet.member?(visited, &1))
+        case Map.get(edges, node, []) do
+          [] ->
+            {:violation, trail}
 
-        new_visited = Enum.reduce(successors, visited, &MapSet.put(&2, &1))
-        new_frontier = rest ++ Enum.map(successors, fn s -> {s, trail ++ [s]} end)
-        do_eventually(new_frontier, new_visited, p, edges, bound, depth + 1)
+          successors ->
+            Enum.reduce_while(successors, {:ok, :holds}, fn s, _acc ->
+              if MapSet.member?(path_set, s) do
+                {:halt, {:violation, trail ++ [s]}}
+              else
+                case do_eventually_all(s, trail ++ [s], MapSet.put(path_set, s), p, edges, bound, depth + 1) do
+                  {:ok, :holds} -> {:cont, {:ok, :holds}}
+                  other -> {:halt, other}
+                end
+              end
+            end)
+        end
 
       {:error, _} = err ->
         err
     end
   end
 
-  # -- Until: P U Q ----------------------------------------------------------
+  # -- Until: P U Q (universal A[P U Q]) ------------------------------------
 
   defp check_until(p, q, state, edges, bound) do
-    do_until([{state, [state]}], MapSet.new([state]), p, q, edges, bound, 0)
+    do_until_all(state, [state], MapSet.new([state]), p, q, edges, bound, 0)
   end
 
-  defp do_until([], _visited, _p, _q, _edges, _bound, _depth),
-    do: {:violation, []}
-
-  defp do_until(_frontier, _visited, _p, _q, _edges, bound, depth) when depth > bound,
+  defp do_until_all(_node, _trail, _path_set, _p, _q, _edges, bound, depth) when depth > bound,
     do: {:error, :bound_exceeded}
 
-  defp do_until([{node, trail} | rest], visited, p, q, edges, bound, depth) do
+  defp do_until_all(node, trail, path_set, p, q, edges, bound, depth) do
     cond do
       match?({:ok, :holds}, do_check(q, node, edges, bound)) ->
         {:ok, :holds}
 
       match?({:ok, :holds}, do_check(p, node, edges, bound)) ->
-        successors =
-          edges
-          |> Map.get(node, [])
-          |> Enum.reject(&MapSet.member?(visited, &1))
+        case Map.get(edges, node, []) do
+          [] ->
+            {:violation, trail}
 
-        new_visited = Enum.reduce(successors, visited, &MapSet.put(&2, &1))
-        new_frontier = rest ++ Enum.map(successors, fn s -> {s, trail ++ [s]} end)
-        do_until(new_frontier, new_visited, p, q, edges, bound, depth + 1)
+          successors ->
+            Enum.reduce_while(successors, {:ok, :holds}, fn s, _acc ->
+              if MapSet.member?(path_set, s) do
+                {:halt, {:violation, trail ++ [s]}}
+              else
+                case do_until_all(s, trail ++ [s], MapSet.put(path_set, s), p, q, edges, bound, depth + 1) do
+                  {:ok, :holds} -> {:cont, {:ok, :holds}}
+                  other -> {:halt, other}
+                end
+              end
+            end)
+        end
 
       true ->
         # P fails here and Q also fails here -- the until chain is broken.

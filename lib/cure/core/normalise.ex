@@ -145,9 +145,13 @@ defmodule Cure.Core.Normalise do
     opts
   rescue
     MatchError ->
-      raise ArgumentError,
-            "expected normalization options delta: :certified | :reducible | :none, mode: :whnf | :nf, " <>
-              "fuel: pos_integer() | :infinity, stuck_cases: :preserve | :expose"
+      reraise ArgumentError,
+              [
+                message:
+                  "expected normalization options delta: :certified | :reducible | :none, mode: :whnf | :nf, " <>
+                    "fuel: pos_integer() | :infinity, stuck_cases: :preserve | :expose"
+              ],
+              __STACKTRACE__
   end
 
   defp nf_value(value, sig, depth, opts) do
@@ -379,7 +383,7 @@ defmodule Cure.Core.Normalise do
                Eval.bounded_to_ctor_if(Eval.nat_to_ctor_if(whnf_value({:vneutral, scrut}, sig, opts)))
              ) do
           {:vctor, cname, cargs} ->
-            case Enum.find(branches, fn {c, _ar, _b} -> c == cname end) do
+            case Enum.find(branches, fn {c, _ar, _b} -> Eval.constructor_name_matches?(c, cname) end) do
               {_c, ar, {:closure, env, body}} ->
                 # Keep following the ι chain rather than returning after ONE step. If the
                 # branch body re-exposes a *stuck* `ncase` (a case whose scrutinee is a

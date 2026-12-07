@@ -69,10 +69,11 @@ export async function activate(context: vscode.ExtensionContext) {
         }),
 
         vscode.commands.registerCommand('cure.openRepl', () => {
-            const setting = vscode.workspace.getConfiguration('cure').get<string>('mcp.path', 'cure');
+            const config = vscode.workspace.getConfiguration('cure');
+            const setting = config.get<string>('cli.path') || config.get<string>('mcp.path', 'cure');
             const cure = resolveExecutable(setting, 'cure');
             if (!cure) {
-                reportMissing('cure', 'cure.mcp.path');
+                reportMissing('cure', 'cure.cli.path');
                 return;
             }
             const terminal = vscode.window.createTerminal('Cure REPL', cure, ['repl']);

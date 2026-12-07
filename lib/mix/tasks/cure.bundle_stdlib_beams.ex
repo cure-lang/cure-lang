@@ -68,9 +68,15 @@ defmodule Mix.Tasks.Cure.BundleStdlibBeams do
       end
 
     case result do
-      {:ok, %{errors: 0}} -> :ok
-      {:ok, %{errors: count}} -> Mix.raise("stdlib bundle failed with #{count} artifact errors")
-      {:error, reason} -> Mix.raise("stdlib bundle failed: #{inspect(reason)}")
+      {:ok, %{errors: 0}} ->
+        Cure.Compiler.Artifacts.Writer.prune_generations(default_destination(), keep: 1)
+        :ok
+
+      {:ok, %{errors: count}} ->
+        Mix.raise("stdlib bundle failed with #{count} artifact errors")
+
+      {:error, reason} ->
+        Mix.raise("stdlib bundle failed: #{inspect(reason)}")
     end
   end
 

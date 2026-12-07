@@ -15,6 +15,7 @@ on:
     # Only re-run when the proof (or its documentation) actually changes.
     paths:
       - "proof/**"
+      - "lib/cure/core/**"
       - "docs/SOUNDNESS.md"
       - "docs/CONFLUENCE.md"
       - ".github/workflows/proof.yml"
@@ -22,6 +23,7 @@ on:
     branches: [main]
     paths:
       - "proof/**"
+      - "lib/cure/core/**"
       - "docs/SOUNDNESS.md"
       - "docs/CONFLUENCE.md"
       - ".github/workflows/proof.yml"

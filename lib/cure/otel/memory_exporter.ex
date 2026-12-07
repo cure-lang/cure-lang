@@ -37,6 +37,8 @@ defmodule Cure.OTel.MemoryExporter do
       _ ->
         :ok
     end
+  rescue
+    ArgumentError -> :ok
   end
 
   @doc "Append a span to the backing table."

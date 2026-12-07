@@ -36,7 +36,10 @@ defmodule Cure.SMT.Process do
   @spec query(GenServer.server(), iodata()) ::
           {:sat, String.t()} | {:unsat, String.t()} | {:unknown, String.t()} | {:error, term()}
   def query(pid, smt_query) do
-    GenServer.call(pid, {:query, IO.iodata_to_binary(smt_query)}, 10_000)
+    # The server enforces its own monotonic deadline in `collect_response/5`,
+    # so `:infinity` avoids premature GenServer.call crashes when callers
+    # configure timeouts > 10s.
+    GenServer.call(pid, {:query, IO.iodata_to_binary(smt_query)}, :infinity)
   end
 
   @doc "Stop the solver process."
@@ -67,31 +70,48 @@ defmodule Cure.SMT.Process do
 
   @impl true
   def handle_call({:query, smt_query}, _from, state) do
-    port = state.port
+    case ensure_port(state) do
+      {:ok, port, state} ->
+        sentinel = "<<CURE_END>>"
+        full_query = smt_query <> "\n(echo \"#{sentinel}\")\n"
 
-    # Send the query followed by a sentinel echo so we know when output ends
-    # Z3 in -in mode processes commands sequentially; we append (echo "<<END>>")
-    # to detect the end of output.
-    sentinel = "<<CURE_END>>"
-    full_query = smt_query <> "\n(echo \"#{sentinel}\")\n"
+        try do
+          Port.command(port, full_query)
+        rescue
+          ArgumentError ->
+            {:reply, {:error, :port_closed}, %{state | port: nil}}
+        else
+          _ ->
+            deadline = System.monotonic_time(:millisecond) + state.timeout
+            result = collect_response(port, sentinel, deadline, "", [])
+            state = %{state | query_count: state.query_count + 1}
 
-    Port.command(port, full_query)
+            case result do
+              {:ok, output} ->
+                {:reply, classify_output(output), state}
 
-    # Collect output until we see the sentinel
-    result = collect_response(port, sentinel, state.timeout, [])
-    state = %{state | query_count: state.query_count + 1}
+              {:error, :timeout} ->
+                # Close and drop the desynchronized Z3 process so the next query
+                # starts clean instead of reading stale output/sentinels.
+                close_port(port)
+                {:reply, {:error, :timeout}, %{state | port: nil}}
 
-    case result do
-      {:ok, output} ->
-        classification = classify_output(output)
-        {:reply, classification, state}
+              {:error, {:solver_exited, _} = reason} ->
+                close_port(port)
+                {:reply, {:error, reason}, %{state | port: nil}}
+            end
+        end
 
       {:error, reason} ->
-        {:reply, {:error, reason}, state}
+        {:reply, {:error, reason}, %{state | port: nil}}
     end
   end
 
   @impl true
+  def handle_info({port, {:exit_status, _code}}, %{port: port} = state) do
+    {:noreply, %{state | port: nil}}
+  end
+
   def handle_info({_port, {:data, _data}}, state) do
     # Stray port data outside of a query -- ignore
     {:noreply, state}
@@ -136,30 +156,69 @@ defmodule Cure.SMT.Process do
     end
   end
 
-  defp collect_response(port, sentinel, timeout, acc) do
+  defp ensure_port(%{port: port} = state) when is_port(port) do
+    if Port.info(port) != nil do
+      {:ok, port, state}
+    else
+      reopen_port(state)
+    end
+  end
+
+  defp ensure_port(state), do: reopen_port(state)
+
+  defp reopen_port(state) do
+    case find_and_open_z3() do
+      {:ok, port} -> {:ok, port, %{state | port: port}}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp close_port(port) when is_port(port) do
+    try do
+      Port.close(port)
+    catch
+      _, _ -> :ok
+    end
+
+    :ok
+  end
+
+  defp collect_response(port, sentinel, deadline, partial, acc) do
+    remaining = max(deadline - System.monotonic_time(:millisecond), 0)
+
     receive do
       {^port, {:data, {:eol, line}}} ->
-        if String.contains?(line, sentinel) do
-          # Done -- join accumulated lines
+        full_line = partial <> line
+
+        if String.contains?(full_line, sentinel) do
           output = acc |> Enum.reverse() |> Enum.join("\n") |> String.trim()
           {:ok, output}
         else
-          collect_response(port, sentinel, timeout, [line | acc])
+          collect_response(port, sentinel, deadline, "", [full_line | acc])
         end
 
       {^port, {:data, {:noeol, chunk}}} ->
-        collect_response(port, sentinel, timeout, [chunk | acc])
+        collect_response(port, sentinel, deadline, partial <> chunk, acc)
 
       {^port, {:exit_status, code}} ->
         {:error, {:solver_exited, code}}
     after
-      timeout ->
+      remaining ->
         {:error, :timeout}
     end
   end
 
   defp classify_output(output) do
+    lines =
+      output
+      |> String.split("\n")
+      |> Enum.map(&String.trim/1)
+      |> Enum.reject(&(&1 == ""))
+
     cond do
+      Enum.any?(lines, &(&1 == "unsat")) -> {:unsat, output}
+      Enum.any?(lines, &(&1 == "sat")) -> {:sat, output}
+      Enum.any?(lines, &(&1 == "unknown")) -> {:unknown, output}
       String.starts_with?(output, "unsat") -> {:unsat, output}
       String.starts_with?(output, "sat") -> {:sat, output}
       String.starts_with?(output, "unknown") -> {:unknown, output}

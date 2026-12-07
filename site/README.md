@@ -1,18 +1,18 @@
-# CureSite
+# Cure Website & Interactive Playground (`site/`)
 
-To start your Phoenix server:
+Phoenix LiveView web application hosting the Cure language documentation site
+and browser-based interactive Cure REPL (`:cure_site`).
 
-* Run `mix setup` to install and setup dependencies
-* Start Phoenix endpoint with `mix phx.server` or inside IEx with `iex -S mix phx.server`
+## Local Development
 
-Now you can visit [`localhost:4000`](http://localhost:4000) from your browser.
+```bash
+cd site
+mix deps.get
+mix phx.server
+```
 
-Ready to run in production? Please [check our deployment guides](https://hexdocs.pm/phoenix/deployment.html).
+Then visit `http://localhost:4000`.
 
-## Learn more
-
-* Official website: https://www.phoenixframework.org/
-* Guides: https://hexdocs.pm/phoenix/overview.html
-* Docs: https://hexdocs.pm/phoenix
-* Forum: https://elixirforum.com/c/phoenix-forum
-* Source: https://github.com/phoenixframework/phoenix
+The embedded REPL loads the standard library sources and compiled BEAMs bundled
+under the parent `:cure` application's `priv/std/` and `priv/ebin/` directories.
+Run `mix compile` in the repository root first so those artifacts are up to date.

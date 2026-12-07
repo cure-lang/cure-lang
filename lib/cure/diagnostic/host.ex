@@ -59,7 +59,7 @@ defmodule Cure.Diagnostic.Host do
     Sink.new(
       format: :plain,
       color: Keyword.get(opts, :color, :auto),
-      width: Keyword.get(opts, :width, 80),
+      width: Keyword.get(opts, :width),
       registry: Keyword.get(opts, :registry)
     )
     |> Sink.render(diagnostic)
@@ -71,7 +71,7 @@ defmodule Cure.Diagnostic.Host do
     Sink.new(
       format: :terminal,
       color: Keyword.get(opts, :color, :auto),
-      width: Keyword.get(opts, :width, 80),
+      width: Keyword.get(opts, :width),
       output_device: Keyword.get(opts, :output_device, :standard_error),
       registry: Keyword.get(opts, :registry)
     )

@@ -3335,20 +3335,21 @@ defmodule Cure.Elab.Program do
 
   defp module_interface_cache_path(path) do
     basename = :crypto.hash(:sha256, Path.expand(path)) |> Base.url_encode64(padding: false)
-    Path.join([System.tmp_dir!(), "cure-module-interface-cache", basename <> ".etf"])
+    Path.join([private_disk_cache_root(), "module-interface", basename <> ".etf"])
   end
 
   # A definition-site macro environment is expensive to reconstruct from a
   # cold VM (Std.Actor's closure is the largest example), while the ordinary
-  # persistent_term cache only survives for one `mix` invocation. Keep a small
-  # cross-process cache in the OS temporary directory. Its fingerprint covers
-  # every compiler BEAM and stdlib source, so changing either invalidates every
-  # entry conservatively. Only successful canonical module-interface results
-  # are stored; corrupt or stale files are ignored and replaced atomically.
+  # in-memory cache only survives for one `mix` invocation. Keep a small
+  # cross-process cache in a user-private cache directory (`$XDG_CACHE_HOME/cure`
+  # or `~/.cache/cure`, never a shared `/tmp` path). Its fingerprint covers
+  # every compiler BEAM and stdlib source, and an integrity digest guards the
+  # payload. Corrupt or stale files are ignored and replaced atomically.
   defp read_macro_home_cache(path) do
-    with {:ok, binary} <- File.read(macro_home_cache_path(path)),
+    with {:ok, <<digest::binary-size(32), payload::binary>>} <- File.read(macro_home_cache_path(path)),
+         true <- :crypto.hash(:sha256, payload) == digest,
          {:cure_macro_home, @macro_home_cache_version, fingerprint, expanded_path, {:ok, %Env{}} = result} <-
-           :erlang.binary_to_term(binary),
+           :erlang.binary_to_term(payload),
          true <- fingerprint == macro_home_cache_fingerprint(),
          true <- expanded_path == Path.expand(path) do
       result
@@ -3368,9 +3369,11 @@ defmodule Cure.Elab.Program do
       {:cure_macro_home, @macro_home_cache_version, macro_home_cache_fingerprint(), Path.expand(path), result}
       |> :erlang.term_to_binary(compressed: 6)
 
+    framed = :crypto.hash(:sha256, payload) <> payload
+
     with :ok <- File.mkdir_p(directory),
          :ok <- File.chmod(directory, 0o700),
-         :ok <- File.write(temporary, payload),
+         :ok <- File.write(temporary, framed),
          :ok <- File.chmod(temporary, 0o600),
          :ok <- File.rename(temporary, destination) do
       :ok
@@ -3385,7 +3388,21 @@ defmodule Cure.Elab.Program do
 
   defp macro_home_cache_path(path) do
     basename = :crypto.hash(:sha256, Path.expand(path)) |> Base.url_encode64(padding: false)
-    Path.join([System.tmp_dir!(), "cure-macro-home-cache", basename <> ".etf"])
+    Path.join([private_disk_cache_root(), "macro-home", basename <> ".etf"])
+  end
+
+  defp private_disk_cache_root do
+    cond do
+      is_binary(xdg = System.get_env("XDG_CACHE_HOME")) and xdg != "" ->
+        Path.join([xdg, "cure"])
+
+      is_binary(home = System.user_home()) and home != "" ->
+        Path.join([home, ".cache", "cure"])
+
+      true ->
+        user = System.get_env("USER") || System.get_env("LOGNAME") || "local"
+        Path.join([System.tmp_dir!(), "cure-cache-#{user}"])
+    end
   end
 
   defp macro_home_cache_fingerprint do

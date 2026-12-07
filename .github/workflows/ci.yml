@@ -116,9 +116,6 @@ jobs:
       - name: Compile Cure standard library
         run: mix cure.compile_stdlib
 
-      - name: Cure stdlib regression check
-        run: mix cure.check.stdlib
-
       # The `Trusted.*` layer is deliberately NOT kernel-checked, so this is the
       # mechanical gate that keeps it honest: T1 (total surface), T2 (declared
       # boundary), T3 (no proof claims), and T4 (reviewed trust snapshots).
@@ -129,10 +126,7 @@ jobs:
           mix cure.escript
           ./cure audit trust --check
 
-      - name: Cure examples regression check
-        run: mix cure.check.examples
-
-      - name: Cure regression checks (umbrella)
+      - name: Cure stdlib & examples regression checks
         run: mix cure.check
 
       # Compiles and tests every nested example project (examples/*/mix.exs

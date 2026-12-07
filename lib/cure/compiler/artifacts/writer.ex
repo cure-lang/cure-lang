@@ -13,6 +13,7 @@ defmodule Cure.Compiler.Artifacts.Writer do
 
   @generations ".cure_generations"
   @current "current"
+  @default_retained_generations 3
 
   @spec transact(Path.t(), (Path.t() -> {:ok, term()} | {:error, term()})) ::
           {:ok, term()} | {:error, term()}
@@ -123,8 +124,56 @@ defmodule Cure.Compiler.Artifacts.Writer do
 
       :ok = publish_pointer(output_root, generation)
       remove_legacy_outputs(output_root)
+      prune_generations(output_root, keep: @default_retained_generations, current: generation)
       {:ok, destination}
     end
+  end
+
+  @doc """
+  Removes stale `.cure_generations/<sha>` directories under `output_root`,
+  always retaining the active generation plus up to `keep - 1` most recently
+  modified older generations.
+  """
+  @spec prune_generations(Path.t(), keyword()) :: :ok
+  def prune_generations(output_root, opts \\ []) do
+    keep = max(Keyword.get(opts, :keep, @default_retained_generations), 1)
+    generations_dir = Path.join(output_root, @generations)
+
+    active =
+      Keyword.get_lazy(opts, :current, fn ->
+        case File.read(Path.join(output_root, @current)) do
+          {:ok, gen} -> String.trim(gen)
+          _ -> nil
+        end
+      end)
+
+    with {:ok, entries} <- File.ls(generations_dir) do
+      candidates =
+        entries
+        |> Enum.reject(&(&1 == active))
+        |> Enum.map(fn entry ->
+          path = Path.join(generations_dir, entry)
+
+          mtime =
+            case File.stat(path, time: :posix) do
+              {:ok, %File.Stat{mtime: m}} -> m
+              _ -> 0
+            end
+
+          {entry, path, mtime}
+        end)
+        |> Enum.sort_by(fn {_entry, _path, mtime} -> mtime end, :desc)
+
+      retain_others = if is_binary(active) and active != "", do: keep - 1, else: keep
+
+      candidates
+      |> Enum.drop(max(retain_others, 0))
+      |> Enum.each(fn {_entry, path, _mtime} ->
+        _ = File.rm_rf(path)
+      end)
+    end
+
+    :ok
   end
 
   defp install_generation(stage, destination) do

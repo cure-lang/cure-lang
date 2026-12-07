@@ -79,14 +79,15 @@ The module has since been rewritten. Every function --
 each case with `reflexive`/`rewrite`. These are proof-checked by the trusted
 dependent kernel, not merely proof-shaped.
 
-### `Std.CRDT`
+### `Std.CRDT` & `Std.CRDT.Proof`
 
-Source: `lib/std/crdt.cure`
+Sources: `lib/std/crdt.cure`, `lib/std/crdt_proof.cure`
 
-`Std.CRDT` used to claim that CRDT merge laws were asserted in companion
-`Std.Proof` obligations emitted by `lib/std/crdt.cure` when re-checked. The
-source comment now says the runtime implementation is intended to satisfy those
-laws, but no trusted Core proof obligations are emitted yet.
+`Std.CRDT.Proof` now proves join-semilattice laws (idempotence, commutativity,
+associativity) for `bool_or`, `nat_max`, and the 2-replica `GCounter2` model,
+all `@total true` and checked by the dependent kernel. Note that the runtime
+Erlang-map CRDT implementation in `Std.CRDT` is still a separate FFI runtime
+rather than extracted directly from `GCounter2`.
 
 ## Borderline: Real Refinements, Not Kernel Dependent Types
 
@@ -107,8 +108,7 @@ was later reversed.
 
 ## Routing Implication
 
-The dependent-kernel handoff now routes the supported surface through Core:
-indexed types, typed erased parameters, `Sigma(...)`, pair literals, and pair
-projections. It still does not route public `Eq(...)`/`refl`/`rewrite` or proof
-containers as trusted proofs, because that Cure source elaboration is not
-implemented yet.
+The dependent-kernel handoff routes the full supported surface through Core:
+indexed types, typed erased parameters, `Sigma(...)`, pair literals and
+projections, `Std.Equivalent` (`reflexive`/`rewrite`), and kernel-checked proof
+modules (`Std.Proof`, `Std.CRDT.Proof`, `Std.Refine`, `Std.Regex.Proof`).

@@ -63,18 +63,27 @@ defmodule Cure.Doctor do
     IO.puts(io, "Cure Doctor report")
     IO.puts(io, String.duplicate("=", 40))
 
-    Enum.each(findings, fn f ->
-      sev = format_severity(f.severity)
-      loc = if f.file, do: " (#{f.file})", else: ""
-      IO.puts(io, "#{sev}  #{f.code}#{loc}")
-      IO.puts(io, "     #{f.message}")
+    {doc_infos, primary} =
+      Enum.split_with(findings, fn f -> f.severity == :info and f.code == "E008" end)
 
-      if f.fix do
-        IO.puts(io, "     fix: #{f.fix}")
-      end
+    Enum.each(primary, &render_finding(&1, io))
 
-      IO.puts(io, "")
-    end)
+    case doc_infos do
+      [] ->
+        :ok
+
+      many when length(many) > 10 ->
+        many |> Enum.take(5) |> Enum.each(&render_finding(&1, io))
+        remaining = length(many) - 5
+
+        IO.puts(
+          io,
+          "[info]  E008\n     ... and #{remaining} more public functions without ## doc comments.\n"
+        )
+
+      few ->
+        Enum.each(few, &render_finding(&1, io))
+    end
 
     summary =
       if report.ok? do
@@ -87,6 +96,19 @@ defmodule Cure.Doctor do
 
     IO.puts(io, summary)
     report
+  end
+
+  defp render_finding(f, io) do
+    sev = format_severity(f.severity, f.fix)
+    loc = if f.file, do: " (#{f.file})", else: ""
+    IO.puts(io, "#{sev}  #{f.code}#{loc}")
+    IO.puts(io, "     #{f.message}")
+
+    if f.fix do
+      IO.puts(io, "     fix: #{f.fix}")
+    end
+
+    IO.puts(io, "")
   end
 
   # -- Environment checks -----------------------------------------------------
@@ -265,8 +287,10 @@ defmodule Cure.Doctor do
     |> String.split("\n")
     |> Enum.with_index(1)
     |> Enum.flat_map(fn {line, lineno} ->
-      if Regex.match?(~r/[^a-zA-Z0-9_]\?[a-zA-Z_]\w*/, line) or
-           Regex.match?(~r/\?\?/, line) do
+      code = strip_comments_and_literals(line)
+
+      if Regex.match?(~r/(?:^|[^a-zA-Z0-9_])\?[a-zA-Z_]\w*/, code) or
+           Regex.match?(~r/\?\?/, code) do
         [
           %{
             severity: :warning,
@@ -280,6 +304,13 @@ defmodule Cure.Doctor do
         []
       end
     end)
+  end
+
+  defp strip_comments_and_literals(line) do
+    line
+    |> String.replace(~r/"(?:\\.|[^"\\])*"/, "\"\"")
+    |> String.replace(~r/'(?:\\.|[^'\\])*'/, "''")
+    |> String.replace(~r/#.*$/, "")
   end
 
   defp undocumented_findings(source, file) do
@@ -313,7 +344,8 @@ defmodule Cure.Doctor do
 
   # -- Formatting helpers ----------------------------------------------------
 
-  defp format_severity(:info), do: "[ ok ]"
-  defp format_severity(:warning), do: "[warn]"
-  defp format_severity(:error), do: "[fail]"
+  defp format_severity(:info, nil), do: "[ ok ]"
+  defp format_severity(:info, _fix), do: "[info]"
+  defp format_severity(:warning, _fix), do: "[warn]"
+  defp format_severity(:error, _fix), do: "[fail]"
 end

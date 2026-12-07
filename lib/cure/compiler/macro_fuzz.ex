@@ -16,7 +16,7 @@ defmodule Cure.Compiler.MacroFuzz do
   alias Cure.MetaAST.Metadata
 
   @default_draws 32
-  @cache_key :cure_macro_fuzz_cache_state
+  @cache_table :cure_macro_fuzz_cache
 
   @type generator_info :: %{
           category: String.t(),
@@ -358,13 +358,13 @@ defmodule Cure.Compiler.MacroFuzz do
 
   defp cached_proof({:macro_def, _meta, rules} = macro_def, env, opts) do
     key = proof_cache_key(macro_def, env, opts)
-    cache = :persistent_term.get(@cache_key, %{})
+    ensure_cache_table()
 
-    case Map.fetch(cache, key) do
-      {:ok, {result, manifest}} ->
+    case :ets.lookup(@cache_table, key) do
+      [{^key, {result, manifest}}] ->
         {result, manifest, true}
 
-      :error ->
+      [] ->
         result = run_expansion_proof(rules, env, opts)
         status = if result == :ok, do: :passed, else: :failed
 
@@ -378,9 +378,21 @@ defmodule Cure.Compiler.MacroFuzz do
             }
           end
 
-        :persistent_term.put(@cache_key, Map.put(cache, key, {result, manifest}))
+        :ets.insert(@cache_table, {key, {result, manifest}})
         {result, manifest, false}
     end
+  end
+
+  defp ensure_cache_table do
+    case :ets.whereis(@cache_table) do
+      :undefined ->
+        :ets.new(@cache_table, [:named_table, :public, :set, read_concurrency: true, write_concurrency: true])
+
+      _tid ->
+        @cache_table
+    end
+  rescue
+    ArgumentError -> @cache_table
   end
 
   @doc false
