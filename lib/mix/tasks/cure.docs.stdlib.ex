@@ -52,6 +52,7 @@ defmodule Mix.Tasks.Cure.Docs.Stdlib do
     ex_doc_opts = [
       output: output,
       main: "api-reference",
+      proglang: Cure.Doc.ExDoc.Language,
       formatters: ["html"],
       source_url: @source_url,
       source_ref: "v#{version}",

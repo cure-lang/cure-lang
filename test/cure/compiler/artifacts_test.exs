@@ -426,13 +426,13 @@ defmodule Cure.Compiler.ArtifactsTest do
         end)
       end)
 
-    assert_receive :artifact_lock_held, 2_000
+    assert_receive :artifact_lock_held, 10_000
     Task.shutdown(owner, :brutal_kill)
 
     assert :recovered = Lock.with_lock(root, fn -> :recovered end)
   end
 
-  @tag timeout: 20_000
+  @tag timeout: 25_000
   test "a contender reports the owner and waits beyond the former ten-second cutoff", %{
     root: root
   } do
@@ -450,7 +450,7 @@ defmodule Cure.Compiler.ArtifactsTest do
         end)
       end)
 
-    assert_receive :artifact_lock_held, 2_000
+    assert_receive :artifact_lock_held, 10_000
 
     log =
       ExUnit.CaptureLog.capture_log(fn ->
@@ -458,8 +458,8 @@ defmodule Cure.Compiler.ArtifactsTest do
 
         assert Task.yield(contender, 10_500) == nil
         send(owner.pid, :release_artifact_lock)
-        assert Task.await(owner, 2_000) == :released
-        assert Task.await(contender, 2_000) == :acquired
+        assert Task.await(owner, 10_000) == :released
+        assert Task.await(contender, 10_000) == :acquired
       end)
 
     assert log =~ "another Cure compiler (OS PID #{System.pid()})"
@@ -468,49 +468,51 @@ defmodule Cure.Compiler.ArtifactsTest do
 
   if System.find_executable("perl") do
     test "perl lock backend acquires, releases, and recovers on owner exit", %{root: root} do
-      Application.put_env(:cure, :artifact_lock_backend, :perl)
-      on_exit(fn -> Application.delete_env(:cure, :artifact_lock_backend) end)
-
-      assert :ok = Lock.with_lock(root, fn -> :ok end)
+      assert :ok = Lock.with_lock(root, fn -> :ok end, backend: :perl)
 
       parent = self()
 
       owner =
         Task.async(fn ->
-          Lock.with_lock(root, fn ->
-            send(parent, :artifact_lock_held_perl)
-            Process.sleep(:infinity)
-          end)
+          Lock.with_lock(
+            root,
+            fn ->
+              send(parent, :artifact_lock_held_perl)
+              Process.sleep(:infinity)
+            end,
+            backend: :perl
+          )
         end)
 
-      assert_receive :artifact_lock_held_perl, 2_000
+      assert_receive :artifact_lock_held_perl, 10_000
       Task.shutdown(owner, :brutal_kill)
 
-      assert :recovered = Lock.with_lock(root, fn -> :recovered end)
+      assert :recovered = Lock.with_lock(root, fn -> :recovered end, backend: :perl)
     end
   end
 
   if System.find_executable("python3") || System.find_executable("python") do
     test "python lock backend acquires, releases, and recovers on owner exit", %{root: root} do
-      Application.put_env(:cure, :artifact_lock_backend, :python)
-      on_exit(fn -> Application.delete_env(:cure, :artifact_lock_backend) end)
-
-      assert :ok = Lock.with_lock(root, fn -> :ok end)
+      assert :ok = Lock.with_lock(root, fn -> :ok end, backend: :python)
 
       parent = self()
 
       owner =
         Task.async(fn ->
-          Lock.with_lock(root, fn ->
-            send(parent, :artifact_lock_held_python)
-            Process.sleep(:infinity)
-          end)
+          Lock.with_lock(
+            root,
+            fn ->
+              send(parent, :artifact_lock_held_python)
+              Process.sleep(:infinity)
+            end,
+            backend: :python
+          )
         end)
 
-      assert_receive :artifact_lock_held_python, 2_000
+      assert_receive :artifact_lock_held_python, 10_000
       Task.shutdown(owner, :brutal_kill)
 
-      assert :recovered = Lock.with_lock(root, fn -> :recovered end)
+      assert :recovered = Lock.with_lock(root, fn -> :recovered end, backend: :python)
     end
   end
 

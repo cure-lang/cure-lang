@@ -80,11 +80,34 @@ defmodule Cure.Doc.ExDoc.LanguageTest do
     end
   end
 
-  describe "highlight_info/0 and format_spec/1" do
-    test "uses Makeup.Lexers.CureLexer" do
-      info = Language.highlight_info()
-      assert info.language_name == "cure"
-      assert info.lexer == Makeup.Lexers.CureLexer
+  describe "info/0, registration, and format_spec/1" do
+    test "resolves :cure through ExDoc.Language.fetch!/2 via application config" do
+      assert ExDoc.Language.fetch!(:cure, :"Cure.Std.Option") == Language
+    end
+
+    test "returns Cure metadata, lexer, and required light/dark theme properties" do
+      info = Language.info()
+      assert info.id == "cure"
+      assert info.name == "Cure"
+      assert info.url == "https://cure-lang.org"
+      assert info.lexer == {Makeup.Lexers.CureLexer, []}
+
+      for key <- [
+            :main,
+            :main_dark,
+            :main_darkest,
+            :main_light,
+            :main_lightest,
+            :search_bar_focus_color,
+            :search_bar_border_color,
+            :link_color,
+            :link_visited_color
+          ] do
+        assert is_binary(Map.fetch!(info.light_theme, key))
+      end
+
+      assert is_binary(info.dark_theme.link_color)
+      assert is_binary(info.dark_theme.link_visited_color)
     end
 
     test "highlights Cure keywords like type, proof, and fn in specs" do

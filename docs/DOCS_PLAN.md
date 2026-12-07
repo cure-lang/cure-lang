@@ -304,35 +304,21 @@ in the beam, with its type parameters and empty index list intact.
    - `parse_module/2` and `parse_module_function/1` resolve `Std.Core.map_ok`
      and `map_ok/2` so `ex_doc`'s autolinker builds cross-references.
 
-2. **Register the language.** `ExDoc.Language.get/2` is `@moduledoc false`
-   internal API with no extension point, and it only knows `:elixir` and
-   `:erlang` — a `:cure` chunk alone produces a silently empty site.
+2. **Register the language.** Upstream `ex_doc` (`main`) now supports custom
+   language implementations via application config (`ExDoc.Language.fetch!/2`),
+   so `vendor/ex_doc` has been removed.
 
-   **DECIDED: vendor `ex_doc` with a single `:cure` clause.**
-
-   `vendor/ex_doc` is stock `ex_doc` 0.40.4 with exactly one local change:
+   `config/config.exs` registers Cure directly:
 
    ```elixir
-   def get(:cure, _module), do: {:ok, Cure.Doc.ExDoc.Language}
+   config :ex_doc, languages: [cure: Cure.Doc.ExDoc.Language]
    ```
 
-   `mix.exs` points the dependency at it:
-
-   ```elixir
-   {:ex_doc, path: "vendor/ex_doc", only: [:dev, :test], runtime: false}
-   ```
-
-   With that clause in place, `ExDoc.Retriever` resolves Cure modules through
-   the normal path, so **no custom retriever is needed** — the one written
-   earlier in this phase was deleted.
-
-   **Re-vendoring** means re-applying that single clause. The patch is marked
-   with a `VENDORED PATCH -- Cure` comment in
-   `vendor/ex_doc/lib/ex_doc/language.ex` so it is findable by diffing against
-   upstream.
-
-   **Upstreaming is pending.** The intended change is the one-line clause; see
-   the `ExDoc.Language` behaviour, which is already complete and stable.
+   And `mix.exs` tracks upstream `ex_doc` (`git: "https://github.com/elixir-lang/ex_doc.git", branch: "main"`)
+   until the next Hex release is published. With that configuration in place,
+   `ExDoc.Retriever` resolves Cure modules through the normal path, and
+   `Cure.Doc.ExDoc.Language.info/0` supplies Cure's language metadata, Makeup
+   lexer, and light/dark theme palette natively.
 
    ### Why this superseded the custom retriever
 
@@ -452,7 +438,7 @@ in the beam, with its type parameters and empty index list intact.
 
    | Surface | Renderer | Available |
    | --- | --- | --- |
-   | `mix docs` | ex_doc (+ vendored clause) | dev/test, Mix project |
+   | `mix docs` | upstream `ex_doc` (`config :ex_doc, languages: ...`) | dev/test, Mix project |
    | `cure doc` | `HTMLGenerator` | anywhere, including the escript |
 
 **Exit criteria:** `mix docs` emits searchable, cross-linked HTML for the full
@@ -463,7 +449,7 @@ stdlib and all `docs/*.md` extras, with `cure` fenced blocks syntax-highlighted.
 | Item | Status |
 | --- | --- |
 | `Cure.Doc.ExDoc.Language` (`lib/cure/doc/ex_doc/language.ex`) | **done** |
-| Vendored `ex_doc` with `get(:cure, _)` clause | **done** |
+| Upstream `ex_doc` custom language registration (`config/config.exs`) | **done** (`vendor/ex_doc` removed) |
 | `mix cure.docs.stage_stdlib` | **done** |
 | `mix.exs` `docs:` config (`groups_for_extras`) | **done** |
 | Custom retriever | **deleted** — superseded by the vendored clause |

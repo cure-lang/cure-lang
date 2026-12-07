@@ -116,12 +116,7 @@ defmodule Cure.MixProject do
       {:toml, "~> 0.7"},
 
       # Development and documentation
-      # VENDORED: `vendor/ex_doc` is stock ex_doc 0.40.4 with exactly one
-      # local change -- a `get(:cure, _)` clause in `ExDoc.Language`, so the
-      # default retriever resolves Cure modules instead of skipping them.
-      # Upstreaming is pending; see docs/DOCS_PLAN.md. Re-vendoring means
-      # re-applying that single clause.
-      {:ex_doc, path: "vendor/ex_doc", only: [:dev, :test], runtime: false},
+      {:ex_doc, git: "https://github.com/elixir-lang/ex_doc.git", branch: "main", only: [:dev, :test], runtime: false},
       {:excoveralls, "~> 0.18", only: :test, runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},

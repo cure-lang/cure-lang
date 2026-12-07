@@ -6,8 +6,8 @@ defmodule Cure.Compiler.Artifacts.Lock do
   @lock_name ".cure_artifact.lock"
   @owner_key {__MODULE__, :owner}
 
-  @spec with_lock(Path.t(), (-> result)) :: result | {:error, term()} when result: term()
-  def with_lock(output_root, fun) when is_function(fun, 0) do
+  @spec with_lock(Path.t(), (-> result), keyword()) :: result | {:error, term()} when result: term()
+  def with_lock(output_root, fun, opts \\ []) when is_function(fun, 0) and is_list(opts) do
     if match?({:ok, %File.Stat{type: :symlink}}, File.lstat(output_root)) and not File.exists?(output_root) do
       File.rm_rf!(output_root)
     end
@@ -15,7 +15,7 @@ defmodule Cure.Compiler.Artifacts.Lock do
     File.mkdir_p!(output_root)
     path = Path.join(output_root, @lock_name)
 
-    case acquire(path) do
+    case acquire(path, opts) do
       {:ok, handle} ->
         owner = lock_owner(path)
         write_owner(path, owner)
@@ -48,8 +48,8 @@ defmodule Cure.Compiler.Artifacts.Lock do
     end
   end
 
-  defp acquire(path) do
-    case kernel_lock_command(path) do
+  defp acquire(path, opts) do
+    case kernel_lock_command(path, opts) do
       {:ok, executable, args} -> acquire_kernel(executable, args, path)
       :unavailable -> {:error, :kernel_file_lock_unavailable}
     end
@@ -91,8 +91,8 @@ defmodule Cure.Compiler.Artifacts.Lock do
     end
   end
 
-  defp kernel_lock_command(path) do
-    backend = Application.get_env(:cure, :artifact_lock_backend, :auto)
+  defp kernel_lock_command(path, opts) do
+    backend = Keyword.get_lazy(opts, :backend, fn -> Application.get_env(:cure, :artifact_lock_backend, :auto) end)
     shell = System.find_executable("sh")
     flock = System.find_executable("flock")
     perl = System.find_executable("perl")
@@ -166,7 +166,7 @@ defmodule Cure.Compiler.Artifacts.Lock do
         "sys.stdout.flush()\n" <>
         "sys.stdin.readline()\n"
 
-    {:ok, python, ["-c", script, path]}
+    {:ok, python, ["-S", "-c", script, path]}
   end
 
   defp release({:kernel, port}) do
@@ -176,7 +176,7 @@ defmodule Cure.Compiler.Artifacts.Lock do
       receive do
         {^port, {:exit_status, _status}} -> :ok
       after
-        1_000 -> safe_port_close(port)
+        2_000 -> safe_port_close(port)
       end
 
       # Receiving the child exit status and closing the BEAM-side handle are

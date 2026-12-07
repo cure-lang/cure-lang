@@ -3,31 +3,30 @@ defmodule Cure.Doc.ExDoc.Language do
   `ExDoc.Language` implementation for Cure.
 
   `ex_doc` calls into the `language` module stored on every
-  `ExDoc.ModuleNode` -- `autolink_doc/2` before rendering, and
-  `highlight_info/0` when highlighting fenced code. The default retriever
-  resolves that module through `ExDoc.Language.get/2`, which only knows
-  `:elixir` and `:erlang`; Cure therefore needs its own implementation.
+  `ExDoc.ModuleNode` -- `autolink_doc/2` before rendering, and `info/0` when
+  highlighting fenced code, rendering themes, and populating search metadata.
+  The default retriever resolves that module through `ExDoc.Language.fetch!/2`,
+  which looks up custom languages in the `:ex_doc` application environment.
 
-  This module is registered by the vendored `ex_doc` patch
-  (`vendor/ex_doc/lib/ex_doc/language.ex`), which adds:
+  This module is registered in `config/config.exs`:
 
-      def get(:cure, _module), do: {:ok, Cure.Doc.ExDoc.Language}
+      config :ex_doc, languages: [cure: Cure.Doc.ExDoc.Language]
 
-  With that clause in place, `ExDoc.Retriever` resolves Cure modules through
-  the normal path and no custom retriever is needed.
+  With that configuration in place, `ExDoc.Retriever` resolves Cure modules
+  through the normal path and no custom retriever or vendored `ex_doc` is
+  needed.
 
   ## Scope
 
   Cure docstrings are Markdown with `cure` fenced blocks, so:
 
-    * `highlight_info/0` points at `Makeup.Lexers.CureLexer`, which
-      `makeup_cure` already provides.
-    * `autolink_doc/2` is a no-op. `ex_doc`'s autolinker is built around
-      Elixir/Erlang reference syntax; Cure cross-references are resolved
-      earlier, by `Cure.Doc.Refs`, which rewrites inline-code spans into real
-      Markdown links before `ex_doc` ever sees them.
-    * The spec/type callbacks return empty results, because Cure's `Docs`
-      chunk carries a rendered signature string rather than a typespec AST.
+    * `info/0` declares Cure's language metadata (`"cure"`, `"Cure"`,
+      `"https://cure-lang.org"`), points at `Makeup.Lexers.CureLexer` (provided
+      by `makeup_cure`), and supplies Cure's warm orange light/dark theme.
+    * `autolink_doc/2` resolves Cure module and function references against
+      `ExDoc.Refs`.
+    * `format_spec/1` highlights Cure signatures and ADT constructors with
+      `Makeup.Lexers.CureLexer`.
 
   The remaining callbacks exist to satisfy the behaviour; each returns the
   neutral value its caller already handles.
@@ -258,11 +257,27 @@ defmodule Cure.Doc.ExDoc.Language do
     def format_spec(_spec), do: []
 
     @impl true
-    def highlight_info do
+    def info do
       %{
-        language_name: "cure",
-        lexer: Makeup.Lexers.CureLexer,
-        opts: []
+        id: "cure",
+        name: "Cure",
+        url: "https://cure-lang.org",
+        lexer: {Makeup.Lexers.CureLexer, []},
+        light_theme: %{
+          main: "hsl(24, 88%, 50%)",
+          main_dark: "hsl(21, 86%, 41%)",
+          main_darkest: "hsl(18, 84%, 32%)",
+          main_light: "hsl(27, 90%, 60%)",
+          main_lightest: "hsl(30, 92%, 72%)",
+          search_bar_focus_color: "#e86a17",
+          search_bar_border_color: "rgba(232, 106, 23, 0.28)",
+          link_color: "var(--main-dark)",
+          link_visited_color: "var(--main-darkest)"
+        },
+        dark_theme: %{
+          link_color: "hsl(28, 92%, 68%)",
+          link_visited_color: "hsl(24, 82%, 58%)"
+        }
       }
     end
 

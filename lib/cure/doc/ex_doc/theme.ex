@@ -4,9 +4,9 @@ defmodule Cure.Doc.ExDoc.Theme do
 
   Provides:
 
-    * `head_html/1` -- overrides ExDoc's `--main*` CSS custom properties with
-      a warm Cure orange palette (mirroring how Erlang uses red in ExDoc) and
-      styles highlighted Cure keywords in signatures and spec blocks.
+    * `head_html/1` -- styles highlighted Cure keywords in signatures and spec
+      blocks (the main warm orange palette is supplied natively via
+      `Cure.Doc.ExDoc.Language.info/0`).
     * `body_html/1` -- highlights Cure declaration keywords (`type`, `proof`,
       `fn`, `interface`, `indices`, etc.) inside ExDoc's `.signature` and
       `.summary-signature` elements.
@@ -19,21 +19,6 @@ defmodule Cure.Doc.ExDoc.Theme do
   def head_html(:html) do
     """
     <style>
-      :root {
-        --main: hsl(24, 88%, 50%);
-        --mainDark: hsl(21, 86%, 41%);
-        --mainDarkest: hsl(18, 84%, 32%);
-        --mainLight: hsl(27, 90%, 60%);
-        --mainLightest: hsl(30, 92%, 72%);
-        --searchBarFocusColor: #e86a17;
-        --searchBarBorderColor: rgba(232, 106, 23, 0.28);
-      }
-
-      body.dark {
-        --link-color: hsl(28, 92%, 68%);
-        --link-visited-color: hsl(24, 82%, 58%);
-      }
-
       .cure-kw {
         color: #c2410c;
         font-weight: 700;
