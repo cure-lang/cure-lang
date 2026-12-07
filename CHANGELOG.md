@@ -4,6 +4,151 @@ All notable changes to Cure are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.39.0] -- Kernel-Replayable Proofs, Arithmetic Propositions, 92/92 Formatter Round-Trip, `setup-cure` & Upstream ExDoc -- 2026-12-07
+
+### Added
+
+#### Kernel-Replayable `.cureproof` Export & Offline Verification
+
+- **Checked `.cureproof` export (`Cure.Project.Proof`)**: replaced the stubbed
+  `proof_collect` loop in `Cure.Project.Proof.collect/1` with checked parsing
+  and elaboration via `Cure.Compiler.parse_source/2` and
+  `Cure.Compiler.check_source/2`, propagating compile errors instead of silently
+  suppressing them and exporting `:kernel_proof` certificates for every `proof`
+  container.
+- **Offline kernel replay (`Cure.Project.Proof.Verifier.verify_one/2`)**:
+  validates module ownership, statement equality, absence of holes/externs, and
+  totality certification, then replays every exported theorem directly through
+  `Cure.Core.Kernel.check_def_type/2` and `Cure.Core.Kernel.check_def/2`.
+- **Safe Core deserialization (`Cure.Project.Proof.deserialize/1`)**: decodes
+  user-authored Core atom keys safely after magic/version/gzip and structural
+  validation.
+- **End-to-end tamper & replay test suite (`Cure.Project.KernelProofExportTest`)**:
+  covers multi-module export, serialization/deserialization, strict kernel
+  replay, fail-closed tamper rejection (mutated body, mutated statement,
+  injected hole, forged totality, missing definition), and compile-error
+  propagation.
+
+#### Arithmetic Propositions & `Std.Arithmetic.Int`
+
+- **`Std.Arithmetic.Int` (`lib/std/arithmetic_int.cure`)**: new `@prelude`
+  module (`@group(:core)`) providing `@reducible` named prefix integer
+  arithmetic (`add/2`, `sub/2`, `mul/2`) usable in proposition arguments and
+  ordinary expressions without an explicit import (deliberately omitting an
+  ambient `rem` so it does not capture inferred remainder indices in
+  `Std.Data.Suffix`).
+- **Arithmetic & term-application proposition syntax (`Cure.Compiler.Parser`)**:
+  extended `parse_type_or_proposition/2` to admit binary arithmetic and bitwise
+  operators (`+`, `-`, `*`, `/`, `%`, bitwise ops), leading unary operators
+  (`-`, `not`, `~`), and term-level applications (`f(x)`) inside type-position
+  arguments — enabling propositions such as `Equivalent(Int, h, h + 1)` and
+  `Equivalent(Nat, plus(n), n)` (closes #98).
+- **Index arithmetic lowering (`Cure.Elab.Declarations`)**: lowers arithmetic
+  and unary expressions in type-index positions via `lower_index_expression/4`
+  and `index_arith_global/2` without reflecting them into `IsTrue(·)`,
+  preserving Int/Float dispatch and open neutral spines. Includes regression
+  coverage for left-associative multiplication chains (PR #99).
+
+#### CI Distribution & Project-Local Trust Auditing
+
+- **`setup-cure` GitHub Action (`.github/actions/setup-cure/`)**: composite
+  action supporting `latest`, release tags (with bare semver normalization),
+  branches, and commit SHAs; downloads and SHA-256-verifies prebuilt release
+  escripts with automatic source-build fallback for branches, SHAs, or OTP
+  mismatches; supports optional `install-z3` and exposes `cure-ref`,
+  `cure-version`, and `install-method` outputs.
+- **Platform-agnostic release escript (`.github/workflows/release.yml`,
+  `RELEASE.md`)**: publishes `cure-vX.Y.Z.escript` (+ `.sha256`) alongside the
+  legacy `linux-x86_64` asset.
+- **Project-local `cure audit trust` & `--path <dir>` (`Cure.Audit.Source`,
+  `Cure.CLI`)**: `cure audit trust <Module>` now locates project-local modules
+  (neither `Std.*` nor `Trusted.*`) via `:project_source_dir`, `--path <dir>`,
+  or conventional `lib/`, `src/`, and `.` directories.
+
+### Changed
+
+#### Lazy Head-Guided Normalization & Proof-Preserving Equations
+
+- **Head-guided elaboration & conversion (`Cure.Elab.Elaborator`,
+  `Cure.Elab.Unify`, `Cure.Core.Kernel`)**: exposes expected type heads before
+  implicit solving and union/refinement probes while retaining checked
+  full-normalization fallbacks for computed indices, and prefers
+  complete-application conversion before incompatible partial spines without
+  changing the trusted conversion rules.
+- **Branch-local defining equations (`Cure.Elab.Equation`,
+  `Cure.Elab.Declarations`)**: generates defining equations by reducing the
+  owner's constructor branch rather than eagerly evaluating nested field
+  computations (retaining the original normalization fallback for rejected
+  convoy candidates), reifies constructor diagnostics at the correct binder
+  depth, and preserves numeric-index handling for unsolved metavariables.
+
+#### Upstream `ExDoc` Adoption
+
+- **Retired the vendored `vendor/ex_doc/` fork**: switched `mix.exs` to
+  upstream `ex_doc` registered via `config/config.exs`
+  (`config :ex_doc, languages: [cure: Cure.Doc.ExDoc.Language]`), removing the
+  entire vendored copy from the repository.
+- **Native `ExDoc.Language.info/0` integration (`Cure.Doc.ExDoc.Language`,
+  `Cure.Doc.ExDoc.Theme`)**: migrated from `highlight_info/0` to upstream
+  `info/0`, declaring Cure's language metadata, `Makeup.Lexers.CureLexer`, and
+  warm orange light/dark theme directly.
+
+#### Formatter Strictness & Tooling Performance
+
+- **Fail-closed `cure fmt` (`Cure.CLI`, `Cure.Compiler.Formatter`)**: `cure fmt`
+  and `cure fmt --diff` now refuse to overwrite files and exit non-zero on any
+  parse or round-trip verification failure instead of silently falling back to
+  the unformatted source.
+- **Faster stdlib & audit I/O**: parallelized
+  `Cure.Doc.Coverage.stdlib_modules/1` with `Task.async_stream/3`, cached
+  declared-module header harvests in ETS (`Cure.Audit.Source`), used `:raw`
+  file probes in `Cure.Compiler.SourceResolver` and
+  `:file.read_file_info/2` (`[:raw, {:time, :posix}]`) in
+  `Cure.Compiler.Parser.FixityResolver`, and added a `backend:` option plus
+  `-S` Python startup and 2s port-exit grace in `Cure.Compiler.Artifacts.Lock`.
+- **Site & stdlib docs**: published the `v0.38.0` announcement post and ExDoc
+  pages for `Std.CodeGen` and `Trusted.*` on the website.
+
+### Fixed
+
+- **92/92 stdlib algebra formatter round-trip (`Cure.Compiler.AlgebraFormatter`,
+  `Cure.Compiler.Printer`, `Cure.Compiler.Formatter`)**:
+  - Preserved module decorators (`@group`) and module doc comments inside module
+    bodies in `AlgebraFormatter`.
+  - Fixed `Printer` round-trip gaps for function types `(A) -> B`, curried
+    callees `f(x)(y)`, graded params (`@erased`/`@linear`) and graded implicit
+    binders, `public use`, `interface ... requires ...`, doc comments inside
+    `interface`/`implementation` blocks, function `! Effects`, `type Unit = ()`,
+    typed `rec`/`type`/`opaque type` parameters, exact integer literals
+    (`0x85`), `computed_literal` macro rules, and `induction` case indentation.
+  - Prevented `Printer.render_with_doc/3` from duplicating doc comments already
+    attached as leading trivia (`has_doc_trivia?/1`).
+  - Cleaned generated algebra layout whitespace without modifying literal
+    contents, and normalized keyword-list metadata ordering and source-position
+    spans/tokens in `Formatter.verify_algebra/2` to eliminate false
+    `:ast_mismatch` failures.
+  - Fixed misplaced `end` in `lib/std/otp.cure` after `MonitorKind` and
+    `monitor_kind_atom/1`.
+- **Safer comment parsing (`Cure.Compiler.Parser`)**:
+  - Added `skip_variant_trivia/1` so `#` line comments and `##`/`###` doc
+    comments trailing or separating ADT sum-type variants no longer truncate
+    variant lists with spurious `Unexpected token "|"` errors.
+  - Fixed comment-preserving parsing of consecutive doc-comment blocks
+    separated by `#` line comments (`parse_documented/3`,
+    `parse_block_documented/4`, `parse_definition_block_with_lead_doc/1`).
+- **Multi-certificate ETS accumulation (`Cure.Project.Proof.deposit/1`)**:
+  split `ensure_ets/0` from `reset_ets/0` so multiple deposited certificates
+  accumulate instead of wiping the table on each insert.
+- **`cure verify --strict` on projects without proof artifacts
+  (`Mix.Tasks.Cure.Verify`, `Cure.Project.Publisher`, `Cure.Release`)**:
+  exits `0` when no `.cureproof` artifacts exist (failing only on actual
+  verification or artifact errors), forwards `strict:` across all verify paths,
+  and propagates `Proof.collect/1` errors cleanly.
+- **CI, linter, Dialyzer, and test stability**: hardened
+  `Antigen.Generators.Term` and refreshed coverage baselines, stabilized
+  `Trusted.Env` CI tests, split `canonical_module_pipeline_stdlib_test.exs`,
+  and resolved Dialyzer and Credo warnings.
+
 ## [0.38.0] -- The Trusted Layer (`Cure.Trusted`), Mechanical Trust Contracts & Hardening -- 2026-12-04
 
 ### Added
