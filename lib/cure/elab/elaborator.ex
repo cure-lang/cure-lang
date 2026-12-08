@@ -10991,14 +10991,27 @@ defmodule Cure.Elab.Elaborator do
   defp try_tuple_match({:variable, _sm, _sn} = scrut, arms, expected, names, ctx, env)
        when length(arms) >= 2 do
     patterns = Enum.map(arms, fn {:match_arm, meta, _body} -> Keyword.fetch!(meta, :pattern) end)
+    {leading_pats, [last_pat]} = Enum.split(patterns, -1)
 
-    if Enum.all?(patterns, &match?({:tuple, _meta, _elements}, &1)) do
-      with {:ok, tuple_arity} <- tuple_pattern_arity(scrut, names, ctx, env),
-           :ok <- validate_tuple_pattern_arities(patterns, tuple_arity) do
-        lower_refutable_tuple_match(scrut, arms, tuple_arity, expected, names, ctx, env)
-      end
-    else
-      :not_applicable
+    cond do
+      Enum.all?(patterns, &match?({:tuple, _meta, _elements}, &1)) ->
+        with {:ok, tuple_arity} <- tuple_pattern_arity(scrut, names, ctx, env),
+             :ok <- validate_tuple_pattern_arities(patterns, tuple_arity) do
+          lower_refutable_tuple_match(scrut, arms, tuple_arity, expected, names, ctx, env)
+        end
+
+      Enum.all?(leading_pats, &match?({:tuple, _meta, _elements}, &1)) and
+          match?({:variable, _vm, "_"}, last_pat) ->
+        with {:ok, tuple_arity} <- tuple_pattern_arity(scrut, names, ctx, env),
+             :ok <- validate_tuple_pattern_arities(leading_pats, tuple_arity) do
+          {leading_arms, [{:match_arm, last_meta, last_body}]} = Enum.split(arms, -1)
+          wild_tuple = {:tuple, [], List.duplicate({:variable, [], "_"}, tuple_arity)}
+          expanded_arms = leading_arms ++ [{:match_arm, Keyword.put(last_meta, :pattern, wild_tuple), last_body}]
+          lower_refutable_tuple_match(scrut, expanded_arms, tuple_arity, expected, names, ctx, env)
+        end
+
+      true ->
+        :not_applicable
     end
   end
 
@@ -11018,6 +11031,16 @@ defmodule Cure.Elab.Elaborator do
 
             :error ->
               {subs ++ [{name, projection}], nested, Map.put(first, name, projection), equalities}
+          end
+
+        {{:literal, _lm, _lv} = lit, projection}, {subs, nested, first, equalities} ->
+          {subs, nested, first, equalities ++ [{projection, lit}]}
+
+        {{:unary_op, umeta, [{:literal, lmeta, _lv}]} = neg_lit, projection}, {subs, nested, first, equalities} ->
+          if Keyword.get(umeta, :operator) == :- and Keyword.get(lmeta, :subtype) == :integer do
+            {subs, nested, first, equalities ++ [{projection, neg_lit}]}
+          else
+            {subs, nested ++ [{projection, neg_lit}], first, equalities}
           end
 
         {nested_pattern, projection}, {subs, nested, first, equalities} ->

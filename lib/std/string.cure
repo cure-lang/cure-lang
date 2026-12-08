@@ -315,6 +315,13 @@ mod Std.String
   fn split(s: String, sep: String) -> List(String) =
     strings_from_charlists(split_first_cl(characters(s), characters(sep), :leading))
 
+  ## Split `s` on the first occurrence of `sep`, returning `Some(%[left, right])`
+  ## when `sep` is present or `None()` when absent.
+  fn split_once(s: String, sep: String) -> Option(Tuple(String, String)) =
+    match split(s, sep)
+      [left, right] -> Some(%[left, right])
+      _             -> None()
+
   ## Split on every occurrence of one character, following Swift's default of
   ## omitting empty subsequences.
   fn split_on(s: String, separator: Char) -> List(String) =

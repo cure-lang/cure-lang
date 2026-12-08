@@ -122,3 +122,20 @@ mod Std.Map
 
   ## Alias for `size/1`; reads better in some contexts.
   fn count(map: Map(k, v)) -> Int = size(map)
+
+  ## Typed list of `%[key, value]` entries (unlike `to_list/1`, which returns
+  ## Erlang's untyped `Tuple`).
+  fn entries(map: Map(k, v)) -> List(Tuple(k, v)) = entries_for(keys(map), map)
+
+  local fn entries_for(ks: List(k), map: Map(k, v)) -> List(Tuple(k, v)) =
+    match ks
+      [] -> []
+      [k | rest] -> [%[k, get(map, k)] | entries_for(rest, map)]
+
+  ## Count occurrences of each element in `list`, returning a frequency map.
+  fn frequencies(list: List(k)) -> Map(k, Int) = frequencies_acc(list, new())
+
+  local fn frequencies_acc(list: List(k), acc: Map(k, Int)) -> Map(k, Int) =
+    match list
+      [] -> acc
+      [k | rest] -> frequencies_acc(rest, update(acc, k, 1, fn(n) -> n + 1))

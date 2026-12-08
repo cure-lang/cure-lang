@@ -130,6 +130,27 @@ mod Std.Math
       next >= guess -> guess
       else          -> newton_sqrt(n, next)
 
+  ## Base-10 digits of a non-negative integer (`digits(123) == [1, 2, 3]`,
+  ## `digits(0) == [0]`). Negative inputs use `abs(n)`.
+  fn digits(n: Int) -> List(Int) =
+    let m = abs(n)
+    pickup
+      m < 10 -> [m]
+      else   -> digits_acc(m, [])
+
+  local fn digits_acc(n: Int, acc: List(Int)) -> List(Int) =
+    pickup
+      n == 0 -> acc
+      else   -> digits_acc(n / 10, [n % 10 | acc])
+
+  ## Reconstruct a base-10 integer from its digit list (`undigits([1, 2, 3]) == 123`).
+  fn undigits(ds: List(Int)) -> Int = undigits_acc(ds, 0)
+
+  local fn undigits_acc(ds: List(Int), acc: Int) -> Int =
+    match ds
+      [] -> acc
+      [d | rest] -> undigits_acc(rest, acc * 10 + d)
+
   ## Integer division that returns `0` on divide-by-zero instead of
   ## raising. Truncates toward zero otherwise.
   fn safe_div(a: Int, b: Int) -> Int =

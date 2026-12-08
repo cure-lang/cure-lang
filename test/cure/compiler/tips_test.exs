@@ -205,4 +205,30 @@ defmodule Cure.Compiler.TipsTest do
     assert :stdlib_idiom in rules
     assert :list_pipeline_to_comprehension in rules
   end
+
+  test "@allow(:rule) and @allow(:tips) suppress compiler tips" do
+    src = """
+    mod M
+      @allow(:zero_minus_to_negation)
+      fn keep_zero_minus(x: Int) -> Int = 0 - x
+
+      @allow(:tips)
+      fn quiet(b: Bool) -> Int =
+        match b
+          true  -> 1
+          false -> 0
+    """
+
+    assert Tips.analyze_source(src) == []
+  end
+
+  test "Cure.LSP.Server publishes compiler tips as severity 4 hints" do
+    src = """
+    mod LspTipsDemo
+      fn neg(x: Int) -> Int = 0 - x
+    """
+
+    diags = Cure.LSP.Server.compute_diagnostics("file:///tmp/lsp_tips_demo.cure", src)
+    assert Enum.any?(diags, &(&1["code"] == "H001" and &1["severity"] == 4))
+  end
 end

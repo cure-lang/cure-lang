@@ -93,6 +93,8 @@ defmodule Cure.Compiler.Tips do
   # -- AST Walker --------------------------------------------------------------
 
   defp walk({:container, meta, children} = node, ctx, acc) when is_list(meta) and is_list(children) do
+    ctx = merge_allow_decorators(ctx, meta)
+
     ctx =
       if Keyword.get(meta, :container_type) == :module do
         %{ctx | module: Keyword.get(meta, :name, ctx.module)}
@@ -105,6 +107,7 @@ defmodule Cure.Compiler.Tips do
   end
 
   defp walk({:function_def, meta, body} = node, ctx, acc) when is_list(meta) and is_list(body) do
+    ctx = merge_allow_decorators(ctx, meta)
     acc = check_function_def(node, ctx, acc)
     Enum.reduce(body, acc, &walk(&1, ctx, &2))
   end
@@ -782,8 +785,34 @@ defmodule Cure.Compiler.Tips do
   defp module_name({:container, meta, _}) when is_list(meta), do: Keyword.get(meta, :name)
   defp module_name(_), do: nil
 
+  defp merge_allow_decorators(ctx, meta) when is_list(meta) do
+    allowed =
+      meta
+      |> Keyword.get_values(:decorator)
+      |> Enum.flat_map(fn
+        {:decorator, dmeta, args} when is_list(dmeta) and is_list(args) ->
+          if Keyword.get(dmeta, :name) == :allow do
+            Enum.flat_map(args, fn
+              {:literal, _, val} when is_atom(val) -> [val]
+              {:variable, _, name} when is_binary(name) -> [String.to_atom(name)]
+              _ -> []
+            end)
+          else
+            []
+          end
+
+        _ ->
+          []
+      end)
+
+    case allowed do
+      [] -> ctx
+      rules -> %{ctx | disabled: Enum.reduce(rules, ctx.disabled, &MapSet.put(&2, &1))}
+    end
+  end
+
   defp emit(acc, ctx, rule, node, have, rewrite) do
-    if MapSet.member?(ctx.disabled, rule) do
+    if MapSet.member?(ctx.disabled, :tips) or MapSet.member?(ctx.disabled, rule) do
       acc
     else
       diag =

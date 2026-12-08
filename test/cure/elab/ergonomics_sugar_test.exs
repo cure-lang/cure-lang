@@ -230,4 +230,85 @@ defmodule Cure.Elab.ErgonomicsSugarTest do
     assert apply(:"Cure.ErgoStdHelpers", :sorted, []) == [1, 2, 3]
     assert apply(:"Cure.ErgoStdHelpers", :math_check, []) == {6, 5, 7}
   end
+
+  test "Std.Map.entries/frequencies, Std.String.split_once, Std.Math.digits/undigits" do
+    src = """
+    mod ErgoStdMore
+      use Std.Map
+      use Std.String
+      use Std.Math
+      use Std.Option
+
+      fn entry_count() -> Int =
+        new() |> put(:a, 1) |> put(:b, 2) |> entries |> Std.List.length
+
+      fn freq_a() -> Int =
+        frequencies([:a, :b, :a, :c, :a]) |> get_or(:a, 0)
+
+      fn split_left(s: String) -> String =
+        split_once(s, "->")
+        |> match
+          Some(%[l, _r]) -> l
+          None()         -> ""
+
+      fn round_trip_digits(n: Int) -> Int =
+        n |> digits |> undigits
+    """
+
+    assert {:ok, _} = Compiler.compile_and_load(src)
+    assert apply(:"Cure.ErgoStdMore", :entry_count, []) == 2
+    assert apply(:"Cure.ErgoStdMore", :freq_a, []) == 3
+    assert apply(:"Cure.ErgoStdMore", :split_left, [{:String, ~c"foo->bar"}]) == {:String, ~c"foo"}
+    assert apply(:"Cure.ErgoStdMore", :split_left, [{:String, ~c"nope"}]) == {:String, ~c""}
+    assert apply(:"Cure.ErgoStdMore", :round_trip_digits, [12_345]) == 12_345
+    assert apply(:"Cure.ErgoStdMore", :round_trip_digits, [0]) == 0
+  end
+
+  test "operator placeholder lambdas (_ != \"\", _ * 2, _ + _)" do
+    src = """
+    mod ErgoOpPlaceholder
+      use Std.List
+
+      fn non_empty(xs: List(String)) -> List(String) = filter(xs, _ != "")
+      fn doubled(xs: List(Int)) -> List(Int) = map(xs, _ * 2)
+      fn total(xs: List(Int)) -> Int = foldl(xs, 0, _ + _)
+    """
+
+    assert {:ok, _} = Compiler.compile_and_load(src)
+
+    assert apply(:"Cure.ErgoOpPlaceholder", :non_empty, [
+             [{:String, ~c"a"}, {:String, ~c""}, {:String, ~c"b"}]
+           ]) == [{:String, ~c"a"}, {:String, ~c"b"}]
+
+    assert apply(:"Cure.ErgoOpPlaceholder", :doubled, [[1, 2, 3]]) == [2, 4, 6]
+    assert apply(:"Cure.ErgoOpPlaceholder", :total, [[10, 20, 12]]) == 42
+  end
+
+  test "single-constructor ADT parameter destructuring" do
+    src = """
+    mod ErgoAdtParam
+      type Box = Box(Int, Int)
+
+      fn sum_box(Box(a, b): Box) -> Int = a + b
+    """
+
+    assert {:ok, _} = Compiler.compile_and_load(src)
+    assert apply(:"Cure.ErgoAdtParam", :sum_box, [{:Box, 19, 23}]) == 42
+  end
+
+  test "tuple literal patterns including negative integers" do
+    src = """
+    mod ErgoTupleLitPat
+      fn classify(p: Tuple(Int, Int)) -> Int =
+        match p
+          %[-1, -1] -> 1
+          %[0, y]   -> y
+          _         -> 99
+    """
+
+    assert {:ok, _} = Compiler.compile_and_load(src)
+    assert apply(:"Cure.ErgoTupleLitPat", :classify, [{-1, -1}]) == 1
+    assert apply(:"Cure.ErgoTupleLitPat", :classify, [{0, 42}]) == 42
+    assert apply(:"Cure.ErgoTupleLitPat", :classify, [{3, 4}]) == 99
+  end
 end

@@ -539,7 +539,18 @@ defmodule Cure.LSP.Server do
   defp analysis_diagnostics(result, uri, text, encoding) do
     case result do
       {:ok, _env} ->
-        []
+        path = uri_to_path(uri) || uri
+        tips = Cure.Compiler.Tips.analyze_source(text, file: path)
+
+        if tips == [] do
+          []
+        else
+          registry =
+            Cure.Diagnostic.SourceRegistry.new()
+            |> Cure.Diagnostic.SourceRegistry.register(path, text, path: path)
+
+          Enum.map(tips, &diagnostic_to_lsp(&1, registry, encoding))
+        end
 
       {:error, reason} ->
         reason

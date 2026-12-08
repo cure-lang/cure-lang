@@ -5532,7 +5532,7 @@ defmodule Cure.Compiler.Parser do
         op = String.to_atom(token.value)
         meta = [category: :overloaded, operator: op, line: token.line, col: token.col]
         meta = put_operator_source_info(meta, left, right, token)
-        {{:binary_op, meta, [left, right]}, state}
+        {maybe_desugar_operator_placeholder({:binary_op, meta, [left, right]}), state}
 
       # Regular built-in binary operator (arithmetic/comparison/boolean/…):
       # dedicated node with its historical category + symbol, unchanged.
@@ -5542,7 +5542,34 @@ defmodule Cure.Compiler.Parser do
         op = Precedence.operator_symbol(token.type)
         meta = [category: category, operator: op, line: token.line, col: token.col]
         meta = put_operator_source_info(meta, left, right, token)
-        {{:binary_op, meta, [left, right]}, state}
+        {maybe_desugar_operator_placeholder({:binary_op, meta, [left, right]}), state}
+    end
+  end
+
+  defp maybe_desugar_operator_placeholder({:binary_op, meta, [left, right]} = node) do
+    line = Keyword.get(meta, :line, 0)
+    col = Keyword.get(meta, :col, 0)
+
+    case {left, right} do
+      {{:variable, _, "_"}, {:variable, _, "_"}} ->
+        p1 = {:param, [line: line, col: col], "$op_1"}
+        p2 = {:param, [line: line, col: col], "$op_2"}
+        v1 = {:variable, [scope: :local, line: line, col: col], "$op_1"}
+        v2 = {:variable, [scope: :local, line: line, col: col], "$op_2"}
+        {:lambda, [params: [p1, p2], line: line, col: col], [{:binary_op, meta, [v1, v2]}]}
+
+      {{:variable, _, "_"}, _} ->
+        p1 = {:param, [line: line, col: col], "$op_1"}
+        v1 = {:variable, [scope: :local, line: line, col: col], "$op_1"}
+        {:lambda, [params: [p1], line: line, col: col], [{:binary_op, meta, [v1, right]}]}
+
+      {_, {:variable, _, "_"}} ->
+        p1 = {:param, [line: line, col: col], "$op_1"}
+        v1 = {:variable, [scope: :local, line: line, col: col], "$op_1"}
+        {:lambda, [params: [p1], line: line, col: col], [{:binary_op, meta, [left, v1]}]}
+
+      _ ->
+        node
     end
   end
 
@@ -5605,11 +5632,33 @@ defmodule Cure.Compiler.Parser do
         meta = [name: name, pipe: true, line: token.line, col: token.col]
         {:function_call, put_pipe_source_info(meta, left, variable, token), [left]}
 
+      {:attribute_access, _meta, _children} = attr ->
+        case qualified_pipe_target(attr) do
+          {:ok, name} ->
+            meta = [name: name, pipe: true, line: token.line, col: token.col]
+            {:function_call, put_pipe_source_info(meta, left, attr, token), [left]}
+
+          :error ->
+            meta = [name: "unknown", pipe: true, line: token.line, col: token.col]
+            {:function_call, put_pipe_source_info(meta, left, right, token), [left, right]}
+        end
+
       _ ->
         meta = [name: "unknown", pipe: true, line: token.line, col: token.col]
         {:function_call, put_pipe_source_info(meta, left, right, token), [left, right]}
     end
   end
+
+  defp qualified_pipe_target({:variable, _meta, name}) when is_binary(name), do: {:ok, name}
+
+  defp qualified_pipe_target({:attribute_access, meta, [target]}) when is_list(meta) do
+    case {qualified_pipe_target(target), Keyword.get(meta, :attribute)} do
+      {{:ok, prefix}, attr} when is_binary(attr) -> {:ok, prefix <> "." <> attr}
+      _ -> :error
+    end
+  end
+
+  defp qualified_pipe_target(_), do: :error
 
   defp put_pipe_source_info(meta, left, right, %Token{} = token) do
     left_span = ast_source_span(left)
@@ -8893,6 +8942,16 @@ defmodule Cure.Compiler.Parser do
   defp parse_destructuring_param(state) do
     start_token = peek(state)
     {pattern, state} = parse_tuple(state)
+    finish_destructuring_param(pattern, start_token, state)
+  end
+
+  defp parse_adt_destructuring_param(state) do
+    start_token = peek(state)
+    {pattern, state} = parse_expr(state, 0)
+    finish_destructuring_param(pattern, start_token, state)
+  end
+
+  defp finish_destructuring_param(pattern, start_token, state) do
     param_name = "$param_#{start_token.line}_#{start_token.col}"
 
     {type_ast, state} =
@@ -9591,6 +9650,12 @@ defmodule Cure.Compiler.Parser do
 
       %Token{type: :tuple_open} ->
         parse_destructuring_param(state)
+
+      %Token{type: :identifier, value: <<c, _::binary>>} when c in ?A..?Z ->
+        case peek_at(state, 1) do
+          %Token{type: :lparen} -> parse_adt_destructuring_param(state)
+          _ -> parse_explicit_param(state)
+        end
 
       %Token{type: type} when type in [:identifier, :keyword, :star] ->
         parse_explicit_param(state)
