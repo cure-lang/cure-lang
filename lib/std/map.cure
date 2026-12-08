@@ -11,10 +11,10 @@ mod Std.Map
   ## ```cure
   ## use Std.Map
   ##
-  ## let m = put(:age, 42, put(:name, "Ada", new()))
+  ## let m = new() |> put(:name, "Ada") |> put(:age, 42)
   ## size(m)                                  # => 2
-  ## get(:name, m)                            # => "Ada"
-  ## get_or(:height, m, 0)                    # => 0
+  ## get(m, :name)                            # => "Ada"
+  ## get_or(m, :height, 0)                    # => 0
   ## ```
   ##
   ## ```cure
@@ -27,6 +27,8 @@ mod Std.Map
   ## # => #{x: 1, y: 20, z: 30}
   ## ```
 
+  use Std.Option
+
   ## Group tag consumed by `Cure.Stdlib.Preload`.
   ## The map carrier, indexed by its key and value types. `Map(k, v)`
   ## is the Idris (`SortedMap k v`) / Haskell (`Map k v`) design: the
@@ -37,33 +39,59 @@ mod Std.Map
   ## still erases to a raw BEAM map and the `:maps` externs are unchanged.
   opaque type Map(k, v)
 
+  @extern(:maps, :put, 3)
+  local fn raw_put(key: k, value: v, map: Map(k, v)) -> Map(k, v)
+
+  @extern(:maps, :get, 2)
+  local fn raw_get(key: k, map: Map(k, v)) -> v
+
+  @extern(:maps, :remove, 2)
+  local fn raw_remove(key: k, map: Map(k, v)) -> Map(k, v)
+
+  @extern(:maps, :is_key, 2)
+  local fn raw_has_key(key: k, map: Map(k, v)) -> Bool
+
   ## New empty map.
   @extern(:maps, :new, 0)
   fn new() -> Map(k, v)
 
   ## Return a new map with `key` set to `value` (replaces any
   ## existing entry).
-  @extern(:maps, :put, 3)
-  fn put(key: k, value: v, map: Map(k, v)) -> Map(k, v)
+  fn put(map: Map(k, v), key: k, value: v) -> Map(k, v) = raw_put(key, value, map)
 
-  ## Look up `key`. Raises `:badkey` if missing; use `get_or/3` for a
-  ## total variant.
-  @extern(:maps, :get, 2)
-  fn get(key: k, map: Map(k, v)) -> v
+  ## Insert `key` -> `value` only if `key` is not already present in `map`.
+  fn put_new(map: Map(k, v), key: k, value: v) -> Map(k, v) =
+    pickup
+      has_key(map, key) -> map
+      else              -> put(map, key, value)
+
+  ## Update the entry at `key` with `f`, or insert `default` when absent.
+  fn update(map: Map(k, v), key: k, default: v, f: v -> v) -> Map(k, v) =
+    pickup
+      has_key(map, key) -> put(map, key, f(get(map, key)))
+      else              -> put(map, key, default)
+
+  ## Look up `key`. Raises `:badkey` if missing; use `fetch/2` or `get_or/3`
+  ## for a total variant.
+  fn get(map: Map(k, v), key: k) -> v = raw_get(key, map)
+
+  ## Total lookup returning `Some(value)` when `key` is present or `None()`.
+  fn fetch(map: Map(k, v), key: k) -> Option(v) =
+    pickup
+      has_key(map, key) -> Some(get(map, key))
+      else              -> None()
 
   ## Look up `key`, returning `default` when missing.
-  fn get_or(key: k, map: Map(k, v), default: v) -> v =
+  fn get_or(map: Map(k, v), key: k, default: v) -> v =
     pickup
-      has_key(key, map) -> get(key, map)
+      has_key(map, key) -> get(map, key)
       else              -> default
 
   ## Return `map` without `key`.
-  @extern(:maps, :remove, 2)
-  fn remove(key: k, map: Map(k, v)) -> Map(k, v)
+  fn remove(map: Map(k, v), key: k) -> Map(k, v) = raw_remove(key, map)
 
   ## `true` when `key` is a member of `map`.
-  @extern(:maps, :is_key, 2)
-  fn has_key(key: k, map: Map(k, v)) -> Bool
+  fn has_key(map: Map(k, v), key: k) -> Bool = raw_has_key(key, map)
 
   ## Number of entries in `map`.
   @extern(:maps, :size, 1)

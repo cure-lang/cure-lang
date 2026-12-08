@@ -951,6 +951,28 @@ defmodule Cure.Elab.Elaborator do
 
   def elaborate_expr_typed({:function_call, meta, args}, names, ctx, env) do
     cond do
+      # `matches(expr, Pattern)` predicate sugar: desugars to
+      # `match expr { Pattern -> true; _ -> false }` unless shadowed by a local
+      # or module-defined `matches` function.
+      Keyword.get(meta, :name) == "matches" and length(args) == 2 and
+          not Enum.member?(names, "matches") and not Map.has_key?(env.defs, :"#{env.module_owner}#matches") ->
+        [scrut, pat] = args
+        line = Keyword.get(meta, :line, 0)
+
+        desugared =
+          {:pattern_match, [line: line],
+           [
+             scrut,
+             {:match_arm, [pattern: pat], [{:literal, [subtype: :boolean, line: line], true}]},
+             {:match_arm, [pattern: {:variable, [line: line], "_"}], [{:literal, [subtype: :boolean, line: line], false}]}
+           ]}
+
+        bool_ty = bool_type_term(Context.signature(ctx))
+
+        with {:ok, term} <- elaborate_expr_checked(desugared, bool_ty, names, ctx, env) do
+          {:ok, term, Eval.eval(bool_ty, Context.env(ctx))}
+        end
+
       equation_named_call?(meta, env) ->
         elaborate_equation_named_call(meta, args, names, ctx, env)
 
@@ -13906,6 +13928,32 @@ defmodule Cure.Elab.Elaborator do
     end
   end
 
+  # Bare `Unit`-typed expression statements in a block (e.g. `Std.Io.println(...)`
+  # or consecutive `Std.Test.assert_eq(...)` calls) desugar to `let _: Unit = stmt`
+  # so callers do not need boilerplate `let _: Unit =` prefixes. Non-`Unit` bare
+  # expressions remain rejected so discarded values are never silent.
+  defp elaborate_let_block([stmt | rest], expected_core, names, ctx, env, bind_pipe?)
+       when rest != [] and not (is_tuple(stmt) and elem(stmt, 0) == :assignment) do
+    case elaborate_expr_typed(stmt, names, ctx, env) do
+      {:ok, stmt_core, stmt_type} ->
+        if unit_value_type?(stmt_type) do
+          ty_core = Quote.reify(stmt_type, Context.length(ctx), Context.signature(ctx))
+          stmt_val = Eval.eval(stmt_core, Context.env(ctx))
+          ctx1 = Context.extend_def(ctx, stmt_type, stmt_val)
+          shifted = Cure.Core.Term.shift(expected_core, 1, 0)
+
+          with {:ok, body_core} <- elaborate_let_block(rest, shifted, ["_" | names], ctx1, env, bind_pipe?) do
+            {:ok, {:let, Grade.unrestricted(), ty_core, stmt_core, body_core}}
+          end
+        else
+          {:error, {:unsupported_block, [stmt | rest]}}
+        end
+
+      {:error, _} = err ->
+        err
+    end
+  end
+
   defp elaborate_let_block(other, _expected_core, _names, _ctx, _env, _bind_pipe?),
     do: {:error, {:unsupported_block, other}}
 
@@ -14032,7 +14080,33 @@ defmodule Cure.Elab.Elaborator do
     end
   end
 
+  defp infer_block_term([stmt | rest], names, ctx, env)
+       when rest != [] and not (is_tuple(stmt) and elem(stmt, 0) == :assignment) do
+    case elaborate_expr_typed(stmt, names, ctx, env) do
+      {:ok, stmt_core, stmt_type} ->
+        if unit_value_type?(stmt_type) do
+          ty_core = Quote.reify(stmt_type, Context.length(ctx), Context.signature(ctx))
+          stmt_val = Eval.eval(stmt_core, Context.env(ctx))
+          ctx1 = Context.extend_def(ctx, stmt_type, stmt_val)
+
+          with {:ok, body_core} <- infer_block_term(rest, ["_" | names], ctx1, env) do
+            {:ok, {:let, Grade.unrestricted(), ty_core, stmt_core, body_core}}
+          end
+        else
+          {:error, {:unsupported_block, [stmt | rest]}}
+        end
+
+      {:error, _} = err ->
+        err
+    end
+  end
+
   defp infer_block_term(other, _names, _ctx, _env), do: {:error, {:unsupported_block, other}}
+
+  defp unit_value_type?({:vdata, fid, []}) when is_atom(fid),
+    do: Cure.Elab.Name.base(fid) == "Unit"
+
+  defp unit_value_type?(_), do: false
 
   # A `let` binding's rhs, settled to `{rhs_core, ty_core, ty_value}`. An
   # unannotated `let x = e` synthesises `e`'s type (SIGNATURE-AWARE reify, as
@@ -15150,12 +15224,12 @@ defmodule Cure.Elab.Elaborator do
   defp binary_generator_param(pattern),
     do: {:error, {:unsupported_binary_generator_pattern, pattern}}
 
-  # `%{k: v, …}` → nested `Std.Map.put(k, v, …)` over `Std.Map.new()`. `%{}`
+  # `%{k: v, …}` → nested `Std.Map.put(…, k, v)` over `Std.Map.new()`. `%{}`
   # folds to a bare `new()`. Shared by the typed and checked map clauses.
   defp desugar_map(pairs, line) do
     Enum.reduce(Enum.reverse(pairs), {:function_call, [name: "new", line: line], []}, fn
       {:pair, _pm, [key, value]}, acc ->
-        {:function_call, [name: "put", line: line], [key, value, acc]}
+        {:function_call, [name: "put", line: line], [acc, key, value]}
     end)
   end
 
@@ -15295,7 +15369,7 @@ defmodule Cure.Elab.Elaborator do
       when is_atom(key) ->
         if Keyword.get(kmeta, :subtype) in [:symbol, :atom] do
           key_lit = {:literal, [subtype: :symbol], key}
-          present = mk_call("has_key", [key_lit, scrut], line)
+          present = mk_call("has_key", [scrut, key_lit], line)
 
           case valpat do
             {:variable, _vm, "_"} ->
@@ -15303,19 +15377,19 @@ defmodule Cure.Elab.Elaborator do
 
             {:variable, _vm, _name} ->
               bind =
-                {:assignment, [let: true, line: line], [valpat, mk_call("get", [key_lit, scrut], line)]}
+                {:assignment, [let: true, line: line], [valpat, mk_call("get", [scrut, key_lit], line)]}
 
               {:cont, {:ok, presence ++ [present], value_eqs, binds ++ [bind], nested}}
 
             {:literal, _lm, _lv} = lit ->
               eq =
                 {:binary_op, [category: :comparison, operator: :==, line: line],
-                 [mk_call("get", [key_lit, scrut], line), lit]}
+                 [mk_call("get", [scrut, key_lit], line), lit]}
 
               {:cont, {:ok, presence ++ [present], value_eqs ++ [eq], binds, nested}}
 
             other ->
-              value = mk_call("get", [key_lit, scrut], line)
+              value = mk_call("get", [scrut, key_lit], line)
 
               {:cont, {:ok, presence ++ [present], value_eqs, binds, nested ++ [{value, other}]}}
           end

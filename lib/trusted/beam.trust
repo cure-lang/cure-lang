@@ -1,0 +1,31 @@
+TRUST SNAPSHOT v1 — Trusted.Beam
+
+AXIOMS — OTP (1)
+  erlang:memory/1          Atom -> Int
+    type_sha256: d82efa53ef989bbdde044a5bf26d48bd14922374622387d42635542c4b2fa17f
+    Trust (Trusted.Beam#raw_memory): `:erlang.memory/1` answers a non-negative integer byte count for
+      every documented memory type atom (`:total`, `:processes`,
+      `:processes_used`, `:system`, `:atom`, `:binary`, `:ets`). OTP `erts`
+      reference, `erlang` module. `memory/1` only ever passes those seven
+      atoms, so `badarg` cannot occur.
+
+AXIOMS — CURE RUNTIME (0)
+
+AXIOMS — CURE BRIDGE (0)
+
+RUNTIME TRUST (0)
+
+OPAQUE TYPES (0)
+
+KERNEL BUILTINS
+  22 builtin operators (Cure.Core.Builtins)
+
+HOLES (0)
+
+ABSURD (0)
+
+NOT PROVEN TOTAL (0)   — cannot be used in proofs; not assumptions
+
+UNRESOLVED (0)   — names a signature mentions that do not exist
+
+UNAUDITED (0)

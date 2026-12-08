@@ -301,6 +301,43 @@ mod Trusted.File
       Ok(bytes) -> decode_text(bytes)
       Error(reason) -> Error(reason)
 
+  ## Read a whole UTF-8 text file, returning `default` on any `FileError`.
+  ##
+  ## A total convenience wrapper over `read/1` for scripts and tools that want
+  ## a fallback value instead of matching on `Result`.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## mod ReadOrDocExample
+  ##   use Trusted.File
+  ##
+  ##   fn load(path: String) -> String = read_or(path, "")
+  ## ```
+  fn read_or(path: String, default: String) -> String =
+    Std.Result.unwrap_ok(read(path), default)
+
+  ## Read a UTF-8 text file split on newline (`'\n'`).
+  ##
+  ## Preserves failure in `Result(List(String), FileError)` just like `read/1`.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## mod ReadLinesDocExample
+  ##   use Std.Result
+  ##   use Trusted.File
+  ##
+  ##   fn line_count(path: String) -> Int =
+  ##     match read_lines(path)
+  ##       Ok(lines) -> Std.List.length(lines)
+  ##       Error(_)  -> 0
+  ## ```
+  fn read_lines(path: String) -> Result(List(String), FileError) =
+    match read(path)
+      Ok(text) -> Ok(Std.String.split_on(text, '\n'))
+      Error(reason) -> Error(reason)
+
   ## Read a whole file as raw bytes, with no decoding.
   ##
   ## The escape hatch for binary data and for text in an encoding other than

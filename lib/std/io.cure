@@ -84,6 +84,10 @@ mod Std.Io
   fn print_int(n: Int) -> Unit ! Io =
     println(int_to_string(n))
 
+  ## Alias for `print_int/1` matching `println/1`.
+  fn println_int(n: Int) -> Unit ! Io =
+    println(int_to_string(n))
+
   ## Print a float followed by a newline.
   fn print_float(f: Float) -> Unit ! Io =
     println(float_to_string(f))

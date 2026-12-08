@@ -43,7 +43,7 @@ mod Std.NonEmpty
     NonEmpty(h, t) -> [h | t]
 
   ## Prepend `x`, which becomes the new head.
-  fn push(x: t, ne: NonEmpty(t)) -> NonEmpty(t) = match ne
+  fn push(ne: NonEmpty(t), x: t) -> NonEmpty(t) = match ne
     NonEmpty(h, t) -> NonEmpty(x, [h | t])
 
   ## Apply `f` to every element, preserving non-emptiness.

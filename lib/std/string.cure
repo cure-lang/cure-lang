@@ -352,3 +352,26 @@ mod Std.String
 
   ## Reverse `s` by code point.
   fn reverse(s: String) -> String = from_characters(reverse_cl(as_charlist(s)))
+
+  @extern(:erlang, :integer_to_list, 2)
+  local fn int_to_base_cl(n: Int, base: Int) -> List(Char)
+
+  ## Render `n` in radix `base` (2..36). Delegates to `:erlang.integer_to_list/2`.
+  fn from_int_base(n: Int, base: Int) -> String = from_characters(int_to_base_cl(n, base))
+
+  ## Split `s` into non-empty lines on `'\n'`.
+  fn lines(s: String) -> List(String) = split_on(s, '\n')
+
+  ## Join `parts` into a single `String` with `sep` between adjacent elements.
+  fn join(parts: List(String), sep: String) -> String =
+    match parts
+      [] -> ""
+      [only] -> only
+      [head | rest] -> concat(concat(head, sep), join(rest, sep))
+
+  ## Pad `s` on the right with `pad` until its length is at least `width`.
+  fn pad_trailing(s: String, width: Int, pad: String) -> String =
+    let missing = Std.Builtin.int_sub(width, length(s))
+    pickup
+      Std.Builtin.int_le(missing, 0) -> s
+      else                           -> concat(s, repeat(pad, missing))

@@ -1,0 +1,84 @@
+@group(:trusted)
+mod Trusted.Beam
+  ## Runtime BEAM VM introspection for the trusted (unproved) standard library.
+  ##
+  ## ## Why this module exists
+  ##
+  ## Inspecting BEAM VM memory is effectful (the answer depends on allocator
+  ## state and garbage collection timing) and therefore cannot live in `Std.*`.
+  ## `Trusted.Beam` exposes a total, closed-ADT wrapper over `:erlang.memory/1`
+  ## so callers cannot pass an unsupported atom and trigger `badarg`.
+  ##
+  ## ## The trust contract
+  ##
+  ## This module satisfies the four rules every `Trusted.*` module must meet
+  ## (see `docs/TRUSTED.md`):
+  ##
+  ##   1. **Total surface.** `MemoryKind` is a closed ADT covering the
+  ##      documented OTP memory categories; every public function returns `Int`.
+  ##   2. **Declared boundary.** Every `@extern` carries a `## Trust:` block.
+  ##   3. **No proof claims.** Nothing here is a proof.
+  ##   4. **Reviewable axiom set.** `cure audit trust Trusted.Beam` snapshots
+  ##      the reachable externs.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## mod BeamMemoryExample
+  ##   use Trusted.Beam
+  ##
+  ##   fn total_bytes() -> Int = memory(Total())
+  ## ```
+
+  ## Category of BEAM VM memory reported by `:erlang.memory/1`.
+  type MemoryKind = Total | Processes | ProcessesUsed | System | Atom | Binary | Ets
+
+  # ---------------------------------------------------------------------------
+  # The foreign boundary
+  # ---------------------------------------------------------------------------
+
+  ## Trust: `:erlang.memory/1` answers a non-negative integer byte count for
+  ## every documented memory type atom (`:total`, `:processes`,
+  ## `:processes_used`, `:system`, `:atom`, `:binary`, `:ets`). OTP `erts`
+  ## reference, `erlang` module. `memory/1` only ever passes those seven
+  ## atoms, so `badarg` cannot occur.
+  @extern(:erlang, :memory, 1)
+  local fn raw_memory(kind: Atom) -> Int
+
+  # ---------------------------------------------------------------------------
+  # Public surface
+  # ---------------------------------------------------------------------------
+
+  ## Current BEAM VM memory usage in bytes for `kind`.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## mod BeamMemoryKindExample
+  ##   use Trusted.Beam
+  ##
+  ##   fn proc_bytes() -> Int = memory(Processes())
+  ## ```
+  fn memory(kind: MemoryKind) -> Int =
+    match kind
+      Total()         -> raw_memory(:total)
+      Processes()     -> raw_memory(:processes)
+      ProcessesUsed() -> raw_memory(:processes_used)
+      System()        -> raw_memory(:system)
+      Atom()          -> raw_memory(:atom)
+      Binary()        -> raw_memory(:binary)
+      Ets()           -> raw_memory(:ets)
+
+  ## Total memory currently allocated by the BEAM emulator, in bytes.
+  ##
+  ## Shorthand for `memory(Total())`.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## mod BeamMemoryTotalExample
+  ##   use Trusted.Beam
+  ##
+  ##   fn bytes() -> Int = memory_total()
+  ## ```
+  fn memory_total() -> Int = memory(Total())

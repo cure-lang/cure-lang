@@ -144,6 +144,49 @@ mod Trusted.Time
   ## ```
   fn elapsed_ms(start: Int) -> Int = monotonic_ms() - start
 
+  ## Result of timing a computation with `measure_us/1` or `measure_ms/1`.
+  rec Timed(a)
+    elapsed: Int
+    value: a
+
+  ## Run `f` once and return both its result and the monotonic microseconds
+  ## elapsed.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## mod MeasureUsExample
+  ##   use Trusted.Time
+  ##
+  ##   fn bench() -> Int =
+  ##     let timed = measure_us(fn(_u) -> 40 + 2)
+  ##     timed.value
+  ## ```
+  fn measure_us(f: Unit -> a) -> Timed(a) =
+    let start = monotonic_us()
+    let result = f(())
+    let dt = elapsed_us(start)
+    Timed{elapsed: dt, value: result}
+
+  ## Run `f` once and return both its result and the monotonic milliseconds
+  ## elapsed.
+  ##
+  ## ## Examples
+  ##
+  ## ```cure
+  ## mod MeasureMsExample
+  ##   use Trusted.Time
+  ##
+  ##   fn bench() -> Int =
+  ##     let timed = measure_ms(fn(_u) -> 40 + 2)
+  ##     timed.value
+  ## ```
+  fn measure_ms(f: Unit -> a) -> Timed(a) =
+    let start = monotonic_ms()
+    let result = f(())
+    let dt = elapsed_ms(start)
+    Timed{elapsed: dt, value: result}
+
   ## Block the calling process for `millis` milliseconds.
   ##
   ## A negative duration is treated as zero rather than raising: a caller that

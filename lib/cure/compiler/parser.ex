@@ -3747,15 +3747,30 @@ defmodule Cure.Compiler.Parser do
               {variable(token), advance(state)}
             end
 
+          # `const name [: Type] = expr` (contextual): declares a module-level
+          # constant as a 0-arity definition that can be referenced without `()`.
+          "const" ->
+            case {peek_at(state, 1), peek_at(state, 2)} do
+              {%Token{type: :identifier}, %Token{type: t}} when t in [:colon, :assign] ->
+                parse_const_def(state, :public)
+
+              _ ->
+                {variable(token), advance(state)}
+            end
+
           # `proof` is contextual: at a declaration-shaped head it introduces
-          # a proof container; in every other expression/binder position it is
-          # an ordinary identifier. The lexer deliberately does not decide.
+          # either a proof container (`proof Name`), an inline equality proof
+          # (`proof name : lhs == rhs`), or a `proof chain`; in every other
+          # expression/binder position it is an ordinary identifier.
           "proof" ->
-            case peek_at(state, 1) do
-              %Token{type: :identifier, value: "chain"} ->
+            case {peek_at(state, 1), peek_at(state, 2)} do
+              {%Token{type: :identifier, value: "chain"}, _} ->
                 if proof_chain_boundary?(state), do: parse_proof_chain(state), else: {variable(token), advance(state)}
 
-              %Token{type: :identifier} ->
+              {%Token{type: :identifier}, %Token{type: :colon}} ->
+                parse_inline_proof(state)
+
+              {%Token{type: :identifier}, _} ->
                 parse_proof_container(state)
 
               _ ->
@@ -5456,8 +5471,14 @@ defmodule Cure.Compiler.Parser do
       # right operand on the next line (`a |> \n f() |> \n g()`); `|>` always demands an operand, so skipping
       # the intervening newline to find it is unambiguous.
       :pipe ->
-        {right, state} = parse_infix_rhs(state, right_bp, {op_lexeme, token.span})
-        {desugar_pipe(left, right, token), state}
+        case pipe_match_ahead?(state) do
+          {:ok, match_token, state_after_match} ->
+            parse_match_arms_for_scrutinee(state_after_match, match_token, left)
+
+          :none ->
+            {right, state} = parse_infix_rhs(state, right_bp, {op_lexeme, token.span})
+            {desugar_pipe(left, right, token), state}
+        end
 
       # Melquiades spellings are now ordinary library-defined operators. Keep
       # their dedicated lexer token (it gives both spellings excellent spans),
@@ -6160,11 +6181,18 @@ defmodule Cure.Compiler.Parser do
     state = advance(state)
     state = skip_newlines(state)
 
+    {indented?, state} =
+      case peek(state) do
+        %Token{type: :indent} -> {true, state |> advance() |> skip_newlines()}
+        _ -> {false, state}
+      end
+
     case peek(state) do
       %Token{type: :rbracket} ->
         # Empty list
         close_token = peek(state)
         state = advance(state)
+        state = if indented?, do: expect_dedent(skip_newlines(state)), else: state
         meta = put_container_source_info([line: token.line, col: token.col], token, state, close_token)
         {{:list, meta, []}, state}
 
@@ -6183,6 +6211,7 @@ defmodule Cure.Compiler.Parser do
             state = skip_newlines(state)
             {tail, state} = parse_expr(state, 0)
             state = skip_newlines(state)
+            state = if indented?, do: expect_dedent(state), else: state
 
             {state, close_token} =
               expect_container_close(state, :rbracket, :list_cons, token, [first, tail], false)
@@ -6210,6 +6239,7 @@ defmodule Cure.Compiler.Parser do
                 state = skip_newlines(state)
                 {tail, state} = parse_expr(state, 0)
                 state = skip_newlines(state)
+                state = if indented?, do: expect_dedent(state), else: state
 
                 {state, close_token} =
                   expect_container_close(
@@ -6228,6 +6258,7 @@ defmodule Cure.Compiler.Parser do
 
               _ ->
                 state = skip_newlines(state)
+                state = if indented?, do: expect_dedent(state), else: state
                 elements = [first | rest_heads]
 
                 {state, close_token} =
@@ -7475,6 +7506,30 @@ defmodule Cure.Compiler.Parser do
 
     # Parse scrutinee
     {scrutinee, state} = parse_expr(state, 0)
+    parse_match_arms_for_scrutinee(state, token, scrutinee)
+  end
+
+  defp pipe_match_ahead?(state) do
+    skipped = skip_newlines(state)
+
+    case peek(skipped) do
+      %Token{type: :keyword, value: :match} = match_token ->
+        after_match = skipped |> advance() |> skip_newlines()
+
+        case peek(after_match) do
+          %Token{type: type} when type in [:indent, :lbrace] ->
+            {:ok, match_token, after_match}
+
+          _ ->
+            :none
+        end
+
+      _ ->
+        :none
+    end
+  end
+
+  defp parse_match_arms_for_scrutinee(state, token, scrutinee) do
     state = skip_newlines(state)
 
     # Inline form: match x { pat -> body, ... }
@@ -8686,6 +8741,9 @@ defmodule Cure.Compiler.Parser do
             parse_lambda_body(state, token)
         end
 
+      %Token{type: :identifier, value: "const"} ->
+        parse_const_def(state, :private)
+
       _ ->
         observed = peek(state)
 
@@ -8717,6 +8775,172 @@ defmodule Cure.Compiler.Parser do
       _ ->
         {:function_def, meta, body}
     end
+  end
+
+  defp parse_const_def(state, visibility) do
+    const_token = peek(state)
+    state = advance(state)
+    name_token = peek(state)
+    name = to_string(name_token.value)
+    state = advance(state)
+
+    {return_type, state} =
+      case peek(state) do
+        %Token{type: :colon} ->
+          state = advance(state)
+          parse_type_expr(state)
+
+        _ ->
+          {nil, state}
+      end
+
+    state = skip_newlines(state)
+    assign_token = peek(state)
+    state = if assign_token.type == :assign, do: advance(state), else: state
+    {body, state} = parse_required_function_body(state, assign_token)
+
+    meta =
+      build_fn_meta(
+        const_token,
+        name_token,
+        name,
+        [],
+        return_type,
+        visibility,
+        nil,
+        [],
+        nil,
+        nil,
+        nil,
+        nil,
+        nil,
+        nil
+      )
+      |> put_function_body_source_info(body, assign_token, nil)
+      |> Keyword.put(:const, true)
+
+    {{:function_def, meta, [body]}, state}
+  end
+
+  defp parse_inline_proof(state) do
+    proof_token = peek(state)
+    state = advance(state)
+    name_token = peek(state)
+    name = to_string(name_token.value)
+    state = advance(state)
+    # Consume `:`
+    colon_token = peek(state)
+    state = if colon_token.type == :colon, do: advance(state), else: state
+    {claim_expr, state} = parse_expr(state, 0)
+
+    case claim_expr do
+      {:binary_op, op_meta, [lhs, rhs]} ->
+        op = Keyword.get(op_meta, :operator, :==)
+        binder = "_proof_x"
+        base_type = {:variable, [scope: :local, line: proof_token.line, col: proof_token.col], "Int"}
+
+        proposition =
+          {:binary_op, [category: :comparison, operator: op, line: proof_token.line, col: proof_token.col],
+           [{:variable, [scope: :local, line: proof_token.line, col: proof_token.col], binder}, rhs]}
+
+        return_type = {:refinement_type, [binder: binder], [base_type, proposition]}
+
+        meta =
+          build_fn_meta(
+            proof_token,
+            name_token,
+            name,
+            [],
+            return_type,
+            :public,
+            nil,
+            [],
+            nil,
+            nil,
+            nil,
+            nil,
+            nil,
+            nil
+          )
+          |> put_function_body_source_info(lhs, colon_token, nil)
+
+        {{:function_def, meta, [lhs]}, state}
+
+      other ->
+        meta =
+          build_fn_meta(
+            proof_token,
+            name_token,
+            name,
+            [],
+            nil,
+            :public,
+            nil,
+            [],
+            nil,
+            nil,
+            nil,
+            nil,
+            nil,
+            nil
+          )
+          |> put_function_body_source_info(other, colon_token, nil)
+
+        {{:function_def, meta, [other]}, state}
+    end
+  end
+
+  defp parse_destructuring_param(state) do
+    start_token = peek(state)
+    {pattern, state} = parse_tuple(state)
+    param_name = "$param_#{start_token.line}_#{start_token.col}"
+
+    {type_ast, state} =
+      case peek(state) do
+        %Token{type: :colon} ->
+          state = advance(state)
+          parse_type_expr(state)
+
+        _ ->
+          {nil, state}
+      end
+
+    meta =
+      [line: start_token.line, col: start_token.col, destructure_pattern: pattern]
+      |> then(fn m -> if type_ast, do: Keyword.put(m, :type, type_ast), else: m end)
+
+    {{:param, meta, param_name}, state}
+  end
+
+  defp desugar_destructuring_params(params, body) do
+    {clean_params, bindings} =
+      Enum.map_reduce(params, [], fn
+        {:param, meta, name}, acc ->
+          case Keyword.pop(meta, :destructure_pattern) do
+            {nil, _} ->
+              {{:param, meta, name}, acc}
+
+            {pattern, clean_meta} ->
+              line = Keyword.get(clean_meta, :line, 0)
+
+              binding =
+                {:assignment, [let: true, line: line], [pattern, {:variable, [scope: :local, line: line], name}]}
+
+              {{:param, clean_meta, name}, acc ++ [binding]}
+          end
+
+        other, acc ->
+          {other, acc}
+      end)
+
+    new_body =
+      case {bindings, body} do
+        {[], _} -> body
+        {bs, {:block, bmeta, stmts}} -> {:block, bmeta, bs ++ stmts}
+        {bs, expr} -> {:block, [], bs ++ [expr]}
+      end
+
+    {clean_params, new_body}
   end
 
   # -- Named Function Definition ---------------------------------------------
@@ -8790,6 +9014,7 @@ defmodule Cure.Compiler.Parser do
         assign_token = peek(state)
         state = advance(state)
         {body, state} = parse_required_function_body(state, assign_token)
+        {params, body} = desugar_destructuring_params(params, body)
         {termination_by, decreasing_by, state} = parse_post_body_termination(state)
         {where_bindings, where_span, state} = parse_post_body_where(state)
 
@@ -9363,6 +9588,9 @@ defmodule Cure.Compiler.Parser do
     case peek(state) do
       %Token{type: :lbrace} ->
         parse_implicit_param(state)
+
+      %Token{type: :tuple_open} ->
+        parse_destructuring_param(state)
 
       %Token{type: type} when type in [:identifier, :keyword, :star] ->
         parse_explicit_param(state)

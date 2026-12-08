@@ -283,3 +283,29 @@ mod Std.List
         pred(x) -> acc + 1
         else    -> acc
     foldl(list, 0, step)
+
+  ## Build a list containing `n` copies of `value` (`[]` when `n <= 0`).
+  fn replicate(n: Int, value: t) -> List(t) =
+    pickup
+      n <= 0 -> []
+      else   -> [value | replicate(n - 1, value)]
+
+  ## Pair each element of `list` with its 0-based index: `%[elem, idx]`.
+  fn with_index(list: List(t)) -> List(Tuple(t, Int)) = with_index_from(list, 0)
+
+  local fn with_index_from(list: List(t), idx: Int) -> List(Tuple(t, Int)) =
+    match list
+      [] -> []
+      [h | t] -> [%[h, idx] | with_index_from(t, idx + 1)]
+
+  ## Sort `list` using comparator `before(a, b)` (`true` when `a` precedes `b`).
+  fn sort_by(list: List(t), before: t -> t -> Bool) -> List(t) =
+    foldl(list, [], fn(x, acc) -> insert_by(x, acc, before))
+
+  local fn insert_by(x: t, sorted: List(t), before: t -> t -> Bool) -> List(t) =
+    match sorted
+      [] -> [x]
+      [h | t] ->
+        pickup
+          before(x, h) -> [x, h | t]
+          else         -> [h | insert_by(x, t, before)]

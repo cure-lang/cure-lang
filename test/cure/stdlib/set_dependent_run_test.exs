@@ -123,8 +123,8 @@ defmodule Cure.Stdlib.SetDependentRunTest do
 
   test "member and remove behave", %{m: m} do
     s = apply(m, :from_list, [[1, 2]])
-    assert apply(m, :member, [2, s]) == true
-    assert apply(m, :member, [9, s]) == false
-    assert apply(m, :member, [2, apply(m, :remove, [2, s])]) == false
+    assert apply(m, :member, [s, 2]) == true
+    assert apply(m, :member, [s, 9]) == false
+    assert apply(m, :member, [apply(m, :remove, [s, 2]), 2]) == false
   end
 end

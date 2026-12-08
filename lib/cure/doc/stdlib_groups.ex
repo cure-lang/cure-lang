@@ -95,6 +95,7 @@ defmodule Cure.Doc.StdlibGroups do
      ]},
     {"Trusted (unproved)",
      [
+       "Trusted.Beam",
        "Trusted.Env",
        "Trusted.Error",
        "Trusted.File",

@@ -40,7 +40,7 @@ defmodule Cure.Stdlib.MapParameterizedTest do
       compile!(
         """
           fn lookup(m: Map(Atom, Int)) -> Int =
-            let v = get(:a, m)
+            let v = get(m, :a)
             v + 1
         """,
         :"Cure.Test.MapInfer",
@@ -53,7 +53,7 @@ defmodule Cure.Stdlib.MapParameterizedTest do
   test "put then get round-trips through the typed map" do
     m =
       compile!(
-        "  fn build(x: Int) -> Map(Atom, Int) = put(:a, x, new())",
+        "  fn build(x: Int) -> Map(Atom, Int) = new() |> put(:a, x)",
         :"Cure.Test.MapBuild",
         [:build]
       )

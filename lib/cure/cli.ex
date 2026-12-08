@@ -64,6 +64,7 @@ defmodule Cure.CLI do
           token: :string,
           cover: :boolean,
           strict: :boolean,
+          tips: :boolean,
           proofs: :boolean,
           edition: :string,
           target: :string,
@@ -573,6 +574,15 @@ defmodule Cure.CLI do
           info("  -> Cure.#{module}#{suffix}")
         end)
 
+        if Keyword.get(opts, :tips, true) do
+          Enum.each(ordered, fn file ->
+            case File.read(file) do
+              {:ok, source} -> emit_compiler_tips(file, source)
+              _ -> :ok
+            end
+          end)
+        end
+
       {:error, {:artifact_sweep_failed, errors}} ->
         Enum.each(errors, fn {target, reason} ->
           emit_host_diagnostic(reason, source_path_for_target(target, ordered))
@@ -882,6 +892,10 @@ defmodule Cure.CLI do
         # next step. Surface the hole goals here so `check` and `compile` agree.
         # The warning is non-fatal by default (a hole is a development state, not
         # an error); `--strict` promotes it to a failure for CI. See §4.2.
+        if Keyword.get(opts, :tips, true) do
+          emit_compiler_tips(path, source)
+        end
+
         holes = Cure.Elab.Program.hole_goals(env, context)
 
         if holes == [] do
@@ -901,6 +915,20 @@ defmodule Cure.CLI do
         # through the shared structured sink.
         emit_host_diagnostic(reason, path, source)
         exit({:shutdown, 1})
+    end
+  end
+
+  defp emit_compiler_tips(path, source) do
+    tips = Cure.Compiler.Tips.analyze_source(source, file: path)
+
+    if tips != [] do
+      registry =
+        Cure.Diagnostic.SourceRegistry.new()
+        |> Cure.Diagnostic.SourceRegistry.register(path, source, path: path)
+
+      Enum.each(tips, fn tip ->
+        IO.puts(:stderr, Cure.Diagnostic.Renderer.terminal(tip, registry))
+      end)
     end
   end
 

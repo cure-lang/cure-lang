@@ -103,7 +103,7 @@ defmodule Cure.Diagnostic.Registry do
   @known_producers ~w[
     beam_writer dependency_graph elaboration kernel lexer macro_expansion
     name_resolution operational parser pattern_checker proof_checker
-    totality_checker
+    tips totality_checker
   ]a
   @producer_modules %{
     beam_writer: Cure.Compiler.BeamWriter,
@@ -117,6 +117,7 @@ defmodule Cure.Diagnostic.Registry do
     parser: Cure.Compiler.Parser,
     pattern_checker: Cure.Elab.Elaborator,
     proof_checker: Cure.Elab.ProofSearch,
+    tips: Cure.Compiler.Tips,
     totality_checker: Cure.Elab.TotalityClosure
   }
   @catalog_cases %{
@@ -184,6 +185,7 @@ defmodule Cure.Diagnostic.Registry do
     "E121" => :bind_pipe_monad_mismatch,
     "E122" => :bind_pipe_no_monad,
     "E123" => :module_identity_missing,
+    "H001" => :compiler_tip,
     "W000" => :compiler_warning,
     "W001" => :migration_warning,
     "W002" => :configuration_warning,
@@ -774,6 +776,18 @@ defmodule Cure.Diagnostic.Registry do
 
     Fix: drop the unreachable terminator or, if it is the intended
     branch, demote the redundant constant-true guard above it.
+    """,
+    "H001" => """
+    H001: Compiler Tip
+
+    The compiler detected a verbose pattern for which Cure already provides
+    concise syntactic sugar or a `Trusted.*` / `Std.*` helper (for example
+    `|>` pipelines, `|x|>` binder pipes, `pickup`, `match` `when` guards,
+    tuple projections `t.1`, unary `-x`, multi-clause `fn`, `rec`, or
+    `Trusted.File.read/1`).
+
+    Tips are non-fatal hints. Pass `--no-tips` to silence them during
+    `cure check` or `cure compile`.
     """,
     "H083" => """
     H083: pickup `true ->` Normalised to `else ->` (H-PICKUP-PREFER-ELSE)
@@ -1867,6 +1881,7 @@ defmodule Cure.Diagnostic.Registry do
   defp stable_key("E121", _title), do: :bind_pipe_monad_mismatch
   defp stable_key("E122", _title), do: :bind_pipe_no_monad
   defp stable_key("E123", _title), do: :module_identity_missing
+  defp stable_key("H001", _title), do: :compiler_tip
 
   defp stable_key(_code, title) do
     title
@@ -1876,6 +1891,7 @@ defmodule Cure.Diagnostic.Registry do
     |> String.to_atom()
   end
 
+  defp converter("H001"), do: Cure.Compiler.Tips
   defp converter(code) when code in @operational, do: Cure.Diagnostic.Adapter.Operational
   defp converter("E091"), do: Cure.Diagnostic.Adapter.Name
   defp converter("E013"), do: Cure.Diagnostic.Adapter.StaticAnalysis
@@ -1888,6 +1904,7 @@ defmodule Cure.Diagnostic.Registry do
   defp converter(code) when code in @structured, do: Cure.Diagnostic.Adapter
   defp converter(_code), do: Cure.Compiler.Errors
 
+  defp converter_function("H001"), do: :from_error
   defp converter_function(code) when code in @operational, do: :from_error
   defp converter_function(code) when code in @structured, do: :from_error
   defp converter_function(_code), do: :format_error
@@ -1996,6 +2013,7 @@ defmodule Cure.Diagnostic.Registry do
   defp producers("E121"), do: [:elaboration]
   defp producers("E122"), do: [:elaboration]
   defp producers("E008"), do: [:operational]
+  defp producers("H001"), do: [:tips]
   defp producers("W086"), do: [:dependency_graph]
   defp producers("W088"), do: [:name_resolution]
   defp producers(_code), do: [:compiler_errors]
@@ -2070,6 +2088,7 @@ defmodule Cure.Diagnostic.Registry do
   defp subsystem("E094"), do: :parser
   defp subsystem(code) when code in ~w[E095 E096 E097 E098 E099 E100 E123], do: :operations
   defp subsystem("W" <> _), do: :analysis
+  defp subsystem("H" <> _), do: :analysis
   defp subsystem(_code), do: :compiler
 
   defp unique_codes(entries) do

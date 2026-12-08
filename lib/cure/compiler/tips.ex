@@ -1,0 +1,848 @@
+defmodule Cure.Compiler.Tips do
+  @moduledoc """
+  Read-only AST pass that emits compiler tips (`H001`, severity `:hint`) when
+  source code uses a verbose construct for which Cure already provides
+  idiomatic syntactic sugar or a `Trusted.*` / `Std.*` helper.
+
+  Every tip follows the diagnostic format:
+
+      You have ‹this›, which can be rewritten as ‹that›.
+
+  This pass lives entirely outside the trusted computing base (TCB) and never
+  alters elaboration or code generation.
+  """
+
+  alias Cure.Compiler.{Lexer, Parser, Printer}
+  alias Cure.Diagnostic
+  alias Cure.Diagnostic.{Doc, Label, Span, Suggestion}
+  alias Cure.MetaAST.Metadata
+
+  @type tip_rule ::
+          :nested_match_to_bind_pipe
+          | :nested_calls_to_pipe
+          | :bool_match_to_pickup
+          | :bool_pickup_to_logical_op
+          | :tuple_unpack_to_projection
+          | :option_match_to_helper
+          | :match_arm_pickup_to_guard
+          | :body_match_to_multi_clause
+          | :single_ctor_type_to_record
+          | :zero_minus_to_negation
+          | :nested_cons_to_multi_head
+          | :raw_file_extern_to_trusted
+          | :stdlib_idiom
+          | :list_pipeline_to_comprehension
+          | :nested_lambda_to_multi_param
+          | :eta_wrapper_to_bare_fn
+
+  @doc "Parse `source` and collect all compiler tips as `Cure.Diagnostic` hints."
+  @spec analyze_source(String.t(), keyword()) :: [Diagnostic.t()]
+  def analyze_source(source, opts \\ []) when is_binary(source) do
+    file = Keyword.get(opts, :file, "nofile")
+
+    with {:ok, tokens} <- Lexer.tokenize(source, file: file, emit_events: false),
+         {:ok, ast} <- Parser.parse(tokens, file: file, emit_events: false) do
+      analyze(ast, Keyword.put_new(opts, :file, file))
+    else
+      _ -> []
+    end
+  end
+
+  @doc "Walk a parsed Cure AST and return `Cure.Diagnostic` hints."
+  @spec analyze(tuple(), keyword()) :: [Diagnostic.t()]
+  def analyze(ast, opts \\ []) do
+    file = Keyword.get(opts, :file, "nofile")
+    disabled = opts |> Keyword.get(:disabled, []) |> MapSet.new()
+    ctx = %{file: file, module: module_name(ast), disabled: disabled}
+
+    ast
+    |> walk(ctx, [])
+    |> Enum.reverse()
+    |> Enum.uniq_by(fn %Diagnostic{primary: p, payload: payload} ->
+      {p && p.span.start_byte, p && p.span.end_byte, Map.get(payload, :rule)}
+    end)
+  end
+
+  @doc "Diagnostic converter registered for code `H001`."
+  @spec from_error({:compiler_tip, map()}, keyword()) :: Diagnostic.t()
+  def from_error({:compiler_tip, info}, opts \\ []) when is_map(info) do
+    rule = Map.fetch!(info, :rule)
+    have = Map.fetch!(info, :have)
+    rewrite = Map.fetch!(info, :rewrite)
+    span = Map.get(info, :span) || fallback_span(Keyword.get(opts, :file, "nofile"))
+    message = "You have #{have}, which can be rewritten as #{rewrite}."
+
+    Diagnostic.new(
+      code: "H001",
+      key: :compiler_tip,
+      severity: :hint,
+      title: "Compiler Tip (#{rule})",
+      body: Doc.paragraph(message),
+      primary: %Label{span: span, message: "can be rewritten as #{rewrite}", style: :primary},
+      suggestions: [
+        %Suggestion{
+          message: "Rewrite as #{rewrite}",
+          applicability: :manual,
+          edits: []
+        }
+      ],
+      payload: %{rule: rule, have: have, rewrite: rewrite}
+    )
+  end
+
+  # -- AST Walker --------------------------------------------------------------
+
+  defp walk({:container, meta, children} = node, ctx, acc) when is_list(meta) and is_list(children) do
+    ctx =
+      if Keyword.get(meta, :container_type) == :module do
+        %{ctx | module: Keyword.get(meta, :name, ctx.module)}
+      else
+        ctx
+      end
+
+    acc = check_container(node, ctx, acc)
+    Enum.reduce(children, acc, &walk(&1, ctx, &2))
+  end
+
+  defp walk({:function_def, meta, body} = node, ctx, acc) when is_list(meta) and is_list(body) do
+    acc = check_function_def(node, ctx, acc)
+    Enum.reduce(body, acc, &walk(&1, ctx, &2))
+  end
+
+  defp walk({:pattern_match, _meta, [scrut | arms]} = node, ctx, acc) do
+    acc = check_pattern_match(node, ctx, acc)
+    acc = walk(scrut, ctx, acc)
+
+    Enum.reduce(arms, acc, fn
+      {:match_arm, arm_meta, arm_body} = arm, a when is_list(arm_meta) ->
+        a = check_match_arm(arm, ctx, a)
+        a = walk_pattern(Keyword.get(arm_meta, :pattern), ctx, a)
+        a = if guard = Keyword.get(arm_meta, :guard), do: walk(guard, ctx, a), else: a
+        Enum.reduce(arm_body, a, &walk(&1, ctx, &2))
+
+      other, a ->
+        walk(other, ctx, a)
+    end)
+  end
+
+  defp walk({:pickup, _meta, clauses} = node, ctx, acc) when is_list(clauses) do
+    acc = check_pickup(node, ctx, acc)
+    Enum.reduce(clauses, acc, &walk(&1, ctx, &2))
+  end
+
+  defp walk({:block, _meta, exprs} = node, ctx, acc) when is_list(exprs) do
+    acc = check_block(node, ctx, acc)
+    Enum.reduce(exprs, acc, &walk(&1, ctx, &2))
+  end
+
+  defp walk({:binary_op, _meta, [left, right]} = node, ctx, acc) do
+    acc = check_binary_op(node, ctx, acc)
+    acc = walk(left, ctx, acc)
+    walk(right, ctx, acc)
+  end
+
+  defp walk({:function_call, _meta, args} = node, ctx, acc) when is_list(args) do
+    {matched_pipe?, acc} = check_function_call(node, ctx, acc)
+    # If we already flagged a deep call chain at this root, walk only the
+    # innermost leaf arguments rather than emitting duplicate tips for every
+    # intermediate nesting level.
+    if matched_pipe? do
+      acc
+    else
+      Enum.reduce(args, acc, &walk(&1, ctx, &2))
+    end
+  end
+
+  defp walk({:list, _meta, elems} = node, ctx, acc) when is_list(elems) do
+    acc = check_nested_cons(node, ctx, acc)
+    Enum.reduce(elems, acc, &walk(&1, ctx, &2))
+  end
+
+  defp walk({:lambda, meta, [body]} = node, ctx, acc) when is_list(meta) do
+    acc = check_nested_lambda(node, ctx, acc)
+    walk(body, ctx, acc)
+  end
+
+  defp walk({_tag, _meta, children}, ctx, acc) when is_list(children) do
+    Enum.reduce(children, acc, &walk(&1, ctx, &2))
+  end
+
+  defp walk(list, ctx, acc) when is_list(list) do
+    Enum.reduce(list, acc, &walk(&1, ctx, &2))
+  end
+
+  defp walk(_leaf, _ctx, acc), do: acc
+
+  defp walk_pattern({:list, _meta, elems} = pat, ctx, acc) when is_list(elems) do
+    acc = check_nested_cons(pat, ctx, acc)
+    Enum.reduce(elems, acc, &walk_pattern(&1, ctx, &2))
+  end
+
+  defp walk_pattern({_tag, _meta, children}, ctx, acc) when is_list(children) do
+    Enum.reduce(children, acc, &walk_pattern(&1, ctx, &2))
+  end
+
+  defp walk_pattern(_other, _ctx, acc), do: acc
+
+  # -- Rule Checks -------------------------------------------------------------
+
+  # H001/single_ctor_type_to_record: `type Foo = Foo(A, B, ...)` -> `rec Foo`
+  defp check_container(
+         {:container, meta, [{:function_def, vmeta, []}]} = node,
+         ctx,
+         acc
+       ) do
+    if Keyword.get(meta, :container_type) == :enum and
+         Keyword.get(vmeta, :variant) == true and
+         Keyword.get(meta, :name) == Keyword.get(vmeta, :name) and
+         length(Keyword.get(vmeta, :params, [])) >= 2 do
+      name = Keyword.get(meta, :name)
+
+      emit(
+        acc,
+        ctx,
+        :single_ctor_type_to_record,
+        node,
+        "a single-constructor `type #{name} = #{name}(...)`",
+        "a record `rec #{name}` with `.field` access and `#{name}{r | field: val}` updates"
+      )
+    else
+      acc
+    end
+  end
+
+  defp check_container(_node, _ctx, acc), do: acc
+
+  # raw_file_extern_to_trusted + body_match_to_multi_clause
+  defp check_function_def({:function_def, meta, body} = node, ctx, acc) do
+    acc =
+      case Keyword.get(meta, :extern) do
+        {:file, :read_file, 1} when ctx.module != "Trusted.File" ->
+          emit(
+            acc,
+            ctx,
+            :raw_file_extern_to_trusted,
+            node,
+            "raw `@extern(:file, :read_file, 1)` FFI",
+            "`Trusted.File.read/1` (or `Trusted.File.read_or/2` / `Trusted.File.read_lines/1`)"
+          )
+
+        _ ->
+          acc
+      end
+
+    case {Keyword.get(meta, :params, []), body} do
+      {[{:param, _, param_name}], [{:pattern_match, _, [{:variable, _, scrut_name} | arms]}]}
+      when param_name == scrut_name and length(arms) >= 2 ->
+        fn_name = Keyword.get(meta, :name, "f")
+
+        if not bool_match_arms?(arms) and not option_helper_arms?(arms) do
+          emit(
+            acc,
+            ctx,
+            :body_match_to_multi_clause,
+            node,
+            "`fn #{fn_name}(#{param_name})` whose entire body is `match #{param_name}`",
+            "a multi-clause `fn #{fn_name}` using `| pattern -> body` clauses"
+          )
+        else
+          acc
+        end
+
+      _ ->
+        acc
+    end
+  end
+
+  # nested_match_to_bind_pipe + bool_match_to_pickup + option_match_to_helper
+  defp check_pattern_match({:pattern_match, _meta, [scrut | arms]} = node, ctx, acc) do
+    cond do
+      nested_monadic_match?(arms) ->
+        emit(
+          acc,
+          ctx,
+          :nested_match_to_bind_pipe,
+          node,
+          "nested `match` threading `Option`/`Result`",
+          "a binder pipe `#{short_expr(scrut)} |x|> ...`"
+        )
+
+      bool_match_arms?(arms) ->
+        emit(
+          acc,
+          ctx,
+          :bool_match_to_pickup,
+          node,
+          "`match #{short_expr(scrut)}` on `true`/`false`",
+          "`pickup`"
+        )
+
+      match?({:is_some, _}, option_helper_kind(scrut, arms)) ->
+        {:is_some, expr} = option_helper_kind(scrut, arms)
+
+        emit(
+          acc,
+          ctx,
+          :option_match_to_helper,
+          node,
+          "`match #{expr}` returning `true`/`false` for `Some`/`None`",
+          "`Std.Option.is_some(#{expr})`"
+        )
+
+      match?({:unwrap, _, _}, option_helper_kind(scrut, arms)) ->
+        {:unwrap, expr, default} = option_helper_kind(scrut, arms)
+
+        emit(
+          acc,
+          ctx,
+          :option_match_to_helper,
+          node,
+          "`match #{expr}` unwrapping `Some(v)` with a fallback",
+          "`Std.Option.unwrap(#{expr}, #{default})`"
+        )
+
+      true ->
+        acc
+    end
+  end
+
+  # match_arm_pickup_to_guard: `pat -> pickup cond -> a; else -> b`
+  defp check_match_arm(
+         {:match_arm, arm_meta, [{:pickup, _, [{:pickup_clause, _, [cond_expr, _]}, {:pickup_else, _, [_]}]}]} =
+           arm,
+         ctx,
+         acc
+       ) do
+    if is_nil(Keyword.get(arm_meta, :guard)) do
+      emit(
+        acc,
+        ctx,
+        :match_arm_pickup_to_guard,
+        arm,
+        "a `pickup` inside a `match` arm",
+        "a `when #{short_expr(cond_expr)}` guard on the `match` arm"
+      )
+    else
+      acc
+    end
+  end
+
+  defp check_match_arm(_arm, _ctx, acc), do: acc
+
+  # bool_pickup_to_logical_op: `pickup a -> b; else -> false` -> `a and b`, `pickup a -> true; else -> b` -> `a or b`
+  defp check_pickup(
+         {:pickup, _meta, [{:pickup_clause, _, [cond_expr, then_expr]}, {:pickup_else, _, [else_expr]}]} = node,
+         ctx,
+         acc
+       ) do
+    cond do
+      literal_bool?(else_expr, false) ->
+        emit(
+          acc,
+          ctx,
+          :bool_pickup_to_logical_op,
+          node,
+          "`pickup #{short_expr(cond_expr)} -> #{short_expr(then_expr)}; else -> false`",
+          "`#{short_expr(cond_expr)} and #{short_expr(then_expr)}`"
+        )
+
+      literal_bool?(then_expr, true) ->
+        emit(
+          acc,
+          ctx,
+          :bool_pickup_to_logical_op,
+          node,
+          "`pickup #{short_expr(cond_expr)} -> true; else -> #{short_expr(else_expr)}`",
+          "`#{short_expr(cond_expr)} or #{short_expr(else_expr)}`"
+        )
+
+      true ->
+        acc
+    end
+  end
+
+  defp check_pickup(_node, _ctx, acc), do: acc
+
+  # tuple_unpack_to_projection + linear let-chain -> pipe
+  defp check_block({:block, _meta, exprs} = node, ctx, acc) do
+    acc =
+      case exprs do
+        [
+          {:assignment, ameta, [{:tuple, _, elems}, {:variable, _, tuple_name}]},
+          {:variable, _, ret_name}
+        ] ->
+          if Keyword.get(ameta, :let, false) do
+            case single_tuple_projection_index(elems, ret_name) do
+              {:ok, idx} ->
+                emit(
+                  acc,
+                  ctx,
+                  :tuple_unpack_to_projection,
+                  node,
+                  "`let %[...] = #{tuple_name}; #{ret_name}`",
+                  "`#{tuple_name}.#{idx}`"
+                )
+
+              :none ->
+                acc
+            end
+          else
+            acc
+          end
+
+        _ ->
+          acc
+      end
+
+    if linear_let_pipe_chain?(exprs) do
+      emit(
+        acc,
+        ctx,
+        :nested_calls_to_pipe,
+        node,
+        "a linear chain of single-use `let` bindings",
+        "a `|>` pipeline"
+      )
+    else
+      acc
+    end
+  end
+
+  # zero_minus_to_negation: `0 - x` -> `-x`
+  defp check_binary_op(
+         {:binary_op, meta, [{:literal, lmeta, 0}, right]} = node,
+         ctx,
+         acc
+       ) do
+    if Keyword.get(meta, :operator) == :- and Keyword.get(lmeta, :subtype) == :integer do
+      emit(
+        acc,
+        ctx,
+        :zero_minus_to_negation,
+        node,
+        "`0 - #{short_expr(right)}`",
+        "`-#{short_expr(right)}`"
+      )
+    else
+      acc
+    end
+  end
+
+  defp check_binary_op(_node, _ctx, acc), do: acc
+
+  # stdlib_idiom + list_pipeline_to_comprehension + nested_calls_to_pipe
+  defp check_function_call({:function_call, meta, args} = node, ctx, acc) do
+    name = base_name(Keyword.get(meta, :name, ""))
+    piped? = Keyword.get(meta, :pipe, false)
+
+    cond do
+      # length(filter(xs, pred)) -> Std.List.count(xs, pred)
+      name == "length" and match?([{:function_call, _, [_, _]}], args) and
+          base_name(call_name(hd(args))) == "filter" ->
+        {:function_call, _, [xs, pred]} = hd(args)
+
+        {false,
+         emit(
+           acc,
+           ctx,
+           :stdlib_idiom,
+           node,
+           "`length(filter(#{short_expr(xs)}, #{short_expr(pred)}))`",
+           "`Std.List.count(#{short_expr(xs)}, #{short_expr(pred)})`"
+         )}
+
+      # from_characters(reverse(characters(s))) -> Std.String.reverse(s)
+      name == "from_characters" and match?([{:function_call, _, [{:function_call, _, [_]}]}], args) and
+          base_name(call_name(hd(args))) == "reverse" and
+          base_name(call_name(hd(elem(hd(args), 2)))) == "characters" ->
+        {:function_call, _, [{:function_call, _, [s]}]} = hd(args)
+
+        {false,
+         emit(
+           acc,
+           ctx,
+           :stdlib_idiom,
+           node,
+           "`from_characters(reverse(characters(#{short_expr(s)})))`",
+           "`Std.String.reverse(#{short_expr(s)})`"
+         )}
+
+      # assert_eq(a == b, false) -> Std.Test.assert_ne(a, b)
+      name == "assert_eq" and
+          match?([{:binary_op, _, [_, _]}, {:literal, _, false}], args) and
+          Keyword.get(elem(hd(args), 1), :operator) == :== ->
+        {:binary_op, _, [a, b]} = hd(args)
+
+        {false,
+         emit(
+           acc,
+           ctx,
+           :stdlib_idiom,
+           node,
+           "`assert_eq(#{short_expr(a)} == #{short_expr(b)}, false)`",
+           "`Std.Test.assert_ne(#{short_expr(a)}, #{short_expr(b)})`"
+         )}
+
+      # assert_eq(cond, true) -> Std.Test.assert(cond)
+      name == "assert_eq" and match?([_, {:literal, _, true}], args) ->
+        [cond_expr, _] = args
+
+        {false,
+         emit(
+           acc,
+           ctx,
+           :stdlib_idiom,
+           node,
+           "`assert_eq(#{short_expr(cond_expr)}, true)`",
+           "`Std.Test.assert(#{short_expr(cond_expr)})`"
+         )}
+
+      # map(filter(xs, pred), f) -> list comprehension or pipe
+      not piped? and name == "map" and match?([{:function_call, _, [_, _]}, _], args) and
+          base_name(call_name(hd(args))) == "filter" ->
+        {:function_call, _, [xs, _pred]} = hd(args)
+
+        {false,
+         emit(
+           acc,
+           ctx,
+           :list_pipeline_to_comprehension,
+           node,
+           "`map(filter(#{short_expr(xs)}, ...), ...)`",
+           "a list comprehension `[expr for x <- #{short_expr(xs)}, cond]` or a `|>` pipeline"
+         )}
+
+      # Deeply nested non-piped call chain f(g(h(x))) (depth >= 3)
+      not piped? and nested_call_depth(node) >= 3 ->
+        {true,
+         emit(
+           acc,
+           ctx,
+           :nested_calls_to_pipe,
+           node,
+           "deeply nested calls `#{short_expr(node)}`",
+           "a `|>` pipeline"
+         )}
+
+      true ->
+        {false, acc}
+    end
+  end
+
+  # nested_cons_to_multi_head: `[a | [b | rest]]` -> `[a, b | rest]`
+  defp check_nested_cons(
+         {:list, meta, [a, {:list, inner_meta, [b, rest]}]} = node,
+         ctx,
+         acc
+       ) do
+    if Keyword.get(meta, :cons) == true and Keyword.get(inner_meta, :cons) == true do
+      emit(
+        acc,
+        ctx,
+        :nested_cons_to_multi_head,
+        node,
+        "`[#{short_expr(a)} | [#{short_expr(b)} | #{short_expr(rest)}]]`",
+        "`[#{short_expr(a)}, #{short_expr(b)} | #{short_expr(rest)}]`"
+      )
+    else
+      acc
+    end
+  end
+
+  defp check_nested_cons(_node, _ctx, acc), do: acc
+
+  # nested_lambda_to_multi_param: `fn(x) -> fn(acc) -> body` -> `fn(x, acc) -> body`
+  defp check_nested_lambda(
+         {:lambda, outer_meta, [{:lambda, inner_meta, _}]} = node,
+         ctx,
+         acc
+       ) do
+    outer_names = Enum.map(Keyword.get(outer_meta, :params, []), fn {:param, _, n} -> n end)
+    inner_names = Enum.map(Keyword.get(inner_meta, :params, []), fn {:param, _, n} -> n end)
+
+    if outer_names != [] and inner_names != [] do
+      have = "fn(#{Enum.join(outer_names, ", ")}) -> fn(#{Enum.join(inner_names, ", ")}) -> ..."
+      rewrite = "fn(#{Enum.join(outer_names ++ inner_names, ", ")}) -> ..."
+
+      emit(
+        acc,
+        ctx,
+        :nested_lambda_to_multi_param,
+        node,
+        "`#{have}`",
+        "`#{rewrite}`"
+      )
+    else
+      acc
+    end
+  end
+
+  defp check_nested_lambda(
+         {:lambda, meta, [{:function_call, cmeta, [{:variable, _, arg_name}]}]} = node,
+         ctx,
+         acc
+       ) do
+    case Keyword.get(meta, :params, []) do
+      [{:param, _, param_name}] when param_name == arg_name ->
+        callee = Keyword.get(cmeta, :name, "")
+
+        if callee != "" and not constructor_name?(base_name(callee)) do
+          emit(
+            acc,
+            ctx,
+            :eta_wrapper_to_bare_fn,
+            node,
+            "`fn(#{param_name}) -> #{callee}(#{param_name})`",
+            "`#{callee}`"
+          )
+        else
+          acc
+        end
+
+      _ ->
+        acc
+    end
+  end
+
+  defp check_nested_lambda(_node, _ctx, acc), do: acc
+
+  # -- Pattern / Shape Helpers -------------------------------------------------
+
+  defp nested_monadic_match?(arms) do
+    has_passthrough_failure? =
+      Enum.any?(arms, fn
+        {:match_arm, meta, [{:function_call, bmeta, _}]} ->
+          pat_ctor = ctor_name(Keyword.get(meta, :pattern))
+          body_ctor = base_name(Keyword.get(bmeta, :name, ""))
+          pat_ctor in ["None", "Error"] and pat_ctor == body_ctor
+
+        _ ->
+          false
+      end)
+
+    has_nested_match_in_success? =
+      Enum.any?(arms, fn
+        {:match_arm, meta, [{:pattern_match, _, _}]} ->
+          ctor_name(Keyword.get(meta, :pattern)) in ["Some", "Ok"]
+
+        {:match_arm, meta, [{:block, _, exprs}]} ->
+          ctor_name(Keyword.get(meta, :pattern)) in ["Some", "Ok"] and
+            match?({:pattern_match, _, _}, List.last(exprs))
+
+        _ ->
+          false
+      end)
+
+    has_passthrough_failure? and has_nested_match_in_success?
+  end
+
+  defp bool_match_arms?(arms) when length(arms) == 2 do
+    pats =
+      Enum.map(arms, fn
+        {:match_arm, meta, _} -> Keyword.get(meta, :pattern)
+        _ -> nil
+      end)
+
+    Enum.any?(pats, &literal_bool?(&1, true)) and Enum.any?(pats, &literal_bool?(&1, false))
+  end
+
+  defp bool_match_arms?(_), do: false
+
+  defp option_helper_arms?(arms), do: option_helper_kind({:variable, [], "_"}, arms) != :none
+
+  defp option_helper_kind(scrut, arms) when length(arms) == 2 do
+    some_arm = Enum.find(arms, &(ctor_name(arm_pattern(&1)) == "Some"))
+    none_arm = Enum.find(arms, &(ctor_name(arm_pattern(&1)) == "None"))
+
+    case {some_arm, none_arm} do
+      {{:match_arm, smeta, [sbody]}, {:match_arm, _nmeta, [nbody]}} ->
+        cond do
+          literal_bool?(sbody, true) and literal_bool?(nbody, false) ->
+            {:is_some, short_expr(scrut)}
+
+          match?({:function_call, _, [{:variable, _, _var}]}, Keyword.get(smeta, :pattern)) and
+              match?({:variable, _, _}, sbody) ->
+            {:function_call, _, [{:variable, _, pvar}]} = Keyword.get(smeta, :pattern)
+            {:variable, _, bvar} = sbody
+
+            if pvar == bvar do
+              {:unwrap, short_expr(scrut), short_expr(nbody)}
+            else
+              :none
+            end
+
+          true ->
+            :none
+        end
+
+      _ ->
+        :none
+    end
+  end
+
+  defp option_helper_kind(_scrut, _arms), do: :none
+
+  defp single_tuple_projection_index(elems, ret_name) do
+    indexed = Enum.with_index(elems, 1)
+
+    matching =
+      Enum.filter(indexed, fn
+        {{:variable, _, ^ret_name}, _idx} -> true
+        _ -> false
+      end)
+
+    others_ignored? =
+      Enum.all?(indexed, fn
+        {{:variable, _, ^ret_name}, _idx} -> true
+        {{:variable, _, "_" <> _}, _idx} -> true
+        _ -> false
+      end)
+
+    case {matching, others_ignored?} do
+      {[{_, idx}], true} -> {:ok, idx}
+      _ -> :none
+    end
+  end
+
+  defp linear_let_pipe_chain?(exprs) when length(exprs) >= 4 do
+    {lets, [final]} = Enum.split(exprs, -1)
+
+    bindings =
+      Enum.map(lets, fn
+        {:assignment, meta, [{:variable, _, name}, rhs]} ->
+          if Keyword.get(meta, :let, false) and not String.starts_with?(name, "_"),
+            do: {name, rhs},
+            else: nil
+
+        _ ->
+          nil
+      end)
+
+    if Enum.any?(bindings, &is_nil/1) do
+      false
+    else
+      # Count consecutive steps where binding[i] is passed as arg 1 of call[i+1]
+      pairs = Enum.zip(bindings, tl(bindings) ++ [{nil, final}])
+
+      chain_len =
+        Enum.count(pairs, fn
+          {{prev_name, {:function_call, _, _}}, {_next_name, {:function_call, _, [{:variable, _, arg1} | _]}}} ->
+            prev_name == arg1
+
+          _ ->
+            false
+        end)
+
+      chain_len >= 3
+    end
+  end
+
+  defp linear_let_pipe_chain?(_), do: false
+
+  defp nested_call_depth({:function_call, meta, [first_arg | _]}) do
+    if Keyword.get(meta, :pipe, false) do
+      0
+    else
+      name = Keyword.get(meta, :name, "")
+      # Skip constructors (uppercase base name) so `Ok(Some(x))` isn't flagged as a pipe chain
+      if constructor_name?(base_name(name)) do
+        0
+      else
+        1 + nested_call_depth(first_arg)
+      end
+    end
+  end
+
+  defp nested_call_depth(_), do: 0
+
+  defp constructor_name?(<<c, _::binary>>) when c in ?A..?Z, do: true
+  defp constructor_name?(_), do: false
+
+  defp literal_bool?({:literal, meta, val}, expected) when is_list(meta) do
+    Keyword.get(meta, :subtype) == :boolean and val == expected
+  end
+
+  defp literal_bool?(_, _), do: false
+
+  defp arm_pattern({:match_arm, meta, _}) when is_list(meta), do: Keyword.get(meta, :pattern)
+  defp arm_pattern(_), do: nil
+
+  defp ctor_name({:function_call, meta, _}) when is_list(meta), do: base_name(Keyword.get(meta, :name, ""))
+  defp ctor_name(_), do: nil
+
+  defp call_name({:function_call, meta, _}) when is_list(meta), do: Keyword.get(meta, :name, "")
+  defp call_name(_), do: ""
+
+  defp base_name(name) when is_binary(name) do
+    name |> String.split(".") |> List.last()
+  end
+
+  defp base_name(_), do: ""
+
+  defp module_name({:container, meta, _}) when is_list(meta), do: Keyword.get(meta, :name)
+  defp module_name(_), do: nil
+
+  defp emit(acc, ctx, rule, node, have, rewrite) do
+    if MapSet.member?(ctx.disabled, rule) do
+      acc
+    else
+      diag =
+        from_error(
+          {:compiler_tip,
+           %{
+             rule: rule,
+             have: have,
+             rewrite: rewrite,
+             span: node_span(node, ctx.file)
+           }},
+          file: ctx.file
+        )
+
+      [diag | acc]
+    end
+  end
+
+  defp node_span({_tag, meta, _}, file) when is_list(meta) do
+    case Metadata.source_info(meta) do
+      %{whole: %Span{} = span} -> span
+      _ -> line_span(Keyword.get(meta, :line, 1), Keyword.get(meta, :col, 1), file)
+    end
+  end
+
+  defp node_span(_, file), do: fallback_span(file)
+
+  defp line_span(line, col, file) do
+    line = max(1, line || 1)
+    col = max(1, col || 1)
+
+    Span.new(
+      source_id: file,
+      path: file,
+      start_byte: 0,
+      end_byte: 0,
+      start_line: line,
+      start_column: col,
+      end_line: line,
+      end_column: col
+    )
+  end
+
+  defp fallback_span(file), do: line_span(1, 1, file)
+
+  defp short_expr(ast) do
+    rendered =
+      try do
+        Printer.quoted_to_string(ast)
+      rescue
+        _ -> "..."
+      end
+      |> String.replace(~r/\s+/, " ")
+      |> String.trim()
+
+    if String.length(rendered) > 48 do
+      String.slice(rendered, 0, 45) <> "..."
+    else
+      rendered
+    end
+  end
+end

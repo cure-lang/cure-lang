@@ -831,7 +831,7 @@ defmodule Cure.Elab.UnionTest do
           b: Bool -> 100
           a: Atom -> 200
 
-        fn look(k: Atom) -> Int = describe(Std.Map.get(k, build()))
+        fn look(k: Atom) -> Int = describe(Std.Map.get(build(), k))
       end
       """
 
@@ -846,7 +846,7 @@ defmodule Cure.Elab.UnionTest do
       src = """
       mod HMP
         use Std.Map
-        fn build() -> Map(Atom, Int | Bool) = Std.Map.put(:a, 1, Std.Map.new())
+        fn build() -> Map(Atom, Int | Bool) = Std.Map.new() |> Std.Map.put(:a, 1)
       end
       """
 

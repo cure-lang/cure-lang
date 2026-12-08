@@ -11,8 +11,8 @@ mod Std.Set
   ## ```cure
   ## use Std.Set
   ##
-  ## let s = add(:x, add(:y, new()))
-  ## member(:x, s)                          # => true
+  ## let s = new() |> add(:y) |> add(:x)
+  ## member(s, :x)                          # => true
   ## size(s)                                # => 2
   ## ```
   ##
@@ -37,13 +37,13 @@ mod Std.Set
   fn new() -> Map(t, Bool) = Std.Map.new()
 
   ## Insert `elem` into `set`.
-  fn add(elem: t, set: Map(t, Bool)) -> Map(t, Bool) = Std.Map.put(elem, true, set)
+  fn add(set: Map(t, Bool), elem: t) -> Map(t, Bool) = Std.Map.put(set, elem, true)
 
   ## Remove `elem` from `set`; no-op if absent.
-  fn remove(elem: t, set: Map(t, Bool)) -> Map(t, Bool) = Std.Map.remove(elem, set)
+  fn remove(set: Map(t, Bool), elem: t) -> Map(t, Bool) = Std.Map.remove(set, elem)
 
   ## `true` when `elem` is a member of `set`.
-  fn member(elem: t, set: Map(t, Bool)) -> Bool = Std.Map.has_key(elem, set)
+  fn member(set: Map(t, Bool), elem: t) -> Bool = Std.Map.has_key(set, elem)
 
   ## Number of elements in `set`.
   fn size(set: Map(t, Bool)) -> Int = Std.Map.size(set)
@@ -65,7 +65,7 @@ mod Std.Set
   fn from_list(list: List(t)) -> Map(t, Bool) =
     match list
       [] -> new()
-      [elem | rest] -> add(elem, from_list(rest))
+      [elem | rest] -> add(from_list(rest), elem)
 
   ## Set union.
   fn union(a: Map(t, Bool), b: Map(t, Bool)) -> Map(t, Bool) = Std.Map.merge(a, b)
@@ -76,7 +76,7 @@ mod Std.Set
       [] -> acc
       [elem | rest] ->
         pickup
-          member(elem, b) -> intersect_go(rest, b, add(elem, acc))
+          member(b, elem) -> intersect_go(rest, b, add(acc, elem))
           else            -> intersect_go(rest, b, acc)
 
   ## Set intersection.
@@ -89,8 +89,8 @@ mod Std.Set
       [] -> acc
       [elem | rest] ->
         pickup
-          member(elem, b) -> diff_go(rest, b, acc)
-          else            -> diff_go(rest, b, add(elem, acc))
+          member(b, elem) -> diff_go(rest, b, acc)
+          else            -> diff_go(rest, b, add(acc, elem))
 
   ## Set difference `a \ b`.
   fn difference(a: Map(t, Bool), b: Map(t, Bool)) -> Map(t, Bool) =

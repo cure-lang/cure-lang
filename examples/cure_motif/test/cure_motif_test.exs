@@ -344,9 +344,14 @@ defmodule CureMotifTest do
       assert {:ok, :holds} = Checker.check(f, envelope_model())
     end
 
-    test "Attack eventually reaches Sustain" do
-      {:ok, f} = Parser.parse_one("always (Attack -> eventually Sustain)")
+    test "Attack eventually reaches Sustain or is killed back to Silent" do
+      {:ok, f} = Parser.parse_one("always (Attack -> eventually (Sustain or Silent))")
       assert {:ok, :holds} = Checker.check(f, envelope_model())
+
+      # Under sound universal AF semantics, `* --kill--> Silent` can preempt
+      # Attack before `on_timer` fires, so `eventually Sustain` alone does not hold.
+      {:ok, strict} = Parser.parse_one("always (Attack -> eventually Sustain)")
+      assert {:violation, ["Silent", "Attack"]} = Checker.check(strict, envelope_model())
     end
 
     test "Release eventually returns to Silent" do

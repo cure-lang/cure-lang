@@ -103,6 +103,33 @@ mod Std.Math
   ## `true` when `x` is odd.
   fn is_odd(x: Int) -> Bool = x % 2 != 0
 
+  ## Greatest common divisor of `a` and `b` (non-negative).
+  fn gcd(a: Int, b: Int) -> Int = gcd_nn(abs(a), abs(b))
+
+  local fn gcd_nn(a: Int, b: Int) -> Int =
+    pickup
+      b == 0 -> a
+      else   -> gcd_nn(b, a % b)
+
+  ## Non-negative Euclidean remainder of `a` modulo `m` (for `m > 0`).
+  fn rem_euclid(a: Int, m: Int) -> Int =
+    let r = a % m
+    pickup
+      r < 0 -> r + m
+      else  -> r
+
+  ## Integer square root (largest `r` with `r * r <= n`, or `0` for `n <= 0`).
+  fn isqrt(n: Int) -> Int =
+    pickup
+      n <= 0 -> 0
+      else   -> newton_sqrt(n, n)
+
+  local fn newton_sqrt(n: Int, guess: Int) -> Int =
+    let next = (guess + n / guess) / 2
+    pickup
+      next >= guess -> guess
+      else          -> newton_sqrt(n, next)
+
   ## Integer division that returns `0` on divide-by-zero instead of
   ## raising. Truncates toward zero otherwise.
   fn safe_div(a: Int, b: Int) -> Int =

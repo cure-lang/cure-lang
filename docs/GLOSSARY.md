@@ -798,7 +798,7 @@ fn successful() -> Result(Int, Atom) = Ok(42)
 use Std.Map
 
 fn map_example() -> Map(Atom, String) =
-  put(:name, "Ada", new())
+  new() |> put(:name, "Ada")
 ```
 
 **Set** — A collection of distinct elements (built over `Map` with `true` values).
