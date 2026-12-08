@@ -547,7 +547,7 @@ defmodule Cure.LSP.Server do
         else
           registry =
             Cure.Diagnostic.SourceRegistry.new()
-            |> Cure.Diagnostic.SourceRegistry.register(path, text, path: path)
+            |> Cure.Diagnostic.SourceRegistry.register(path, text, path)
 
           Enum.map(tips, &diagnostic_to_lsp(&1, registry, encoding))
         end

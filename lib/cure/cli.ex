@@ -924,7 +924,7 @@ defmodule Cure.CLI do
     if tips != [] do
       registry =
         Cure.Diagnostic.SourceRegistry.new()
-        |> Cure.Diagnostic.SourceRegistry.register(path, source, path: path)
+        |> Cure.Diagnostic.SourceRegistry.register(path, source, path)
 
       Enum.each(tips, fn tip ->
         IO.puts(:stderr, Cure.Diagnostic.Renderer.terminal(tip, registry))
