@@ -92,10 +92,21 @@
   - `./cure audit trust --check`: `T1`–`T4` all `ok`
   - Run `mix compile --warnings-as-errors`, `mix format --check-formatted`, `mix credo --strict`, targeted & regression tests, `./cure audit trust --check`, and `./cure doctor`.
 
-### Deferred / Larger Refactors (Track Separately)
+### Phase 8 — Context Struct Consolidation, Atom Safety & Repo Cleanup
+- [x] **8.1 Trim/archive root clutter, binary PDFs & `proof/README.md`**
+  - Archived `AUDIT-20261009.md`, `AUDIT-20261013.md`, `AUDIT-LOOP.md`, `ROADMAP-0.34.md`, and `next.step.txt` into `docs/archive/` (updated `mix.exs`, `docs/README.md`, `docs/LAUNCH-CHECKLIST-0.34.md`).
+  - Removed untracked `erl_crash.dump` and 20 tracked binary PDFs (~15 MB) under `docs/research/`; added `docs/research/README.md` policy.
+  - Moved the 242 KB historical log in `proof/README.md` to `proof/HISTORY.md` and replaced `proof/README.md` with a concise current-status overview.
+- [x] **8.2 Consolidate `Process.put`/`Process.get` compiler state into `%Cure.Compiler.Context{}`**
+  - Added typed `Cure.Compiler.Context` (`lib/cure/compiler/context.ex`) with `with_context/2`, `with_field/3`, `snapshot/0` (for explicit parallel `Task` handoff), and clean `Process.get/0` restoration.
+  - Migrated 18 compiler/core/elab modules (`BodyElaborationTrace`, `ModulePipeline.Interface`, `Artifacts`, `Artifacts.Lock`, `SourceResolver`, `BufferParse`, `Printer`, `Compiler`, `Project`, `Kernel`, `Inductive`, `GuardLint`, `ProofAdmission`, `Induction.Frame`, `SourceMetadata`, `AttemptCache`, `CallAttemptProfile`, `MacroExpand`, `Emit`, `Program` user-source/index lookups, `Elaborator` desugar gensym) off ad-hoc process-dictionary keys.
+- [x] **8.3 Guard atom interning & eliminate closed-set `String.to_atom/1` in lexer/parser**
+  - Added `Cure.Compiler.AtomSafety` (`lib/cure/compiler/atom_safety.ex`) with `to_existing_or_string/1`, `to_existing/2`, `check_watermark/1` (85% BEAM atom-table guard), and `intern/1` (255-byte + watermark protection).
+  - Migrated closed-set/display/identifier `String.to_atom/1` sites in `Lexer`, `Parser.Fixity`, and `Parser` onto `AtomSafety` / `String.to_existing_atom/1`.
+  - Added unit tests in `test/cure/compiler/context_test.exs`.
+
+### Remaining Deferred / Larger Refactors (Track Separately)
 - Decompose the 4 God Modules (`elaborator.ex` 18.9k LOC, `parser.ex` 15.9k LOC, `program.ex` 6.6k LOC, `declarations.ex` 5.2k LOC).
 - Split `Cure.Core.Env` (minimal TCB signature) from `Cure.Elab.Env`.
-- Replace `Process.put`/`Process.get` state across 20+ compiler modules with explicit context structs.
 - Split `lib/antigen/` out of the shipped `:cure` package into `test/support/` or a separate app.
-- Replace unbounded `String.to_atom/1` in parser/elaborator with string-keyed identifiers for long-running LSP/MCP/REPL sessions.
-- Trim/archive root clutter (`AUDIT-*.md`, `ROADMAP-0.34.md`, `next.step.txt`, `erl_crash.dump`, 242 KB `proof/README.md`, research PDFs).
+- Migrate remaining `String.to_atom/1` calls in `elab/` (`declarations.ex`, `program.ex`, `elaborator.ex`) to string-keyed Core identifiers or `AtomSafety.intern/1`.

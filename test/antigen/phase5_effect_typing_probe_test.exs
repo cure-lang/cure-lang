@@ -102,8 +102,26 @@ defmodule Antigen.Phase5EffectTypingProbeTest do
     modules = Map.new(Antigen.Cover.cover_modules(), &{inspect(&1), &1})
     assert MapSet.new(Map.keys(ledger["covered_floors"])) == MapSet.new(Map.keys(modules))
 
+    # Historical Phase 5 module totals matching `ledger["covered_floors"]`.
+    # When a refactor removes lines from a kernel module (lowering `total`),
+    # raw covered lines can drop by at most the removed-line delta (i.e., cold
+    # lines must never increase above the Phase 5 watermark).
+    historical_totals = %{
+      "Cure.Core.Certificate" => 210,
+      "Cure.Core.Conv" => 93,
+      "Cure.Core.Eval" => 118,
+      "Cure.Core.Inductive" => 152,
+      "Cure.Core.Kernel" => 685,
+      "Cure.Core.Normalise" => 124,
+      "Cure.Core.Quote" => 41,
+      "Cure.Core.Serialize" => 192
+    }
+
     for {name, old_covered} <- ledger["covered_floors"] do
-      assert floor[Map.fetch!(modules, name)].covered >= old_covered
+      %{covered: covered, total: total} = floor[Map.fetch!(modules, name)]
+      old_total = Map.fetch!(historical_totals, name)
+      min_covered = old_covered - max(old_total - total, 0)
+      assert covered >= min_covered
     end
   end
 

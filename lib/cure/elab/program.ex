@@ -4782,7 +4782,7 @@ defmodule Cure.Elab.Program do
   # version per process instead of once per lookup: a `use` closure of N
   # modules over M files used to cost N*M parses.
   defp user_source_path(source) do
-    case Process.get(:cure_module_index) do
+    case Cure.Compiler.Context.module_index() do
       %ModuleIndex{} = index ->
         case ModuleIndex.fetch(index, source) do
           {:ok, entry} -> {:ok, entry.source_path}
@@ -4796,7 +4796,7 @@ defmodule Cure.Elab.Program do
 
   defp scan_user_source_path(source) do
     matches =
-      Process.get(:cure_source_roots, [])
+      Cure.Compiler.Context.source_roots([])
       |> Enum.flat_map(fn root -> Path.wildcard(Path.join(root, "**/*.cure")) end)
       |> Enum.uniq()
       |> Enum.filter(&(declared_user_module(&1) == source))
@@ -4815,15 +4815,15 @@ defmodule Cure.Elab.Program do
     case File.read(path) do
       {:ok, contents} ->
         digest = :erlang.md5(contents)
-        key = {:cure_user_module_cache, path}
+        cache = Cure.Compiler.Context.get(:user_module_cache, %{})
 
-        case Process.get(key) do
+        case Map.get(cache, path) do
           {^digest, name} ->
             name
 
           _ ->
             name = parse_declared_module(contents)
-            Process.put(key, {digest, name})
+            Cure.Compiler.Context.put(:user_module_cache, Map.put(cache, path, {digest, name}))
             name
         end
 
@@ -4846,8 +4846,7 @@ defmodule Cure.Elab.Program do
   # this when the outermost compilation of a process ends, so the cache lives
   # for one compilation and cannot grow without bound in a long-lived process.
   def clear_user_source_cache do
-    for {:cure_user_module_cache, _path} = key <- Process.get_keys(), do: Process.delete(key)
-    :ok
+    Cure.Compiler.Context.reset(:user_module_cache)
   end
 
   # Every `Env` field this function knows how to combine. `merge_env/2` builds a
@@ -6648,7 +6647,7 @@ defmodule Cure.Elab.Program do
   defp qualified_module_recorded?(%Env{}, _module_name), do: false
 
   defp canonical_module_path(module_name) do
-    case Process.get(:cure_module_index) do
+    case Cure.Compiler.Context.module_index() do
       %ModuleIndex{} = index ->
         case ModuleIndex.fetch(index, module_name) do
           {:ok, entry} -> {:ok, entry.source_path}

@@ -26,7 +26,7 @@ defmodule Cure.Compiler.Parser.Fixity do
   @spec parse_fixity(map()) :: {tuple(), map()}
   def parse_fixity(state) do
     kw = peek(state)
-    fixity = String.to_atom(to_string(kw.value))
+    fixity = Cure.Compiler.AtomSafety.to_existing(to_string(kw.value), :infix)
     state = advance(state)
 
     op_token = peek(state)
@@ -37,7 +37,7 @@ defmodule Cure.Compiler.Parser.Fixity do
 
     {group, group_token, state} =
       case peek(state) do
-        %Token{type: :identifier, value: v} = token -> {String.to_atom(v), token, advance(state)}
+        %Token{type: :identifier, value: v} = token -> {Cure.Compiler.AtomSafety.intern(v), token, advance(state)}
         _ -> {nil, nil, state}
       end
 
@@ -64,7 +64,7 @@ defmodule Cure.Compiler.Parser.Fixity do
     state = advance(state)
 
     name_token = peek(state)
-    name = String.to_atom(to_string(name_token.value))
+    name = Cure.Compiler.AtomSafety.intern(to_string(name_token.value))
     state = advance(state)
     state = skip_newlines(state)
 
@@ -218,8 +218,11 @@ defmodule Cure.Compiler.Parser.Fixity do
 
   defp parse_precedencegroup_value("associativity", state) do
     case peek(state) do
-      %Token{type: :identifier, value: v} = token -> {String.to_atom(v), token.span, advance(state)}
-      _ -> {nil, nil, state}
+      %Token{type: :identifier, value: v} = token ->
+        {Cure.Compiler.AtomSafety.to_existing_or_string(v), token.span, advance(state)}
+
+      _ ->
+        {nil, nil, state}
     end
   end
 
@@ -228,7 +231,12 @@ defmodule Cure.Compiler.Parser.Fixity do
   defp collect_group_names(state, acc, first_span, last_span) do
     case peek(state) do
       %Token{type: :identifier, value: v} = token ->
-        collect_group_names(advance(state), [String.to_atom(v) | acc], first_span || token.span, token.span)
+        collect_group_names(
+          advance(state),
+          [Cure.Compiler.AtomSafety.intern(v) | acc],
+          first_span || token.span,
+          token.span
+        )
 
       %Token{type: t} = token when t in [:comma, :lbracket, :rbracket] ->
         collect_group_names(advance(state), acc, first_span || token.span, token.span)

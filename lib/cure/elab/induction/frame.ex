@@ -1,9 +1,9 @@
 defmodule Cure.Elab.Induction.Frame do
   @moduledoc false
 
+  alias Cure.Compiler.Context, as: CompilerContext
   alias Cure.Core.{Context, Conv, Env}
 
-  @key {__MODULE__, :current}
   @enforce_keys [:signature, :context, :owner, :module_owner]
   defstruct [:signature, :context, :owner, :module_owner]
 
@@ -18,17 +18,10 @@ defmodule Cure.Elab.Induction.Frame do
     }
   end
 
-  def current, do: Process.get(@key)
+  def current, do: CompilerContext.get(:induction_frame)
 
   def within(frame, operation) do
-    previous = current()
-    Process.put(@key, frame)
-
-    try do
-      operation.()
-    after
-      if is_nil(previous), do: Process.delete(@key), else: Process.put(@key, previous)
-    end
+    CompilerContext.with_field(:induction_frame, frame, operation)
   end
 
   def validate(%__MODULE__{} = frame, goal) do

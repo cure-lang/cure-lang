@@ -16,9 +16,9 @@ defmodule Cure.Core.Env do
   # produces a new table term on every registration — from retaining every
   # superseded one. Entries are pure derived data, so evicting one only costs a
   # rebuild.
-  @alias_index_key {__MODULE__, :alias_index}
+  alias Cure.Compiler.Context, as: CompilerContext
+
   @alias_index_slots 8
-  @visible_alias_index_key {__MODULE__, :visible_alias_index}
   @visible_alias_index_slots 16
 
   defstruct families: %{},
@@ -463,7 +463,7 @@ defmodule Cure.Core.Env do
   defp resolution_name_indexes(%__MODULE__{bare_bindings: %MapSet{} = bindings} = env, table) do
     namespace = table_namespace(env, table)
     owner = env.module_owner
-    cache = Process.get(@visible_alias_index_key, [])
+    cache = CompilerContext.get(:inductive_visible_alias_index, [])
 
     case cached_visible_index(cache, bindings, namespace, owner) do
       nil ->
@@ -476,8 +476,8 @@ defmodule Cure.Core.Env do
           end)
           |> build_name_indexes_from_keys()
 
-        Process.put(
-          @visible_alias_index_key,
+        CompilerContext.put(
+          :inductive_visible_alias_index,
           Enum.take([{bindings, namespace, owner, visible} | cache], @visible_alias_index_slots)
         )
 
@@ -535,12 +535,12 @@ defmodule Cure.Core.Env do
   # costs the same O(table) walk the fallback used to pay unconditionally. So
   # this is never the slower choice, and never the wrong one.
   defp name_indexes(table) do
-    cache = Process.get(@alias_index_key, [])
+    cache = CompilerContext.get(:inductive_alias_index, [])
 
     case cached_index(cache, table) do
       nil ->
         index = build_name_indexes(table)
-        Process.put(@alias_index_key, Enum.take([{table, index} | cache], @alias_index_slots))
+        CompilerContext.put(:inductive_alias_index, Enum.take([{table, index} | cache], @alias_index_slots))
         index
 
       index ->
@@ -563,7 +563,7 @@ defmodule Cure.Core.Env do
   end
 
   defp carry_name_index(old_table, new_table, key, new_key?) do
-    cache = Process.get(@alias_index_key, [])
+    cache = CompilerContext.get(:inductive_alias_index, [])
 
     case take_cached_index(cache, old_table, []) do
       nil ->
@@ -571,7 +571,7 @@ defmodule Cure.Core.Env do
 
       {index, rest} ->
         updated = if new_key?, do: index_key(index, key), else: index
-        Process.put(@alias_index_key, Enum.take([{new_table, updated} | rest], @alias_index_slots))
+        CompilerContext.put(:inductive_alias_index, Enum.take([{new_table, updated} | rest], @alias_index_slots))
     end
   end
 

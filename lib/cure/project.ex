@@ -177,10 +177,7 @@ defmodule Cure.Project do
   # The resolver consults the standard library before user roots, so a hit is
   # only accepted when it lives under one of the project's own source roots.
   defp resolve_entry_module(module, roots) do
-    previous = Process.get(:cure_source_roots)
-    Process.put(:cure_source_roots, roots)
-
-    try do
+    Cure.Compiler.Context.with_field(:source_roots, roots, fn ->
       Cure.Compiler.SourceResolver.with_fresh_user_paths(fn ->
         with {:ok, path} <- Cure.Compiler.SourceResolver.module_path(module),
              true <- Enum.any?(roots, &under_root?(path, &1)) do
@@ -189,9 +186,7 @@ defmodule Cure.Project do
           _ -> :not_found
         end
       end)
-    after
-      if previous, do: Process.put(:cure_source_roots, previous), else: Process.delete(:cure_source_roots)
-    end
+    end)
   end
 
   defp under_root?(path, root), do: String.starts_with?(Path.expand(path), root <> "/")

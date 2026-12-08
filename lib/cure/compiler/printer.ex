@@ -22,13 +22,7 @@ defmodule Cure.Compiler.Printer do
   @alignment_limit 40
   @max_line_width 100
 
-  # Process-dictionary key holding the session `FixityTable` for the duration of
-  # a render. Precedence-aware parenthesisation (`op_prec/1` and friends, deep in
-  # the recursive render) consults it to rank ANY operator — built-in or
-  # user-declared — instead of a hardcoded duplicate of `Std.Operators`. Stored
-  # process-scoped rather than threaded through every render clause; ExUnit async
-  # tests each run in their own process, so this is isolation-safe.
-  @fixity_key :cure_printer_fixity_table
+  alias Cure.Compiler.Context, as: CompilerContext
 
   @doc """
   Assemble the `FixityTable` for a parsed module/program AST (`fixity(M)`).
@@ -78,9 +72,8 @@ defmodule Cure.Compiler.Printer do
   def quoted_to_string(ast, opts \\ []) do
     indent = Keyword.get(opts, :indent, @default_indent)
     table = Keyword.get(opts, :fixity) || fixity_for_ast(ast, opts)
-    prev = Process.put(@fixity_key, table)
 
-    try do
+    CompilerContext.with_field(:printer_fixity_table, table, fn ->
       case ast do
         # The outermost node of a multi-definition file is the program's
         # top-level statement list. Apply the §5.4 top-of-file policy here (rule 3:
@@ -90,9 +83,7 @@ defmodule Cure.Compiler.Printer do
         {:block, meta, exprs} -> render_program(exprs, meta, indent)
         _ -> render(ast, 0, indent)
       end
-    after
-      if prev == nil, do: Process.delete(@fixity_key), else: Process.put(@fixity_key, prev)
-    end
+    end)
   end
 
   # Render the whole-file statement list, then re-apply the *block's own* trivia:
@@ -2239,7 +2230,7 @@ defmodule Cure.Compiler.Printer do
   end
 
   defp current_fixity_table do
-    Process.get(@fixity_key) || Cure.Compiler.Parser.BuiltinFixity.table()
+    CompilerContext.get(:printer_fixity_table) || Cure.Compiler.Parser.BuiltinFixity.table()
   end
 
   defp args_to_string(args, depth, indent) do

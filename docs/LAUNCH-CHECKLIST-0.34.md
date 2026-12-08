@@ -9,7 +9,7 @@ toolchain is 0.35.0 — see [`../CHANGELOG.md`](../CHANGELOG.md) and
 The 0.35 release procedure lives in [`../RELEASE.md`](../RELEASE.md); the 0.35
 feature narrative lives in [`../blog/2026-10-11-cure-v0.35.0.md`](../blog/2026-10-11-cure-v0.35.0.md).
 
-What 0.34 *is* lives in [`../ROADMAP-0.34.md`](../ROADMAP-0.34.md) — the feature
+What 0.34 *is* lives in [`archive/ROADMAP-0.34.md`](archive/ROADMAP-0.34.md) — the feature
 narrative for the dependent-pipeline release. This document is the complementary
 list: the work that had to be finished before the 0.34 tag went out. Roadmap
 answers "what shipped"; this answers "what was blocking".

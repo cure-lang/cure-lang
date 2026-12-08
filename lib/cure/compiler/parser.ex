@@ -3573,7 +3573,9 @@ defmodule Cure.Compiler.Parser do
   # The operator atom to show in a parse error. Built-in tokens keep their exact
   # historical symbol (`:<`, `:==`, …) so error messages stay byte-identical; a
   # generic user operator shows its lexeme.
-  defp operator_display(%Token{type: :operator, value: v}) when is_binary(v), do: String.to_atom(v)
+  defp operator_display(%Token{type: :operator, value: v}) when is_binary(v),
+    do: Cure.Compiler.AtomSafety.to_existing_or_string(v)
+
   defp operator_display(%Token{type: type}), do: Precedence.operator_symbol(type)
 
   # -- Prefix Parsing --------------------------------------------------------
@@ -6715,7 +6717,8 @@ defmodule Cure.Compiler.Parser do
                 closing_tokens: [:binary_close, :minus, :comma]
               })
 
-            {{String.to_atom(name), arg}, state, (close_token && close_token.span) || ast_source_span(arg)}
+            {{Cure.Compiler.AtomSafety.intern(name), arg}, state,
+             (close_token && close_token.span) || ast_source_span(arg)}
 
           _ ->
             {classify_bin_specifier_name(name), state, token.span}
@@ -6734,10 +6737,10 @@ defmodule Cure.Compiler.Parser do
     endian_names = ~w(big little native)
 
     cond do
-      name in type_names -> {:type, String.to_atom(name)}
-      name in sign_names -> {:signedness, String.to_atom(name)}
-      name in endian_names -> {:endianness, String.to_atom(name)}
-      true -> {:type, String.to_atom(name)}
+      name in type_names -> {:type, String.to_existing_atom(name)}
+      name in sign_names -> {:signedness, String.to_existing_atom(name)}
+      name in endian_names -> {:endianness, String.to_existing_atom(name)}
+      true -> {:type, Cure.Compiler.AtomSafety.to_existing_or_string(name)}
     end
   end
 
@@ -14454,7 +14457,7 @@ defmodule Cure.Compiler.Parser do
         "exception" -> :exception
         "spawn" -> :spawn
         "extern" -> :extern
-        _ -> String.to_atom(String.downcase(name))
+        other -> Cure.Compiler.AtomSafety.to_existing_or_string(other)
       end
 
     {effect, token, state}

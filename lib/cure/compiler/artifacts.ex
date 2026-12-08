@@ -185,41 +185,28 @@ defmodule Cure.Compiler.Artifacts do
   @doc "Scope artifact metadata memoization to one complete sweep."
   @spec with_cache((-> result)) :: result when result: term()
   def with_cache(fun) when is_function(fun, 0) do
-    key = {__MODULE__, :record_cache}
-    stats_key = {__MODULE__, :hash_stats}
-    previous = Process.get(key)
-    previous_stats = Process.get(stats_key)
-    Process.put(key, %{})
-    Process.put(stats_key, %{computed: 0, reused: 0})
-
-    try do
-      fun.()
-    after
-      if previous, do: Process.put(key, previous), else: Process.delete(key)
-
-      if previous_stats,
-        do: Process.put(stats_key, previous_stats),
-        else: Process.delete(stats_key)
-    end
+    Cure.Compiler.Context.with_context(
+      [artifact_record_cache: %{}, artifact_hash_stats: %{computed: 0, reused: 0}],
+      fun
+    )
   end
 
   @doc false
-  def hash_stats, do: Process.get({__MODULE__, :hash_stats}, %{computed: 0, reused: 0})
+  def hash_stats, do: Cure.Compiler.Context.get(:artifact_hash_stats, %{computed: 0, reused: 0})
 
   @doc false
   @spec invalidate_paths([Path.t()], Path.t()) :: :ok
   def invalidate_paths(paths, root) do
-    key = {__MODULE__, :record_cache}
     absolutes = paths |> Enum.map(&Path.expand(&1, root)) |> MapSet.new()
 
-    case Process.get(key) do
+    case Cure.Compiler.Context.get(:artifact_record_cache) do
       %{} = cache ->
         retained =
           Map.reject(cache, fn {{path, _signature}, _artifact} ->
             MapSet.member?(absolutes, path)
           end)
 
-        Process.put(key, retained)
+        Cure.Compiler.Context.put(:artifact_record_cache, retained)
 
       _ ->
         :ok
@@ -837,18 +824,19 @@ defmodule Cure.Compiler.Artifacts do
   defp provenance_module_owned?(_, _), do: false
 
   defp cached_record(path, signature) do
-    case Process.get({__MODULE__, :record_cache}) do
+    case Cure.Compiler.Context.get(:artifact_record_cache) do
       %{} = cache -> Map.get(cache, {path, signature}, :miss)
       _ -> :miss
     end
   end
 
   defp cache_record(path, signature, artifact) do
-    key = {__MODULE__, :record_cache}
+    case Cure.Compiler.Context.get(:artifact_record_cache) do
+      %{} = cache ->
+        Cure.Compiler.Context.put(:artifact_record_cache, Map.put(cache, {path, signature}, {:ok, artifact}))
 
-    case Process.get(key) do
-      %{} = cache -> Process.put(key, Map.put(cache, {path, signature}, {:ok, artifact}))
-      _ -> :ok
+      _ ->
+        :ok
     end
   end
 
@@ -926,10 +914,8 @@ defmodule Cure.Compiler.Artifacts do
   end
 
   defp increment_hash_stat(field) do
-    key = {__MODULE__, :hash_stats}
-
-    case Process.get(key) do
-      %{} = stats -> Process.put(key, Map.update!(stats, field, &(&1 + 1)))
+    case Cure.Compiler.Context.get(:artifact_hash_stats) do
+      %{} = stats -> Cure.Compiler.Context.put(:artifact_hash_stats, Map.update!(stats, field, &(&1 + 1)))
       _ -> :ok
     end
   end

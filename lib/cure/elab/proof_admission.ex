@@ -16,8 +16,6 @@ defmodule Cure.Elab.ProofAdmission do
   alias Cure.Core.Env
   alias Cure.Elab.{Erase, Name}
 
-  @used_key {__MODULE__, :proof_search_used}
-
   @proof_forms [
     :proof_chain,
     :proof_justification,
@@ -34,29 +32,24 @@ defmodule Cure.Elab.ProofAdmission do
 
   @doc false
   def capture(operation) do
-    previous = Process.get(@used_key, :inactive)
-    Process.put(@used_key, false)
-
-    try do
+    Cure.Compiler.Context.with_field(:proof_admission_used, false, fn ->
       result = operation.()
-      {result, Process.get(@used_key)}
-    after
-      if previous == :inactive,
-        do: Process.delete(@used_key),
-        else: Process.put(@used_key, previous)
-    end
+      {result, Cure.Compiler.Context.get(:proof_admission_used)}
+    end)
   end
 
   @doc false
   def speculate(operation) do
-    if Process.get(@used_key, :inactive) == :inactive,
+    if Cure.Compiler.Context.get(:proof_admission_used) == :inactive,
       do: {operation.(), false},
       else: capture(operation)
   end
 
   @doc false
   def commit(true) do
-    if Process.get(@used_key, :inactive) != :inactive, do: Process.put(@used_key, true)
+    if Cure.Compiler.Context.get(:proof_admission_used) != :inactive,
+      do: Cure.Compiler.Context.put(:proof_admission_used, true)
+
     :ok
   end
 

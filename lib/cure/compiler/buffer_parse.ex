@@ -7,30 +7,29 @@ defmodule Cure.Compiler.BufferParse do
   Checking and publication remain the caller's ordinary Program authority.
   """
 
+  alias Cure.Compiler.Context, as: CompilerContext
   alias Cure.Compiler.{ModuleIndex, ModuleManifest, Parser, SourceResolver}
   alias Cure.Compiler.ModulePipeline.Expansion
   alias Cure.Compiler.Parser.{BuiltinFixity, FixityScan}
 
-  @key {__MODULE__, :context}
-
   @doc false
-  def active?, do: not is_nil(Process.get(@key))
+  def active?, do: not is_nil(CompilerContext.get(:buffer_parse))
 
   @doc false
   def scope(fun) do
-    if Process.get(@key) do
+    if CompilerContext.get(:buffer_parse) do
       fun.()
     else
-      previous_index = Process.get(:cure_module_index)
+      previous_index = CompilerContext.module_index()
       supplied = if previous_index, do: Map.values(previous_index.entries), else: []
-      Process.put(@key, %{sources: %{}, units: %{}, requested: MapSet.new(), supplied: supplied})
 
-      try do
-        SourceResolver.with_fresh_user_paths(fun)
-      after
-        Process.delete(@key)
-        restore(:cure_module_index, previous_index)
-      end
+      CompilerContext.with_context(
+        [
+          buffer_parse: %{sources: %{}, units: %{}, requested: MapSet.new(), supplied: supplied},
+          module_index: previous_index
+        ],
+        fn -> SourceResolver.with_fresh_user_paths(fun) end
+      )
     end
   end
 
@@ -41,8 +40,8 @@ defmodule Cure.Compiler.BufferParse do
       path = Path.expand(file)
       edition = source_edition(source, opts)
       key = {path, file, :crypto.hash(:sha256, source), edition, Keyword.get(opts, :prelude_providers, [])}
-      context = Process.get(@key)
-      Process.put(@key, %{context | sources: Map.put(context.sources, path, source)})
+      context = CompilerContext.get(:buffer_parse)
+      CompilerContext.put(:buffer_parse, %{context | sources: Map.put(context.sources, path, source)})
 
       case Map.fetch(context.units, key) do
         {:ok, ast} ->
@@ -97,7 +96,7 @@ defmodule Cure.Compiler.BufferParse do
     if Map.has_key?(sources, path) do
       gather(rest, sources, known)
     else
-      with {:ok, source} <- reader(Process.get(@key).sources).(path) do
+      with {:ok, source} <- reader(CompilerContext.get(:buffer_parse).sources).(path) do
         facts = FixityScan.harvest_source(source, path, BuiltinFixity.table())
         references = Enum.uniq_by(facts.uses ++ facts.qualified_targets, & &1.target)
         names = references |> Enum.map(& &1.target) |> Enum.filter(&user_module?/1)
@@ -113,13 +112,13 @@ defmodule Cure.Compiler.BufferParse do
   # Only requested identities participate in ambiguity checks. Unrelated
   # examples and test fixtures may legitimately share names such as Main.
   defp index_requested(names) do
-    context = Process.get(@key)
+    context = CompilerContext.get(:buffer_parse)
     requested = MapSet.union(context.requested, MapSet.new(names))
 
     if MapSet.equal?(requested, context.requested) do
       :ok
     else
-      roots = Process.get(:cure_source_roots, [])
+      roots = CompilerContext.source_roots([])
       paths = Enum.flat_map(roots, &Path.wildcard(Path.join(&1, "**/*.cure")))
       sources = context.sources
       # Only real files on disk belong in `:cure_module_index`. Virtual buffers
@@ -143,8 +142,8 @@ defmodule Cure.Compiler.BufferParse do
              ModuleIndex.from_entries(context.supplied ++ Map.values(discovered.entries),
                validate_dependencies: false
              ) do
-        Process.put(:cure_module_index, index)
-        Process.put(@key, %{context | requested: requested})
+        CompilerContext.put(:module_index, index)
+        CompilerContext.put(:buffer_parse, %{context | requested: requested})
         :ok
       else
         {:error, {:duplicate_module, name, paths}} ->
@@ -192,7 +191,7 @@ defmodule Cure.Compiler.BufferParse do
   end
 
   defp cache_units(expanded, opts) do
-    context = Process.get(@key)
+    context = CompilerContext.get(:buffer_parse)
     edition = Keyword.get(opts, :edition, Cure.Edition.current())
 
     units =
@@ -206,7 +205,7 @@ defmodule Cure.Compiler.BufferParse do
         Map.put(units, {path, file, :crypto.hash(:sha256, source), normalized_edition, providers}, ast)
       end)
 
-    Process.put(@key, %{context | units: units})
+    CompilerContext.put(:buffer_parse, %{context | units: units})
   end
 
   # A `use` target that must be gathered from SOURCE (rather than resolved as an
@@ -236,7 +235,4 @@ defmodule Cure.Compiler.BufferParse do
     if Keyword.get(opts, :emit_events, true),
       do: Cure.Pipeline.Events.emit(:parser, :parse_complete, ast, Cure.Pipeline.Events.meta(file, 1))
   end
-
-  defp restore(key, nil), do: Process.delete(key)
-  defp restore(key, value), do: Process.put(key, value)
 end

@@ -26,19 +26,19 @@ defmodule Cure.Elab.GuardLint do
   by `Cure.Elab.Program.elaborate/1` (§2.5) — not an `Env` field.
   """
 
+  alias Cure.Compiler.Context, as: CompilerContext
   alias Cure.Core.{Context, Env}
   alias Cure.SMT.Process, as: Z3
 
-  @warnings_key :cure_guard_lint_warnings
   @timeout 3_000
 
   # -- Warnings channel (§2.5) -------------------------------------------------
 
-  def reset_warnings, do: Process.put(@warnings_key, [])
+  def reset_warnings, do: CompilerContext.reset(:guard_lint_warnings)
 
-  def record_warning(w), do: Process.put(@warnings_key, [w | Process.get(@warnings_key, [])])
+  def record_warning(w), do: CompilerContext.update(:guard_lint_warnings, &[w | &1])
 
-  def warnings, do: Process.get(@warnings_key, []) |> Enum.reverse()
+  def warnings, do: CompilerContext.get(:guard_lint_warnings, []) |> Enum.reverse()
 
   # -- Lint queries -------------------------------------------------------------
 

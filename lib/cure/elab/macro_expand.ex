@@ -32,20 +32,13 @@ defmodule Cure.Elab.MacroExpand do
   # from elaboration, declaration checking, reflection, and validation alike; a
   # parameter would have to be threaded through every one of them, and a strategy
   # that only some call sites honour is not a policy.
-  @policy_key {__MODULE__, :execution}
-  @callback_cache_key {__MODULE__, :callback_cache}
+  alias Cure.Compiler.Context, as: CompilerContext
 
   @spec with_execution(:compiled | :core_fallback | nil, (-> result)) :: result when result: term()
   def with_execution(nil, fun), do: fun.()
 
   def with_execution(policy, fun) when policy in [:compiled, :core_fallback] do
-    previous = Process.put(@policy_key, policy)
-
-    try do
-      fun.()
-    after
-      if is_nil(previous), do: Process.delete(@policy_key), else: Process.put(@policy_key, previous)
-    end
+    CompilerContext.with_field(:macro_expand_policy, policy, fun)
   end
 
   defp definition_site_expander({:variable, meta, name} = ast, [home]) when is_binary(name) do
@@ -195,14 +188,17 @@ defmodule Cure.Elab.MacroExpand do
 
   defp callback_source_env(path, source) do
     key = {path, :crypto.hash(:sha256, source)}
-    cache = Process.get(@callback_cache_key, %{})
+    cache = CompilerContext.get(:macro_expand_callback_cache, %{})
 
     case Map.get(cache, key) do
       nil ->
         result = Cure.Elab.Program.elaborate(source, file: path)
 
-        if match?({:ok, _}, result),
-          do: Process.put(@callback_cache_key, Map.put(Process.get(@callback_cache_key, %{}), key, result))
+        if match?({:ok, _}, result) do
+          CompilerContext.update(:macro_expand_callback_cache, fn cur ->
+            Map.put(cur || %{}, key, result)
+          end)
+        end
 
         result
 
@@ -213,7 +209,7 @@ defmodule Cure.Elab.MacroExpand do
 
   defp callback_source(name, homes) do
     owner = Cure.Elab.Name.owner(name)
-    cache = Process.get(@callback_cache_key, %{})
+    cache = CompilerContext.get(:macro_expand_callback_cache, %{})
 
     case Map.fetch(cache, {:provider, owner}) do
       {:ok, result} ->
@@ -228,13 +224,16 @@ defmodule Cure.Elab.MacroExpand do
             {:ok, entry.source_path}
           end
 
-        Process.put(@callback_cache_key, Map.put(cache, {:provider, owner}, result))
+        CompilerContext.update(:macro_expand_callback_cache, fn cur ->
+          Map.put(cur || %{}, {:provider, owner}, result)
+        end)
+
         result
     end
   end
 
   @spec execution_policy() :: :compiled | :core_fallback
-  def execution_policy, do: Process.get(@policy_key, :compiled)
+  def execution_policy, do: CompilerContext.get(:macro_expand_policy, :compiled)
 
   @spec expand(term(), Cure.Core.Env.t()) :: {:ok, term()} | {:error, term()}
   def expand(ast, env), do: expand(ast, env, [])
@@ -249,15 +248,9 @@ defmodule Cure.Elab.MacroExpand do
   not a Syntax node pretending to be that record.
   """
   def expand_typed(meta, elab_ast, inputs, env) when is_list(inputs) do
-    previous = Process.put(@callback_cache_key, %{})
-
-    try do
+    CompilerContext.with_field(:macro_expand_callback_cache, %{}, fn ->
       expand_typed_scoped(meta, elab_ast, inputs, env)
-    after
-      if is_nil(previous),
-        do: Process.delete(@callback_cache_key),
-        else: Process.put(@callback_cache_key, previous)
-    end
+    end)
   end
 
   defp expand_typed_scoped(meta, elab_ast, inputs, env) do

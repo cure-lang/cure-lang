@@ -546,40 +546,30 @@ defmodule Cure.Compiler do
   # imported-module elaboration and parallel callers cannot leak project state.
   @doc false
   def with_source_roots(file, opts, fun) do
+    existing_roots = Cure.Compiler.Context.source_roots(nil)
+
     roots =
       case Keyword.fetch(opts, :source_roots) do
         {:ok, explicit} -> explicit
-        :error -> Process.get(:cure_source_roots) || default_source_roots(file)
+        :error -> existing_roots || default_source_roots(file)
       end
       |> List.wrap()
       |> Enum.filter(&is_binary/1)
       |> Enum.map(&Path.expand/1)
       |> Enum.uniq()
 
-    previous = Process.get(:cure_source_roots)
-    previous_index = Process.get(:cure_module_index)
-    Process.put(:cure_source_roots, roots)
-
-    case Keyword.get(opts, :module_index) do
-      %Cure.Compiler.ModuleIndex{} = index ->
-        Process.put(:cure_module_index, index)
-
-      _ ->
-        unless Cure.Compiler.BufferParse.active?(), do: Process.delete(:cure_module_index)
-    end
+    module_index =
+      case Keyword.get(opts, :module_index) do
+        %Cure.Compiler.ModuleIndex{} = index -> index
+        _ -> if Cure.Compiler.BufferParse.active?(), do: Cure.Compiler.Context.module_index(), else: nil
+      end
 
     try do
-      Cure.Compiler.BufferParse.scope(fun)
+      Cure.Compiler.Context.with_context([source_roots: roots, module_index: module_index], fn ->
+        Cure.Compiler.BufferParse.scope(fun)
+      end)
     after
-      if previous == nil,
-        do: Process.delete(:cure_source_roots),
-        else: Process.put(:cure_source_roots, previous)
-
-      if previous_index == nil,
-        do: Process.delete(:cure_module_index),
-        else: Process.put(:cure_module_index, previous_index)
-
-      if previous == nil, do: Cure.Elab.Program.clear_user_source_cache()
+      if existing_roots == nil, do: Cure.Elab.Program.clear_user_source_cache()
     end
   end
 

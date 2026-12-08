@@ -18,21 +18,17 @@ defmodule Cure.Compiler.ModulePipeline.BodyElaborationTrace do
   or subsequent check never inherits another run's tally.
   """
 
-  @key {__MODULE__, :events}
+  alias Cure.Compiler.Context, as: CompilerContext
 
   @type event :: %{source: String.t(), target: String.t(), phase: atom()}
 
   @doc "Run `fun` with a fresh trace installed; returns `{result, events}`."
   @spec run((-> result)) :: {result, [event()]} when result: term()
   def run(fun) when is_function(fun, 0) do
-    previous = Process.put(@key, [])
-
-    try do
+    CompilerContext.with_field(:body_elaboration_trace, [], fn ->
       result = fun.()
-      {result, Process.get(@key, []) |> Enum.reverse()}
-    after
-      if previous, do: Process.put(@key, previous), else: Process.delete(@key)
-    end
+      {result, CompilerContext.get(:body_elaboration_trace, []) |> Enum.reverse()}
+    end)
   end
 
   @doc """
@@ -42,9 +38,13 @@ defmodule Cure.Compiler.ModulePipeline.BodyElaborationTrace do
   """
   @spec record(String.t(), String.t()) :: :ok
   def record(source, target) when is_binary(source) and is_binary(target) do
-    case Process.get(@key) do
-      nil -> :ok
-      events -> Process.put(@key, [%{source: source, target: target, phase: phase()} | events]) && :ok
+    case CompilerContext.get(:body_elaboration_trace) do
+      nil ->
+        :ok
+
+      events ->
+        CompilerContext.put(:body_elaboration_trace, [%{source: source, target: target, phase: phase()} | events])
+        :ok
     end
   end
 
@@ -56,9 +56,13 @@ defmodule Cure.Compiler.ModulePipeline.BodyElaborationTrace do
   def record_events([]), do: :ok
 
   def record_events(new_events) when is_list(new_events) do
-    case Process.get(@key) do
-      nil -> :ok
-      events -> Process.put(@key, Enum.reverse(new_events, events)) && :ok
+    case CompilerContext.get(:body_elaboration_trace) do
+      nil ->
+        :ok
+
+      events ->
+        CompilerContext.put(:body_elaboration_trace, Enum.reverse(new_events, events))
+        :ok
     end
   end
 

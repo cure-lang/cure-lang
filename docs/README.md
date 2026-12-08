@@ -112,6 +112,6 @@ learning path.
 - [`../README.md`](../README.md) -- the project README.
 - [`../CHANGELOG.md`](../CHANGELOG.md) -- the release inventory.
 - [`../RELEASE.md`](../RELEASE.md) -- the operational release procedure.
-- [`../ROADMAP-0.34.md`](../ROADMAP-0.34.md) -- the 0.34 dependent-pipeline
+- [`archive/ROADMAP-0.34.md`](archive/ROADMAP-0.34.md) -- the 0.34 dependent-pipeline
   feature narrative.
 - [`../proof/README.md`](../proof/README.md) -- the Agda soundness development.

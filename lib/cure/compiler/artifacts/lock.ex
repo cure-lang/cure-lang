@@ -3,8 +3,9 @@ defmodule Cure.Compiler.Artifacts.Lock do
 
   require Logger
 
+  alias Cure.Compiler.Context, as: CompilerContext
+
   @lock_name ".cure_artifact.lock"
-  @owner_key {__MODULE__, :owner}
 
   @spec with_lock(Path.t(), (-> result), keyword()) :: result | {:error, term()} when result: term()
   def with_lock(output_root, fun, opts \\ []) when is_function(fun, 0) and is_list(opts) do
@@ -19,12 +20,10 @@ defmodule Cure.Compiler.Artifacts.Lock do
       {:ok, handle} ->
         owner = lock_owner(path)
         write_owner(path, owner)
-        Process.put(@owner_key, {handle, path, owner})
 
         try do
-          fun.()
+          CompilerContext.with_field(:artifact_lock_owner, {handle, path, owner}, fun)
         after
-          Process.delete(@owner_key)
           release(handle)
         end
 
@@ -36,11 +35,11 @@ defmodule Cure.Compiler.Artifacts.Lock do
   @doc false
   @spec set_intended_generation(binary()) :: :ok
   def set_intended_generation(generation) when is_binary(generation) do
-    case Process.get(@owner_key) do
+    case CompilerContext.get(:artifact_lock_owner) do
       {handle, path, owner} ->
         owner = Map.put(owner, :intended_generation, generation)
         write_owner(path, owner)
-        Process.put(@owner_key, {handle, path, owner})
+        CompilerContext.put(:artifact_lock_owner, {handle, path, owner})
         :ok
 
       nil ->

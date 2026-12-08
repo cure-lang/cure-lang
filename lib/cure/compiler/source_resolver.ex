@@ -9,20 +9,16 @@ defmodule Cure.Compiler.SourceResolver do
   resolution.
   """
 
+  alias Cure.Compiler.Context, as: CompilerContext
   alias Cure.Stdlib.Paths
   alias Cure.Compiler.Parser.FixityScan
   alias Cure.Compiler.Parser.FixityTable
 
   @doc false
   def with_fresh_user_paths(fun) do
-    key = {:source_resolver_user_paths, Process.get(:cure_source_roots, [])}
-    previous = Process.delete(key)
-
-    try do
-      fun.()
-    after
-      if previous, do: Process.put(key, previous), else: Process.delete(key)
-    end
+    roots = CompilerContext.source_roots([])
+    cache = CompilerContext.get(:source_resolver_cache, %{})
+    CompilerContext.with_field(:source_resolver_cache, Map.delete(cache, roots), fun)
   end
 
   @spec module_path(String.t()) :: {:ok, Path.t()} | :not_found
@@ -40,7 +36,7 @@ defmodule Cure.Compiler.SourceResolver do
   end
 
   defp indexed_path(name) do
-    case Process.get(:cure_module_index) do
+    case CompilerContext.module_index() do
       %Cure.Compiler.ModuleIndex{} = index ->
         case Cure.Compiler.ModuleIndex.fetch(index, name) do
           {:ok, entry} -> {:ok, entry.source_path}
@@ -91,17 +87,17 @@ defmodule Cure.Compiler.SourceResolver do
   end
 
   defp user_path(name) do
-    roots = Process.get(:cure_source_roots, [])
-    cache_key = {:source_resolver_user_paths, roots}
+    roots = CompilerContext.source_roots([])
+    cache = CompilerContext.get(:source_resolver_cache, %{})
 
     map =
-      case Process.get(cache_key) do
+      case Map.get(cache, roots) do
         %{} = cached ->
           cached
 
         nil ->
           built = build_user_path_index(roots)
-          Process.put(cache_key, built)
+          CompilerContext.put(:source_resolver_cache, Map.put(cache, roots, built))
           built
       end
 

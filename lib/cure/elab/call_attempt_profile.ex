@@ -9,9 +9,7 @@ defmodule Cure.Elab.CallAttemptProfile do
   than to the (potentially very large) number of retries.
   """
 
-  @attempts_key {__MODULE__, :attempts}
-  @call_key {__MODULE__, :call}
-  @metrics_key {__MODULE__, :metrics}
+  alias Cure.Compiler.Context, as: CompilerContext
 
   @type call_identity :: %{
           required(:declaration) => atom() | String.t() | nil,
@@ -25,34 +23,29 @@ defmodule Cure.Elab.CallAttemptProfile do
   @doc "Run `fun` with a fresh attempt aggregate and return `{result, attempts}`."
   @spec run((-> result)) :: {result, [attempt()]} when result: term()
   def run(fun) when is_function(fun, 0) do
-    previous_attempts = Process.put(@attempts_key, %{})
-    previous_call = Process.get(@call_key)
-    previous_metrics = Process.put(@metrics_key, %{})
-    Process.delete(@call_key)
-
-    try do
+    CompilerContext.with_field(:call_attempt_profile, %{attempts: %{}, call: nil, metrics: %{}}, fn ->
       result = fun.()
 
       attempts =
-        @attempts_key
-        |> Process.get(%{})
+        CompilerContext.get(:call_attempt_profile)
+        |> Map.get(:attempts, %{})
         |> Enum.map(fn {identity, count} -> Map.put(identity, :count, count) end)
         |> Enum.sort_by(&sort_key/1)
 
       {result, attempts}
-    after
-      restore(@attempts_key, previous_attempts)
-      restore(@call_key, previous_call)
-      restore(@metrics_key, previous_metrics)
-    end
+    end)
   end
 
   @doc "Increment an operation-local counter when profiling is active."
   @spec increment(atom(), non_neg_integer()) :: :ok
   def increment(name, amount \\ 1) when is_atom(name) and is_integer(amount) and amount >= 0 do
-    case Process.get(@metrics_key) do
-      metrics when is_map(metrics) ->
-        Process.put(@metrics_key, Map.update(metrics, name, amount, &(&1 + amount)))
+    case CompilerContext.get(:call_attempt_profile) do
+      %{metrics: metrics} = state ->
+        CompilerContext.put(
+          :call_attempt_profile,
+          %{state | metrics: Map.update(metrics, name, amount, &(&1 + amount))}
+        )
+
         :ok
 
       _ ->
@@ -62,7 +55,12 @@ defmodule Cure.Elab.CallAttemptProfile do
 
   @doc "Return operation-local counters for the current profiling scope."
   @spec metrics() :: %{optional(atom()) => non_neg_integer()}
-  def metrics, do: Process.get(@metrics_key, %{})
+  def metrics do
+    case CompilerContext.get(:call_attempt_profile) do
+      %{metrics: metrics} -> metrics
+      _ -> %{}
+    end
+  end
 
   @doc "Return the counter delta from a previously captured metrics map."
   @spec delta(%{optional(atom()) => non_neg_integer()}) :: %{optional(atom()) => non_neg_integer()}
@@ -82,28 +80,31 @@ defmodule Cure.Elab.CallAttemptProfile do
   @doc "Associate attempts made by `fun` with one authored call site."
   @spec with_call(call_identity(), (-> result)) :: result when result: term()
   def with_call(call, fun) when is_map(call) and is_function(fun, 0) do
-    if active?() do
-      previous = Process.get(@call_key)
+    case CompilerContext.get(:call_attempt_profile) do
+      %{call: previous} = state ->
+        call =
+          case previous do
+            %{span: span, callee: callee, expected_type: expected}
+            when span == call.span and callee == call.callee and call.expected_type == :inference ->
+              Map.put(call, :expected_type, expected)
 
-      call =
-        case previous do
-          %{span: span, callee: callee, expected_type: expected}
-          when span == call.span and callee == call.callee and call.expected_type == :inference ->
-            Map.put(call, :expected_type, expected)
+            _ ->
+              call
+          end
 
-          _ ->
-            call
+        CompilerContext.put(:call_attempt_profile, %{state | call: call})
+
+        try do
+          fun.()
+        after
+          CompilerContext.update(:call_attempt_profile, fn
+            %{} = cur -> %{cur | call: previous}
+            other -> other
+          end)
         end
 
-      Process.put(@call_key, call)
-
-      try do
+      _ ->
         fun.()
-      after
-        restore(@call_key, previous)
-      end
-    else
-      fun.()
     end
   end
 
@@ -112,17 +113,21 @@ defmodule Cure.Elab.CallAttemptProfile do
   def attempt(candidate, strategy, fun) when is_atom(strategy) and is_function(fun, 0) do
     result = fun.()
 
-    with %{} = attempts <- Process.get(@attempts_key),
-         %{} = call <- Process.get(@call_key) do
-      identity =
-        call
-        |> Map.put(:candidate, candidate)
-        |> Map.put(:strategy, strategy)
-        |> Map.put(:outcome, outcome(result))
+    case CompilerContext.get(:call_attempt_profile) do
+      %{attempts: attempts, call: %{} = call} = state ->
+        identity =
+          call
+          |> Map.put(:candidate, candidate)
+          |> Map.put(:strategy, strategy)
+          |> Map.put(:outcome, outcome(result))
 
-      Process.put(@attempts_key, Map.update(attempts, identity, 1, &(&1 + 1)))
-    else
-      _ -> :ok
+        CompilerContext.put(
+          :call_attempt_profile,
+          %{state | attempts: Map.update(attempts, identity, 1, &(&1 + 1))}
+        )
+
+      _ ->
+        :ok
     end
 
     result
@@ -130,7 +135,7 @@ defmodule Cure.Elab.CallAttemptProfile do
 
   @doc "Whether the current process is inside `run/1`."
   @spec active?() :: boolean()
-  def active?, do: is_map(Process.get(@attempts_key))
+  def active?, do: is_map(CompilerContext.get(:call_attempt_profile))
 
   defp outcome({:ok, _term, _type}), do: :success
   defp outcome({:ok, _value}), do: :success
@@ -158,7 +163,4 @@ defmodule Cure.Elab.CallAttemptProfile do
       inspect(Map.get(attempt, :outcome))
     }
   end
-
-  defp restore(key, nil), do: Process.delete(key)
-  defp restore(key, value), do: Process.put(key, value)
 end

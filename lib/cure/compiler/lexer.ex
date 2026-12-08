@@ -842,7 +842,7 @@ defmodule Cure.Compiler.Lexer do
 
     {type, value} =
       if MapSet.member?(state.keyword_set, word) do
-        kw = String.to_atom(word)
+        kw = Cure.Compiler.AtomSafety.intern(word)
 
         case kw do
           true -> {:bool, true}
@@ -1309,7 +1309,7 @@ defmodule Cure.Compiler.Lexer do
         if byte_size(name) > 255 do
           {:error, {:atom_too_long, state.line, start_col}, state}
         else
-          token = Token.new(:atom, String.to_atom(name), state.line, start_col)
+          token = Token.new(:atom, Cure.Compiler.AtomSafety.intern(name), state.line, start_col)
           maybe_emit_event(state, token)
           {:ok, %{state | tokens: [token | state.tokens]}}
         end

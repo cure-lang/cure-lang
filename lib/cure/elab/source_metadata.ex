@@ -6,84 +6,73 @@ defmodule Cure.Elab.SourceMetadata do
   `Cure.Core.Env`, Core terms, caches, hashes, or serialized artifacts.
   """
 
-  @parameter_key {__MODULE__, :parameter_spans}
-  @parameter_site_key {__MODULE__, :parameter_sites}
-  @record_field_key {__MODULE__, :record_field_sites}
-  @declaration_key {__MODULE__, :declaration_spans}
-  @equation_key {__MODULE__, :equations}
-  @interface_method_key {__MODULE__, :interface_method_spans}
-  @instance_origin_key {__MODULE__, :instance_origins}
+  alias Cure.Compiler.Context, as: CompilerContext
 
   def reset do
-    Enum.each(
-      [
-        @parameter_key,
-        @parameter_site_key,
-        @record_field_key,
-        @declaration_key,
-        @equation_key,
-        @interface_method_key,
-        @instance_origin_key
-      ],
-      &Process.delete/1
-    )
-
-    :ok
+    CompilerContext.reset(:source_metadata)
   end
 
   def put_parameter_spans(name, spans) when is_atom(name) and is_list(spans) do
-    Process.put(@parameter_key, Map.put(Process.get(@parameter_key, %{}), name, spans))
-    :ok
+    put_bucket(:parameter_spans, name, spans)
   end
 
-  def parameter_spans(name) when is_atom(name), do: Process.get(@parameter_key, %{}) |> Map.get(name, [])
+  def parameter_spans(name) when is_atom(name), do: get_bucket(:parameter_spans, name, [])
 
   def put_parameter_sites(name, sites) when is_atom(name) and is_list(sites) do
-    Process.put(@parameter_site_key, Map.put(Process.get(@parameter_site_key, %{}), name, sites))
-    :ok
+    put_bucket(:parameter_sites, name, sites)
   end
 
-  def parameter_sites(name) when is_atom(name),
-    do: Process.get(@parameter_site_key, %{}) |> Map.get(name, [])
+  def parameter_sites(name) when is_atom(name), do: get_bucket(:parameter_sites, name, [])
 
   def put_record_field_sites(name, sites) when is_atom(name) and is_map(sites) do
-    Process.put(@record_field_key, Map.put(Process.get(@record_field_key, %{}), name, sites))
-    :ok
+    put_bucket(:record_field_sites, name, sites)
   end
 
-  def record_field_sites(name) when is_atom(name),
-    do: Process.get(@record_field_key, %{}) |> Map.get(name, %{})
+  def record_field_sites(name) when is_atom(name), do: get_bucket(:record_field_sites, name, %{})
 
   def put_declaration_span(name, span) when is_atom(name) do
-    Process.put(@declaration_key, Map.put(Process.get(@declaration_key, %{}), name, span))
-    :ok
+    put_bucket(:declaration_spans, name, span)
   end
 
-  def declaration_span(name) when is_atom(name),
-    do: Process.get(@declaration_key, %{}) |> Map.get(name)
+  def declaration_span(name) when is_atom(name), do: get_bucket(:declaration_spans, name, nil)
 
   def put_equation(theorem, metadata) when is_atom(theorem) and is_map(metadata) do
-    Process.put(@equation_key, Map.put(Process.get(@equation_key, %{}), theorem, metadata))
-    :ok
+    put_bucket(:equations, theorem, metadata)
   end
 
-  def equation(theorem) when is_atom(theorem), do: Process.get(@equation_key, %{}) |> Map.get(theorem, %{})
+  def equation(theorem) when is_atom(theorem), do: get_bucket(:equations, theorem, %{})
 
   def put_interface_method_span(interface, method, span) when is_atom(interface) and is_atom(method) do
-    key = {interface, method}
-    Process.put(@interface_method_key, Map.put(Process.get(@interface_method_key, %{}), key, span))
-    :ok
+    put_bucket(:interface_method_spans, {interface, method}, span)
   end
 
   def interface_method_span(interface, method) when is_atom(interface) and is_atom(method),
-    do: Process.get(@interface_method_key, %{}) |> Map.get({interface, method})
+    do: get_bucket(:interface_method_spans, {interface, method}, nil)
 
   def put_instance_origin(kind, key, origin) when kind in [:anonymous, :named] and is_map(origin) do
-    origins = Process.get(@instance_origin_key, %{})
-    Process.put(@instance_origin_key, Map.update(origins, {kind, key}, [origin], &(&1 ++ [origin])))
+    CompilerContext.update(:source_metadata, fn meta ->
+      origins = Map.get(meta, :instance_origins, %{})
+      updated = Map.update(origins, {kind, key}, [origin], &(&1 ++ [origin]))
+      Map.put(meta, :instance_origins, updated)
+    end)
+
     :ok
   end
 
   def instance_origins(kind, key) when kind in [:anonymous, :named],
-    do: Process.get(@instance_origin_key, %{}) |> Map.get({kind, key}, [])
+    do: get_bucket(:instance_origins, {kind, key}, [])
+
+  defp put_bucket(bucket, key, value) do
+    CompilerContext.update(:source_metadata, fn meta ->
+      Map.put(meta, bucket, Map.put(Map.get(meta, bucket, %{}), key, value))
+    end)
+
+    :ok
+  end
+
+  defp get_bucket(bucket, key, default) do
+    CompilerContext.get(:source_metadata, %{})
+    |> Map.get(bucket, %{})
+    |> Map.get(key, default)
+  end
 end

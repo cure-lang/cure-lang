@@ -20,7 +20,7 @@ defmodule Cure.Core.Kernel do
 
   @type result :: {:ok, Cure.Core.Value.t()} | {:error, term()}
 
-  @certificate_timing_sink_key {__MODULE__, :certificate_timing_sink}
+  alias Cure.Compiler.Context, as: CompilerContext
 
   # The universe representation is `Cure.Core.Sort`; there is no ceiling to
   # mirror into guards any more (§8: the hierarchy is infinite).
@@ -29,17 +29,7 @@ defmodule Cure.Core.Kernel do
   @spec with_certificate_timing_sink((term() -> any()), (-> result)) :: result when result: term()
   def with_certificate_timing_sink(sink, operation)
       when is_function(sink, 1) and is_function(operation, 0) do
-    previous = Process.put(@certificate_timing_sink_key, sink)
-
-    try do
-      operation.()
-    after
-      if is_nil(previous) do
-        Process.delete(@certificate_timing_sink_key)
-      else
-        Process.put(@certificate_timing_sink_key, previous)
-      end
-    end
+    CompilerContext.with_field(:kernel_certificate_timing_sink, sink, operation)
   end
 
   # Sort operations consume Core indices at the current context depth; only
@@ -387,23 +377,17 @@ defmodule Cure.Core.Kernel do
   @spec check_with_branch_details(Context.t(), Cure.Core.Term.t(), Cure.Core.Value.t()) ::
           :ok | {:error, term()}
   def check_with_branch_details(ctx, term, expected) do
-    key = {__MODULE__, :branch_details}
-    previous = Process.get(key)
-    Process.put(key, {:active, []})
-
-    try do
+    CompilerContext.with_field(:kernel_branch_details, {:active, []}, fn ->
       result = check(ctx, term, expected)
 
-      case {result, Process.get(key)} do
+      case {result, CompilerContext.get(:kernel_branch_details)} do
         {{:error, :branch_type}, {:active, details}} when is_list(details) ->
           {:error, {:branch_type, %{branches: Enum.reverse(details)}}}
 
         _ ->
           result
       end
-    after
-      if is_nil(previous), do: Process.delete(key), else: Process.put(key, previous)
-    end
+    end)
   end
 
   @doc "Check `term` against the expected type value in `ctx`."
@@ -734,7 +718,7 @@ defmodule Cure.Core.Kernel do
   end
 
   defp timed_certificate_stage(name, stage, operation) when is_function(operation, 0) do
-    case Process.get(@certificate_timing_sink_key) do
+    case CompilerContext.get(:kernel_certificate_timing_sink) do
       sink when is_function(sink, 1) ->
         started = System.monotonic_time(:microsecond)
         result = operation.()
@@ -1503,11 +1487,11 @@ defmodule Cure.Core.Kernel do
   end
 
   defp branch_detail_active? do
-    match?({:active, _}, Process.get({__MODULE__, :branch_details}))
+    match?({:active, _}, CompilerContext.get(:kernel_branch_details))
   end
 
   defp record_branch_detail(cname, body, ctx, expected, status) do
-    case Process.get({__MODULE__, :branch_details}) do
+    case CompilerContext.get(:kernel_branch_details) do
       {:active, details} ->
         actual =
           case status do
@@ -1521,8 +1505,8 @@ defmodule Cure.Core.Kernel do
               end
           end
 
-        Process.put(
-          {__MODULE__, :branch_details},
+        CompilerContext.put(
+          :kernel_branch_details,
           {:active, [%{constructor: cname, actual: actual, expected: expected, status: status} | details]}
         )
 

@@ -12068,8 +12068,7 @@ defmodule Cure.Elab.Elaborator do
   # Process-local: one elaboration runs sequentially in one process, and tests
   # assert only on the {:ok, _} verdict, never on generated names.
   defp fresh_tag do
-    n = Process.get(:cure_desugar_gensym, 0)
-    Process.put(:cure_desugar_gensym, n + 1)
+    n = Cure.Compiler.Context.update(:desugar_gensym, &(&1 + 1)) - 1
     Integer.to_string(n) <> "$"
   end
 

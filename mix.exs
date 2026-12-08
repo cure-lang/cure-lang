@@ -261,7 +261,7 @@ defmodule Cure.MixProject do
         "docs/COMPILER_PERFORMANCE_BASELINES.md",
         "docs/LAUNCH-CHECKLIST-0.34.md",
         "docs/DOCS_PLAN.md",
-        "ROADMAP-0.34.md"
+        "docs/archive/ROADMAP-0.34.md"
       ],
       source_url: @source_url,
       source_ref: "v#{@version}",
@@ -327,7 +327,7 @@ defmodule Cure.MixProject do
         "docs/PROOF_CARRYING.md"
       ],
       "Design notes and audits": [
-        "ROADMAP-0.34.md",
+        "docs/archive/ROADMAP-0.34.md",
         "docs/DEPENDENT_TYPE_SLICES.md",
         "docs/DEPENDENT_KERNEL_PEERNESS_ROADMAP.md",
         "docs/LEAN4_PARITY.md",

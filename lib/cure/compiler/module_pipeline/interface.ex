@@ -1,6 +1,7 @@
 defmodule Cure.Compiler.ModulePipeline.Interface do
   @moduledoc false
 
+  alias Cure.Compiler.Context, as: CompilerContext
   alias Cure.Compiler.ModuleInterface
   alias Cure.Core.{Env, Kernel}
   alias Cure.Elab.Implementation
@@ -13,37 +14,31 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
   @max_cached_roots 4
   @root_cache_counter_key {__MODULE__, :verified_root_cache_count}
   @root_cache_bypass_key {__MODULE__, :verified_root_cache_bypass}
-  @session_cache_key {__MODULE__, :session_root_cache}
 
   @doc false
   @spec without_root_cache((-> result)) :: result when result: var
   def without_root_cache(fun) when is_function(fun, 0) do
     counter = root_cache_bypass_counter()
-    prev_session = Process.put(@session_cache_key, %{})
     :atomics.add(counter, 1, 1)
 
     try do
-      fun.()
+      CompilerContext.with_field(:interface_session_cache, %{}, fun)
     after
       :atomics.sub(counter, 1, 1)
-
-      if is_nil(prev_session),
-        do: Process.delete(@session_cache_key),
-        else: Process.put(@session_cache_key, prev_session)
     end
   end
 
   @doc false
   @spec fetch_session_cache(term(), (-> {:ok, term()} | {:error, term()})) :: {:ok, term()} | {:error, term()}
   def fetch_session_cache(key, loader) when is_function(loader, 0) do
-    case Process.get(@session_cache_key) do
+    case CompilerContext.get(:interface_session_cache) do
       %{^key => cached} ->
         cached
 
       session when is_map(session) ->
         case loader.() do
           {:ok, _} = result ->
-            Process.put(@session_cache_key, Map.put(session, key, result))
+            CompilerContext.put(:interface_session_cache, Map.put(session, key, result))
             result
 
           other ->

@@ -278,9 +278,6 @@ defmodule Cure.Elab.Emit do
     # target under a non-empty prefix (C2). `origins` remains only as a
     # compatibility argument and cannot participate in identity recovery.
     _ = origins
-    Process.put(:cure_emit_prefix, prefix)
-    Process.put(:cure_emit_local_owners, local_owners)
-    Process.put(:cure_emit_fresh_counter, 0)
 
     aliases =
       Enum.flat_map(names, fn name ->
@@ -288,9 +285,14 @@ defmodule Cure.Elab.Emit do
         [{name, emitted}]
       end)
 
-    Process.put(:cure_emit_aliases, Map.new(aliases))
+    emit_state = %{
+      prefix: prefix,
+      local_owners: local_owners,
+      aliases: Map.new(aliases),
+      fresh_counter: 0
+    }
 
-    try do
+    Cure.Compiler.Context.with_field(:emit_state, emit_state, fn ->
       fn_forms = Enum.map(names, &function_form(env, &1))
 
       exports =
@@ -305,12 +307,7 @@ defmodule Cure.Elab.Emit do
         {:attribute, @line, :export, exports}
         | artifact_provenance_attrs(emit_opts) ++ no_auto_import_attr(exports) ++ fn_forms
       ]
-    after
-      Process.delete(:cure_emit_prefix)
-      Process.delete(:cure_emit_local_owners)
-      Process.delete(:cure_emit_aliases)
-      Process.delete(:cure_emit_fresh_counter)
-    end
+    end)
   end
 
   defp runtime_definition?(env, name) do
@@ -373,12 +370,13 @@ defmodule Cure.Elab.Emit do
 
   # The module-name prefix for the group currently being emitted (`""` outside an
   # emit or for the default un-prefixed path).
-  defp emit_prefix, do: Process.get(:cure_emit_prefix, "")
+  defp emit_prefix, do: Cure.Compiler.Context.get(:emit_state, %{}) |> Map.get(:prefix, "")
 
   # The owner strings emitted together in this call (empty set outside an emit).
-  defp emit_local_owners, do: Process.get(:cure_emit_local_owners, MapSet.new())
+  defp emit_local_owners,
+    do: Cure.Compiler.Context.get(:emit_state, %{}) |> Map.get(:local_owners, MapSet.new())
 
-  defp emit_aliases, do: Process.get(:cure_emit_aliases, %{})
+  defp emit_aliases, do: Cure.Compiler.Context.get(:emit_state, %{}) |> Map.get(:aliases, %{})
 
   defp emit_name_for_key(name) do
     case Cure.Elab.Name.base(name) do
@@ -1317,9 +1315,12 @@ defmodule Cure.Elab.Emit do
   # namespace `<prefix>_<digits>` provably disjoint from the positional
   # `<prefix><digits>` shape — no fresh binder can ever spell a positional name.
   defp fresh_var(prefix) do
-    id = Process.get(:cure_emit_fresh_counter, 0) + 1
-    Process.put(:cure_emit_fresh_counter, id)
-    :"#{prefix}_#{id}"
+    updated =
+      Cure.Compiler.Context.update(:emit_state, fn state ->
+        Map.update(state || %{}, :fresh_counter, 1, &(&1 + 1))
+      end)
+
+    :"#{prefix}_#{updated.fresh_counter}"
   end
 
   # `erl_lint` flags a bound-but-unused variable (`unused_var`). An erased proof
