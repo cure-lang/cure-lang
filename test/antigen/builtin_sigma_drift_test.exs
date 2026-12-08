@@ -1,6 +1,6 @@
 defmodule Antigen.BuiltinSigmaDriftTest do
   use ExUnit.Case, async: true
-  alias Cure.Core.{Env, Inductive, Builtins}
+  alias Cure.Core.{Env, Builtins}
 
   # The @builtin(:sigma) surface declaration in Std.Sigma is the source of truth;
   # Builtins.seed/2 carries a byte-for-byte programmatic mirror so %[..]/.1/.2 work
@@ -19,11 +19,11 @@ defmodule Antigen.BuiltinSigmaDriftTest do
 
   test "the seeded :sigma family exists with ctor mk_pair/2" do
     seeded = Builtins.seed(Env.empty())
-    assert Inductive.builtin(seeded, :sigma) == :"Std.Sigma#Sigma"
+    assert Cure.Elab.Env.builtin(seeded, :sigma) == :"Std.Sigma#Sigma"
 
     ctors =
       seeded
-      |> Inductive.ctors_of(:Sigma)
+      |> Cure.Elab.Env.ctors_of(:Sigma)
       |> Enum.map(fn c -> {c.name, length(c.args)} end)
 
     assert ctors == [{:"Std.Sigma#mk_pair", 2}]
@@ -33,14 +33,14 @@ defmodule Antigen.BuiltinSigmaDriftTest do
     {:ok, env} = Cure.Elab.Program.elaborate(@sigma_src)
     seeded = Builtins.seed(Env.empty())
 
-    assert Inductive.get_family(env, :Sigma) == Inductive.get_family(seeded, :Sigma)
+    assert Cure.Elab.Env.get_family(env, :Sigma) == Cure.Elab.Env.get_family(seeded, :Sigma)
 
-    from_prelude = env |> Inductive.ctors_of(:Sigma) |> Enum.sort_by(& &1.name)
-    from_seed = seeded |> Inductive.ctors_of(:Sigma) |> Enum.sort_by(& &1.name)
+    from_prelude = env |> Cure.Elab.Env.ctors_of(:Sigma) |> Enum.sort_by(& &1.name)
+    from_seed = seeded |> Cure.Elab.Env.ctors_of(:Sigma) |> Enum.sort_by(& &1.name)
     assert from_prelude == from_seed
   end
 
-  test "Inductive.builtin(env, :sigma) resolves after seeding" do
-    assert Inductive.builtin(Builtins.seed(Env.empty()), :sigma) == :"Std.Sigma#Sigma"
+  test "Cure.Elab.Env.builtin(env, :sigma) resolves after seeding" do
+    assert Cure.Elab.Env.builtin(Builtins.seed(Env.empty()), :sigma) == :"Std.Sigma#Sigma"
   end
 end

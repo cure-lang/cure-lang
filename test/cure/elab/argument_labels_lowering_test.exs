@@ -2,7 +2,7 @@ defmodule Cure.Elab.ArgumentLabelsLoweringTest do
   @moduledoc """
   Ph2 Slice B/F: the parsed argument labels (Slice A) are lowered onto the
   function's def record as a telescope-aligned descriptor vector, readable via
-  `Cure.Core.Env.labels/2`. Each parameter is `{:required, external_label}` (a
+  `Cure.Elab.Env.labels/2`. Each parameter is `{:required, external_label}` (a
   two-name binder, label mandatory) or `{:optional, binder_name}` (a single-name
   binder, label optional — the binder name is retained so a written optional label
   can be validated). Labels erase before Core; codegen and resolution keys are
@@ -10,7 +10,7 @@ defmodule Cure.Elab.ArgumentLabelsLoweringTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   defp elab!(src) do

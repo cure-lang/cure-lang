@@ -53,7 +53,7 @@ defmodule Antigen.Assays.DotForcing do
 
     # v1 families are index-only (0 params), so scrut_param_vals is [].
     got =
-      case Elaborator.forced_check_probe(env, ctx, p.cname, [], subst, p.name, p.written) do
+      case Elaborator.forced_check_probe(Cure.Elab.Env.from_core(env), ctx, p.cname, [], subst, p.name, p.written) do
         :ok -> :accept
         {:forced_pattern_mismatch, _t, _d} -> :reject
         {:named_implicit_unforced, _name} -> :unforced

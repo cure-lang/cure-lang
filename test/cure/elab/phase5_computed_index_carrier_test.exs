@@ -1,7 +1,9 @@
 defmodule Cure.Elab.Phase5ComputedIndexCarrierTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Env, Kernel, Term, Validator}
+  alias Cure.Core.{Kernel, Term, Validator}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Program, Relevance}
 
   @base_source """
@@ -40,12 +42,12 @@ defmodule Cure.Elab.Phase5ComputedIndexCarrierTest do
 
   test "computed-index match with dependent carrier subterms closes under original Kernel, Validator, and Relevance" do
     assert {:ok, env} = Program.elaborate(@base_source)
-    assert :ok = Kernel.check_def(env, :"ComputedIndexCarrier#thread_equiv")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"ComputedIndexCarrier#thread_equiv")
 
     %{type: type, body: body} = Env.get_def(env, :"ComputedIndexCarrier#thread_equiv")
     assert Term.closed?(type)
     assert Term.closed?(body)
-    assert {:ok, _} = Validator.validate(body, Validator.release_config(), env)
+    assert {:ok, _} = Validator.validate(body, Validator.release_config(), Cure.Elab.Env.to_core(env))
     assert :ok = Relevance.check(env, :"ComputedIndexCarrier#thread_equiv", [], body)
   end
 

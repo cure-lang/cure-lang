@@ -39,20 +39,20 @@ defmodule Cure.Core.BoolConnectiveDefeqTest do
 
   test "closed equations hold by conversion: not True ≡ False, not False ≡ True" do
     env = bool_env()
-    assert Conv.conv?(bnot(@tt), @ff, [], 0, env)
-    assert Conv.conv?(bnot(@ff), @tt, [], 0, env)
+    assert Conv.conv?(bnot(@tt), @ff, [], 0, Cure.Elab.Env.to_core(env))
+    assert Conv.conv?(bnot(@ff), @tt, [], 0, Cure.Elab.Env.to_core(env))
   end
 
   test "OPEN-term win: and(True, b) ≡ b and or(False, b) ≡ b for a variable b" do
     env = bool_env()
-    assert Conv.conv?(band(@tt, @b), @b, @conv_env, @depth, env)
-    assert Conv.conv?(bor(@ff, @b), @b, @conv_env, @depth, env)
+    assert Conv.conv?(band(@tt, @b), @b, @conv_env, @depth, Cure.Elab.Env.to_core(env))
+    assert Conv.conv?(bor(@ff, @b), @b, @conv_env, @depth, Cure.Elab.Env.to_core(env))
   end
 
   test "OPEN-term win: and(False, b) ≡ False and or(True, b) ≡ True" do
     env = bool_env()
-    assert Conv.conv?(band(@ff, @b), @ff, @conv_env, @depth, env)
-    assert Conv.conv?(bor(@tt, @b), @tt, @conv_env, @depth, env)
+    assert Conv.conv?(band(@ff, @b), @ff, @conv_env, @depth, Cure.Elab.Env.to_core(env))
+    assert Conv.conv?(bor(@tt, @b), @tt, @conv_env, @depth, Cure.Elab.Env.to_core(env))
   end
 
   test "double negation not(not b) is propositional, NOT definitional (as in Agda/Lean)" do
@@ -62,7 +62,7 @@ defmodule Cure.Core.BoolConnectiveDefeqTest do
     # matches intensional type theory — the kernel does NOT do case-commuting
     # conversion. (The spec's §6 listing of not(not b) ≡ b as definitional
     # overstates it; the one-step equations above are the real definitional wins.)
-    refute Conv.conv?(bnot(bnot(@b)), @b, @conv_env, @depth, env)
+    refute Conv.conv?(bnot(bnot(@b)), @b, @conv_env, @depth, Cure.Elab.Env.to_core(env))
   end
 
   test "the win is genuine δ-reduction, not a structural accident" do
@@ -70,12 +70,12 @@ defmodule Cure.Core.BoolConnectiveDefeqTest do
     # Without the signature no global unfolds, so the open redex is NOT structural
     # equal to `b`; and even with δ, `and(True, b) ≢ not b`.
     refute Conv.conv?(band(@tt, @b), @b, @conv_env, @depth, nil)
-    refute Conv.conv?(band(@tt, @b), bnot(@b), @conv_env, @depth, env)
+    refute Conv.conv?(band(@tt, @b), bnot(@b), @conv_env, @depth, Cure.Elab.Env.to_core(env))
   end
 
   # -- retirement of the primitive path --------------------------------------
 
-  defp ctx, do: Context.empty(Builtins.seed(Env.empty()))
+  defp ctx, do: Context.empty(Cure.Elab.Env.to_core(Builtins.seed(Env.empty())))
 
   defp app2(g, a, b), do: {:app, {:app, {:global, g}, a}, b}
 

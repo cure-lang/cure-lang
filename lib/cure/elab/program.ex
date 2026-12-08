@@ -21,7 +21,8 @@ defmodule Cure.Elab.Program do
 
   alias Cure.Compiler.ModulePipeline.Interface, as: PipelineInterface
   alias Cure.Compiler.Parser.FixityScan
-  alias Cure.Core.{Env, Inductive}
+  alias Cure.Core.Inductive
+  alias Cure.Elab.Env
 
   alias Cure.Elab.{
     AttemptCache,
@@ -975,10 +976,10 @@ defmodule Cure.Elab.Program do
       result =
         case definition do
           %{body: {:extern, _target}} ->
-            Cure.Core.Kernel.check_def_type(env, name)
+            Cure.Core.Kernel.check_def_type(Env.to_core(env), name)
 
           %{body: nil, builtin_op: op} when not is_nil(op) ->
-            Cure.Core.Kernel.check_def_type(env, name)
+            Cure.Core.Kernel.check_def_type(Env.to_core(env), name)
 
           %{body: nil} ->
             {:error, {:incomplete_owned_definition, name}}
@@ -987,7 +988,7 @@ defmodule Cure.Elab.Program do
             {:error, {:incomplete_owned_definition, name}}
 
           _completed ->
-            Cure.Core.Kernel.check_def(env, name)
+            Cure.Core.Kernel.check_def(Env.to_core(env), name)
         end
 
       case result do
@@ -1393,14 +1394,14 @@ defmodule Cure.Elab.Program do
   """
   @spec canonical_base_environment(MapSet.t()) :: Env.t()
   def canonical_base_environment(shadowed \\ MapSet.new()) do
-    seeded = Cure.Core.Builtins.seed(Env.empty(), shadowed)
+    seeded = Cure.Core.Builtins.seed(Cure.Core.Env.empty(), shadowed) |> Env.from_core()
 
     if MapSet.member?(shadowed, :Unit) do
       seeded
     else
       unit_env = Env.with_owner(seeded, "Std.Unit")
 
-      Inductive.declare(
+      Env.declare(
         seeded,
         Inductive.family(Env.owned_name(unit_env, :Unit), [], [], Cure.Core.Sort.finite_closed(0)),
         [Inductive.ctor(Env.owned_name(unit_env, :unit), [], [])]
@@ -6375,8 +6376,8 @@ defmodule Cure.Elab.Program do
       # exist while the module's own type checked out fine.
       fid = Env.resolve_key(env, env.families, meta |> Keyword.fetch!(:name) |> String.to_atom())
 
-      :ok = Cure.Core.Builtins.validate!(env, key, fid)
-      {:ok, Cure.Core.Inductive.register_builtin(env, key, fid)}
+      :ok = Cure.Core.Builtins.validate!(Env.to_core(env), key, fid)
+      {:ok, Env.register_builtin(env, key, fid)}
     else
       {:ok, env}
     end

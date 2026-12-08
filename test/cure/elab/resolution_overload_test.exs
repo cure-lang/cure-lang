@@ -1,6 +1,6 @@
 defmodule Cure.Elab.ResolutionOverloadTest do
   use ExUnit.Case, async: true
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.Resolution
 
   # A minimal env with two overload members of `plus` owned by "M" and a single

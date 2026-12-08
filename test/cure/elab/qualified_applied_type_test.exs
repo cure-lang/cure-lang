@@ -25,7 +25,7 @@ defmodule Cure.Elab.QualifiedAppliedTypeTest do
     src = "typealias Q = #{name}\n"
     {:ok, toks} = Cure.Compiler.Lexer.tokenize(src, emit_events: false)
     {:ok, {:type_annotation, _, [rhs]}} = Cure.Compiler.Parser.parse(toks, emit_events: false)
-    Declarations.lower_type(rhs, [], %Cure.Core.Env{})
+    Declarations.lower_type(rhs, [], %Cure.Elab.Env{})
   end
 
   test "a qualified applied type lowers identically to its unqualified spelling" do

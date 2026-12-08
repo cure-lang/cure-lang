@@ -17,7 +17,9 @@ defmodule Cure.Elab.TacticMacroTest do
 
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Env, Kernel}
+  alias Cure.Core.Kernel
+
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   defp elaborate!(source) do
@@ -27,7 +29,7 @@ defmodule Cure.Elab.TacticMacroTest do
 
   defp assert_certified!(env, name) do
     assert Env.certified?(env, name), "expected #{name} to be totality-certified"
-    assert :ok = Kernel.check_def(env, Env.resolve_key(env, env.defs, name))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), Env.resolve_key(env, env.defs, name))
   end
 
   defp assert_rejected!(source, predicate) do

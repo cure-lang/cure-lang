@@ -1,7 +1,7 @@
 defmodule Cure.Elab.LemmaDecoratorTest do
   use ExUnit.Case, async: true
   alias Cure.Elab.Program
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
 
   test "a @lemma-tagged theorem is filed under its conclusion head" do
     source = """

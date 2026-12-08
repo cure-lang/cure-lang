@@ -1,6 +1,6 @@
 defmodule Antigen.BuiltinNatDriftTest do
   use ExUnit.Case, async: true
-  alias Cure.Core.{Env, Inductive, Builtins}
+  alias Cure.Core.{Env, Builtins}
 
   # builtins-drift finding: `lib/cure/core/builtins.ex`'s `nat_family`/`nat_ctors`
   # (private, hand-authored) are a byte-for-byte mirror of the `@builtin(:nat)`
@@ -18,11 +18,11 @@ defmodule Antigen.BuiltinNatDriftTest do
 
   test "the seeded :nat family exists with ctors Z/0 and S/1" do
     seeded = Builtins.seed(Env.empty())
-    assert Inductive.builtin(seeded, :nat) == :"Std.Nat#Nat"
+    assert Cure.Elab.Env.builtin(seeded, :nat) == :"Std.Nat#Nat"
 
     ctors =
       seeded
-      |> Inductive.ctors_of(:Nat)
+      |> Cure.Elab.Env.ctors_of(:Nat)
       |> Enum.map(fn c -> {c.name, length(c.args)} end)
       |> Enum.sort()
 
@@ -33,14 +33,14 @@ defmodule Antigen.BuiltinNatDriftTest do
     {:ok, env} = Cure.Elab.Program.elaborate(@nat_src)
     seeded = Builtins.seed(Env.empty())
 
-    assert Inductive.get_family(env, :Nat) == Inductive.get_family(seeded, :Nat)
+    assert Cure.Elab.Env.get_family(env, :Nat) == Cure.Elab.Env.get_family(seeded, :Nat)
 
-    from_prelude = env |> Inductive.ctors_of(:Nat) |> Enum.sort_by(& &1.name)
-    from_seed = seeded |> Inductive.ctors_of(:Nat) |> Enum.sort_by(& &1.name)
+    from_prelude = env |> Cure.Elab.Env.ctors_of(:Nat) |> Enum.sort_by(& &1.name)
+    from_seed = seeded |> Cure.Elab.Env.ctors_of(:Nat) |> Enum.sort_by(& &1.name)
     assert from_prelude == from_seed
   end
 
-  test "Inductive.builtin(env, :nat) resolves after seeding" do
-    assert Inductive.builtin(Builtins.seed(Env.empty()), :nat) == :"Std.Nat#Nat"
+  test "Cure.Elab.Env.builtin(env, :nat) resolves after seeding" do
+    assert Cure.Elab.Env.builtin(Builtins.seed(Env.empty()), :nat) == :"Std.Nat#Nat"
   end
 end

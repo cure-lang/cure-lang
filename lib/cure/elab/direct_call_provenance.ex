@@ -13,7 +13,8 @@ defmodule Cure.Elab.DirectCallProvenance do
   semantic hashes. They can improve a rejection but never affect acceptance.
   """
 
-  alias Cure.Core.{Certificate, Env}
+  alias Cure.Core.Certificate
+  alias Cure.Elab.Env
   alias Cure.Elab.Resolution
   alias Cure.MetaAST.Metadata
 

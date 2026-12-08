@@ -105,8 +105,12 @@
   - Migrated closed-set/display/identifier `String.to_atom/1` sites in `Lexer`, `Parser.Fixity`, and `Parser` onto `AtomSafety` / `String.to_existing_atom/1`.
   - Added unit tests in `test/cure/compiler/context_test.exs`.
 
+- [x] **8.4 Split `Cure.Core.Env` (minimal TCB signature) from `Cure.Elab.Env`**
+  - Extracted `Cure.Core.Env` into `lib/cure/core/env.ex` with only the 11 minimal TCB signature fields (`families`, `ctors`, `ctor_to_family`, `defs`, `direct_call_summaries`, `totality_components`, `totality_component_of`, `certified`, `totality_certified`, `builtins`, `primitives`) and zero `Cure.Elab.*` dependencies.
+  - Added `Cure.Elab.Env` (`lib/cure/elab/env.ex`) owning all 14 elaborator-only fields (`interfaces`, `interface_methods`, `coherence`, `constrained`, `import_modules`, `bare_modules`, `bare_bindings`, `qualified_modules`, `qualified_aliases`, `lemmas`, `equations`, `totality_required`, `module_owner`, `current_def`) with O(1) TCB boundary projections (`to_core/1`, `from_core/1`, `merge_core/2`).
+  - Migrated `lib/cure/core/`, `lib/cure/elab/`, `lib/cure/compiler/`, `lib/cure/audit/`, `lib/cure/project/`, `lib/cure/repl.ex`, `lib/antigen/`, and test suites; added TCB boundary tests in `test/cure/elab/env_split_test.exs`.
+
 ### Remaining Deferred / Larger Refactors (Track Separately)
 - Decompose the 4 God Modules (`elaborator.ex` 18.9k LOC, `parser.ex` 15.9k LOC, `program.ex` 6.6k LOC, `declarations.ex` 5.2k LOC).
-- Split `Cure.Core.Env` (minimal TCB signature) from `Cure.Elab.Env`.
 - Split `lib/antigen/` out of the shipped `:cure` package into `test/support/` or a separate app.
 - Migrate remaining `String.to_atom/1` calls in `elab/` (`declarations.ex`, `program.ex`, `elaborator.ex`) to string-keyed Core identifiers or `AtomSafety.intern/1`.

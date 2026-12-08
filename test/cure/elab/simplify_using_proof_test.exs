@@ -1,7 +1,9 @@
 defmodule Cure.Elab.SimplifyUsingProofTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Env, Kernel}
+  alias Cure.Core.Kernel
+
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   test "bare using is parsed distinctly from a bracketed rule list" do
@@ -36,7 +38,7 @@ defmodule Cure.Elab.SimplifyUsingProofTest do
     """
 
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, Env.resolve_key(env, env.defs, :adapted))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), Env.resolve_key(env, env.defs, :adapted))
   end
 
   test "reverse endpoints are bridged with checked symmetry" do
@@ -50,7 +52,7 @@ defmodule Cure.Elab.SimplifyUsingProofTest do
     """
 
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, Env.resolve_key(env, env.defs, :reverse))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), Env.resolve_key(env, env.defs, :reverse))
   end
 
   test "local facts and nested chains can supply adaptable evidence" do
@@ -68,7 +70,7 @@ defmodule Cure.Elab.SimplifyUsingProofTest do
     """
 
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, Env.resolve_key(env, env.defs, :nested))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), Env.resolve_key(env, env.defs, :nested))
   end
 
   test "generated equation evidence can be adapted" do
@@ -85,7 +87,7 @@ defmodule Cure.Elab.SimplifyUsingProofTest do
     """
 
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, Env.resolve_key(env, env.defs, :adapted))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), Env.resolve_key(env, env.defs, :adapted))
   end
 
   test "mismatch, wrong carrier, and non-equality evidence report E112 directly" do

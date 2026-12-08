@@ -34,7 +34,7 @@ defmodule Antigen.NfWellTypedAntibodyTest do
   # form is still well-formed.
   test "B4.i: nf of an indexed-family TYPE term stays well-formed" do
     sig = base_sig()
-    ctx = Context.empty(sig)
+    ctx = Context.empty(Cure.Elab.Env.to_core(sig))
     # Equivalent(0, Nat, Z, Z) : Type
     ty_term = {:data, :Equivalent, [@l0, @nat], [z(), z()]}
     assert {:ok, _sort} = Kernel.infer(ctx, ty_term)
@@ -52,7 +52,7 @@ defmodule Antigen.NfWellTypedAntibodyTest do
   # only a `:vdata` value's readback is sensitive to the split at all).
   test "B4.ii: nf is idempotent on the indexed-family TYPE shape" do
     sig = base_sig()
-    ctx = Context.empty(sig)
+    ctx = Context.empty(Cure.Elab.Env.to_core(sig))
     ty_term = {:data, :Equivalent, [@l0, @nat], [z(), z()]}
     once = Normalise.nf(ctx, ty_term)
     assert Normalise.nf(ctx, once) == once
@@ -67,7 +67,7 @@ defmodule Antigen.NfWellTypedAntibodyTest do
   # cause, same fix).
   test "B4.iii: nf of a binder body containing an indexed-family TYPE re-checks" do
     sig = base_sig()
-    ctx = Context.empty(sig)
+    ctx = Context.empty(Cure.Elab.Env.to_core(sig))
     # λx:Nat. Equivalent(0, Nat, x, x) : Nat -> Type
     lam = {:lam, Cure.Core.Grade.unrestricted(), @nat, {:data, :Equivalent, [@l0, @nat], [{:var, 0}, {:var, 0}]}}
     {:ok, ty} = Kernel.infer(ctx, lam)

@@ -293,29 +293,33 @@ defmodule Antigen.Assays.KernelProbe do
   # ι-reduction over a compact `Bounded` scrutinee: it peels ONE layer to
   # `First` / `Next(pred)` and reuses the ordinary ι-rule. `First` selects the
   # `First` branch; `Next 2` selects `Next`, binding the compact predecessor.
+  # Also checks erased-slot padding when a constructor's value spine omits
+  # leading erased index witnesses retained in the branch's arity.
   defp evaluate(:eval_bounded_iota) do
     motive = {:lam, Cure.Core.Grade.unrestricted(), @bounded_ty, @nat}
     branches = [{:First, 1, @z}, {:Next, 2, {:var, 0}}]
 
     {Eval.eval({:case, {:bounded_lit, 0}, motive, branches}, []),
-     Eval.eval({:case, {:bounded_lit, 2}, motive, branches}, [])}
+     Eval.eval({:case, {:bounded_lit, 2}, motive, branches}, []),
+     Eval.eval({:case, {:ctor, :Pack, [{:atom_lit, :x}]}, motive, [{:Pack, 2, {:var, 0}}]}, [])}
   end
 
-  # The compact-`Bounded` → `First`/`Next` peel used by the ι-rule and cross-rep
-  # conversion: `0` ⇒ `First`, `k>0` ⇒ `Next(pred)`; `bounded_to_ctor_if` peels a
-  # `{:vbounded, _}` and leaves any other value untouched.
+  # The compact-`Bounded` → `First`/`Next` and compact-`Int` → `FromNat`/`NegativeSuccessor`
+  # peels used by the ι-rule and cross-rep conversion.
   defp evaluate(:eval_bounded_peel),
     do:
       {Eval.bounded_to_ctor({:vbounded, 0}), Eval.bounded_to_ctor({:vbounded, 3}),
-       Eval.bounded_to_ctor_if({:vbounded, 2}), Eval.bounded_to_ctor_if({:vint, 9})}
+       Eval.bounded_to_ctor_if({:vbounded, 2}), Eval.bounded_to_ctor_if({:vint, 9}), Eval.int_to_ctor({:vint, 3}),
+       Eval.int_to_ctor({:vint, -2}), Eval.int_to_ctor_if({:vint, 0})}
 
-  # Int bitwise δ-ops fold on two `{:vint, _}` operands (bnot on one): the value-level
-  # analogue of the arithmetic ops, exercised across the whole family in one probe.
+  # Int bitwise δ-ops and atom/bounded equality δ-ops fold on closed literal values.
   defp evaluate(:eval_bitwise_fold),
     do:
       {Eval.fold(:band, [{:vint, 12}, {:vint, 10}]), Eval.fold(:bor, [{:vint, 12}, {:vint, 10}]),
        Eval.fold(:bxor, [{:vint, 12}, {:vint, 10}]), Eval.fold(:bsl, [{:vint, 1}, {:vint, 4}]),
-       Eval.fold(:bsr, [{:vint, 32}, {:vint, 2}]), Eval.fold(:bnot, [{:vint, 5}])}
+       Eval.fold(:bsr, [{:vint, 32}, {:vint, 2}]), Eval.fold(:bnot, [{:vint, 5}]),
+       Eval.fold(:eq, [{:vatom, :ok}, {:vatom, :ok}]), Eval.fold(:eq, [{:vbounded, 2}, {:vbounded, 3}]),
+       Eval.fold(:ne, [{:vatom, :ok}, {:vatom, :err}]), Eval.fold(:ne, [{:vbounded, 2}, {:vbounded, 2}])}
 
   # A negative de Bruijn index reaching eval (a malformed term the checker rejects
   # upstream): the `{:var, k}` clause guards `k >= 0`, so a negative index falls to the
@@ -401,11 +405,12 @@ defmodule Antigen.Assays.KernelProbe do
 
   # infer of the closed type formers: `Binary` / `Atom` inhabit `Type0`; an atom
   # literal has type `Atom`; a hole in inference position is rejected (K3 admits
-  # holes only in checking position).
+  # holes only in checking position), while read-back of a hole neutral is the
+  # identity (`Quote.reify_neutral({:nhole, :h}, ...)` → `{:hole, :h}`).
   defp evaluate(:infer_value_type_formers),
     do:
       {Kernel.infer(ctx(), {:binary_type}), Kernel.infer(ctx(), {:atom_type}), Kernel.infer(ctx(), {:atom_lit, :foo}),
-       Kernel.infer(ctx(), {:hole, :h})}
+       Kernel.infer(ctx(), {:hole, :h}), Cure.Core.Normalise.nf(ctx(), {:hole, :h})}
 
   # infer of a `{:bounded_lit, _}` when the `Bounded` builtin is NOT registered:
   # the guard fires with `:bounded_family_unregistered` rather than minting a witness.
@@ -767,19 +772,21 @@ defmodule Antigen.Assays.KernelProbe do
   defp matches?(:eval_value_literals, r), do: r == {{:vatom_type}, {:vatom, :ok}, {:vbounded, 3}}
   defp matches?(:eval_negative_debruijn, r), do: match?({:raised, "eval: negative de Bruijn" <> _}, r)
   defp matches?(:eval_bounded_no_branch, r), do: match?({:raised, "ι: no branch" <> _}, r)
-  defp matches?(:eval_bounded_iota, r), do: r == {{:vctor, :Z, []}, {:vbounded, 1}}
+  defp matches?(:eval_bounded_iota, r), do: r == {{:vctor, :Z, []}, {:vbounded, 1}, {:vatom, :x}}
 
   defp matches?(:eval_bounded_peel, r),
     do:
       r ==
         {{:vctor, :First, [{:vnat, 0}]}, {:vctor, :Next, [{:vnat, 3}, {:vbounded, 2}]},
-         {:vctor, :Next, [{:vnat, 2}, {:vbounded, 1}]}, {:vint, 9}}
+         {:vctor, :Next, [{:vnat, 2}, {:vbounded, 1}]}, {:vint, 9}, {:vctor, :FromNat, [{:vnat, 3}]},
+         {:vctor, :NegativeSuccessor, [{:vnat, 1}]}, {:vctor, :FromNat, [{:vnat, 0}]}}
 
   defp matches?(:eval_bitwise_fold, r),
     do:
       r ==
         {{:ok, {:vint, 8}}, {:ok, {:vint, 14}}, {:ok, {:vint, 6}}, {:ok, {:vint, 16}}, {:ok, {:vint, 8}},
-         {:ok, {:vint, -6}}}
+         {:ok, {:vint, -6}}, {:ok, {:vctor, :"Std.Bool#True", []}}, {:ok, {:vctor, :"Std.Bool#False", []}},
+         {:ok, {:vctor, :"Std.Bool#True", []}}, {:ok, {:vctor, :"Std.Bool#False", []}}}
 
   defp matches?(:quote_value_surface, r),
     do: r == {{:bounded_lit, 4}, {:binary_type}, {:atom_type}, {:atom_lit, :ok}}
@@ -807,7 +814,7 @@ defmodule Antigen.Assays.KernelProbe do
       r ==
         {{:ok, {:vtype, {:finite, %Cure.Core.LevelValue{constant: 0, atoms: []}}}},
          {:ok, {:vtype, {:finite, %Cure.Core.LevelValue{constant: 0, atoms: []}}}}, {:ok, {:vatom_type}},
-         {:error, {:hole_in_inference_position, :h}}}
+         {:error, {:hole_in_inference_position, :h}}, {:hole, :h}}
 
   defp matches?(:infer_bounded_unregistered, r), do: r == {:error, :bounded_family_unregistered}
   defp matches?(:infer_bounded_registered, r), do: r == {:ok, {:vdata, :Bounded, [{:vnat, 6}]}}

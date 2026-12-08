@@ -9,8 +9,8 @@ defmodule Cure.Compiler.ModulePipeline.Closure do
   drift apart from each other.
   """
 
-  alias Cure.Core.{Builtins, Env}
-  alias Cure.Elab.Name
+  alias Cure.Core.Builtins
+  alias Cure.Elab.{Env, Name}
 
   @doc """
   A definition's Core, keyed canonically.
@@ -89,7 +89,7 @@ defmodule Cure.Compiler.ModulePipeline.Closure do
   end
 
   defp primitive_keys do
-    Env.empty() |> Builtins.seed(MapSet.new()) |> Map.fetch!(:defs) |> Map.keys() |> MapSet.new()
+    Cure.Core.Env.empty() |> Builtins.seed(MapSet.new()) |> Map.fetch!(:defs) |> Map.keys() |> MapSet.new()
   end
 
   defp mentioned_globals(definition) do

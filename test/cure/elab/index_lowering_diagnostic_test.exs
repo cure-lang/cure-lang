@@ -2,7 +2,7 @@ defmodule Cure.Elab.IndexLoweringDiagnosticTest do
   use ExUnit.Case, async: true
 
   alias Cure.Compiler.Errors
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Diagnostic.{Renderer, Span}
   alias Cure.Elab.{Declarations, Program}
   alias Cure.MetaAST.SourceInfo

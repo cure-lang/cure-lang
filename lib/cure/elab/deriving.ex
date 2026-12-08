@@ -24,7 +24,7 @@ defmodule Cure.Elab.Deriving do
   `Show` clause is added here once those primitives land.
   """
 
-  alias Cure.Core.{Env, Inductive}
+  alias Cure.Elab.Env
   alias Cure.Elab.Name
 
   @doc """
@@ -202,9 +202,9 @@ defmodule Cure.Elab.Deriving do
     atom = String.to_atom(type_name)
     family = Env.resolve_key(env, env.families, atom)
 
-    case Inductive.get_ctor(env, atom) do
+    case Env.get_ctor(env, atom) do
       nil -> false
-      _ctor -> Inductive.ctor_family(env, Env.resolve_key(env, env.ctors, atom)) != family
+      _ctor -> Env.ctor_family(env, Env.resolve_key(env, env.ctors, atom)) != family
     end
   end
 
@@ -853,7 +853,7 @@ defmodule Cure.Elab.Deriving do
   # the derived signature out of module-availability lookup entirely — the host
   # module never imported `Std.Bool` and need not, since it did not write this.
   defp ambient_bool(%Env{} = env) do
-    case Inductive.builtin(env, :bool) do
+    case Env.builtin(env, :bool) do
       nil -> ambient_bool(nil)
       key -> var(Atom.to_string(key))
     end

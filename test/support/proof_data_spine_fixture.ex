@@ -3,13 +3,14 @@ defmodule Cure.Test.ProofDataSpineFixture do
   @u1 {:finite, Cure.Core.UniverseLevel.closed(1)}
   @moduledoc false
 
-  alias Cure.Core.{Env, Eval, Grade, Inductive, ProofRecipe, ProofSnapshot, ProofWire, Quote}
+  alias Cure.Core.{Eval, Grade, Inductive, ProofRecipe, ProofSnapshot, ProofWire, Quote}
+  alias Cure.Elab.Env
 
   def table, do: ["", "Spine#Indexed", "Spine#Unknown", "A", "x", "payload"]
 
   def environment do
     family = Inductive.family(:Indexed, [{:A, {:type, @u0}}], [{:x, {:var, 0}}], @u1)
-    Env.empty() |> Env.with_owner("Spine") |> Inductive.declare(family, [])
+    Env.empty() |> Env.with_owner("Spine") |> Env.declare(family, []) |> Env.to_core()
   end
 
   # Fixed terminating observations only; malformed raw splits are controls,

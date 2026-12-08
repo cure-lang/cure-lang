@@ -1,7 +1,9 @@
 defmodule Cure.Elab.OmegaSolverTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Context, Env, Eval, Kernel}
+  alias Cure.Core.{Context, Eval, Kernel}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Program, Solver}
 
   defp source(body) do
@@ -11,7 +13,7 @@ defmodule Cure.Elab.OmegaSolverTest do
 
   defp checked!(body) do
     assert {:ok, env} = Program.elaborate(source(body))
-    assert :ok = Kernel.check_def(env, :"OmegaSolverFixture#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"OmegaSolverFixture#theorem")
     env
   end
 
@@ -69,18 +71,30 @@ defmodule Cure.Elab.OmegaSolverTest do
   test "the actual judgment signature must certify and type-check the checker" do
     env = checked!("fn theorem(a: Int, b: Int, h: IsLessThanOrEqual(a, b)) -> IsLessThanOrEqual(a, b) = h")
     %{type: type} = Env.get_def(env, :theorem)
-    {context, expected} = open_telescope(type, Context.empty(env))
+    {context, expected} = open_telescope(type, Context.empty(Cure.Elab.Env.to_core(env)))
     checker = :"Std.Proof.LinearArithmetic#check_lia_candidate"
     command = {:solver_command, [solver: :omega], []}
     uncertified = %{env | certified: MapSet.delete(env.certified, checker)}
 
     assert {:error, {:proof_chain_mismatch, %{cause: {:solver_failed, :omega, :omega_checker_uncertified}}}} =
-             Solver.solve(command, expected, ["h", "b", "a"], %{context | signature: uncertified}, uncertified)
+             Solver.solve(
+               command,
+               expected,
+               ["h", "b", "a"],
+               %{context | signature: Cure.Elab.Env.to_core(uncertified)},
+               uncertified
+             )
 
     forged = put_in(env.defs[checker].body, {:ctor, :"Std.Bool#True", []})
 
     assert {:error, {:proof_chain_mismatch, %{cause: {:solver_failed, :omega, {:omega_checker_rejected, _}}}}} =
-             Solver.solve(command, expected, ["h", "b", "a"], %{context | signature: forged}, forged)
+             Solver.solve(
+               command,
+               expected,
+               ["h", "b", "a"],
+               %{context | signature: Cure.Elab.Env.to_core(forged)},
+               forged
+             )
   end
 
   defp open_telescope({:pi, grade, domain, body}, context),

@@ -68,8 +68,7 @@ defmodule Cure.Core.G2ProducerCorrespondenceTest do
     assert {:error, %{reason: :unsupported_primitives}} =
              ProofSnapshot.capture(%{env | primitives: %{:"Std#add" => %{}}})
 
-    assert {:error, %{reason: :unsupported_aliases}} =
-             ProofSnapshot.capture(%{env | qualified_aliases: %{:"Alias#x" => :"Boundary#answer"}})
+    refute Map.has_key?(env, :qualified_aliases)
 
     assert {:error, %{reason: :unknown_certified_global}} =
              ProofSnapshot.capture(%{
@@ -87,7 +86,7 @@ defmodule Cure.Core.G2ProducerCorrespondenceTest do
                  ctor_to_family: Map.put(env.ctor_to_family, :"Boundary#Ghost", :"Boundary#NoFam")
              })
 
-    opaque_env = Inductive.declare(env, Inductive.opaque_family(:OpaqueCarrier, [], @u0), [])
+    opaque_env = Inductive.declare(env, Inductive.opaque_family(:"Boundary#OpaqueCarrier", [], @u0), [])
 
     assert {:error, %{reason: :unsupported_opaque_family}} =
              ProofSnapshot.capture(opaque_env)

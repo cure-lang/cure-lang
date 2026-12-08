@@ -28,7 +28,7 @@ defmodule Cure.Compiler.MacroValidate do
   end
 
   defp check_tactic_goal_pin(keyword, actual, expected, env) do
-    context = Cure.Core.Context.empty(env)
+    context = Cure.Core.Context.empty(Cure.Elab.Env.to_core(env))
     command = {:tactic_script, [keyword: keyword], [actual]}
 
     result =
@@ -71,7 +71,7 @@ defmodule Cure.Compiler.MacroValidate do
   program. The environment is supplied after declaration elaboration so
   computed examples can execute against the module's real signatures.
   """
-  @spec check_program(tuple() | list(), Cure.Core.Env.t()) :: :ok | {:error, term()}
+  @spec check_program(tuple() | list(), Cure.Elab.Env.t()) :: :ok | {:error, term()}
   def check_program(ast, env) do
     ast
     |> collect_macro_defs()
@@ -434,7 +434,7 @@ defmodule Cure.Compiler.MacroValidate do
   end
 
   @doc "Run only the generated expansion gate for transitional classic compiles."
-  @spec check_expansion_proofs(tuple() | list(), Cure.Core.Env.t()) :: :ok | {:error, term()}
+  @spec check_expansion_proofs(tuple() | list(), Cure.Elab.Env.t()) :: :ok | {:error, term()}
   def check_expansion_proofs(ast, env) do
     collect_macro_defs(ast)
     |> Enum.reduce_while(:ok, fn macro_def, :ok ->
@@ -580,7 +580,7 @@ defmodule Cure.Compiler.MacroValidate do
   expected type and check the expanded expression through the ordinary
   expression elaborator, preserving the module's imports and declarations.
   """
-  @spec check_examples(tuple(), Cure.Core.Env.t() | nil) ::
+  @spec check_examples(tuple(), Cure.Elab.Env.t() | nil) ::
           :ok
           | {:error, {:example_mismatch, [map()]}}
           | {:error, {:example_type_mismatch, [map()]}}
@@ -631,7 +631,13 @@ defmodule Cure.Compiler.MacroValidate do
 
     case Declarations.lower_type(expected, [], env) do
       {:ok, expected_core} ->
-        case Elaborator.elaborate_expr_checked(actual, expected_core, [], Context.empty(env), env) do
+        case Elaborator.elaborate_expr_checked(
+               actual,
+               expected_core,
+               [],
+               Context.empty(Cure.Elab.Env.to_core(env)),
+               env
+             ) do
           {:ok, _term} -> :ok
           {:error, reason} -> {:type_failure, %{keyword: keyword, expected: expected, actual: actual, reason: reason}}
         end
@@ -660,7 +666,7 @@ defmodule Cure.Compiler.MacroValidate do
   mismatch or an execution failure without collapsing the latter into a false
   success.
   """
-  @spec check_computed_examples(tuple(), Cure.Core.Env.t()) ::
+  @spec check_computed_examples(tuple(), Cure.Elab.Env.t()) ::
           :ok
           | {:error, {:computed_example_error, [map()]}}
           | {:error, {:example_mismatch, [map()]}}

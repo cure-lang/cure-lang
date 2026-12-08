@@ -31,7 +31,8 @@ defmodule Cure.Elab.GradedLetTest do
   use ExUnit.Case, async: true
 
   alias Cure.Compiler
-  alias Cure.Core.{Env, Validator}
+  alias Cure.Core.Validator
+  alias Cure.Elab.Env
   alias Cure.Diagnostic.Renderer
   alias Cure.Elab.Program
 

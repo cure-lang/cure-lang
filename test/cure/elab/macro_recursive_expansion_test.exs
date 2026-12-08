@@ -3,7 +3,8 @@ defmodule Cure.Elab.MacroRecursiveExpansionTest do
   use ExUnitProperties
 
   alias Cure.Compiler.{Errors, Lexer, MacroSyntax, Parser}
-  alias Cure.Core.{Context, Env, Normalise}
+  alias Cure.Core.{Context, Normalise}
+  alias Cure.Elab.Env
   alias Cure.Diagnostic.Renderer
   alias Cure.Elab.{MacroExpand, Name, Program}
 
@@ -167,7 +168,7 @@ defmodule Cure.Elab.MacroRecursiveExpansionTest do
 
     core_result =
       Normalise.nf(
-        Context.empty(env),
+        Context.empty(Cure.Elab.Env.to_core(env)),
         {:global, Name.qualify("MacroBackendParity", "build")}
       )
 
@@ -200,7 +201,7 @@ defmodule Cure.Elab.MacroRecursiveExpansionTest do
 
       core_result =
         Normalise.nf(
-          Context.empty(env),
+          Context.empty(Cure.Elab.Env.to_core(env)),
           {:global, Name.qualify(owner, "build")}
         )
 

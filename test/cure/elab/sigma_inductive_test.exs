@@ -7,7 +7,7 @@ defmodule Cure.Elab.SigmaInductiveTest do
   representation (bare 2-tuple) unchanged.
   """
   use ExUnit.Case, async: false
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
 
   @base """
   mod SigmaInductiveProbe

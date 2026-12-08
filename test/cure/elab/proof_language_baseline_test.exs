@@ -2,7 +2,8 @@ defmodule Cure.Elab.ProofLanguageBaselineTest do
   use ExUnit.Case, async: true
 
   alias Cure.Compiler.{Lexer, Parser, Printer}
-  alias Cure.Core.{Env, Validator}
+  alias Cure.Core.Validator
+  alias Cure.Elab.Env
   alias Cure.Elab.{Erase, Program}
 
   @source """

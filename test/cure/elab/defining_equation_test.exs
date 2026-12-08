@@ -1,7 +1,9 @@
 defmodule Cure.Elab.DefiningEquationTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Env, Kernel, Normalise, Validator}
+  alias Cure.Core.{Kernel, Normalise, Validator}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Equation, Program}
 
   @source """
@@ -81,7 +83,7 @@ defmodule Cure.Elab.DefiningEquationTest do
 
     for equation <- equations do
       assert Env.certified?(generated, equation.theorem)
-      assert :ok = Kernel.check_def(generated, equation.theorem)
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(generated), equation.theorem)
     end
   end
 
@@ -106,7 +108,7 @@ defmodule Cure.Elab.DefiningEquationTest do
       assert equation.visibility == :public
       assert metadata.provenance.kind == :generated_defining_equation
       assert Env.certified?(env, equation.theorem)
-      assert :ok = Kernel.check_def(env, equation.theorem)
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), equation.theorem)
 
       definition = Env.get_def(env, equation.theorem)
       assert definition.generated_equation
@@ -458,15 +460,15 @@ defmodule Cure.Elab.DefiningEquationTest do
     assert append_equations = Env.equations(universe, :"Std.List#append")
     assert Enum.map(append_equations, & &1.pattern_key) |> Enum.sort() == ["append/Cons", "append/Nil"]
     cons_equation = Enum.find(append_equations, &(&1.pattern_key == "append/Cons"))
-    assert :ok = Kernel.check_def(universe, cons_equation.theorem)
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(universe), cons_equation.theorem)
 
     assert [second_equation] = Env.equations(universe, :"Std.Sigma#sigma_second")
     assert second_equation.pattern_key == "sigma_second/mk_pair"
-    assert :ok = Kernel.check_def(universe, second_equation.theorem)
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(universe), second_equation.theorem)
 
     for owner <- [:"Std.Equivalent#sym", :"Std.Equivalent#trans", :"Std.Equivalent#cong"] do
       assert [equation] = Env.equations(universe, owner)
-      assert :ok = Kernel.check_def(universe, equation.theorem)
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(universe), equation.theorem)
     end
 
     assert Enum.map(Env.equations(universe, :"Std.Vector#lookup"), & &1.pattern_key)
@@ -474,7 +476,7 @@ defmodule Cure.Elab.DefiningEquationTest do
              ["lookup/First/prepend", "lookup/Next/prepend"]
 
     for equation <- Env.equations(universe, :"Std.Vector#lookup") do
-      assert :ok = Kernel.check_def(universe, equation.theorem)
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(universe), equation.theorem)
     end
   end
 
@@ -490,7 +492,7 @@ defmodule Cure.Elab.DefiningEquationTest do
     assert {:ok, env} = Program.elaborate(@source)
     [equation | _] = Env.equations(env, :identity)
     forged = put_in(env.defs[equation.theorem].body, Cure.Elab.Rewrite.mk_refl({:int_lit, 99}))
-    assert {:error, _} = Kernel.check_def(forged, equation.theorem)
+    assert {:error, _} = Kernel.check_def(Cure.Elab.Env.to_core(forged), equation.theorem)
   end
 
   test "unknown members on functions with defining equations report E114 at elaboration" do
@@ -528,7 +530,7 @@ defmodule Cure.Elab.DefiningEquationTest do
       # Interfaces may hide the proof body from delta unfolding while retaining
       # its checked type and totality certificate.
       assert Env.total?(env, equation.theorem)
-      assert :ok = Kernel.check_def(env, equation.theorem)
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), equation.theorem)
     end
   end
 end

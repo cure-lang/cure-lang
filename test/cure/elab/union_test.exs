@@ -13,7 +13,7 @@ defmodule Cure.Elab.UnionTest do
   use ExUnit.Case, async: true
 
   alias Cure.Compiler.Errors
-  alias Cure.Core.{Env, Inductive}
+  alias Cure.Elab.Env
   alias Cure.Diagnostic.Renderer
   alias Cure.Elab.{Program, Union}
 
@@ -33,7 +33,7 @@ defmodule Cure.Elab.UnionTest do
       """
 
       assert {:ok, env} = Program.elaborate(src)
-      assert Inductive.family?(env, :"Union<Std.Bool#Bool|Std.Int#Int>")
+      assert Cure.Elab.Env.family?(env, :"Union<Std.Bool#Bool|Std.Int#Int>")
     end
 
     test "the family has one constructor per member, family-qualified" do
@@ -47,7 +47,7 @@ defmodule Cure.Elab.UnionTest do
 
       names =
         env
-        |> Inductive.ctors_of(:"Union<Std.Bool#Bool|Std.Int#Int>")
+        |> Cure.Elab.Env.ctors_of(:"Union<Std.Bool#Bool|Std.Int#Int>")
         |> Enum.map(& &1.name)
         |> Enum.sort()
 
@@ -69,7 +69,7 @@ defmodule Cure.Elab.UnionTest do
 
       arities =
         env
-        |> Inductive.ctors_of(key)
+        |> Cure.Elab.Env.ctors_of(key)
         |> Map.new(fn c -> {c.name, length(c.args)} end)
 
       assert arities[:"Union<Atom#:north|Std.Int#Int>$Std.Int#Int"] == 1
@@ -109,11 +109,11 @@ defmodule Cure.Elab.UnionTest do
 
       assert {:ok, env} = Program.elaborate(src)
 
-      assert Inductive.family?(env, :"Disjoint<Atom|Std.Bool#Bool|Std.Int#Int>")
+      assert Cure.Elab.Env.family?(env, :"Disjoint<Atom|Std.Bool#Bool|Std.Int#Int>")
 
       ctors =
         env
-        |> Inductive.ctors_of(:"Disjoint<Atom|Std.Bool#Bool|Std.Int#Int>")
+        |> Cure.Elab.Env.ctors_of(:"Disjoint<Atom|Std.Bool#Bool|Std.Int#Int>")
         |> Enum.map(& &1.name)
         |> Enum.sort()
 
@@ -140,7 +140,7 @@ defmodule Cure.Elab.UnionTest do
       assert {:ok, env} = Program.elaborate(src)
 
       names =
-        env |> Inductive.ctors_of(:"Disjoint<Int#3|Std.Int#Int>") |> Enum.map(& &1.name) |> Enum.sort()
+        env |> Cure.Elab.Env.ctors_of(:"Disjoint<Int#3|Std.Int#Int>") |> Enum.map(& &1.name) |> Enum.sort()
 
       assert names == [:"Disjoint<Int#3|Std.Int#Int>$Int#3", :"Disjoint<Int#3|Std.Int#Int>$Std.Int#Int"]
     end
@@ -1079,8 +1079,8 @@ defmodule Cure.Elab.UnionTest do
       assert {:ok, env} = Program.elaborate(src)
 
       # NOT Union<…>: the members' erased value sets overlap (both are the integer 65).
-      assert Inductive.family?(env, :"Disjoint<Char#'A'|Int#65>")
-      refute Inductive.family?(env, :"Union<Char#'A'|Int#65>")
+      assert Cure.Elab.Env.family?(env, :"Disjoint<Char#'A'|Int#65>")
+      refute Cure.Elab.Env.family?(env, :"Union<Char#'A'|Int#65>")
     end
 
     test "an @extern over them is REJECTED — no guard order can separate them" do

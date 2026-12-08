@@ -22,8 +22,8 @@ defmodule Cure.Compiler.MacroReducerTest do
                env
              )
 
-    flag_type = Eval.eval({:data, :"M#Flag", [], []}, Context.env(Context.empty(env)))
-    ctx = Context.extend(Context.empty(env), flag_type)
+    flag_type = Eval.eval({:data, :"M#Flag", [], []}, Context.env(Context.empty(Cure.Elab.Env.to_core(env))))
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(env)), flag_type)
     assert {:ok, _term, {:vdata, :"Std.Int#Int", []}} = Elaborator.elaborate_expr_typed(ast, ["flag"], ctx, env)
   end
 
@@ -136,8 +136,8 @@ defmodule Cure.Compiler.MacroReducerTest do
     assert {:ok, flow_ast} = MacroReducer.build_flow("Flag", scrutinee, arms, env)
     assert {:pattern_match, [generated_by: :macro_flow], [^scrutinee | _]} = flow_ast
 
-    flag_type = Eval.eval({:data, :"M#Flag", [], []}, Context.env(Context.empty(env)))
-    ctx = Context.extend(Context.empty(env), flag_type)
+    flag_type = Eval.eval({:data, :"M#Flag", [], []}, Context.env(Context.empty(Cure.Elab.Env.to_core(env))))
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(env)), flag_type)
     assert {:ok, _term, {:vdata, :"Std.Int#Int", []}} = Elaborator.elaborate_expr_typed(flow_ast, ["flag"], ctx, env)
   end
 

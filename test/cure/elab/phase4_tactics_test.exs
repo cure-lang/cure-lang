@@ -13,7 +13,9 @@ defmodule Cure.Elab.Phase4TacticsTest do
 
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Context, Env, Eval, Kernel}
+  alias Cure.Core.{Context, Eval, Kernel}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Program, ProofGoal, Tactic}
   alias Cure.Pipeline.Events
 
@@ -49,7 +51,7 @@ defmodule Cure.Elab.Phase4TacticsTest do
     """
 
     env = assert_elaborates(source)
-    assert :ok = Kernel.check_def(env, :"PendingBackwardPremise#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"PendingBackwardPremise#theorem")
     assert Env.total?(env, :"PendingBackwardPremise#theorem")
 
     unfinished = String.replace(source, "      reflexive(x)\n", "")
@@ -100,7 +102,7 @@ defmodule Cure.Elab.Phase4TacticsTest do
       """)
 
     env = assert_elaborates(source)
-    assert :ok = Kernel.check_def(env, :"ComputedProvider#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"ComputedProvider#theorem")
   end
 
   test "C1.2: a computed tactic that rejects the goal shape refuses the proof" do
@@ -176,7 +178,7 @@ defmodule Cure.Elab.Phase4TacticsTest do
     """
 
     env = assert_elaborates(source)
-    assert :ok = Kernel.check_def(env, :"BackwardApply#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"BackwardApply#theorem")
   end
 
   test "C6: apply that does not fit reports the residual goal (E110)" do
@@ -215,7 +217,7 @@ defmodule Cure.Elab.Phase4TacticsTest do
       """)
 
     %{type: type} = Env.get_def(env, :theorem)
-    {context, target} = open_telescope(type, Context.empty(env))
+    {context, target} = open_telescope(type, Context.empty(Cure.Elab.Env.to_core(env)))
     goal = ProofGoal.new(target, ["h", "y", "x"], context, env)
 
     assert %{target: ^target, hypotheses: hypotheses} = ProofGoal.inspect_goal(goal)
@@ -273,7 +275,7 @@ defmodule Cure.Elab.Phase4TacticsTest do
     """
 
     env = assert_elaborates(source)
-    assert :ok = Kernel.check_def(env, :"AssumptionCloses#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"AssumptionCloses#theorem")
   end
 
   test "assumption refuses a goal that is not a local hypothesis" do
@@ -342,7 +344,7 @@ defmodule Cure.Elab.Phase4TacticsTest do
 
     Events.subscribe(:type_checker, :simp_trace)
     env = assert_elaborates(source)
-    assert :ok = Kernel.check_def(env, :"SimpTrace#reduced")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"SimpTrace#reduced")
 
     assert_receive {Events, :type_checker, :simp_trace, %{lemmas: lemmas}, _meta}, 5_000
     assert :"SimpTrace#plus_zero" in lemmas
@@ -401,7 +403,7 @@ defmodule Cure.Elab.Phase4TacticsTest do
     """
 
     env = assert_elaborates(source)
-    assert :ok = Kernel.check_def(env, :"TemplateComposes#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"TemplateComposes#theorem")
   end
 
   # -- omega ---------------------------------------------------------------
@@ -418,7 +420,7 @@ defmodule Cure.Elab.Phase4TacticsTest do
     """
 
     env = assert_elaborates(source)
-    assert :ok = Kernel.check_def(env, :"OmegaLinear#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"OmegaLinear#theorem")
   end
 
   test "omega returns a refusal, not a guess, outside the linear fragment" do
@@ -453,7 +455,7 @@ defmodule Cure.Elab.Phase4TacticsTest do
       """)
 
     %{type: type} = Env.get_def(env, :theorem)
-    {context, target} = open_telescope(type, Context.empty(env))
+    {context, target} = open_telescope(type, Context.empty(Cure.Elab.Env.to_core(env)))
     goal = ProofGoal.new(target, ["value"], context, env)
 
     assert {:ok, %Tactic.Result{goals: []} = result} =

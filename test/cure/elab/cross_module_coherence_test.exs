@@ -20,7 +20,7 @@ defmodule Cure.Elab.CrossModuleCoherenceTest do
   """
   use ExUnit.Case, async: false
 
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.{Coherence, Program}
 
   setup do

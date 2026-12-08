@@ -1,13 +1,15 @@
 defmodule Cure.Elab.TacticMacroAuditTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Context, Env, Kernel}
+  alias Cure.Core.{Context, Kernel}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Program, ProofGoal, Tactic}
   alias Cure.Elab.Tactic.{Result, Step}
 
   defp checked!(source, name \\ :theorem) do
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, Env.resolve_key(env, env.defs, name))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), Env.resolve_key(env, env.defs, name))
     env
   end
 
@@ -129,7 +131,7 @@ defmodule Cure.Elab.TacticMacroAuditTest do
 
   test "a closing tactic cannot replace its original obligation without a transport" do
     env = checked!("mod OriginalTacticGoal\n  fn theorem(x: Int) -> Equivalent(Int, x, x) = reflexive(x)\nend")
-    context = Context.empty(env)
+    context = Context.empty(Cure.Elab.Env.to_core(env))
     false_goal = Cure.Elab.Rewrite.mk_eq({:data, :"Std.Int#Int", [], []}, {:int_lit, 0}, {:int_lit, 1})
     goal = ProofGoal.new(false_goal, [], context, env)
     forged = %{goal | expected: Cure.Elab.Rewrite.mk_eq({:data, :"Std.Int#Int", [], []}, {:int_lit, 0}, {:int_lit, 0})}
@@ -140,7 +142,7 @@ defmodule Cure.Elab.TacticMacroAuditTest do
   test "nested tactic closure does not duplicate the caller's trace" do
     env = checked!("mod TacticTrace\n  fn theorem(x: Int) -> Equivalent(Int, x, x) = reflexive(x)\nend")
     expected = Cure.Elab.Rewrite.mk_eq({:data, :"Std.Int#Int", [], []}, {:int_lit, 0}, {:int_lit, 0})
-    goal = %{ProofGoal.new(expected, [], Context.empty(env), env) | trace: [{:prior, nil}]}
+    goal = %{ProofGoal.new(expected, [], Context.empty(Cure.Elab.Env.to_core(env)), env) | trace: [{:prior, nil}]}
     command = {:tactic_script, [keyword: "close"], [{:simplify_command, [], []}]}
     assert {:ok, %Result{goals: [], solutions: solutions}} = Tactic.command(command).(goal)
     assert %{trace: [{:prior, nil}, {:simplify_definitional, _}]} = Map.fetch!(solutions, goal.id)
@@ -192,7 +194,7 @@ defmodule Cure.Elab.TacticMacroAuditTest do
       end
       """)
 
-    assert :ok = Cure.Core.Kernel.check_def(env, :"CheckedInductionTemplate#theorem")
-    assert Cure.Core.Env.total?(env, :"CheckedInductionTemplate#theorem")
+    assert :ok = Cure.Core.Kernel.check_def(Cure.Elab.Env.to_core(env), :"CheckedInductionTemplate#theorem")
+    assert Cure.Elab.Env.total?(env, :"CheckedInductionTemplate#theorem")
   end
 end

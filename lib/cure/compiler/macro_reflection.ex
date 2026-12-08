@@ -7,7 +7,8 @@ defmodule Cure.Compiler.MacroReflection do
   ordinary dependent elaboration and kernel checking.
   """
 
-  alias Cure.Core.{Context, Env, Inductive, Quote}
+  alias Cure.Core.{Context, Quote}
+  alias Cure.Elab.Env
   alias Cure.Elab.{Elaborator, MacroExpand}
 
   @spec resolve(Env.t(), String.t() | atom()) :: {:ok, map()} | {:error, :not_found}
@@ -16,7 +17,7 @@ defmodule Cure.Compiler.MacroReflection do
 
     case Env.get_def(env, atom) do
       nil ->
-        case Inductive.get_family(env, atom) do
+        case Env.get_family(env, atom) do
           nil -> {:error, :not_found}
           family -> {:ok, %{kind: :type, name: atom, signature: family}}
         end
@@ -30,8 +31,8 @@ defmodule Cure.Compiler.MacroReflection do
   def constructors(%Env{} = env, name) do
     atom = name_atom(name)
 
-    if Inductive.family?(env, atom) do
-      {:ok, Inductive.ctors_of(env, atom)}
+    if Env.family?(env, atom) do
+      {:ok, Env.ctors_of(env, atom)}
     else
       {:error, :not_found}
     end
@@ -39,8 +40,8 @@ defmodule Cure.Compiler.MacroReflection do
 
   @spec infer(tuple(), Env.t()) :: {:ok, tuple()} | {:error, term()}
   def infer(quoted, %Env{} = env) do
-    case Elaborator.elaborate_expr_typed(quoted, [], Context.empty(env), env) do
-      {:ok, _term, type} -> {:ok, Quote.reify(type, 0, env)}
+    case Elaborator.elaborate_expr_typed(quoted, [], Context.empty(Env.to_core(env)), env) do
+      {:ok, _term, type} -> {:ok, Quote.reify(type, 0, Env.to_core(env))}
       {:error, _} = error -> error
     end
   end

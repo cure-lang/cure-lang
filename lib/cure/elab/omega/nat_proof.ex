@@ -16,7 +16,8 @@ defmodule Cure.Elab.Omega.NatProof do
   original goal; non-provable or out-of-fragment goals return `:unknown`.
   """
 
-  alias Cure.Core.{Context, Env, Eval, Kernel, Normalise, Quote}
+  alias Cure.Core.{Context, Eval, Kernel, Normalise, Quote}
+  alias Cure.Elab.Env
 
   @nat_le :"Std.Proof.Math#IsLessThanOrEqual"
   @nat_lt :"Std.Proof.Math#IsLessThan"

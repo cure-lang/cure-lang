@@ -8,7 +8,7 @@ defmodule Cure.Compiler.MacroReducer do
   """
 
   alias Cure.Compiler.MacroReflection
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
 
   @type arm_spec :: %{
           required(:constructor) => atom(),

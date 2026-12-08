@@ -12,7 +12,8 @@ defmodule Cure.Diagnostic.VerdictCorpusTest do
   alias Antigen.{Challenge, Generators.ElabComplete}
   alias Antigen.Assays.Elab
   alias Cure.Compiler
-  alias Cure.Core.{Builtins, Context, Env, Kernel}
+  alias Cure.Core.{Builtins, Context, Kernel}
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   @corpus [
@@ -115,7 +116,8 @@ defmodule Cure.Diagnostic.VerdictCorpusTest do
   defp category({:violation, tag}) when is_atom(tag), do: tag
   defp category(other), do: {:unclassified, other}
 
-  defp kernel_context, do: Context.empty(Builtins.seed(Env.empty()))
+  defp kernel_context,
+    do: Context.empty(Cure.Elab.Env.to_core(Cure.Core.Env.empty() |> Builtins.seed() |> Env.from_core()))
 
   defp macro_source(body),
     do: "mod Corpus\n  macro Value\n    syntax value becomes #{body}\n  fn f() -> Int = value\nend\n"

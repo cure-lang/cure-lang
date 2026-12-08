@@ -1,7 +1,7 @@
 defmodule Cure.Elab.InterfaceElabTest do
   use ExUnit.Case, async: true
   alias Cure.Elab.Program
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
 
   test "a kind-Type interface registers a record type former and descriptor" do
     src = """

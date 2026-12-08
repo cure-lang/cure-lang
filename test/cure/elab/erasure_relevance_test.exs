@@ -44,7 +44,7 @@ defmodule Cure.Elab.ErasureRelevanceTest do
   # which mutates global VM state, so this module must not run concurrently.
   use ExUnit.Case, async: false
   alias Cure.Elab.{Program, Erase, Emit}
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Diagnostic.Renderer
 
   # Nat, the singleton family SNat(n), the indexed family NV(n) (so `v : NV(n)`
@@ -306,7 +306,7 @@ defmodule Cure.Elab.ErasureRelevanceTest do
     # transport is a collapsible-family elimination whose PROOF vanishes at
     # erase — swapping proofs changes nothing observable.
     test "two different :case-transport proofs erase to the same runtime term" do
-      env = Cure.Core.Builtins.seed(Env.empty(), MapSet.new())
+      env = Cure.Core.Env.empty() |> Cure.Core.Builtins.seed(MapSet.new()) |> Env.from_core()
       body = {:ctor, :Causal, []}
 
       motive =
@@ -327,7 +327,7 @@ defmodule Cure.Elab.ErasureRelevanceTest do
     end
 
     test "a reflexive proof value is runtime-free (erased witness => nullary ctor)" do
-      env = Cure.Core.Builtins.seed(Env.empty(), MapSet.new())
+      env = Cure.Core.Env.empty() |> Cure.Core.Builtins.seed(MapSet.new()) |> Env.from_core()
       assert Erase.erase(env, {:ctor, :reflexive, [{:ctor, :Dcoupled, []}]}) == {:ctor, :reflexive, []}
     end
   end
@@ -336,7 +336,7 @@ defmodule Cure.Elab.ErasureRelevanceTest do
     # The elaborated ctor name may be bare or module-qualified (`:ssuc` vs `:"P.ssuc"`).
     defp ctor_atom(env, base) do
       Enum.find([base, String.to_atom("P." <> to_string(base))], base, fn c ->
-        is_list(Cure.Core.Inductive.ctor_quantities(env, c))
+        is_list(Cure.Elab.Env.ctor_quantities(env, c))
       end)
     end
 

@@ -3,9 +3,8 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
 
   alias Cure.Compiler.Context, as: CompilerContext
   alias Cure.Compiler.ModuleInterface
-  alias Cure.Core.{Env, Kernel}
-  alias Cure.Elab.Implementation
-  alias Cure.Elab.Program
+  alias Cure.Core.Kernel
+  alias Cure.Elab.{Env, Implementation, Program}
 
   @artifact_magic "CUREIFACE\0"
   @artifact_version 1
@@ -776,7 +775,7 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
     |> Map.keys()
     |> Enum.sort()
     |> Enum.reduce_while(:ok, fn family, :ok ->
-      case Kernel.check_family(env, Map.fetch!(env.families, family)) do
+      case Kernel.check_family(Env.to_core(env), Map.fetch!(env.families, family)) do
         :ok -> {:cont, :ok}
         {:error, reason} -> {:halt, {:error, {:invalid_interface_family, family, reason}}}
       end
@@ -790,7 +789,7 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
     |> Enum.reduce_while(:ok, fn {constructor_name, constructor}, :ok ->
       with {:ok, family_name} <- Map.fetch(env.ctor_to_family, constructor_name),
            {:ok, family} <- Map.fetch(env.families, family_name),
-           :ok <- Kernel.check_ctor(env, family, constructor) do
+           :ok <- Kernel.check_ctor(Env.to_core(env), family, constructor) do
         {:cont, :ok}
       else
         :error ->
@@ -808,7 +807,7 @@ defmodule Cure.Compiler.ModulePipeline.Interface do
     |> Map.keys()
     |> Enum.sort()
     |> Enum.reduce_while(:ok, fn definition, :ok ->
-      case Kernel.check_def_type(env, definition) do
+      case Kernel.check_def_type(Env.to_core(env), definition) do
         :ok -> {:cont, :ok}
         {:error, reason} -> {:halt, {:error, {:invalid_interface_definition, definition, reason}}}
       end

@@ -10,7 +10,8 @@ defmodule Cure.Elab.Ring do
   `Cure.Core.Kernel` against the original goal in `Cure.Elab.Solver`.
   """
 
-  alias Cure.Core.{Context, Env, Normalise, UniverseLevel}
+  alias Cure.Core.{Context, Normalise, UniverseLevel}
+  alias Cure.Elab.Env
 
   @eq :"Std.Equivalent#Equivalent"
   @refl :"Std.Equivalent#reflexive"

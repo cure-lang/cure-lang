@@ -11,7 +11,7 @@ defmodule Cure.Elab.CheckedModule do
   """
 
   alias Cure.Compiler.ModuleInterface
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
 
   @enforce_keys [:ast, :env, :local_defs, :module, :module_name]
   defstruct [

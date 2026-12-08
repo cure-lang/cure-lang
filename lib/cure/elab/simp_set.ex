@@ -7,7 +7,7 @@ defmodule Cure.Elab.SimpSet do
   Entries live in the existing lemma registry, including across module imports.
   """
 
-  alias Cure.Core.{Env, Inductive}
+  alias Cure.Elab.Env
 
   def explicit?(meta) do
     case Keyword.get(meta, :decorator) do
@@ -85,7 +85,7 @@ defmodule Cure.Elab.SimpSet do
 
   defp orientation_eq(equality, left, right, env) do
     cond do
-      equality != Inductive.builtin(env, :eq) -> {:error, :not_equality}
+      equality != Env.builtin(env, :eq) -> {:error, :not_equality}
       not first_order?(left) or not first_order?(right) -> {:error, :unsupported_binder}
       size(left) <= size(right) -> {:error, :non_decreasing_orientation}
       not variables_decrease?(left, right) -> {:error, :variable_duplication}

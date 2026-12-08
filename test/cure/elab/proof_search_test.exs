@@ -1,7 +1,8 @@
 defmodule Cure.Elab.ProofSearchTest do
   use ExUnit.Case, async: true
   alias Cure.Elab.ProofSearch
-  alias Cure.Core.{Context, Env, Eval, Inductive}
+  alias Cure.Core.{Context, Eval, Inductive}
+  alias Cure.Elab.Env
 
   setup_all do
     # Elaboration loads/parses imports; it is not the cycle-search operation
@@ -26,7 +27,7 @@ defmodule Cure.Elab.ProofSearchTest do
     env = Env.empty()
     family = Inductive.family(:P, [], [], 0)
     ctor = Inductive.ctor(:mkP, [], [])
-    Inductive.declare(env, family, [ctor])
+    Env.declare(env, family, [ctor])
   end
 
   test "a local hypothesis whose type equals the goal is found directly" do
@@ -34,7 +35,7 @@ defmodule Cure.Elab.ProofSearchTest do
     goal = {:data, :P, [], []}
     goal_val = Eval.eval(goal, [])
     # Context with a single binder h : P.
-    ctx = Context.empty(env) |> Context.extend(goal_val)
+    ctx = Context.empty(Cure.Elab.Env.to_core(env)) |> Context.extend(goal_val)
 
     assert {:ok, {:var, 0}} = ProofSearch.resolve(goal, ctx, env)
   end
@@ -42,7 +43,7 @@ defmodule Cure.Elab.ProofSearchTest do
   test "zero candidates yields :none" do
     env = env_with_p()
     goal = {:data, :P, [], []}
-    ctx = Context.empty(env)
+    ctx = Context.empty(Cure.Elab.Env.to_core(env))
     assert :none = ProofSearch.resolve(goal, ctx, env)
   end
 
@@ -50,7 +51,7 @@ defmodule Cure.Elab.ProofSearchTest do
     env = env_with_p()
     goal = {:data, :P, [], []}
     goal_val = Eval.eval(goal, [])
-    ctx = Context.empty(env) |> Context.extend(goal_val) |> Context.extend(goal_val)
+    ctx = Context.empty(Cure.Elab.Env.to_core(env)) |> Context.extend(goal_val) |> Context.extend(goal_val)
 
     assert {:error, {:ambiguous_proof_search, ^goal, provenance}} =
              ProofSearch.resolve(goal, ctx, env)
@@ -127,11 +128,11 @@ defmodule Cure.Elab.ProofSearchTest do
     # With no base case and no local hypothesis, resolve must return :none
     # (not loop) because the sub-goal equals a goal already on the stack.
 
-    cyc_family = Cure.Core.Env.resolve_key(env, env.families, :Cyc)
-    zero = {:ctor, Cure.Core.Env.resolve_key(env, env.ctors, :Z), []}
+    cyc_family = Cure.Elab.Env.resolve_key(env, env.families, :Cyc)
+    zero = {:ctor, Cure.Elab.Env.resolve_key(env, env.ctors, :Z), []}
     goal = {:data, cyc_family, [], [zero]}
-    ctx = Cure.Core.Context.empty(env)
-    lemma_name = Cure.Core.Env.resolve_key(env, env.defs, :cyc_step)
+    ctx = Cure.Core.Context.empty(Cure.Elab.Env.to_core(env))
+    lemma_name = Cure.Elab.Env.resolve_key(env, env.defs, :cyc_step)
 
     assert [%{name: ^lemma_name, arity: 2}] =
              env.lemmas |> Map.fetch!(cyc_family) |> Enum.uniq()
@@ -146,7 +147,7 @@ defmodule Cure.Elab.ProofSearchTest do
     env = env_with_p()
     goal = {:data, :P, [], []}
     goal_val = Eval.eval(goal, [])
-    ctx = Context.empty(env) |> Context.extend(goal_val)
+    ctx = Context.empty(Cure.Elab.Env.to_core(env)) |> Context.extend(goal_val)
 
     assert {:ok, {:var, 0}} = Cure.Elab.ProofSearch.resolve(goal, ctx, env, %{depth: 0, trying: []})
     assert :none = Cure.Elab.ProofSearch.resolve(goal, ctx, env, %{depth: 999, trying: []})

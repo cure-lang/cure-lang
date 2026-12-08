@@ -10,7 +10,7 @@ defmodule Cure.Elab.BitwiseOpsTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.{Emit, Program}
 
   defp body(src, name) do

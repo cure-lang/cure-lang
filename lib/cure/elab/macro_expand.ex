@@ -96,12 +96,12 @@ defmodule Cure.Elab.MacroExpand do
   defp check_hydrated_bodies(original, hydrated) do
     Enum.reduce_while(original.defs, :ok, fn
       {name, %{body: {:hole, "__interface_opaque__"}}}, :ok ->
-        case Cure.Core.Env.get_def(hydrated, name) do
+        case Cure.Elab.Env.get_def(hydrated, name) do
           %{body: {:hole, "__interface_opaque__"}} ->
             {:cont, :ok}
 
           _ ->
-            case Kernel.check_def(hydrated, name) do
+            case Kernel.check_def(Cure.Elab.Env.to_core(hydrated), name) do
               :ok -> {:cont, :ok}
               {:error, reason} -> {:halt, {:error, {:compile_time_body_rejected, name, reason}}}
             end
@@ -117,8 +117,8 @@ defmodule Cure.Elab.MacroExpand do
   # a result. Load only providers reached by the callback, retain the caller's
   # signatures and visibility, then submit the completed closure to the ordinary
   # kernel-backed totality checker above.
-  @spec hydrate_callback(Cure.Core.Env.t(), [atom()], %{optional(atom()) => true}, [String.t()]) ::
-          {:ok, Cure.Core.Env.t()} | {:error, term()}
+  @spec hydrate_callback(Cure.Elab.Env.t(), [atom()], %{optional(atom()) => true}, [String.t()]) ::
+          {:ok, Cure.Elab.Env.t()} | {:error, term()}
   defp hydrate_callback(env, [], _seen, _homes), do: {:ok, env}
 
   defp hydrate_callback(env, [name | rest], seen, homes) do
@@ -129,7 +129,7 @@ defmodule Cure.Elab.MacroExpand do
 
       with {:ok, env} <- hydrate_definition(env, name, homes) do
         dependencies =
-          case Cure.Core.Env.get_def(env, name) do
+          case Cure.Elab.Env.get_def(env, name) do
             %{body: body} -> global_names(body)
             _ -> []
           end
@@ -140,7 +140,7 @@ defmodule Cure.Elab.MacroExpand do
   end
 
   defp hydrate_definition(env, name, homes) do
-    case Cure.Core.Env.get_def(env, name) do
+    case Cure.Elab.Env.get_def(env, name) do
       %{body: {:hole, "__interface_opaque__"}} ->
         with {:ok, path} <- callback_source(name, homes),
              {:ok, source} <- File.read(path),
@@ -153,7 +153,7 @@ defmodule Cure.Elab.MacroExpand do
                   if Map.take(definition, [:type, :quantities, :plicities]) ==
                        Map.take(implementation, [:type, :quantities, :plicities]) do
                     registered =
-                      Cure.Core.Env.add_def(
+                      Cure.Elab.Env.add_def(
                         current,
                         key,
                         type,
@@ -172,7 +172,7 @@ defmodule Cure.Elab.MacroExpand do
               end
             end)
 
-          case Cure.Core.Env.get_def(hydrated, name) do
+          case Cure.Elab.Env.get_def(hydrated, name) do
             %{body: {:hole, "__interface_opaque__"}} ->
               {:error, {:compile_time_signature_mismatch, name}}
 
@@ -235,7 +235,7 @@ defmodule Cure.Elab.MacroExpand do
   @spec execution_policy() :: :compiled | :core_fallback
   def execution_policy, do: CompilerContext.get(:macro_expand_policy, :compiled)
 
-  @spec expand(term(), Cure.Core.Env.t()) :: {:ok, term()} | {:error, term()}
+  @spec expand(term(), Cure.Elab.Env.t()) :: {:ok, term()} | {:error, term()}
   def expand(ast, env), do: expand(ast, env, [])
 
   @doc """
@@ -265,11 +265,11 @@ defmodule Cure.Elab.MacroExpand do
     with {:ok, elab_ast} <- definition_site_expander(elab_ast, homes),
          {:ok, _evidence} <- check_capture_obligations(meta, env),
          {:ok, elab_core, _type} <-
-           Elaborator.elaborate_expr_typed(elab_ast, [], Context.empty(env), env),
+           Elaborator.elaborate_expr_typed(elab_ast, [], Context.empty(Cure.Elab.Env.to_core(env)), env),
          {:ok, hydrated} <- hydrate_callback(env, global_names(elab_core), %{}, homes),
          :ok <- check_hydrated_bodies(env, hydrated),
          {:ok, eval_env} <- TotalityClosure.certify_roots(hydrated, global_names(elab_core)),
-         {:ok, ast} <- execute_application(Context.empty(eval_env), elab_core, [inputs]),
+         {:ok, ast} <- execute_application(Context.empty(Cure.Elab.Env.to_core(eval_env)), elab_core, [inputs]),
          {ast, _counter} <- Parser.freshen_generated(ast) do
       # Requests cannot declare globals, but proof-expression payloads can bind
       # locals. The shared pass rewrites explicit fresh markers only, preserving
@@ -287,7 +287,7 @@ defmodule Cure.Elab.MacroExpand do
           col: non_neg_integer() | nil
         }
 
-  @spec expand(term(), Cure.Core.Env.t(), keyword()) :: {:ok, term()} | {:error, term()}
+  @spec expand(term(), Cure.Elab.Env.t(), keyword()) :: {:ok, term()} | {:error, term()}
   def expand(ast, env, opts) when is_list(opts) do
     limits = Keyword.merge(@default_limits, opts)
 
@@ -741,7 +741,7 @@ defmodule Cure.Elab.MacroExpand do
   end
 
   defp check_capture_obligations(meta, env) do
-    ctx = Context.empty(env)
+    ctx = Context.empty(Cure.Elab.Env.to_core(env))
 
     meta
     |> Keyword.get(:capture_obligations, [])
@@ -772,7 +772,7 @@ defmodule Cure.Elab.MacroExpand do
   defp resolution_failure?(_), do: false
 
   defp execute_with_env(meta, elab_ast, input_ast, env, fresh_counter) do
-    context = Context.empty(env)
+    context = Context.empty(Cure.Elab.Env.to_core(env))
 
     # The elab sees WHERE it was invoked, not just what it was handed: the
     # callback context travels with the input, as an attribute of the generic
@@ -792,7 +792,7 @@ defmodule Cure.Elab.MacroExpand do
         syntax_type ->
           record =
             MacroSyntax.to_core_record(
-              Cure.Core.Env.resolve_key(env, env.ctors, syntax_type),
+              Cure.Elab.Env.resolve_key(env, env.ctors, syntax_type),
               Keyword.get(meta, :syntax_fields, []),
               Keyword.get(meta, :syntax_repeated_fields, []),
               input_repr,
@@ -810,7 +810,8 @@ defmodule Cure.Elab.MacroExpand do
     with {:ok, elab_core, _elab_type} <-
            Elaborator.elaborate_expr_typed(elab_ast, [], context, env),
          {:ok, eval_env} <- TotalityClosure.certify_roots(env, global_names(elab_core)),
-         {:ok, result_ast} <- execute_application(Context.empty(eval_env), elab_core, input_cores),
+         {:ok, result_ast} <-
+           execute_application(Context.empty(Cure.Elab.Env.to_core(eval_env)), elab_core, input_cores),
          {result_ast, fresh_counter} <- Parser.freshen_generated(result_ast, fresh_counter) do
       {:ok, result_ast, fresh_counter}
     else
@@ -830,7 +831,7 @@ defmodule Cure.Elab.MacroExpand do
           |> Enum.map(& &1.name)
 
         {field,
-         {:record, Cure.Core.Env.resolve_key(env, env.ctors, name),
+         {:record, Cure.Elab.Env.resolve_key(env, env.ctors, name),
           Enum.map(fields, fn nested_field ->
             nested_field
             |> Map.put(:repeated, nested_field.name in repeated)
@@ -848,7 +849,7 @@ defmodule Cure.Elab.MacroExpand do
     Map.put(
       field,
       :grammar,
-      Map.put(grammar, :name, Cure.Core.Env.resolve_key(env, env.ctors, MacroFamily.syntax_type(name)))
+      Map.put(grammar, :name, Cure.Elab.Env.resolve_key(env, env.ctors, MacroFamily.syntax_type(name)))
     )
   end
 

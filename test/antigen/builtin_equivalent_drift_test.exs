@@ -22,11 +22,11 @@ defmodule Antigen.BuiltinEquivalentDriftTest do
 
   test "the seeded :eq family exists with ctor reflexive/1" do
     seeded = Builtins.seed(Env.empty())
-    assert Inductive.builtin(seeded, :eq) == :"Std.Equivalent#Equivalent"
+    assert Cure.Elab.Env.builtin(seeded, :eq) == :"Std.Equivalent#Equivalent"
 
     ctors =
       seeded
-      |> Inductive.ctors_of(:Equivalent)
+      |> Cure.Elab.Env.ctors_of(:Equivalent)
       |> Enum.map(fn c -> {c.name, length(c.args)} end)
 
     assert ctors == [{:"Std.Equivalent#reflexive", 1}]
@@ -36,15 +36,15 @@ defmodule Antigen.BuiltinEquivalentDriftTest do
     {:ok, env} = Cure.Elab.Program.elaborate(@equivalent_src)
     seeded = Builtins.seed(Env.empty())
 
-    assert Inductive.get_family(env, :Equivalent) == Inductive.get_family(seeded, :Equivalent)
+    assert Cure.Elab.Env.get_family(env, :Equivalent) == Cure.Elab.Env.get_family(seeded, :Equivalent)
 
-    from_prelude = env |> Inductive.ctors_of(:Equivalent) |> Enum.sort_by(& &1.name)
-    from_seed = seeded |> Inductive.ctors_of(:Equivalent) |> Enum.sort_by(& &1.name)
+    from_prelude = env |> Cure.Elab.Env.ctors_of(:Equivalent) |> Enum.sort_by(& &1.name)
+    from_seed = seeded |> Cure.Elab.Env.ctors_of(:Equivalent) |> Enum.sort_by(& &1.name)
     assert from_prelude == from_seed
   end
 
-  test "Inductive.builtin(env, :eq) resolves after seeding" do
-    assert Inductive.builtin(Builtins.seed(Env.empty()), :eq) == :"Std.Equivalent#Equivalent"
+  test "Cure.Elab.Env.builtin(env, :eq) resolves after seeding" do
+    assert Cure.Elab.Env.builtin(Builtins.seed(Env.empty()), :eq) == :"Std.Equivalent#Equivalent"
   end
 
   # -- the THIRD copy: lib/antigen/generators/rewrite.ex's private eq_family/0 --
@@ -79,8 +79,8 @@ defmodule Antigen.BuiltinEquivalentDriftTest do
 
   test "antigen's rewrite.ex Equivalent copy matches Builtins.seed's (mod owner qualification)" do
     seeded = Builtins.seed(Env.empty())
-    seeded_family = Inductive.get_family(seeded, :Equivalent)
-    seeded_ctors = Inductive.ctors_of(seeded, :Equivalent)
+    seeded_family = Cure.Elab.Env.get_family(seeded, :Equivalent)
+    seeded_ctors = Cure.Elab.Env.ctors_of(seeded, :Equivalent)
 
     seeded_ctors_stripped =
       Enum.map(seeded_ctors, fn c -> %{c | name: strip_owner(c.name)} end)

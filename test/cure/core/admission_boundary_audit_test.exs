@@ -16,7 +16,7 @@ defmodule Cure.Core.AdmissionBoundaryAuditTest do
   setup do
     family =
       Inductive.family(
-        :Packed,
+        :"Boundary#Packed",
         [],
         [{:A, {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}}}],
         Cure.Core.Sort.finite_closed(1)
@@ -24,16 +24,15 @@ defmodule Cure.Core.AdmissionBoundaryAuditTest do
 
     ctor =
       Inductive.ctor(
-        :Pack,
+        :"Boundary#Pack",
         [{:A, {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}}}, {:x, {:var, 0}}],
         [{:var, 1}]
       )
 
     env =
       Env.empty()
-      |> Env.with_owner("Boundary")
       |> Inductive.declare(family, [ctor])
-      |> Env.add_def(:answer, @atom, {:atom_lit, :answer})
+      |> Env.add_def(:"Boundary#answer", @atom, {:atom_lit, :answer})
 
     family = Inductive.get_family(env, :"Boundary#Packed")
     ctor = Inductive.get_ctor(env, :"Boundary#Pack")
@@ -62,8 +61,9 @@ defmodule Cure.Core.AdmissionBoundaryAuditTest do
   test "canonical keys remain exact while bare names follow the current owner", %{env: env} do
     other =
       env
-      |> Env.with_owner("Other")
-      |> Inductive.declare(
+      |> Cure.Elab.Env.from_core()
+      |> Cure.Elab.Env.with_owner("Other")
+      |> Cure.Elab.Env.declare(
         Inductive.family(
           :Packed,
           [],
@@ -79,14 +79,14 @@ defmodule Cure.Core.AdmissionBoundaryAuditTest do
         ]
       )
 
-    assert %{name: :"Boundary#Pack"} = Inductive.get_ctor(other, :"Boundary#Pack")
-    assert %{name: :"Other#Pack"} = Inductive.get_ctor(other, :Pack)
-    assert :"Other#Packed" = Inductive.ctor_family(other, :Pack)
-    assert :"Boundary#Packed" = Inductive.ctor_family(other, :"Boundary#Pack")
+    assert %{name: :"Boundary#Pack"} = Cure.Elab.Env.get_ctor(other, :"Boundary#Pack")
+    assert %{name: :"Other#Pack"} = Cure.Elab.Env.get_ctor(other, :Pack)
+    assert :"Other#Packed" = Cure.Elab.Env.ctor_family(other, :Pack)
+    assert :"Boundary#Packed" = Cure.Elab.Env.ctor_family(other, :"Boundary#Pack")
 
-    ambiguous = Env.with_owner(other, nil)
-    assert nil == Inductive.get_ctor(ambiguous, :Pack)
-    assert nil == Inductive.get_family(ambiguous, :Packed)
+    ambiguous = Cure.Elab.Env.with_owner(other, nil)
+    assert nil == Cure.Elab.Env.get_ctor(ambiguous, :Pack)
+    assert nil == Cure.Elab.Env.get_family(ambiguous, :Packed)
     assert nil == Inductive.get_ctor(env, :"Foreign#Pack")
   end
 
@@ -94,8 +94,8 @@ defmodule Cure.Core.AdmissionBoundaryAuditTest do
     env =
       Inductive.declare(
         env,
-        Inductive.family(:Ordered, [], [], Cure.Core.Sort.finite_closed(0)),
-        [Inductive.ctor(:Zulu, [], []), Inductive.ctor(:Alpha, [], [])]
+        Inductive.family(:"Boundary#Ordered", [], [], Cure.Core.Sort.finite_closed(0)),
+        [Inductive.ctor(:"Boundary#Zulu", [], []), Inductive.ctor(:"Boundary#Alpha", [], [])]
       )
 
     assert [%{name: :"Boundary#Zulu"}, %{name: :"Boundary#Alpha"}] =
@@ -103,7 +103,7 @@ defmodule Cure.Core.AdmissionBoundaryAuditTest do
   end
 
   test "replacing a global does not change the original snapshot or captured context", %{env: env, ctx: ctx} do
-    changed = Env.add_def(env, :answer, @atom, {:atom_lit, :replacement})
+    changed = Env.add_def(env, :"Boundary#answer", @atom, {:atom_lit, :replacement})
 
     assert :ok = Kernel.check_def(changed, :"Boundary#answer")
     assert %{body: {:atom_lit, :answer}} = Env.get_def(env, :"Boundary#answer")
@@ -115,7 +115,7 @@ defmodule Cure.Core.AdmissionBoundaryAuditTest do
   test "Any checking is directional subtyping, not definitional equality", %{env: env} do
     env =
       env
-      |> Inductive.declare(Inductive.opaque_family(:Any, [], Cure.Core.Sort.finite_closed(0)), [])
+      |> Inductive.declare(Inductive.opaque_family(:"Boundary#Any", [], Cure.Core.Sort.finite_closed(0)), [])
       |> Inductive.register_builtin(:any, :"Boundary#Any")
 
     assert :ok = Kernel.check(Context.empty(env), {:atom_lit, :payload}, {:vdata, :"Boundary#Any", []})
@@ -128,11 +128,11 @@ defmodule Cure.Core.AdmissionBoundaryAuditTest do
   test "List lifts Any widening without equating the two family applications", %{env: env} do
     env =
       env
-      |> Inductive.declare(Inductive.opaque_family(:Any, [], Cure.Core.Sort.finite_closed(0)), [])
+      |> Inductive.declare(Inductive.opaque_family(:"Boundary#Any", [], Cure.Core.Sort.finite_closed(0)), [])
       |> Inductive.register_builtin(:any, :"Boundary#Any")
       |> Inductive.declare(
         Inductive.family(
-          :List,
+          :"Boundary#List",
           [{:A, {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}}}],
           [],
           Cure.Core.Sort.finite_closed(1)
@@ -150,7 +150,7 @@ defmodule Cure.Core.AdmissionBoundaryAuditTest do
   end
 
   test "opaque families cannot use vacuous coverage as an empty eliminator", %{env: env} do
-    env = Inductive.declare(env, Inductive.opaque_family(:Carrier, [], Cure.Core.Sort.finite_closed(0)), [])
+    env = Inductive.declare(env, Inductive.opaque_family(:"Boundary#Carrier", [], Cure.Core.Sort.finite_closed(0)), [])
     carrier = {:data, :"Boundary#Carrier", [], []}
     ctx = Context.extend(Context.empty(env), Eval.eval(carrier, []))
 

@@ -76,7 +76,7 @@ defmodule Cure.Core.HistoricalFinite3Test do
     sort = {:finite, UniverseLevel.closed(0)}
     family = %{name: :"Finite3#Empty", params: [], indices: [], sort: sort, ctor_order: []}
     env = %{Env.empty() | families: %{family.name => family}}
-    env = env |> Env.with_owner("Finite3") |> Env.add_def(:A, {:type, sort}, {:atom_type})
+    env = Env.add_def(env, :"Finite3#A", {:type, sort}, {:atom_type})
 
     assert {:ok, snapshot} = ProofSnapshot.capture(env)
     assert 2 = snapshot["version"]
@@ -92,7 +92,7 @@ defmodule Cure.Core.HistoricalFinite3Test do
       assert {:error, %{reason: :invalid_universe}} = ProofSnapshot.capture(changed)
     end
 
-    changed = Env.add_def(env, :hidden_level, {:atom_type}, {:lam, :erased, {:atom_type}, {:level_type}})
+    changed = Env.add_def(env, :"Finite3#hidden_level", {:atom_type}, {:lam, :erased, {:atom_type}, {:level_type}})
     assert {:error, %{reason: :unsupported_term}} = ProofSnapshot.capture(changed)
   end
 

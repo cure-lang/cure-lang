@@ -23,7 +23,7 @@ defmodule Cure.Elab.ConformanceSkeletonSelfOverlapTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.{Coherence, Program}
 
   @path "lib/std/char.cure"

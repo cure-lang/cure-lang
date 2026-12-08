@@ -107,17 +107,18 @@ defmodule Cure.Elab.HoleFirewallTest do
   # proposition family is. Exercised directly through the resolver so the
   # boundary is pinned independently of the elaboration surface.
   test "the bare-local source fires for a proposition goal but not a value goal" do
-    alias Cure.Core.{Context, Env, Eval, Inductive}
+    alias Cure.Core.{Context, Eval, Inductive}
+    alias Cure.Elab.Env
     alias Cure.Elab.ProofSearch
 
     # A one-constructor, no-argument family is a proposition; a two-constructor
     # family is a proof-relevant value type.
     prop_env =
       Env.empty()
-      |> Inductive.declare(Inductive.family(:PropFamily, [], [], Cure.Core.Sort.finite_closed(0)), [
+      |> Env.declare(Inductive.family(:PropFamily, [], [], Cure.Core.Sort.finite_closed(0)), [
         Inductive.ctor(:mkProp, [], [])
       ])
-      |> Inductive.declare(Inductive.family(:ValFamily, [], [], Cure.Core.Sort.finite_closed(0)), [
+      |> Env.declare(Inductive.family(:ValFamily, [], [], Cure.Core.Sort.finite_closed(0)), [
         Inductive.ctor(:mkA, [], []),
         Inductive.ctor(:mkB, [], [])
       ])
@@ -125,8 +126,8 @@ defmodule Cure.Elab.HoleFirewallTest do
     prop_goal = {:data, :PropFamily, [], []}
     val_goal = {:data, :ValFamily, [], []}
 
-    prop_ctx = Context.empty(prop_env) |> Context.extend(Eval.eval(prop_goal, []))
-    val_ctx = Context.empty(prop_env) |> Context.extend(Eval.eval(val_goal, []))
+    prop_ctx = Context.empty(Cure.Elab.Env.to_core(prop_env)) |> Context.extend(Eval.eval(prop_goal, []))
+    val_ctx = Context.empty(Cure.Elab.Env.to_core(prop_env)) |> Context.extend(Eval.eval(val_goal, []))
 
     assert {:ok, {:var, 0}} = ProofSearch.resolve(prop_goal, prop_ctx, prop_env)
     assert :none = ProofSearch.resolve(val_goal, val_ctx, prop_env)

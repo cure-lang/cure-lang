@@ -52,7 +52,7 @@ defmodule Antigen.UnifyInjectivitySymmetryAntibodyTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Kernel, Context, Conv, Quote, Term, Inductive}
+  alias Cure.Core.{Kernel, Context, Conv, Quote, Term}
   alias Cure.Elab.Program
 
   @fuel 1000
@@ -71,7 +71,7 @@ defmodule Antigen.UnifyInjectivitySymmetryAntibodyTest do
 
   # A context with one outer Nat var (`a`) in scope.
   defp ctx1(sig),
-    do: Context.extend(Context.empty(sig), {:vdata, q("E", :Nat), []})
+    do: Context.extend(Context.empty(Cure.Elab.Env.to_core(sig)), {:vdata, q("E", :Nat), []})
 
   # Value-domain scrutinee pieces.
   defp a_val, do: {:vneutral, {:nvar, 0}}
@@ -99,7 +99,7 @@ defmodule Antigen.UnifyInjectivitySymmetryAntibodyTest do
   # the ctor's result_indices (vars < arity) and the shifted scrutinee vector.
   defp branch_frame_vectors(ctx, cname, scrut_values) do
     sig = Context.signature(ctx)
-    %{args: tele, result_indices: result_indices} = Inductive.get_ctor(sig, cname)
+    %{args: tele, result_indices: result_indices} = Cure.Elab.Env.get_ctor(sig, cname)
     arity = length(tele)
     outer_depth = Context.length(ctx)
 

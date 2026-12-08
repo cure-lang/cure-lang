@@ -11,7 +11,7 @@ defmodule Cure.Elab.EffectBindTest do
   use ExUnit.Case, async: true
 
   alias Cure.Elab.Program
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
 
   @omega Cure.Core.Grade.unrestricted()
 

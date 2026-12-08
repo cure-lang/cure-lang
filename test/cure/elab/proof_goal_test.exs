@@ -1,7 +1,9 @@
 defmodule Cure.Elab.ProofGoalTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Env, Validator}
+  alias Cure.Core.Validator
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Erase, Program}
 
   defp module_source(body) do

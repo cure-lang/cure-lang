@@ -167,7 +167,7 @@ defmodule Cure.Elab.ValueInGoalMatchTest do
       {:app, {:app, {:global, :"P#unbox"}, zero}, {:global, :"P#boxed_zero"}}
 
     assert {:ctor, :"P#Z", []} =
-             Cure.Core.Normalise.nf(Cure.Core.Context.empty(env), term,
+             Cure.Core.Normalise.nf(Cure.Core.Context.empty(Cure.Elab.Env.to_core(env)), term,
                delta: :certified,
                stuck_cases: :expose
              )

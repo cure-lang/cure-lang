@@ -113,10 +113,11 @@ defmodule Cure.Elab.Unify do
   no soundness rests on this fallback (a wrong accept here is caught downstream).
   Without `sig` the behaviour is exactly the prior purely-syntactic unification.
   """
-  @spec unify(uterm(), uterm(), MetaCtx.t(), Cure.Core.Env.t() | nil) ::
+  @spec unify(uterm(), uterm(), MetaCtx.t(), Cure.Core.Env.t() | Cure.Elab.Env.t() | nil) ::
           {:ok, MetaCtx.t()} | {:error, term()}
   def unify(t1, t2, ctx, sig \\ nil) do
-    unify_d(t1, t2, ctx, sig, 0)
+    core_sig = if sig, do: Cure.Elab.Env.to_core(sig), else: nil
+    unify_d(t1, t2, ctx, core_sig, 0)
   end
 
   # Depth-tracked unification: `depth` counts the binders crossed so far (Π/λ/Σ
@@ -771,13 +772,19 @@ defmodule Cure.Elab.Unify do
   # placeholders back. E-layer only: the kernel re-checks the assembled term, so a
   # wrong reduction is caught downstream. On `:fuel_exhausted` (or `sig == nil`),
   # returns the (zonked) input unchanged — strictly additive, never crashes.
-  @spec whnf_meta_aware(uterm(), MetaCtx.t(), Cure.Core.Env.t() | nil, non_neg_integer(), keyword()) ::
-          uterm()
+  @spec whnf_meta_aware(
+          uterm(),
+          MetaCtx.t(),
+          Cure.Core.Env.t() | Cure.Elab.Env.t() | nil,
+          non_neg_integer(),
+          keyword()
+        ) :: uterm()
   def whnf_meta_aware(term, ctx, sig, depth \\ 0, opts \\ [])
 
   def whnf_meta_aware(term, ctx, nil, _depth, _opts), do: zonk(term, ctx)
 
   def whnf_meta_aware(term, ctx, sig, depth, opts) do
+    sig = Cure.Elab.Env.to_core(sig)
     z = zonk(term, ctx)
     subst = metas_to_placeholders(z)
     fuel = Keyword.get(opts, :fuel, :infinity)

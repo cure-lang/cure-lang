@@ -32,12 +32,12 @@ defmodule Cure.Core.EqReflRetirementTest do
     do:
       Eval.eval(
         {:data, :"Std.Equivalent#Equivalent", [@l0, ty], [a, b]},
-        Context.env(Context.empty(sig))
+        Context.env(Context.empty(Cure.Elab.Env.to_core(sig)))
       )
 
   test "Kernel.infer no longer accepts primitive {:eq} / {:refl} nodes" do
     sig = base_sig()
-    ctx = Context.empty(sig)
+    ctx = Context.empty(Cure.Elab.Env.to_core(sig))
 
     assert_raise FunctionClauseError, fn ->
       Kernel.infer(ctx, opaque({:eq, @nat, z(), z()}))
@@ -77,7 +77,7 @@ defmodule Cure.Core.EqReflRetirementTest do
 
   test "positive control: the inductive Equivalent/reflexive forms still work" do
     sig = base_sig()
-    ctx = Context.empty(sig)
+    ctx = Context.empty(Cure.Elab.Env.to_core(sig))
 
     # reflexive checks against Equivalent at convertible endpoints…
     assert :ok = Kernel.check(ctx, {:ctor, :reflexive, [z()]}, eq_ty(sig, @nat, z(), z()))

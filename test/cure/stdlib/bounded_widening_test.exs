@@ -2,7 +2,7 @@ defmodule Cure.Stdlib.BoundedWideningTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
 
   @runtime_source """
   mod BoundedWideningRuntime

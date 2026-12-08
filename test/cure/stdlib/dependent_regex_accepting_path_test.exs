@@ -1,7 +1,7 @@
 defmodule Cure.Stdlib.DependentRegexAcceptingPathTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   @source """

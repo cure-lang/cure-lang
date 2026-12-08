@@ -13,10 +13,12 @@ defmodule Cure.Elab.BinopLoweringTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Builtins, Env}
+  alias Cure.Core.Builtins
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Emit, Program}
 
-  defp seeded, do: Builtins.seed(Env.empty())
+  defp seeded, do: Cure.Core.Env.empty() |> Builtins.seed() |> Env.from_core()
 
   @int2 {:pi, Cure.Core.Grade.unrestricted(), {:int_type},
          {:pi, Cure.Core.Grade.unrestricted(), {:int_type}, {:int_type}}}

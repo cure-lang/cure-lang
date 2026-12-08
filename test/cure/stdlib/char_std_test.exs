@@ -9,7 +9,6 @@ defmodule Cure.Stdlib.CharStdTest do
   to a bare code-point integer, and that `Std.Binary` still defers to it.
   """
   use ExUnit.Case, async: true
-  alias Cure.Core.Inductive
   alias Cure.Elab.Program
 
   test "Std.Char owns the nominal Char family, opaque and integer-erased" do
@@ -28,7 +27,7 @@ defmodule Cure.Stdlib.CharStdTest do
 
   test "Char has no constructor: values come only from literals and the checked boundary" do
     assert {:ok, env} = Program.elaborate(File.read!("lib/std/char.cure"))
-    assert Inductive.opaque?(env, :Char)
+    assert Cure.Elab.Env.opaque?(env, :Char)
     refute Enum.any?(env.ctor_to_family, fn {_ctor, family} -> family == :"Std.Char#Char" end)
   end
 
@@ -39,5 +38,5 @@ defmodule Cure.Stdlib.CharStdTest do
     assert src =~ ~r/use\s+Std\.Char\b/
   end
 
-  defp char_family(env), do: Inductive.get_family(env, :Char)
+  defp char_family(env), do: Cure.Elab.Env.get_family(env, :Char)
 end

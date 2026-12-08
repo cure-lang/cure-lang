@@ -3,7 +3,8 @@ defmodule Cure.Test.ProofSnapshotFixture do
   @u1 {:finite, Cure.Core.UniverseLevel.closed(1)}
   @moduledoc false
 
-  alias Cure.Core.{Env, Grade, Inductive}
+  alias Cure.Core.{Grade, Inductive}
+  alias Cure.Elab.Env
 
   def environment do
     family = Inductive.family(:Packed, [], [{:A, {:type, @u0}}], @u1)
@@ -23,12 +24,13 @@ defmodule Cure.Test.ProofSnapshotFixture do
 
     Env.empty()
     |> Env.with_owner("Boundary")
-    |> Inductive.declare(family, [pack, alternate])
+    |> Env.declare(family, [pack, alternate])
     |> Env.add_def(:packed, goal, value)
     |> Env.add_def(:unpack, {:atom_type}, program)
     |> Env.add_def(:held, {:atom_type}, {:atom_lit, :hidden})
     |> Env.add_def(:answer, {:atom_type}, {:atom_lit, :answer})
     # A finite metadata fixture, not a new semantic totality proof.
     |> Env.certify(:answer)
+    |> Env.to_core()
   end
 end

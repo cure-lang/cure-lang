@@ -15,7 +15,7 @@ defmodule Cure.Stdlib.ProofDirectedExtractionProbeTest do
   test "the accepted-data consumer is certified total" do
     source = File.read!("lib/std/proof_directed_extraction.cure")
     assert {:ok, env} = Cure.Elab.Program.elaborate(source)
-    assert Cure.Core.Env.certified?(env, :"Std.ProofDirectedExtraction#extract")
+    assert Cure.Elab.Env.certified?(env, :"Std.ProofDirectedExtraction#extract")
   end
 
   property "generated accepted values cross the erased proof and shape-index boundary" do

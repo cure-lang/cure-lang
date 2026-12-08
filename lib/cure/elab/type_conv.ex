@@ -13,7 +13,8 @@ defmodule Cure.Elab.TypeConv do
   or invents identity; it only asks the trusted conversion checker a question.
   """
 
-  alias Cure.Core.{Conv, Context, Env}
+  alias Cure.Core.{Conv, Context}
+  alias Cure.Elab.Env
 
   @doc """
   Are `t1` and `t2` definitionally equal as Core type terms under `env`?
@@ -23,6 +24,6 @@ defmodule Cure.Elab.TypeConv do
   """
   @spec convertible?(Env.t(), term(), term()) :: boolean()
   def convertible?(%Env{} = env, t1, t2) do
-    Conv.conv?(t1, t2, Context.neutral_env(0), 0, env)
+    Conv.conv?(t1, t2, Context.neutral_env(0), 0, Env.to_core(env))
   end
 end

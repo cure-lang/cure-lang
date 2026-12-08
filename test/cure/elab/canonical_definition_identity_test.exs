@@ -88,10 +88,10 @@ defmodule Cure.Elab.CanonicalDefinitionIdentityTest do
 
   test "reachability never guesses a bare Core edge from a matching suffix" do
     env =
-      Cure.Core.Env.empty()
-      |> Cure.Core.Env.with_owner("Fixture")
-      |> Cure.Core.Env.add_def(:same, {:int_type}, {:int_lit, 1})
-      |> Cure.Core.Env.add_def(:run, {:int_type}, {:global, :same})
+      Cure.Elab.Env.empty()
+      |> Cure.Elab.Env.with_owner("Fixture")
+      |> Cure.Elab.Env.add_def(:same, {:int_type}, {:int_lit, 1})
+      |> Cure.Elab.Env.add_def(:run, {:int_type}, {:global, :same})
 
     assert Program.reachable_def_names(env, [:run]) == [:"Fixture#run"]
 
@@ -101,9 +101,9 @@ defmodule Cure.Elab.CanonicalDefinitionIdentityTest do
 
   test "emission roots never recover a missing local through a unique foreign suffix" do
     env =
-      Cure.Core.Env.empty()
-      |> Cure.Core.Env.with_owner("Fixture")
-      |> Cure.Core.Env.add_def(:"Other#same", {:int_type}, {:int_lit, 1})
+      Cure.Elab.Env.empty()
+      |> Cure.Elab.Env.with_owner("Fixture")
+      |> Cure.Elab.Env.add_def(:"Other#same", {:int_type}, {:int_lit, 1})
 
     assert {:error, {:emission_closure_missing, %{definition: :"Fixture#same", referenced_by: nil, module: "Fixture"}}} =
              Emit.validate_emission_closure(env, [:same])
@@ -111,9 +111,9 @@ defmodule Cure.Elab.CanonicalDefinitionIdentityTest do
 
   test "a legacy origins map cannot rekey a definition during emission" do
     env =
-      Cure.Core.Env.empty()
-      |> Cure.Core.Env.add_def(:helper, {:int_type}, {:int_lit, 1})
-      |> Cure.Core.Env.add_def(:run, {:int_type}, {:global, :helper})
+      Cure.Elab.Env.empty()
+      |> Cure.Elab.Env.add_def(:helper, {:int_type}, {:int_lit, 1})
+      |> Cure.Elab.Env.add_def(:run, {:int_type}, {:global, :helper})
 
     forms = Emit.module_forms(env, :"Cure.IdentityOrigins", [:run], %{helper: :"Cure.WrongOwner"})
     encoded = :erlang.term_to_binary(forms)
@@ -191,13 +191,13 @@ defmodule Cure.Elab.CanonicalDefinitionIdentityTest do
       owner = "GeneratedIdentity"
 
       env =
-        Enum.reduce(0..chain_length, Cure.Core.Env.empty() |> Cure.Core.Env.with_owner(owner), fn index, env ->
+        Enum.reduce(0..chain_length, Cure.Elab.Env.empty() |> Cure.Elab.Env.with_owner(owner), fn index, env ->
           body =
             if index == 0,
               do: {:int_lit, 0},
               else: {:global, Name.qualify(owner, "step#{index - 1}")}
 
-          Cure.Core.Env.add_def(env, String.to_atom("step#{index}"), {:int_type}, body)
+          Cure.Elab.Env.add_def(env, String.to_atom("step#{index}"), {:int_type}, body)
         end)
 
       root = String.to_atom("step#{chain_length}")

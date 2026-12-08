@@ -17,7 +17,7 @@ defmodule Cure.Core.AtomPrimTest do
   alias Cure.Core.{Context, Conv, Env, Kernel, Quote, Term, Serialize, Eval}
   alias Cure.Elab.Program
 
-  defp ctx, do: Context.empty(Env.empty())
+  defp ctx, do: Context.empty(Cure.Elab.Env.to_core(Env.empty()))
 
   test "kernel types the Atom base type at Type 0 and a literal at Atom" do
     assert {:ok, {:vtype, {:finite, %Cure.Core.LevelValue{constant: 0, atoms: []}}}} = Kernel.infer(ctx(), {:atom_type})
@@ -67,7 +67,7 @@ defmodule Cure.Core.AtomPrimTest do
   test "an `Atom` signature elaborates to the primitive, not a free global :Atom" do
     {:ok, env} = Program.elaborate("mod M\n  fn f(a: Atom) -> Atom = a\nend\n")
 
-    assert Env.get_def(env, :f).type ==
+    assert Cure.Elab.Env.get_def(env, :f).type ==
              {:pi, Cure.Core.Grade.unrestricted(), {:atom_type}, {:atom_type}}
   end
 end

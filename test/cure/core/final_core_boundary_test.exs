@@ -33,16 +33,16 @@ defmodule Cure.Core.FinalCoreBoundaryTest do
   # `check_def`. Same rationale `validator_test.exs` gives for staying serial.
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Env, Kernel, Validator}
+  alias Cure.Core.{Kernel, Validator}
 
   test "a builtin-op def's declared type crosses the Final-Core boundary" do
     {:ok, env0} = Cure.Elab.Program.elaborate("mod M\nend\n")
 
     env =
       env0
-      |> Env.add_def(:natty, {:type, Cure.Core.Sort.finite_zero()}, {:data, :Nat, [], []})
-      |> Env.add_def(:myop, {:global, :natty}, nil)
-      |> Env.register_builtin_op(:myop, :some_op)
+      |> Cure.Elab.Env.add_def(:natty, {:type, Cure.Core.Sort.finite_zero()}, {:data, :Nat, [], []})
+      |> Cure.Elab.Env.add_def(:myop, {:global, :natty}, nil)
+      |> Cure.Elab.Env.register_builtin_op(:myop, :some_op)
 
     cfg = Map.put(Validator.wave0_config(), :qualified_syms, :reject)
     Application.put_env(:cure, :final_core_config, cfg)
@@ -53,7 +53,7 @@ defmodule Cure.Core.FinalCoreBoundaryTest do
     assert {:error, direct} = Validator.validate({:global, :natty}, cfg)
     assert Enum.any?(direct, &(&1.clause == :qualified_syms))
 
-    assert {:error, {:final_core_violation, rejections}} = Kernel.check_def(env, :myop)
+    assert {:error, {:final_core_violation, rejections}} = Kernel.check_def(Cure.Elab.Env.to_core(env), :myop)
     assert Enum.any?(rejections, &(&1.clause == :qualified_syms))
   end
 

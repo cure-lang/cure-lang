@@ -36,7 +36,7 @@ defmodule Cure.Core.ProofSnapshotWireTest do
 
     assert {:error, %{reason: :unsupported_opaque_family}} =
              ProofSnapshotWire.encode(
-               Inductive.declare(env, Inductive.opaque_family(:Carrier, [], @u0), []),
+               Inductive.declare(env, Inductive.opaque_family(:"Boundary#Carrier", [], @u0), []),
                ProofBundleFixture.table()
              )
   end

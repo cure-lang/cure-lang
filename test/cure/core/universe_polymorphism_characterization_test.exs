@@ -20,7 +20,7 @@ defmodule Cure.Core.UniversePolymorphismCharacterizationTest do
 
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Context, Env, Eval, Kernel, LevelValue, Sort, Term, UniverseLevel}
+  alias Cure.Core.{Context, Eval, Kernel, LevelValue, Sort, Term, UniverseLevel}
 
   # ---------------------------------------------------------------------------
   # U2 — canonical payloads, with explicit legacy integer refusal.
@@ -113,7 +113,7 @@ defmodule Cure.Core.UniversePolymorphismCharacterizationTest do
       """
 
       assert {:ok, env} = Cure.Elab.Program.elaborate(source)
-      assert %{type: {:pi, :erased, {:level_type}, _}} = Env.get_def(env, :"Char.UniverseLevelAst#identity")
+      assert %{type: {:pi, :erased, {:level_type}, _}} = Cure.Elab.Env.get_def(env, :"Char.UniverseLevelAst#identity")
     end
   end
 
@@ -180,10 +180,10 @@ defmodule Cure.Core.UniversePolymorphismCharacterizationTest do
 
     test "the canonical Equivalent family quantifies its carrier's level" do
       assert {:ok, env} = Cure.Elab.Program.elaborate("mod GeneralizedEquivalentProbe\n  use Std.Equivalent\nend\n")
-      family = Cure.Core.Inductive.get_family(env, :Equivalent)
+      family = Cure.Elab.Env.get_family(env, :Equivalent)
 
       assert family
-      assert :ok = Kernel.check_family(env, family)
+      assert :ok = Kernel.check_family(Cure.Elab.Env.to_core(env), family)
 
       assert [
                {_level_name, {:level_type}},

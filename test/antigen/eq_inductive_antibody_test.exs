@@ -74,14 +74,14 @@ defmodule Antigen.EqInductiveAntibodyTest do
     do:
       Eval.eval(
         {:data, :"Std.Equivalent#Equivalent", [@l0, ty], [a, b]},
-        Context.env(Context.empty(sig))
+        Context.env(Context.empty(Cure.Elab.Env.to_core(sig)))
       )
 
   # ---- SOUNDNESS: refl inhabits Equivalent(ty,x,y) IFF conv?(x,y) --------------------
 
   test "refl proves Equivalent(ty,x,y) iff x and y are genuinely convertible (independent Conv oracle)" do
     sig = base_sig()
-    ctx = Context.empty(sig)
+    ctx = Context.empty(Cure.Elab.Env.to_core(sig))
 
     # {label, ty, x, y}. Mixed equal / distinct pairs over two builtin types.
     scenarios = [
@@ -143,7 +143,7 @@ defmodule Antigen.EqInductiveAntibodyTest do
 
   test ":case transport over an inductive Equivalent(Nat,Z,S Z) hypothesis lands at motive @ b (not motive @ a)" do
     sig = base_sig()
-    ctx = Context.extend(Context.empty(sig), eq_ty(sig, @nat, z(), s(z())))
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(sig)), eq_ty(sig, @nat, z(), s(z())))
 
     # Endpoint-distinguishing motive:  λ x:Nat. Equivalent(0, Nat, x, Z)
     motive =
@@ -174,8 +174,8 @@ defmodule Antigen.EqInductiveAntibodyTest do
     # family. A `reflexive` branch cannot eliminate it: the kernel keys the
     # branch constructor's FAMILY (:foreign_ctor), the :case analog of
     # ensure_eq keying on the :Equivalent atom.
-    fake_val = Eval.eval({:data, :Fake, [@nat], [z(), z()]}, Context.env(Context.empty(sig)))
-    ctx = Context.extend(Context.empty(sig), fake_val)
+    fake_val = Eval.eval({:data, :Fake, [@nat], [z(), z()]}, Context.env(Context.empty(Cure.Elab.Env.to_core(sig))))
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(sig)), fake_val)
 
     node = {:app, transport({:var, 0}, @nat, {:lam, Cure.Core.Grade.unrestricted(), @nat, @nat}, z()), z()}
 
@@ -184,7 +184,7 @@ defmodule Antigen.EqInductiveAntibodyTest do
              "only the genuine Eq family may be eliminated as an equality."
 
     # Positive control on the SAME signature: a real Eq hypothesis transports.
-    ctx_eq = Context.extend(Context.empty(sig), eq_ty(sig, @nat, z(), z()))
+    ctx_eq = Context.extend(Context.empty(Cure.Elab.Env.to_core(sig)), eq_ty(sig, @nat, z(), z()))
 
     assert {:ok, _} =
              Kernel.infer(
@@ -196,7 +196,7 @@ defmodule Antigen.EqInductiveAntibodyTest do
 
   test ":case-transport inference over inductive Eq halts (bounded)" do
     sig = base_sig()
-    ctx_h = Context.extend(Context.empty(sig), eq_ty(sig, @nat, z(), z()))
+    ctx_h = Context.extend(Context.empty(Cure.Elab.Env.to_core(sig)), eq_ty(sig, @nat, z(), z()))
 
     job = fn ->
       Kernel.infer(
@@ -218,7 +218,7 @@ defmodule Antigen.EqInductiveAntibodyTest do
   # the same bounded-termination obligation. Jobs 1-2 are inductive and stay.)
   test "refl-check over inductive Eq halts (bounded)" do
     sig = base_sig()
-    ctx = Context.empty(sig)
+    ctx = Context.empty(Cure.Elab.Env.to_core(sig))
 
     jobs = [
       fn -> Kernel.check(ctx, {:ctor, :reflexive, [nat_lit(3)]}, eq_ty(sig, @nat, nat_lit(3), nat_lit(3))) end,
@@ -251,7 +251,7 @@ defmodule Antigen.EqInductiveAntibodyTest do
   # after the whole retirement.
   test "GATE C (i): reflexive-branch verdicts follow the index unifier; defeq does not collapse" do
     sig = base_sig()
-    ctx = Context.empty(sig)
+    ctx = Context.empty(Cure.Elab.Env.to_core(sig))
 
     distinct_pairs = [
       {@nat, z(), s(z())},
@@ -289,7 +289,7 @@ defmodule Antigen.EqInductiveAntibodyTest do
   # budget — the discharged branch must not send inference into a loop.
   test "GATE C (ii): transport over a distinct-endpoint hypothesis halts (bounded)" do
     sig = base_sig()
-    ctx_h = Context.extend(Context.empty(sig), eq_ty(sig, @nat, z(), s(z())))
+    ctx_h = Context.extend(Context.empty(Cure.Elab.Env.to_core(sig)), eq_ty(sig, @nat, z(), s(z())))
 
     job = fn ->
       Kernel.infer(
@@ -308,7 +308,7 @@ defmodule Antigen.EqInductiveAntibodyTest do
   # the C1 retirement pins: rewrite_retirement_test / eq_refl_retirement_test).
   test "GATE C (iii): the retired primitive nodes are unreachable" do
     sig = base_sig()
-    ctx = Context.empty(sig)
+    ctx = Context.empty(Cure.Elab.Env.to_core(sig))
 
     assert_raise FunctionClauseError, fn -> Kernel.infer(ctx, opaque({:eq, @nat, z(), z()})) end
     assert_raise FunctionClauseError, fn -> Kernel.infer(ctx, opaque({:refl, z()})) end

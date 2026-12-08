@@ -45,7 +45,7 @@ defmodule Cure.Elab.Tactic.Computed do
   """
 
   alias Cure.Compiler.MacroSyntax
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.{MacroExpand, ProofGoal}
   alias Cure.Elab.Tactic.{Result, Script}
 

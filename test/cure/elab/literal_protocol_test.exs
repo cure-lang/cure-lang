@@ -2,7 +2,7 @@ defmodule Cure.Elab.LiteralProtocolTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   test "natural and integer protocols dispatch from the contextual result type" do

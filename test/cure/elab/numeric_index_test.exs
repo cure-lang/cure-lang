@@ -8,7 +8,7 @@ defmodule Cure.Elab.NumericIndexTest do
   use ExUnit.Case, async: true
 
   alias Cure.Elab.{Declarations, Program}
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
 
   defp name(s), do: {:variable, [scope: :local], s}
   defp low(s), do: Declarations.lower_type(name(s), [], Env.empty())

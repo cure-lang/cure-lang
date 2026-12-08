@@ -1,7 +1,9 @@
 defmodule Cure.Elab.SourceSessionObservationTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Context, Env, Kernel}
+  alias Cure.Core.{Context, Kernel}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Program, ProofGoal, ProofState, SourceContext}
 
   @application """
@@ -36,7 +38,7 @@ defmodule Cure.Elab.SourceSessionObservationTest do
     states = context.observations
     assert Enum.map(states, & &1.phase) == [:before, :after, :before, :after, :before, :after, :before, :after]
     assert Enum.all?(states, &(&1.kind == :session))
-    assert :ok = Kernel.check_def(env, :"ObservedSession#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"ObservedSession#theorem")
     assert [] = SourceContext.remaining(context)
 
     assert [%{goal: "Equivalent(Nat, x, x)"}, %{goal: "Equivalent(Nat, y, y)"}] =
@@ -58,7 +60,7 @@ defmodule Cure.Elab.SourceSessionObservationTest do
 
   test "branch cursors choose authored inner commands and keep IH context at command ends" do
     assert {{:ok, env}, context} = SourceContext.analyze(@induction)
-    assert :ok = Kernel.check_def(env, :"ObservedInductionSession#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"ObservedInductionSession#theorem")
     before = SourceContext.at(context, position(@induction, "exact reflexive(S(previous))"))
     assert [%{context: names}] = before
     assert Enum.any?(names, &String.starts_with?(&1, "ih : Equivalent"))
@@ -80,7 +82,12 @@ defmodule Cure.Elab.SourceSessionObservationTest do
     env = Env.empty()
 
     goal =
-      ProofGoal.new({:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}}, [], Context.empty(env), env)
+      ProofGoal.new(
+        {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}},
+        [],
+        Context.empty(Cure.Elab.Env.to_core(env)),
+        env
+      )
 
     statement = {:variable, [], "standalone"}
 
@@ -108,7 +115,12 @@ defmodule Cure.Elab.SourceSessionObservationTest do
     env = Env.empty()
 
     goal =
-      ProofGoal.new({:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}}, [], Context.empty(env), env)
+      ProofGoal.new(
+        {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}},
+        [],
+        Context.empty(Cure.Elab.Env.to_core(env)),
+        env
+      )
 
     assert {{:error, {:proof_chain_mismatch, problem}}, [state]} =
              ProofState.capture(fn -> ProofGoal.pending_application(goal, 2) end)
@@ -174,7 +186,7 @@ defmodule Cure.Elab.SourceSessionObservationTest do
       observations: snapshots
     }
 
-    assert :ok = Kernel.check_def(env, :"LocalObservedTemplate#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"LocalObservedTemplate#theorem")
 
     before = SourceContext.at(context, position(consumer, "have local_marker"))
     assert [%{context: before_names}] = before

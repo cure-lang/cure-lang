@@ -82,7 +82,7 @@ defmodule Cure.Project.Proof do
           source = File.read!(abs_file)
 
           with {:ok, ast} <- Cure.Compiler.parse_source(source, file: abs_file),
-               {:ok, %Cure.Core.Env{} = env} <-
+               {:ok, %Cure.Elab.Env{} = env} <-
                  Cure.Compiler.check_source(source, file: abs_file, source_roots: source_roots) do
             if proof_container_ast?(ast) do
               case build_kernel_certificate(ast, env) do
@@ -125,7 +125,7 @@ defmodule Cure.Project.Proof do
     end
   end
 
-  defp build_kernel_certificate(ast, %Cure.Core.Env{} = env) do
+  defp build_kernel_certificate(ast, %Cure.Elab.Env{} = env) do
     case container_module_name(ast) do
       nil ->
         :skip
@@ -158,7 +158,7 @@ defmodule Cure.Project.Proof do
              },
              witness: %{
                schema: 1,
-               env: env
+               env: Cure.Elab.Env.to_core(env)
              }
            }}
         end

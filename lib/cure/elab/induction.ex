@@ -1,7 +1,8 @@
 defmodule Cure.Elab.Induction do
   @moduledoc false
 
-  alias Cure.Core.{Env, Inductive}
+  alias Cure.Core.Inductive
+  alias Cure.Elab.Env
   alias Cure.Diagnostic.InductionProblem
   alias Cure.MetaAST.{Metadata, SourceInfo}
 
@@ -471,8 +472,8 @@ defmodule Cure.Elab.Induction do
 
     duplicate = names -- Enum.uniq(names)
     known = family_constructors(env, family)
-    family_info = Inductive.get_family(env, family)
-    unknown = Enum.find(names, &(Inductive.ctor_family(env, &1) != family))
+    family_info = Env.get_family(env, family)
+    unknown = Enum.find(names, &(Env.ctor_family(env, &1) != family))
 
     cond do
       duplicate != [] ->
@@ -537,7 +538,7 @@ defmodule Cure.Elab.Induction do
   end
 
   defp case_skeleton(env, constructor, family) do
-    %{args: args} = Inductive.get_ctor(env, constructor)
+    %{args: args} = Env.get_ctor(env, constructor)
     recursive = recursive_positions(args, family)
     recursive_count = length(recursive)
 
@@ -635,8 +636,8 @@ defmodule Cure.Elab.Induction do
 
   defp expand_case({:induction_case, meta, [pattern, body]}, subject_name, family, sig, env) do
     with {:ok, ctor_name, fields, rebuild} <- constructor_pattern(pattern),
-         ^family <- Inductive.ctor_family(env, ctor_name),
-         %{args: ctor_args} = ctor <- Inductive.get_ctor(env, ctor_name),
+         ^family <- Env.ctor_family(env, ctor_name),
+         %{args: ctor_args} = ctor <- Env.get_ctor(env, ctor_name),
          recursive_positions <- recursive_positions(ctor_args, family),
          expected_count = length(ctor_args) + length(recursive_positions),
          :ok <- check_field_count(ctor_name, fields, expected_count, recursive_positions, meta),

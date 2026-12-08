@@ -5,7 +5,6 @@ defmodule Cure.Elab.VecDependentTest do
   `Std.Vector` whose length lived only in a runtime tuple.
   """
   use ExUnit.Case, async: true
-  alias Cure.Core.Inductive
   alias Cure.Elab.Program
 
   @vec_core """
@@ -22,7 +21,7 @@ defmodule Cure.Elab.VecDependentTest do
              params: [a: {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}}],
              indices: [n: {:data, :"Main#Nat", [], []}]
            } =
-             Inductive.get_family(env, :Vector)
+             Cure.Elab.Env.get_family(env, :Vector)
   end
 
   test "a total recursive plus over Nat elaborates and certifies" do

@@ -3,7 +3,7 @@ defmodule Cure.Elab.SiblingContextRefinementTest do
 
   alias Cure.Elab.Program
   alias Cure.Compiler.{Lexer, Parser}
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
 
   test "E1: indexed evidence refines a sibling value for nested coverage" do
     source = """

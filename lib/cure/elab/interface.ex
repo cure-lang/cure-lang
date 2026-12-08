@@ -18,7 +18,7 @@ defmodule Cure.Elab.Interface do
   side-steps method-level generics until an instance actually forces the issue.
   """
 
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.MetaAST.Metadata
 
   @doc """

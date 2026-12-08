@@ -20,7 +20,9 @@ defmodule Cure.Elab.JoinGradeTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Env, Validator}
+  alias Cure.Core.Validator
+
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   defp lets(env, name) do

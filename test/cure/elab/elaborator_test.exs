@@ -1,7 +1,8 @@
 defmodule Cure.Elab.ElaboratorTest do
   use ExUnit.Case, async: true
   alias Cure.Compiler.{Lexer, Parser}
-  alias Cure.Core.{Env, Kernel, Context, Eval}
+  alias Cure.Core.{Kernel, Context, Eval}
+  alias Cure.Elab.Env
   alias Cure.Elab.Elaborator
 
   defp parse_one(src) do
@@ -29,7 +30,7 @@ defmodule Cure.Elab.ElaboratorTest do
         []
       )
 
-    assert :ok == Kernel.check(Context.empty(Env.empty()), core, pi)
+    assert :ok == Kernel.check(Context.empty(Env.to_core(Env.empty())), core, pi)
   end
 
   test "resolves the inferred Pi type of the identity fn" do

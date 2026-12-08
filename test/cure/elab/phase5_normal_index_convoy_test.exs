@@ -1,7 +1,9 @@
 defmodule Cure.Elab.Phase5NormalIndexConvoyTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Context, Env, Eval, Kernel, Normalise, Quote, Term}
+  alias Cure.Core.{Context, Eval, Kernel, Normalise, Quote, Term}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Elaborator, Emit, Program}
 
   @tag :tmp_dir
@@ -9,7 +11,7 @@ defmodule Cure.Elab.Phase5NormalIndexConvoyTest do
   test "destination then machine then origin refinement retains hidden predecessors", %{tmp_dir: dir} do
     source = source_fixture(dir)
     assert {:ok, env} = Program.elaborate(source, source_roots: [dir])
-    assert :ok = Kernel.check_def(env, :"NormalConvoySource#inspect")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"NormalConvoySource#inspect")
 
     wrong =
       String.replace(source, "%[Active(point, regular, Z()), edge, path]", "%[Accepted(regular, Z()), edge, path]")
@@ -22,7 +24,8 @@ defmodule Cure.Elab.Phase5NormalIndexConvoyTest do
     {env, ctx, goal, arms, domains} = core_fixture()
 
     for index <- 0..3 do
-      assert {:ok, {:vtype, _}} = Kernel.infer(ctx, Quote.reify(Context.lookup(ctx, index), ctx.length, env))
+      assert {:ok, {:vtype, _}} =
+               Kernel.infer(ctx, Quote.reify(Context.lookup(ctx, index), ctx.length, Cure.Elab.Env.to_core(env)))
     end
 
     assert {:ok, {:vtype, _}} = Kernel.infer(ctx, goal)
@@ -31,7 +34,7 @@ defmodule Cure.Elab.Phase5NormalIndexConvoyTest do
     type = Enum.reduce(Enum.reverse(domains), goal, fn domain, body -> {:pi, :unrestricted, domain, body} end)
     body = Enum.reduce(Enum.reverse(domains), term, fn domain, body -> {:lam, :unrestricted, domain, body} end)
     env = Env.add_def(env, :"ShadowedConvoy#proof", type, body)
-    assert :ok = Kernel.check_def(env, :"ShadowedConvoy#proof")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"ShadowedConvoy#proof")
   end
 
   test "distinct same-size machines and prerequisite arguments are not interchangeable" do
@@ -148,7 +151,7 @@ defmodule Cure.Elab.Phase5NormalIndexConvoyTest do
     machine = {:data, :"ShadowedConvoy#Machine", [], [zero]}
 
     constructor_frame =
-      Context.empty(env)
+      Context.empty(Cure.Elab.Env.to_core(env))
       |> Context.extend(Eval.eval(nat(), []))
       |> Context.extend(Eval.eval(machine, []))
 
@@ -322,7 +325,7 @@ defmodule Cure.Elab.Phase5NormalIndexConvoyTest do
     domains = [nat(), machine.({:var, 0}), packed, machine.({:var, 2})]
 
     ctx =
-      Enum.reduce(domains, Context.empty(env), fn domain, ctx ->
+      Enum.reduce(domains, Context.empty(Cure.Elab.Env.to_core(env)), fn domain, ctx ->
         Context.extend(ctx, Eval.eval(domain, Context.env(ctx)))
       end)
 
@@ -500,8 +503,8 @@ defmodule Cure.Elab.Phase5NormalIndexConvoyTest do
       |> Env.add_def(:"NormalConvoySource#runtime_input", goal, input, [])
       |> Env.add_def(:"NormalConvoySource#runtime_result", goal, result, [])
 
-    assert :ok = Kernel.check_def(env, :"NormalConvoySource#runtime_input")
-    assert :ok = Kernel.check_def(env, :"NormalConvoySource#runtime_result")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"NormalConvoySource#runtime_input")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"NormalConvoySource#runtime_result")
     active_type = {:data, :"NormalConvoyProvider#State", [], [regular]}
     active_starts = {:ctor, :"Std.List#Nil", [level_zero, active_type]}
     active_machine = {:ctor, :"NormalConvoyProvider#MkMachine", [regular, active_starts]}
@@ -524,8 +527,8 @@ defmodule Cure.Elab.Phase5NormalIndexConvoyTest do
       |> Env.add_def(:"NormalConvoySource#active_input", active_goal, active_input, [])
       |> Env.add_def(:"NormalConvoySource#active_result", active_goal, active_result, [])
 
-    assert :ok = Kernel.check_def(env, :"NormalConvoySource#active_input")
-    assert :ok = Kernel.check_def(env, :"NormalConvoySource#active_result")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"NormalConvoySource#active_input")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"NormalConvoySource#active_result")
     provider_module = :"Cure.NormalConvoyProvider"
     module = :"Cure.NormalConvoySource"
 

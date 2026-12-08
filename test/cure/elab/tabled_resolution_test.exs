@@ -1,7 +1,9 @@
 defmodule Cure.Elab.TabledResolutionTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Context, Env}
+  alias Cure.Core.Context
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Coherence, Program, Resolve}
 
   describe "diamond coherence & outParam lookup in Cure.Elab.Coherence (P2.3)" do
@@ -80,7 +82,7 @@ defmodule Cure.Elab.TabledResolutionTest do
                  :"TabledTest.Diamond#Dual",
                  dual_box,
                  [],
-                 Context.empty(env)
+                 Context.empty(Cure.Elab.Env.to_core(env))
                )
 
       # `Tag(Box(Nat))` is required twice (left and right of `Dual`), so the
@@ -144,7 +146,7 @@ defmodule Cure.Elab.TabledResolutionTest do
                  nat_head,
                  {:vdata, nat_head, []},
                  [],
-                 Context.empty(env2)
+                 Context.empty(Cure.Elab.Env.to_core(env2))
                )
     end
   end

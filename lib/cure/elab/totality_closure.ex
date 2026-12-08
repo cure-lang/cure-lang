@@ -18,10 +18,15 @@ defmodule Cure.Elab.TotalityClosure do
   """
 
   alias Cure.Core.{Env, Kernel}
+  alias Cure.Elab.Env, as: ElabEnv
   alias Cure.Elab.{TotalityCertificate, TotalityGraph}
 
+  @type any_env :: Env.t() | ElabEnv.t()
+
   @doc "The set of global function names reachable from a type position (transitively)."
-  @spec type_level_fns(Env.t()) :: MapSet.t(atom())
+  @spec type_level_fns(any_env()) :: MapSet.t(atom())
+  def type_level_fns(%ElabEnv{} = env), do: type_level_fns(ElabEnv.to_core(env))
+
   def type_level_fns(%Env{} = env) do
     seeds = seed_globals(env)
     close_unchecked(env, MapSet.to_list(seeds), seeds)
@@ -32,7 +37,15 @@ defmodule Cure.Elab.TotalityClosure do
   resulting (certification-augmented) signature. Returns `{:error,
   {:totality_required, name}}` for the first that cannot be certified.
   """
+  @spec certify_type_level(ElabEnv.t()) :: {:ok, ElabEnv.t()} | {:error, {:totality_required, atom()}}
   @spec certify_type_level(Env.t()) :: {:ok, Env.t()} | {:error, {:totality_required, atom()}}
+  def certify_type_level(%ElabEnv{} = env) do
+    case certify_type_level(ElabEnv.to_core(env)) do
+      {:ok, certified} -> {:ok, ElabEnv.merge_core(env, certified)}
+      error -> error
+    end
+  end
+
   def certify_type_level(%Env{} = env) do
     case certify_type_level_detailed(env) do
       {:error, {:totality_required, name, _reason}} -> {:error, {:totality_required, name}}
@@ -41,10 +54,21 @@ defmodule Cure.Elab.TotalityClosure do
   end
 
   @doc false
+  @spec certify_type_level_detailed(ElabEnv.t()) ::
+          {:ok, ElabEnv.t()}
+          | {:error, {:totality_required, atom(), term()}}
+          | {:error, {:totality_closure_unresolved, map()}}
   @spec certify_type_level_detailed(Env.t()) ::
           {:ok, Env.t()}
           | {:error, {:totality_required, atom(), term()}}
           | {:error, {:totality_closure_unresolved, map()}}
+  def certify_type_level_detailed(%ElabEnv{} = env) do
+    case certify_type_level_detailed(ElabEnv.to_core(env)) do
+      {:ok, certified} -> {:ok, ElabEnv.merge_core(env, certified)}
+      error -> error
+    end
+  end
+
   def certify_type_level_detailed(%Env{} = env) do
     seeds = certification_seeds(env)
 
@@ -77,7 +101,15 @@ defmodule Cure.Elab.TotalityClosure do
   reducibility for the untrusted compile-time evaluator without changing the
   trusted Core or making runtime functions globally transparent.
   """
+  @spec certify_roots(ElabEnv.t(), [atom()]) :: {:ok, ElabEnv.t()} | {:error, term()}
   @spec certify_roots(Env.t(), [atom()]) :: {:ok, Env.t()} | {:error, term()}
+  def certify_roots(%ElabEnv{} = env, roots) when is_list(roots) do
+    case certify_roots(ElabEnv.to_core(env), roots) do
+      {:ok, certified} -> {:ok, ElabEnv.merge_core(env, certified)}
+      error -> error
+    end
+  end
+
   def certify_roots(%Env{} = env, roots) when is_list(roots) do
     with {:ok, closure} <- checked_closure(env, roots) do
       names = certifiable_names(env, closure)
@@ -148,7 +180,12 @@ defmodule Cure.Elab.TotalityClosure do
   This is the declaration-time fast path. Like Agda before `termMutual`, it
   leaves a definition unchecked when an unsealed peer may still join its SCC.
   """
+  @spec certify_available(ElabEnv.t(), atom()) :: ElabEnv.t()
   @spec certify_available(Env.t(), atom()) :: Env.t()
+  def certify_available(%ElabEnv{} = env, name) do
+    ElabEnv.merge_core(env, certify_available(ElabEnv.to_core(env), ElabEnv.resolve_key(env, env.defs, name)))
+  end
+
   def certify_available(%Env{} = env, name) do
     name = Env.resolve_key(env, env.defs, name)
 
@@ -166,7 +203,11 @@ defmodule Cure.Elab.TotalityClosure do
   end
 
   @doc "Whether the component pipeline can certify `name` in the current environment."
-  @spec provably_total?(Env.t(), atom()) :: boolean()
+  @spec provably_total?(any_env(), atom()) :: boolean()
+  def provably_total?(%ElabEnv{} = env, name) do
+    provably_total?(ElabEnv.to_core(env), ElabEnv.resolve_key(env, env.defs, name))
+  end
+
   def provably_total?(%Env{} = env, name) do
     env |> certify_available(name) |> Env.total?(name)
   end
@@ -236,7 +277,12 @@ defmodule Cure.Elab.TotalityClosure do
   no-op for genuinely partial functions: the kernel replays their exact closure
   certificate and rejects them. One pass over the complete environment is exact.
   """
+  @spec certify_deferred(ElabEnv.t()) :: ElabEnv.t()
   @spec certify_deferred(Env.t()) :: Env.t()
+  def certify_deferred(%ElabEnv{} = env) do
+    ElabEnv.merge_core(env, certify_deferred(ElabEnv.to_core(env)))
+  end
+
   def certify_deferred(%Env{totality_certified: nil} = env), do: env
 
   def certify_deferred(%Env{defs: defs} = env) do

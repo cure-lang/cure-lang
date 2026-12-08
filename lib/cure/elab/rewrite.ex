@@ -1,7 +1,7 @@
 defmodule Cure.Elab.Rewrite do
   @moduledoc "Compile-time equality transport and rewrite planning."
 
-  alias Cure.Core.{Grade, Inductive, Normalise, Term}
+  alias Cure.Core.{Grade, Normalise, Term}
   alias Cure.Elab.Subst
 
   defmodule Occurrence do
@@ -11,13 +11,13 @@ defmodule Cure.Elab.Rewrite do
   end
 
   def eq_parts({:vdata, family, [_level, ty, a, b]}, signature) do
-    if family == Inductive.builtin(signature, :eq),
+    if family == Cure.Elab.Env.builtin(signature, :eq),
       do: {:ok, Normalise.whnf_value(ty, signature), a, b},
       else: {:error, :rewrite_proof_not_equality}
   end
 
   def eq_parts({:vdata, family, [ty, a, b]}, signature) do
-    if family == Inductive.builtin(signature, :eq),
+    if family == Cure.Elab.Env.builtin(signature, :eq),
       do: {:ok, Normalise.whnf_value(ty, signature), a, b},
       else: {:error, :rewrite_proof_not_equality}
   end

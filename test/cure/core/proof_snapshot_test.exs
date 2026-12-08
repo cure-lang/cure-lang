@@ -50,11 +50,11 @@ defmodule Cure.Core.ProofSnapshotTest do
   end
 
   test "capture success does not discharge published type or hidden body goals", %{env: env} do
-    bad_kind = Env.add_def(env, :bad_kind, {:type, @u2}, {:atom_lit, :payload})
+    bad_kind = Env.add_def(env, :"Boundary#bad_kind", {:type, @u2}, {:atom_lit, :payload})
     assert {:ok, _snapshot} = ProofSnapshot.capture(bad_kind)
     assert {:error, _reason} = Kernel.check_def(bad_kind, :"Boundary#bad_kind")
 
-    bad_body = Env.add_def(env, :bad_body, {:float_type}, {:atom_lit, :payload})
+    bad_body = Env.add_def(env, :"Boundary#bad_body", {:float_type}, {:atom_lit, :payload})
     refute Env.certified?(bad_body, :"Boundary#bad_body")
     assert {:ok, _snapshot} = ProofSnapshot.capture(bad_body)
     assert {:error, _reason} = Kernel.check_def(bad_body, :"Boundary#bad_body")
@@ -89,7 +89,7 @@ defmodule Cure.Core.ProofSnapshotTest do
 
   test "capture does not convert syntax support into typing or certification", %{env: env} do
     bad = {:app, {:atom_lit, :not_a_function}, {:atom_lit, :argument}}
-    env = Env.add_def(env, :ill_typed, {:atom_type}, bad)
+    env = Env.add_def(env, :"Boundary#ill_typed", {:atom_type}, bad)
 
     assert {:ok, _snapshot} = ProofSnapshot.capture(env)
     assert {:error, _reason} = Kernel.check(Context.empty(env), bad, {:vatom_type})
@@ -97,7 +97,7 @@ defmodule Cure.Core.ProofSnapshotTest do
   end
 
   test "opaque and builtin registries are excluded rather than erased", %{env: env} do
-    opaque = Inductive.declare(env, Inductive.opaque_family(:Carrier, [], @u0), [])
+    opaque = Inductive.declare(env, Inductive.opaque_family(:"Boundary#Carrier", [], @u0), [])
     assert {:error, %{reason: :unsupported_opaque_family}} = ProofSnapshot.capture(opaque)
 
     builtin = Inductive.register_builtin(env, :any, @packed)
@@ -108,7 +108,7 @@ defmodule Cure.Core.ProofSnapshotTest do
     assert {:error, %{reason: :unsupported_primitives}} =
              ProofSnapshot.capture(%{env | primitives: %{op: :op}})
 
-    extern = Env.add_def(env, :external, {:atom_type}, {:extern, {:erlang, :make_ref, 0}})
+    extern = Env.add_def(env, :"Boundary#external", {:atom_type}, {:extern, {:erlang, :make_ref, 0}})
     assert {:error, %{reason: :malformed_term}} = ProofSnapshot.capture(extern)
 
     marked = update_in(env.defs[:"Boundary#answer"], &Map.put(&1, :builtin_op, :add))
@@ -128,7 +128,7 @@ defmodule Cure.Core.ProofSnapshotTest do
           {:effect_pure, {:atom_lit, :payload}},
           {:effect_bind, {:effect_pure, {:atom_lit, :payload}}, {:hole, "continuation"}}
         ] do
-      changed = Env.add_def(env, :hidden_unsupported, {:atom_type}, term)
+      changed = Env.add_def(env, :"Boundary#hidden_unsupported", {:atom_type}, term)
       assert {:error, %{reason: :unsupported_term}} = ProofSnapshot.capture(changed)
     end
   end
@@ -140,7 +140,7 @@ defmodule Cure.Core.ProofSnapshotTest do
           {:case, {:ctor, @pack, [{:atom_type}, {:atom_lit, :payload}]}, {:atom_type},
            [{@pack, 2, {:lam, Grade.unrestricted(), {:atom_type}, {:float_lit, 0.5}}}]}
         ] do
-      changed = Env.add_def(env, :nested, {:atom_type}, term)
+      changed = Env.add_def(env, :"Boundary#nested", {:atom_type}, term)
       assert {:error, %{reason: :unsupported_term}} = ProofSnapshot.capture(changed)
     end
   end
@@ -161,7 +161,7 @@ defmodule Cure.Core.ProofSnapshotTest do
     changed =
       Env.add_def(
         env,
-        :graded,
+        :"Boundary#graded",
         {:pi, Grade.unrestricted(), {:atom_type}, {:atom_type}},
         {:lam, Grade.unrestricted(), {:atom_type}, {:var, 0}},
         [Grade.zero()]
@@ -171,15 +171,15 @@ defmodule Cure.Core.ProofSnapshotTest do
   end
 
   test "parameters seed dependent fields without becoming runtime constructor slots", %{env: env} do
-    box = Inductive.family(:Box, [{:A, {:type, @u0}}], [], @u1)
-    ctor = Inductive.ctor(:BoxValue, [{:x, {:var, 0}}], [], [Grade.unrestricted()], [{:var, 1}])
+    box = Inductive.family(:"Boundary#Box", [{:A, {:type, @u0}}], [], @u1)
+    ctor = Inductive.ctor(:"Boundary#BoxValue", [{:x, {:var, 0}}], [], [Grade.unrestricted()], [{:var, 1}])
     type = {:data, :"Boundary#Box", [{:atom_type}], []}
     fields_only = {:ctor, :"Boundary#BoxValue", [{:atom_lit, :payload}]}
 
     env =
       env
       |> Inductive.declare(box, [ctor])
-      |> Env.add_def(:box_value, type, fields_only)
+      |> Env.add_def(:"Boundary#box_value", type, fields_only)
 
     assert :ok = Kernel.check_family(env, Inductive.get_family(env, :"Boundary#Box"))
 
@@ -197,7 +197,7 @@ defmodule Cure.Core.ProofSnapshotTest do
     assert :ok = Kernel.check(Context.empty(env), explicit_prefix, Cure.Core.Eval.eval(type, []))
 
     assert {:error, %{reason: :unsupported_constructor_spine}} =
-             ProofSnapshot.capture(Env.add_def(env, :box_value, type, explicit_prefix))
+             ProofSnapshot.capture(Env.add_def(env, :"Boundary#box_value", type, explicit_prefix))
   end
 
   test "result-vector arities are checked independently of term scoping", %{env: env} do
@@ -237,12 +237,11 @@ defmodule Cure.Core.ProofSnapshotTest do
           {{:global, :"Foreign#answer"}, :unknown_reference},
           {{:ctor, :Pack, []}, :noncanonical_name}
         ] do
-      changed = Env.add_def(env, :alias, {:atom_type}, reference)
+      changed = Env.add_def(env, :"Boundary#alias", {:atom_type}, reference)
       assert {:error, %{reason: ^reason}} = ProofSnapshot.capture(changed)
     end
 
-    changed = %{env | qualified_aliases: %{{"Alias", :answer, :value} => :"Boundary#answer"}}
-    assert {:error, %{reason: :unsupported_aliases}} = ProofSnapshot.capture(changed)
+    refute Map.has_key?(env, :qualified_aliases)
   end
 
   test "escaped declaration result and branch variables are rejected", %{env: env} do
@@ -256,7 +255,7 @@ defmodule Cure.Core.ProofSnapshotTest do
       {:case, {:ctor, @pack, [{:atom_type}, {:atom_lit, :payload}]}, {:atom_type}, [{@pack, 2, {:var, 2}}]}
 
     assert {:error, %{reason: :escaped_variable}} =
-             ProofSnapshot.capture(Env.add_def(env, :escape, {:atom_type}, body))
+             ProofSnapshot.capture(Env.add_def(env, :"Boundary#escape", {:atom_type}, body))
   end
 
   test "missing data indices parameter prefixes and branch arities are not normalized away", %{
@@ -269,7 +268,7 @@ defmodule Cure.Core.ProofSnapshotTest do
           {{:case, {:atom_lit, :payload}, {:atom_type}, [{@pack, 1, {:var, 0}}]}, :branch_arity}
         ] do
       assert {:error, %{reason: ^reason}} =
-               ProofSnapshot.capture(Env.add_def(env, :arity, {:atom_type}, term))
+               ProofSnapshot.capture(Env.add_def(env, :"Boundary#arity", {:atom_type}, term))
     end
   end
 
@@ -295,8 +294,8 @@ defmodule Cure.Core.ProofSnapshotTest do
   } do
     recursive =
       env
-      |> Env.add_def(:loop, {:atom_type}, {:global, :"Boundary#loop"})
-      |> Env.certify(:loop)
+      |> Env.add_def(:"Boundary#loop", {:atom_type}, {:global, :"Boundary#loop"})
+      |> Env.certify(:"Boundary#loop")
 
     assert :ok = Kernel.check_def(recursive, :"Boundary#loop")
     assert {:ok, %{"globals" => globals}} = ProofSnapshot.capture(recursive)
@@ -315,7 +314,7 @@ defmodule Cure.Core.ProofSnapshotTest do
     env: env
   } do
     literal = :"quote\"\\slash"
-    changed = Env.add_def(env, :quoted, {:atom_type}, {:atom_lit, literal})
+    changed = Env.add_def(env, :"Boundary#quoted", {:atom_type}, {:atom_lit, literal})
     assert {:ok, source} = ProofSnapshot.to_agda(changed, "Fixtures.Quoted")
     assert source =~ ~S("quote\"\\slash")
     assert {:ok, snapshot} = ProofSnapshot.capture(changed)
@@ -326,7 +325,7 @@ defmodule Cure.Core.ProofSnapshotTest do
              ProofSnapshot.to_agda(env, "Fixtures.X\npostulate Bad : Set")
 
     assert {:error, %{reason: :unsupported_name_encoding}} =
-             ProofSnapshot.capture(Env.add_def(env, :unicode, {:atom_type}, {:atom_lit, :català}))
+             ProofSnapshot.capture(Env.add_def(env, :"Boundary#unicode", {:atom_type}, {:atom_lit, :català}))
   end
 
   test "noncanonical registry keys and malformed certificate sets are excluded", %{env: env} do

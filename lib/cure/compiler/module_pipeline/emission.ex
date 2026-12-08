@@ -15,8 +15,7 @@ defmodule Cure.Compiler.ModulePipeline.Emission do
   """
 
   alias Cure.Compiler.{Artifacts, BeamWriter, BuildManifest, ModuleInterface, ModuleManifest}
-  alias Cure.Core.Env
-  alias Cure.Elab.{Emit, Program}
+  alias Cure.Elab.{Emit, Env, Program}
 
   @doc """
   Bytecode for every module in `asts`, keyed by the BEAM module atom.

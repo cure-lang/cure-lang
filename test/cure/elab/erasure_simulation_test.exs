@@ -7,7 +7,8 @@ defmodule Cure.Elab.ErasureSimulationTest do
   use ExUnit.Case, async: false
 
   alias Cure.Compiler.{Lexer, Parser}
-  alias Cure.Core.{Env, Eval, Kernel, Normalise}
+  alias Cure.Core.{Eval, Kernel, Normalise}
+  alias Cure.Elab.Env
   alias Cure.Elab.{Emit, Program}
 
   @source """
@@ -37,7 +38,7 @@ defmodule Cure.Elab.ErasureSimulationTest do
     assert {:ok, env, locals} = Program.check_ast_with_locals(ast)
 
     for name <- locals do
-      assert :ok = Kernel.check_def(env, name)
+      assert :ok = Kernel.check_def(Env.to_core(env), name)
     end
 
     module = Program.module_atom(ast)
@@ -58,7 +59,7 @@ defmodule Cure.Elab.ErasureSimulationTest do
              body
              |> Eval.eval([])
              |> Eval.apply_spine(Enum.map(arguments, &{:vint, &1}))
-             |> Normalise.whnf_value(env)
+             |> Normalise.whnf_value(Env.to_core(env))
 
     value
   end

@@ -196,7 +196,7 @@ defmodule Cure.Elab.ModuleMergeLawsTest do
       end
 
     expected_env =
-      Enum.reduce(interfaces, Cure.Core.Env.empty(), fn interface, env ->
+      Enum.reduce(interfaces, Cure.Elab.Env.empty(), fn interface, env ->
         assert {:ok, next} = Cure.Compiler.ModulePipeline.Interface.to_env(interface)
         assert {:ok, merged} = Program.merge_canonical_environments(env, next)
         merged

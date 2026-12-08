@@ -1,6 +1,6 @@
 defmodule Cure.Elab.ProofSearchRegistryTest do
   use ExUnit.Case, async: true
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
 
   test "put_lemma files an entry under its conclusion head and lemmas/2 retrieves it" do
     entry = %{name: :"M#lem", type: {:data, :"M#IsPositive", [], []}, arity: 2}

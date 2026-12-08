@@ -10,7 +10,7 @@ defmodule Cure.Stdlib.OtpTest do
   @moduletag timeout: 180_000
 
   alias Cure.Elab.Program
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
 
   defmodule IgnoreStart do
     use GenServer

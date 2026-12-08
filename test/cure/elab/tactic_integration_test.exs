@@ -1,7 +1,9 @@
 defmodule Cure.Elab.TacticIntegrationTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Context, Env, Eval, Kernel}
+  alias Cure.Core.{Context, Eval, Kernel}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Program, ProofGoal, Tactic}
   alias Cure.Elab.Tactic.Result
 
@@ -21,7 +23,7 @@ defmodule Cure.Elab.TacticIntegrationTest do
              """)
 
     %{type: type} = Env.get_def(env, :theorem)
-    {context, target} = open_telescope(type, Context.empty(env))
+    {context, target} = open_telescope(type, Context.empty(Cure.Elab.Env.to_core(env)))
     ProofGoal.new(target, ["h", "y", "x"], context, env)
   end
 
@@ -133,11 +135,11 @@ defmodule Cure.Elab.TacticIntegrationTest do
     call = {:app, {:app, {:global, plus}, zero}, {:var, 0}}
     expected = Cure.Elab.Rewrite.mk_eq(nat, call, {:var, 0})
     assert Env.certified?(env, plus)
-    context = Context.extend(Context.empty(env), Eval.eval(nat, []))
+    context = Context.extend(Context.empty(Cure.Elab.Env.to_core(env)), Eval.eval(nat, []))
     assert {:ok, _evidence, [_]} = Cure.Elab.Simplifier.solve(expected, context, nil)
 
     uncertified = %{env | certified: MapSet.delete(env.certified, plus)}
-    context = Context.extend(Context.empty(uncertified), Eval.eval(nat, []))
+    context = Context.extend(Context.empty(Cure.Elab.Env.to_core(uncertified)), Eval.eval(nat, []))
 
     assert {:error, {:simplification_failed, %{kind: :residual_goal}}} =
              Cure.Elab.Simplifier.solve(expected, context, nil)
@@ -174,7 +176,7 @@ defmodule Cure.Elab.TacticIntegrationTest do
       """
 
       assert {:ok, env} = Program.elaborate(source)
-      assert :ok = Kernel.check_def(env, :"MixedProofScope#checked")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"MixedProofScope#checked")
     end
   end
 
@@ -192,6 +194,6 @@ defmodule Cure.Elab.TacticIntegrationTest do
              end
              """)
 
-    assert :ok = Kernel.check_def(env, :"MaterializedTransportOrder#checked")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"MaterializedTransportOrder#checked")
   end
 end

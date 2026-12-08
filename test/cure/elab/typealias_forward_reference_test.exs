@@ -1,7 +1,9 @@
 defmodule Cure.Elab.TypealiasForwardReferenceTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Env, Kernel}
+  alias Cure.Core.Kernel
+
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   test "a function signature may reference an alias declared later" do
@@ -13,7 +15,7 @@ defmodule Cure.Elab.TypealiasForwardReferenceTest do
     """
 
     assert {:ok, env} = Program.elaborate(src)
-    assert Kernel.check_def(env, :id) == :ok
+    assert Kernel.check_def(Cure.Elab.Env.to_core(env), :id) == :ok
   end
 
   test "a forward alias chain is transparent after the declaration pass" do
@@ -28,7 +30,7 @@ defmodule Cure.Elab.TypealiasForwardReferenceTest do
     assert {:ok, env} = Program.elaborate(src)
     assert Env.certified?(env, :A)
     assert Env.certified?(env, :B)
-    assert Kernel.check_def(env, :id) == :ok
+    assert Kernel.check_def(Cure.Elab.Env.to_core(env), :id) == :ok
   end
 
   test "a parameterized alias may be used before its declaration" do
@@ -40,7 +42,7 @@ defmodule Cure.Elab.TypealiasForwardReferenceTest do
     """
 
     assert {:ok, env} = Program.elaborate(src)
-    assert Kernel.check_def(env, :first) == :ok
+    assert Kernel.check_def(Cure.Elab.Env.to_core(env), :first) == :ok
   end
 
   test "an unknown alias target is still rejected" do
@@ -88,6 +90,6 @@ defmodule Cure.Elab.TypealiasForwardReferenceTest do
     """
 
     assert {:ok, env} = Program.elaborate(src)
-    assert Kernel.check_def(env, :empty) == :ok
+    assert Kernel.check_def(Cure.Elab.Env.to_core(env), :empty) == :ok
   end
 end

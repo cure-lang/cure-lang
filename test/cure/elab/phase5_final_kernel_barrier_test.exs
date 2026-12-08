@@ -3,7 +3,8 @@ defmodule Cure.Elab.Phase5FinalKernelBarrierTest do
 
   alias Cure.Compiler.ModuleInterface
   alias Cure.Compiler.ModulePipeline.Interface
-  alias Cure.Core.{Env, Kernel, UniverseCodec}
+  alias Cure.Core.{Kernel, UniverseCodec}
+  alias Cure.Elab.Env
   alias Cure.Elab.{Emit, Program}
 
   @moduletag :tmp_dir
@@ -38,8 +39,8 @@ defmodule Cure.Elab.Phase5FinalKernelBarrierTest do
   test "the well-kinded unused parameter neighbor still checks and publishes", %{tmp_dir: dir} do
     source = String.replace(@bad_source, "value: Off()", "value: Atom")
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def_type(env, :"FinalKernelBarrier#bad")
-    assert :ok = Kernel.check_def(env, :"FinalKernelBarrier#bad")
+    assert :ok = Kernel.check_def_type(Cure.Elab.Env.to_core(env), :"FinalKernelBarrier#bad")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"FinalKernelBarrier#bad")
     assert {:ok, _env} = Cure.Compiler.check_source(source)
 
     path = Path.join(dir, "good_domain.cure")
@@ -66,7 +67,7 @@ defmodule Cure.Elab.Phase5FinalKernelBarrierTest do
     good = String.replace(bad, "value: Off()", "value: Atom")
     assert {:ok, env} = Program.elaborate(good)
     assert %{body: {:extern, {:erlang, :is_atom, 1}}} = Env.get_def(env, :"FinalExternBarrier#external")
-    assert :ok = Kernel.check_def_type(env, :"FinalExternBarrier#external")
+    assert :ok = Kernel.check_def_type(Cure.Elab.Env.to_core(env), :"FinalExternBarrier#external")
     assert {:ok, _env} = Cure.Compiler.check_source(good)
   end
 
@@ -82,7 +83,7 @@ defmodule Cure.Elab.Phase5FinalKernelBarrierTest do
     assert {:ok, env} = Program.elaborate(source)
 
     for name <- [:"FinalMutualBarrier#Carrier", :"FinalMutualBarrier#left", :"FinalMutualBarrier#right"] do
-      assert :ok = Kernel.check_def(env, name)
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), name)
     end
 
     assert {:ok, _env} = Cure.Compiler.check_source(source)
@@ -100,8 +101,8 @@ defmodule Cure.Elab.Phase5FinalKernelBarrierTest do
     """
 
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, :"FinalTypeLevelBarrier#Carrier")
-    assert :ok = Kernel.check_def(env, :"FinalTypeLevelBarrier#preserve")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"FinalTypeLevelBarrier#Carrier")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"FinalTypeLevelBarrier#preserve")
     assert {:ok, _env} = Cure.Compiler.check_source(source)
   end
 
@@ -114,7 +115,7 @@ defmodule Cure.Elab.Phase5FinalKernelBarrierTest do
 
     assert {:ok, env} = Program.elaborate(source)
     assert {:ok, _env} = Cure.Compiler.check_source(source)
-    assert :ok = Kernel.check_def(env, :"FinalHoleBarrier#missing")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"FinalHoleBarrier#missing")
 
     assert {:error, {:unfilled_hole, _details}} =
              Emit.compile_forms(env, :"Cure.FinalHoleBarrier", [:"FinalHoleBarrier#missing"])

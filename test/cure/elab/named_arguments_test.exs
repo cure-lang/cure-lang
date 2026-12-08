@@ -2,7 +2,7 @@ defmodule Cure.Elab.NamedArgumentsTest do
   use ExUnit.Case, async: true
 
   alias Cure.Compiler
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.{Erase, Program}
 
   defp compile!(source) do

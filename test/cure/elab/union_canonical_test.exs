@@ -14,7 +14,8 @@ defmodule Cure.Elab.UnionCanonicalTest do
   use ExUnit.Case, async: true
 
   alias Cure.Compiler.{Lexer, Parser}
-  alias Cure.Core.{Builtins, Env}
+  alias Cure.Core.Builtins
+  alias Cure.Elab.Env
   alias Cure.Elab.{Declarations, Union}
 
   # Elaborate a prelude of declarations on top of the builtin-seeded env.
@@ -29,7 +30,8 @@ defmodule Cure.Elab.UnionCanonicalTest do
       end
 
     {:ok, env} =
-      Enum.reduce_while(items, {:ok, Builtins.seed(Env.empty())}, fn decl, {:ok, env} ->
+      Enum.reduce_while(items, {:ok, Cure.Core.Env.empty() |> Builtins.seed() |> Env.from_core()}, fn decl,
+                                                                                                      {:ok, env} ->
         case Declarations.elaborate(decl, env) do
           {:ok, env2} -> {:cont, {:ok, env2}}
           err -> {:halt, err}

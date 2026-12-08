@@ -1,7 +1,9 @@
 defmodule Cure.Elab.Phase5GoalValueOperandTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Context, Env, Eval, Kernel, Normalise, Term}
+  alias Cure.Core.{Context, Eval, Kernel, Normalise, Term}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Elaborator, Emit, Program}
 
   @prefix """
@@ -36,8 +38,8 @@ defmodule Cure.Elab.Phase5GoalValueOperandTest do
     {domains, _} = peel_pis(Env.get_def(env, q(:packed_value)).type, [])
 
     ctx =
-      Enum.reduce(domains, Context.empty(env), fn {grade, domain}, context ->
-        type = domain |> Eval.eval(Context.env(context)) |> Normalise.whnf_value(env)
+      Enum.reduce(domains, Context.empty(Cure.Elab.Env.to_core(env)), fn {grade, domain}, context ->
+        type = domain |> Eval.eval(Context.env(context)) |> Normalise.whnf_value(Cure.Elab.Env.to_core(env))
         Context.extend(context, type, grade)
       end)
 
@@ -55,7 +57,7 @@ defmodule Cure.Elab.Phase5GoalValueOperandTest do
     assert {:error, error} = without_retry(fn -> Program.elaborate(source) end)
     assert Program.semantic_error(error) == :bad_motive
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, q(:exact))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), q(:exact))
     wrong = String.replace(source, "reflexive(n)", "reflexive(S(n))")
     assert {:error, _} = Program.elaborate(wrong)
   end
@@ -65,7 +67,7 @@ defmodule Cure.Elab.Phase5GoalValueOperandTest do
     assert {:ok, term} = public_match(f)
     assert :ok = Kernel.check(f.ctx, term, Eval.eval(f.goal, Context.env(f.ctx)))
     {env, whole} = close_definition(f, term, f.goal)
-    assert :ok = Kernel.check_def(env, q(:checked))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), q(:checked))
     {:data, family, params, [left, right]} = f.goal
     wrong_goal = {:data, family, params, [left, {:ctor, :"Std.Nat#S", [right]}]}
     assert {:ok, {:vtype, _}} = Kernel.infer(f.ctx, wrong_goal)
@@ -128,7 +130,7 @@ defmodule Cure.Elab.Phase5GoalValueOperandTest do
     assert_exact_fallback(events, malformed, f.ctx.length)
     assert {:ok, valid_term} = public_match(f)
     {bad_env, _} = close_definition(f, valid_term, malformed)
-    assert {:error, _} = Kernel.check_def(bad_env, q(:checked))
+    assert {:error, _} = Kernel.check_def(Cure.Elab.Env.to_core(bad_env), q(:checked))
   end
 
   test "typed authored lambda Pi let and case operands refuse before new normalization", %{fixture: f} do
@@ -160,7 +162,7 @@ defmodule Cure.Elab.Phase5GoalValueOperandTest do
     # The open-body mutation is solely a refusal assay, never a positive proof
     # or an invented certificate used for admission.
     for env <- variants do
-      frame = %{f | env: env, ctx: %{f.ctx | signature: env}}
+      frame = %{f | env: env, ctx: %{f.ctx | signature: Cure.Elab.Env.to_core(env)}}
       assert_refused_before_nf(frame, f.goal)
     end
   end
@@ -179,7 +181,7 @@ defmodule Cure.Elab.Phase5GoalValueOperandTest do
     for name <- [:ghost_pack, :ghost_a_pack, :ghost_b_pack, :annotation_pack] do
       assert Env.certified?(f.env, q(name))
       assert Term.closed?(Env.get_def(f.env, q(name)).body)
-      assert :ok = Kernel.check_def(f.env, q(name))
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(f.env), q(name))
     end
 
     goals = [
@@ -418,7 +420,10 @@ defmodule Cure.Elab.Phase5GoalValueOperandTest do
     file = Path.join(dir, "goal_value_operand.cure")
     File.write!(file, source)
     assert {:ok, env} = Cure.Compiler.check_source(source, file: file, source_roots: [dir])
-    for name <- [:exact, :supplied, :consume, :runtime_value], do: assert(:ok = Kernel.check_def(env, q(name)))
+
+    for name <- [:exact, :supplied, :consume, :runtime_value],
+        do: assert(:ok = Kernel.check_def(Cure.Elab.Env.to_core(env), q(name)))
+
     module = :"Cure.GoalValueOperand"
     functions = [:view_value, :packed_value, :exact, :supplied, :consume, :runtime_value]
 

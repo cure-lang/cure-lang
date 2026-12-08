@@ -1193,8 +1193,8 @@ defmodule Cure.REPL do
 
         case with_repl_source_roots(state, fn -> Cure.Elab.Program.elaborate(source) end) do
           {:ok, env} ->
-            key = Cure.Core.Env.resolve_key(env, env.defs, String.to_atom(name))
-            verdict = if Cure.Core.Env.total?(env, key), do: "total", else: "not total"
+            key = Cure.Elab.Env.resolve_key(env, env.defs, String.to_atom(name))
+            verdict = if Cure.Elab.Env.total?(env, key), do: "total", else: "not total"
             render_info(state, "#{entry.label} is #{verdict}")
 
           {:error, reason} ->
@@ -1229,7 +1229,7 @@ defmodule Cure.REPL do
     source = session_inspection_source(state, "Inspect#{state.n}", "fn #{probe}() =\n#{indent_body(String.trim(expr))}")
 
     with {:ok, env} <- with_repl_source_roots(state, fn -> Cure.Elab.Program.elaborate(source) end),
-         %{type: type} <- Cure.Core.Env.get_def(env, String.to_atom(probe)) do
+         %{type: type} <- Cure.Elab.Env.get_def(env, String.to_atom(probe)) do
       {:ok, type}
     else
       nil -> {:error, {:unknown_global, String.to_atom(probe)}}

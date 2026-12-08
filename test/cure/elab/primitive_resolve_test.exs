@@ -6,7 +6,7 @@ defmodule Cure.Elab.PrimitiveResolveTest do
   env floor.
   """
   use ExUnit.Case, async: true
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   for {name, node} <- [{"Int", {:data, :"Std.Int#Int", [], []}}, {"Float", {:float_type}}, {"Binary", {:binary_type}}] do
@@ -23,7 +23,7 @@ defmodule Cure.Elab.PrimitiveResolveTest do
     # Exercises the type_to_core path (enum field types), distinct from the
     # param/return resolve_index_name path above.
     {:ok, env} = Program.elaborate("mod M\n  type Boxed = Box(Int)\nend\n")
-    box = Cure.Core.Inductive.get_ctor(env, :Box)
+    box = Cure.Elab.Env.get_ctor(env, :Box)
     assert [{_name, {:data, :"Std.Int#Int", [], []}}] = box.args
   end
 end

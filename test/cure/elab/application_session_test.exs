@@ -1,7 +1,9 @@
 defmodule Cure.Elab.ApplicationSessionTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Context, Env, Eval, Kernel}
+  alias Cure.Core.{Context, Eval, Kernel}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Program, ProofGoal, Tactic}
   alias Cure.Elab.Tactic.Result
 
@@ -17,9 +19,9 @@ defmodule Cure.Elab.ApplicationSessionTest do
     """
 
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, :"ApplicationSession#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"ApplicationSession#theorem")
     assert {:ok, checked_env} = Cure.Compiler.check_source(source)
-    assert :ok = Kernel.check_def(checked_env, :"ApplicationSession#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(checked_env), :"ApplicationSession#theorem")
     env
   end
 
@@ -99,7 +101,7 @@ defmodule Cure.Elab.ApplicationSessionTest do
 
   test "parent solutions are absent while independent child identities remain open" do
     env = Env.empty()
-    ctx = Context.empty(env)
+    ctx = Context.empty(Cure.Elab.Env.to_core(env))
 
     type =
       {:pi, :unrestricted, {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}},
@@ -128,7 +130,10 @@ defmodule Cure.Elab.ApplicationSessionTest do
        {:pi, :unrestricted, {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}},
         {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}}}}
 
-    ctx = Context.empty(env) |> Context.extend({:vtype, {:finite, %Cure.Core.LevelValue{constant: 0, atoms: []}}})
+    ctx =
+      Context.empty(Cure.Elab.Env.to_core(env))
+      |> Context.extend({:vtype, {:finite, %Cure.Core.LevelValue{constant: 0, atoms: []}}})
+
     ctx = Context.extend(ctx, Eval.eval(type, Context.env(ctx)))
     ctx = Context.extend(ctx, Eval.eval(type, Context.env(ctx)))
 
@@ -258,7 +263,7 @@ defmodule Cure.Elab.ApplicationSessionTest do
       {:pi, :unrestricted, {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}},
        {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}}}
 
-    ctx = Context.extend(Context.empty(env), Eval.eval(type, []))
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(env)), Eval.eval(type, []))
     goal = ProofGoal.new({:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}}, ["f"], ctx, env)
 
     assert {:ok, %Result{goals: [child], pending: pending}} =
@@ -308,7 +313,7 @@ defmodule Cure.Elab.ApplicationSessionTest do
     assert closed_at.start_line == 10
     assert extra.start_line == 11
     assert {:ok, env} = Cure.Compiler.check_source(String.replace(source, "      exact reflexive(Z())\n", ""))
-    assert :ok = Kernel.check_def(env, :"ApplicationClosureLocation#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"ApplicationClosureLocation#theorem")
   end
 
   defp traced_application do
@@ -319,7 +324,10 @@ defmodule Cure.Elab.ApplicationSessionTest do
        {:pi, :unrestricted, {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}},
         {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}}}}
 
-    ctx = Context.empty(env) |> Context.extend({:vtype, {:finite, %Cure.Core.LevelValue{constant: 0, atoms: []}}})
+    ctx =
+      Context.empty(Cure.Elab.Env.to_core(env))
+      |> Context.extend({:vtype, {:finite, %Cure.Core.LevelValue{constant: 0, atoms: []}}})
+
     ctx = Context.extend(ctx, Eval.eval(type, Context.env(ctx)))
     ctx = Context.extend(ctx, Eval.eval(type, Context.env(ctx)))
 

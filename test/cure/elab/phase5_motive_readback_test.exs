@@ -1,7 +1,7 @@
 defmodule Cure.Elab.Phase5MotiveReadbackTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Context, Eval, Inductive, Kernel, Normalise, Quote}
+  alias Cure.Core.{Context, Eval, Kernel, Normalise, Quote}
   alias Cure.Elab.Program
 
   test "motive parameters preserve an indexed carrier's parameter/index split" do
@@ -18,7 +18,7 @@ defmodule Cure.Elab.Phase5MotiveReadbackTest do
     """
 
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, :"Std.Bounded#probe")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Std.Bounded#probe")
   end
 
   test "an indexed value convoy also carries an index-dependent ambient carrier" do
@@ -38,7 +38,7 @@ defmodule Cure.Elab.Phase5MotiveReadbackTest do
     """
 
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, :"Std.Bounded#probe")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Std.Bounded#probe")
   end
 
   test "nested indexed matches keep folded goals until their indices are abstracted" do
@@ -72,7 +72,7 @@ defmodule Cure.Elab.Phase5MotiveReadbackTest do
     """
 
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, :"MotiveConvoyProbe#probe")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"MotiveConvoyProbe#probe")
   end
 
   test "inferred pickup branches retain indexed carriers, including inside containers" do
@@ -91,7 +91,7 @@ defmodule Cure.Elab.Phase5MotiveReadbackTest do
       """
 
       assert {:ok, env} = Program.elaborate(source)
-      assert :ok = Kernel.check_def(env, :"Std.Bounded#probe")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Std.Bounded#probe")
     end
   end
 
@@ -124,7 +124,7 @@ defmodule Cure.Elab.Phase5MotiveReadbackTest do
       case expected do
         :accept ->
           assert {:ok, env} = Program.elaborate(source)
-          assert :ok = Kernel.check_def(env, :"Std.Bounded#probe")
+          assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Std.Bounded#probe")
 
         :reject ->
           assert {:error, _reason} = Program.elaborate(source)
@@ -142,13 +142,13 @@ defmodule Cure.Elab.Phase5MotiveReadbackTest do
                end
                """)
 
-      nat = Inductive.builtin(env, :nat)
-      bounded = Inductive.builtin(env, :bounded)
-      ctors = Inductive.ctors_of(env, bounded)
+      nat = Cure.Elab.Env.builtin(env, :nat)
+      bounded = Cure.Elab.Env.builtin(env, :bounded)
+      ctors = Cure.Elab.Env.ctors_of(env, bounded)
       first = Enum.find(ctors, &(Cure.Elab.Name.base(&1.name) == "First")).name
       next = Enum.find(ctors, &(Cure.Elab.Name.base(&1.name) == "Next")).name
-      succ = Enum.find(Inductive.ctors_of(env, nat), &(Cure.Elab.Name.base(&1.name) == "S")).name
-      ctx = Context.extend(Context.empty(env), {:vdata, nat, []})
+      succ = Enum.find(Cure.Elab.Env.ctors_of(env, nat), &(Cure.Elab.Name.base(&1.name) == "S")).name
+      ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(env)), {:vdata, nat, []})
 
       %{ctx: ctx, bounded: bounded, first: first, next: next, succ: succ}
     end

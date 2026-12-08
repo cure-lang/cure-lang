@@ -16,8 +16,7 @@ defmodule Cure.Elab.Implementation do
   instance clause nor a default is a `:missing_method` error.
   """
 
-  alias Cure.Core.Env
-  alias Cure.Core.Inductive
+  alias Cure.Elab.Env
   alias Cure.Elab.{Coherence, Declarations, Resolve}
   alias Cure.MetaAST.Metadata
 
@@ -179,7 +178,7 @@ defmodule Cure.Elab.Implementation do
         head =
           core_type
           |> Cure.Core.Eval.eval([])
-          |> Cure.Core.Normalise.whnf_value(env, [])
+          |> Cure.Core.Normalise.whnf_value(Env.to_core(env), [])
           |> whnf_head_atom()
 
         case head do
@@ -384,7 +383,7 @@ defmodule Cure.Elab.Implementation do
 
     with {:ok, expected_core} <- Declarations.lower_type(expected_ast, expected_scope, expected_env),
          {:ok, actual_core} <- Declarations.lower_type(actual_ast, actual_scope, actual_env),
-         true <- Cure.Core.Conv.conv?(expected_core, actual_core, [], 0, env) do
+         true <- Cure.Core.Conv.conv?(expected_core, actual_core, [], 0, Env.to_core(env)) do
       :ok
     else
       _ ->
@@ -542,7 +541,7 @@ defmodule Cure.Elab.Implementation do
   # expressed through a payload-only higher-kinded interface. A constructor whose
   # arity is unknown (not a family) is left untouched — the existing behaviour.
   defp pad_head_args(ctor, args, env, depth) do
-    case Inductive.get_family(env, String.to_atom(ctor)) do
+    case Env.get_family(env, String.to_atom(ctor)) do
       %{params: params, indices: indices} ->
         level_prefix = Enum.take_while(params, fn {_n, d} -> d == {:level_type} end) |> length()
         surface_arity = length(params) - level_prefix + length(indices)

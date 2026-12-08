@@ -89,7 +89,7 @@ defmodule Cure.Elab.FarkasSoundnessTest do
           :"FarkasSoundnessCheck#antisym_example",
           :"FarkasSoundnessCheck#strict_to_pred_example"
         ] do
-      assert :ok = Kernel.check_def(env, name), "kernel check failed for #{inspect(name)}"
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), name), "kernel check failed for #{inspect(name)}"
     end
   end
 end

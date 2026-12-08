@@ -64,9 +64,9 @@ defmodule Cure.Compiler.MacroFuzzTest do
   test "module-aware generation resolves closed user enum categories" do
     assert {:ok, env} = Program.elaborate("mod M\n  type Flag = Off | On\n")
     assert {:ok, %{goal: {:data, :"M#Flag", [], []}}, terms} = MacroFuzz.sample_holes("Flag", 10, 23, env)
-    goal_value = Eval.eval({:data, :"M#Flag", [], []}, Context.env(Context.empty(env)))
+    goal_value = Eval.eval({:data, :"M#Flag", [], []}, Context.env(Context.empty(Cure.Elab.Env.to_core(env))))
 
-    assert Enum.all?(terms, &(Kernel.check(Context.empty(env), &1, goal_value) == :ok))
+    assert Enum.all?(terms, &(Kernel.check(Context.empty(Cure.Elab.Env.to_core(env)), &1, goal_value) == :ok))
     assert Enum.all?(terms, &match?({:ctor, name, []} when name in [:"M#Off", :"M#On"], &1))
   end
 
@@ -86,7 +86,11 @@ defmodule Cure.Compiler.MacroFuzzTest do
 
     assert Enum.all?(
              terms,
-             &(Kernel.check(Context.empty(env), &1, Eval.eval(goal, Context.env(Context.empty(env)))) == :ok)
+             &(Kernel.check(
+                 Context.empty(Cure.Elab.Env.to_core(env)),
+                 &1,
+                 Eval.eval(goal, Context.env(Context.empty(Cure.Elab.Env.to_core(env))))
+               ) == :ok)
            )
 
     assert Enum.all?(terms, &match?({:ctor, :"M#empty", []}, &1))
@@ -114,7 +118,7 @@ defmodule Cure.Compiler.MacroFuzzTest do
     source = "macro M\n  syntax m <value: Missing> becomes value\n"
     assert {:ok, tokens} = Lexer.tokenize(source, emit_events: false)
     assert {:ok, {:macro_def, _, _} = macro_def} = Parser.parse(tokens, emit_events: false)
-    assert {:ok, report} = MacroFuzz.category_coverage(macro_def, Cure.Core.Env.empty())
+    assert {:ok, report} = MacroFuzz.category_coverage(macro_def, Cure.Elab.Env.empty())
 
     refute report.complete?
     assert [%{category: "Missing", status: :unsupported}] = report.unsupported
@@ -127,7 +131,7 @@ defmodule Cure.Compiler.MacroFuzzTest do
 
     decorated = Cure.MetaAST.SourceDecorator.decorate(macro_def)
     stripped = Cure.MetaAST.Metadata.strip_diagnostics(decorated)
-    env = Cure.Core.Env.empty()
+    env = Cure.Elab.Env.empty()
     opts = [draws: 7, seed: 19]
 
     assert MacroFuzz.proof_cache_key(macro_def, env, opts) ==

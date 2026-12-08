@@ -32,7 +32,7 @@ defmodule Cure.Elab.CtorGuardTest do
   """
 
   test "same-constructor guarded arms elaborate (the fold runs)" do
-    assert {:ok, %Cure.Core.Env{}} = Program.elaborate(@src)
+    assert {:ok, %Cure.Elab.Env{}} = Program.elaborate(@src)
   end
 
   test "the folded guards dispatch correctly at runtime on the BEAM" do

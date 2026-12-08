@@ -1,12 +1,12 @@
 defmodule Cure.Elab.Collapsible do
   @moduledoc false
 
-  alias Cure.Core.{Grade, Inductive}
+  alias Cure.Core.Grade
 
   @type classification :: :runtime | :unreachable | {:collapse, {atom(), non_neg_integer(), term()}}
 
   @doc "Classify a kernel-checked case by its runtime-relevant alternatives."
-  @spec classify(Cure.Core.Env.t(), [{atom(), non_neg_integer(), term()}]) :: classification()
+  @spec classify(Cure.Core.Env.t() | Cure.Elab.Env.t(), [{atom(), non_neg_integer(), term()}]) :: classification()
   def classify(env, branches) do
     case Enum.reject(branches, fn {_cname, _arity, body} -> unreachable?(body) end) do
       [] ->
@@ -22,9 +22,9 @@ defmodule Cure.Elab.Collapsible do
 
   @doc "Whether a kernel-checked one-branch case carries no runtime choice or payload."
   def case?(env, cname, arity, body) do
-    with dname when dname != nil <- Inductive.ctor_family(env, cname),
-         %{indices: indices} <- Inductive.get_family(env, dname),
-         quantities when is_list(quantities) <- Inductive.ctor_quantities(env, cname),
+    with dname when dname != nil <- Cure.Elab.Env.ctor_family(env, cname),
+         %{indices: indices} <- Cure.Elab.Env.get_family(env, dname),
+         quantities when is_list(quantities) <- Cure.Elab.Env.ctor_quantities(env, cname),
          true <- arity == length(quantities) do
       all_erased? =
         Enum.all?(quantities, &Grade.erased?/1) and

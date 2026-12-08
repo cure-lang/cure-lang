@@ -36,9 +36,9 @@ defmodule Cure.Elab.ExtSolverTest do
       """
 
       assert {:ok, env} = Program.elaborate(source)
-      assert :ok = Kernel.check_def(env, :"ExtTest.CtorCong#pair_cong")
-      assert :ok = Kernel.check_def(env, :"ExtTest.CtorCong#pair_cong_sym")
-      assert :ok = Kernel.check_def(env, :"ExtTest.CtorCong#nested_cong")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"ExtTest.CtorCong#pair_cong")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"ExtTest.CtorCong#pair_cong_sym")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"ExtTest.CtorCong#nested_cong")
     end
 
     test "applies a registered @ext lemma to discharge abstract structure equality" do
@@ -79,9 +79,9 @@ defmodule Cure.Elab.ExtSolverTest do
       """
 
       assert {:ok, env} = Program.elaborate(source)
-      assert :ok = Kernel.check_def(env, :"ExtTest.RegisteredExt#pair_ext")
-      assert :ok = Kernel.check_def(env, :"ExtTest.RegisteredExt#use_pair_ext")
-      assert :ok = Kernel.check_def(env, :"ExtTest.RegisteredExt#use_pair_ext_sym")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"ExtTest.RegisteredExt#pair_ext")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"ExtTest.RegisteredExt#use_pair_ext")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"ExtTest.RegisteredExt#use_pair_ext_sym")
     end
 
     test "fails closed on unprovable goals, non-equality goals, and invalid @ext lemmas" do

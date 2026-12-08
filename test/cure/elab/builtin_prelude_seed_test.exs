@@ -1,20 +1,21 @@
 defmodule Cure.Elab.BuiltinPreludeSeedTest do
   use ExUnit.Case, async: true
-  alias Cure.Core.{Env, Inductive, Builtins}
+  alias Cure.Core.Builtins
+  alias Cure.Elab.Env
 
   @bool_src "@group(:core)\nmod Std.Bool\n  @builtin(:bool)\n  type Bool = False | True\n"
 
   test "compiling Std.Bool's own prelude source registers :bool" do
     {:ok, env} = Cure.Elab.Program.elaborate(@bool_src)
-    assert Inductive.builtin(env, :bool) == :"Std.Bool#Bool"
+    assert Cure.Elab.Env.builtin(env, :bool) == :"Std.Bool#Bool"
   end
 
   test "prelude-compiled Bool family is structurally identical to Builtins.seed's" do
     {:ok, env} = Cure.Elab.Program.elaborate(@bool_src)
-    seeded = Builtins.seed(Env.empty())
-    assert Inductive.get_family(env, :Bool) == Inductive.get_family(seeded, :Bool)
-    from_prelude = env |> Inductive.ctors_of(:Bool) |> Enum.sort_by(& &1.name)
-    from_seed = seeded |> Inductive.ctors_of(:Bool) |> Enum.sort_by(& &1.name)
+    seeded = Cure.Core.Env.empty() |> Builtins.seed() |> Env.from_core()
+    assert Cure.Elab.Env.get_family(env, :Bool) == Cure.Elab.Env.get_family(seeded, :Bool)
+    from_prelude = env |> Cure.Elab.Env.ctors_of(:Bool) |> Enum.sort_by(& &1.name)
+    from_seed = seeded |> Cure.Elab.Env.ctors_of(:Bool) |> Enum.sort_by(& &1.name)
     assert from_prelude == from_seed
   end
 
@@ -24,7 +25,7 @@ defmodule Cure.Elab.BuiltinPreludeSeedTest do
     # capture the key — the register pass only honors @builtin in prelude sources.
     src = "mod M\n  @builtin(:bool)\n  type Coin = Heads | Tails\n"
     {:ok, env} = Cure.Elab.Program.elaborate(src)
-    assert Inductive.builtin(env, :bool) == :"Std.Bool#Bool"
-    refute Inductive.builtin(env, :bool) == :Coin
+    assert Cure.Elab.Env.builtin(env, :bool) == :"Std.Bool#Bool"
+    refute Cure.Elab.Env.builtin(env, :bool) == :Coin
   end
 end

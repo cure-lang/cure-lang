@@ -1,7 +1,7 @@
 defmodule Cure.Elab.ProofAdmissionTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.{Program, ProofAdmission}
 
   defp false_proof(definitions, command, decorator \\ "") do

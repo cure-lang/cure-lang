@@ -1,7 +1,9 @@
 defmodule Cure.Elab.ProofInductionLoweringProbeTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Env, Kernel, Validator}
+  alias Cure.Core.{Kernel, Validator}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   @source """
@@ -28,7 +30,7 @@ defmodule Cure.Elab.ProofInductionLoweringProbeTest do
   test "enclosing-parameter induction is an ordinary recursive definition" do
     assert {:ok, env} = Program.elaborate(@source)
     assert Env.certified?(env, :parameter_induction)
-    assert :ok = Kernel.check_def(env, :parameter_induction)
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :parameter_induction)
 
     body = Env.get_def(env, :parameter_induction).body
     assert Enum.any?(Validator.nodes(body), &match?({:global, :"InductionLoweringProbe#parameter_induction"}, &1))
@@ -40,7 +42,7 @@ defmodule Cure.Elab.ProofInductionLoweringProbeTest do
 
     assert helper.name == :"InductionLoweringProbe#expression_induction_aux"
     assert Env.certified?(env, :expression_induction_aux)
-    assert :ok = Kernel.check_def(env, :expression_induction_aux)
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :expression_induction_aux)
 
     nodes = Validator.nodes(helper.body)
     assert Enum.any?(nodes, &match?({:global, :"InductionLoweringProbe#expression_induction_aux"}, &1))
@@ -70,7 +72,7 @@ defmodule Cure.Elab.ProofInductionLoweringProbeTest do
 
     assert {:ok, env} = Program.elaborate(source)
     assert Env.certified?(env, :plus_zero_right)
-    assert :ok = Kernel.check_def(env, :plus_zero_right)
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :plus_zero_right)
 
     nodes = env |> Env.get_def(:plus_zero_right) |> Map.fetch!(:body) |> Validator.nodes()
     refute Enum.any?(nodes, &match?({:induction, _, _}, &1))
@@ -93,7 +95,7 @@ defmodule Cure.Elab.ProofInductionLoweringProbeTest do
 
     assert {:ok, env} = Program.elaborate(source)
     assert Env.certified?(env, :rebuild)
-    assert :ok = Kernel.check_def(env, Env.resolve_key(env, env.defs, :rebuild))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), Env.resolve_key(env, env.defs, :rebuild))
   end
 
   test "an arbitrary constructor expression is closure-lifted to a private total helper" do
@@ -114,7 +116,7 @@ defmodule Cure.Elab.ProofInductionLoweringProbeTest do
     helper_name = :"LiftedExpressionInduction#__induction_prove_1"
     assert %{body: helper_body} = Env.get_def(env, helper_name)
     assert Env.certified?(env, helper_name)
-    assert :ok = Kernel.check_def(env, helper_name)
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), helper_name)
 
     assert Enum.any?(Validator.nodes(helper_body), &match?({:global, ^helper_name}, &1))
     refute Enum.any?(Validator.nodes(helper_body), &match?({:induction, _, _}, &1))
@@ -136,7 +138,7 @@ defmodule Cure.Elab.ProofInductionLoweringProbeTest do
     assert {:ok, env} = Program.elaborate(source)
     helper_name = :"LiftedLocalInduction#__induction_prove_1"
     assert Env.certified?(env, helper_name)
-    assert :ok = Kernel.check_def(env, helper_name)
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), helper_name)
   end
 
   test "indexed induction reuses ordinary impossible-case coverage" do
@@ -155,7 +157,7 @@ defmodule Cure.Elab.ProofInductionLoweringProbeTest do
 
     assert {:ok, env} = Program.elaborate(source)
     assert Env.certified?(env, :zero_only)
-    assert :ok = Kernel.check_def(env, :zero_only)
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :zero_only)
   end
 
   test "multi-recursive constructors receive hypotheses in field order" do
@@ -173,7 +175,7 @@ defmodule Cure.Elab.ProofInductionLoweringProbeTest do
 
     assert {:ok, env} = Program.elaborate(source)
     assert Env.certified?(env, :tree_refl)
-    assert :ok = Kernel.check_def(env, :tree_refl)
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :tree_refl)
   end
 
   test "canonical Int induction follows its ordinary constructors" do
@@ -187,7 +189,7 @@ defmodule Cure.Elab.ProofInductionLoweringProbeTest do
 
     assert {:ok, env} = Program.elaborate(source)
     assert Env.certified?(env, :int_refl)
-    assert :ok = Kernel.check_def(env, :int_refl)
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :int_refl)
   end
 
   test "nested induction over another enclosing parameter remains ordinary recursion" do
@@ -207,7 +209,7 @@ defmodule Cure.Elab.ProofInductionLoweringProbeTest do
 
     assert {:ok, env} = Program.elaborate(source)
     assert Env.certified?(env, :nested)
-    assert :ok = Kernel.check_def(env, :nested)
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :nested)
   end
 
   test "ordinary totality rejects a non-decreasing call hidden inside induction" do

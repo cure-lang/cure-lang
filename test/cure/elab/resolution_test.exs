@@ -1,7 +1,9 @@
 defmodule Cure.Elab.ResolutionTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Env, Grade, Inductive}
+  alias Cure.Core.{Grade, Inductive}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.Resolution
 
   test "declaration registration establishes canonical family, ctor, and def identities" do
@@ -9,7 +11,7 @@ defmodule Cure.Elab.ResolutionTest do
 
     env =
       env
-      |> Inductive.declare(Inductive.family(:Nat, [], [], Cure.Core.Sort.finite_closed(0)), [
+      |> Env.declare(Inductive.family(:Nat, [], [], Cure.Core.Sort.finite_closed(0)), [
         Inductive.ctor(:Z, [], []),
         Inductive.ctor(:S, [{:n, {:data, :Nat, [], []}}], [])
       ])
@@ -29,7 +31,7 @@ defmodule Cure.Elab.ResolutionTest do
   test "qualified type and value paths resolve exact canonical keys" do
     env =
       Env.with_owner(Env.empty(), "Std.Nat")
-      |> Inductive.declare(Inductive.family(:Nat, [], [], Cure.Core.Sort.finite_closed(0)), [Inductive.ctor(:Z, [], [])])
+      |> Env.declare(Inductive.family(:Nat, [], [], Cure.Core.Sort.finite_closed(0)), [Inductive.ctor(:Z, [], [])])
 
     assert Resolution.resolve_qualified(env, "Std.Nat.Z", :value) == {:ok, :"Std.Nat#Z"}
     assert Resolution.resolve_qualified(env, "Std.Nat", :type) == {:ok, :"Std.Nat#Nat"}
@@ -40,7 +42,7 @@ defmodule Cure.Elab.ResolutionTest do
   test "qualified lookup never falls back to an unrelated bare key" do
     env =
       Env.empty()
-      |> Inductive.declare(Inductive.family(:Bool, [], [], Cure.Core.Sort.finite_closed(0)), [
+      |> Env.declare(Inductive.family(:Bool, [], [], Cure.Core.Sort.finite_closed(0)), [
         Inductive.ctor(:True, [], [])
       ])
 
@@ -95,10 +97,10 @@ defmodule Cure.Elab.ResolutionTest do
   test "bare lookup resolves one canonical provider and reports direct ambiguity" do
     env =
       %Env{import_modules: MapSet.new(["Std.Foo", "Std.Bar"])}
-      |> Inductive.declare(Inductive.family(:"Std.Foo#Nat", [], [], Cure.Core.Sort.finite_closed(0)), [
+      |> Env.declare(Inductive.family(:"Std.Foo#Nat", [], [], Cure.Core.Sort.finite_closed(0)), [
         Inductive.ctor(:"Std.Foo#Z", [], [])
       ])
-      |> Inductive.declare(Inductive.family(:"Std.Bar#Nat", [], [], Cure.Core.Sort.finite_closed(0)), [
+      |> Env.declare(Inductive.family(:"Std.Bar#Nat", [], [], Cure.Core.Sort.finite_closed(0)), [
         Inductive.ctor(:"Std.Bar#Z", [], [])
       ])
 
@@ -133,8 +135,8 @@ defmodule Cure.Elab.ResolutionTest do
   test "the current module's canonical declaration wins a bare lookup" do
     env =
       Env.with_owner(Env.empty(), "Main")
-      |> Inductive.declare(Inductive.family(:Nat, [], [], Cure.Core.Sort.finite_closed(0)), [])
-      |> Inductive.declare(Inductive.family(:"Std.Nat#Nat", [], [], Cure.Core.Sort.finite_closed(0)), [])
+      |> Env.declare(Inductive.family(:Nat, [], [], Cure.Core.Sort.finite_closed(0)), [])
+      |> Env.declare(Inductive.family(:"Std.Nat#Nat", [], [], Cure.Core.Sort.finite_closed(0)), [])
 
     assert Resolution.resolve_bare(env, :Nat) == {:ok, :"Main#Nat"}
     assert Resolution.ambiguous_modules(env, :Nat) == []
@@ -143,7 +145,7 @@ defmodule Cure.Elab.ResolutionTest do
   test "shadowed_origin reports canonical owner metadata" do
     env =
       Env.empty()
-      |> Inductive.declare(Inductive.family(:"Std.Nat#Nat", [], [], Cure.Core.Sort.finite_closed(0)), [
+      |> Env.declare(Inductive.family(:"Std.Nat#Nat", [], [], Cure.Core.Sort.finite_closed(0)), [
         Inductive.ctor(:"Std.Nat#Z", [], [])
       ])
 

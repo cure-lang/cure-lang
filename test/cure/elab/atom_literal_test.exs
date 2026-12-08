@@ -5,7 +5,7 @@ defmodule Cure.Elab.AtomLiteralTest do
   of type `Atom`, and runs on the BEAM as the native atom `:ok`.
   """
   use ExUnit.Case, async: true
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.{Program, Emit}
 
   test "an atom literal elaborates to {:atom_lit, _} : Atom" do

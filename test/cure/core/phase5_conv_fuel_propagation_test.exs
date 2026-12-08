@@ -1,7 +1,7 @@
 defmodule Cure.Core.Phase5ConvFuelPropagationTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Context, Conv, Env, Kernel, Normalise, Term}
+  alias Cure.Core.{Context, Conv, Kernel, Normalise, Term}
   alias Cure.Elab.Program
 
   @source """
@@ -15,11 +15,11 @@ defmodule Cure.Core.Phase5ConvFuelPropagationTest do
   setup_all do
     assert {:ok, signature} = Program.elaborate(@source)
     key = :"Phase5ConvFuelProbe#flip"
-    assert :ok = Kernel.check_def(signature, key)
-    assert Env.certified?(signature, key)
-    assert Term.closed?(Env.get_def(signature, key).body)
-    bool = Kernel.bool_type_value(signature)
-    ctx = Context.extend(Context.empty(signature), bool)
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(signature), key)
+    assert Cure.Elab.Env.certified?(signature, key)
+    assert Term.closed?(Cure.Elab.Env.get_def(signature, key).body)
+    bool = Kernel.bool_type_value(Cure.Elab.Env.to_core(signature))
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(signature)), bool)
     folded = {:app, {:global, key}, {:var, 0}}
 
     exposed =
@@ -33,7 +33,7 @@ defmodule Cure.Core.Phase5ConvFuelPropagationTest do
     assert {:case, {:var, 0}, _, _} = exposed
     assert :ok = Kernel.check(ctx, folded, bool)
     assert :ok = Kernel.check(ctx, exposed, bool)
-    {:ok, ctx: ctx, signature: signature, folded: folded, exposed: exposed, key: key}
+    {:ok, ctx: ctx, signature: Cure.Elab.Env.to_core(signature), folded: folded, exposed: exposed, key: key}
   end
 
   test "public bounded conversion reports genuine exposed-stuck exhaustion in both directions", f do

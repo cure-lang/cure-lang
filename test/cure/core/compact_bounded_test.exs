@@ -11,7 +11,7 @@ defmodule Cure.Core.CompactBoundedTest do
   # integer, never a 1.1M-node tower. This is the antibody for the kernel change.
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Kernel, Context, Eval, Conv, Normalise, Serialize, Term, Value, Inductive}
+  alias Cure.Core.{Kernel, Context, Eval, Conv, Normalise, Serialize, Term, Value}
   alias Cure.Elab.Program
 
   # A sig/context in which the canonical `Bounded` family is registered (it is not
@@ -24,11 +24,11 @@ defmodule Cure.Core.CompactBoundedTest do
     env
   end
 
-  defp ctx, do: Context.empty(sig())
+  defp ctx, do: Context.empty(Cure.Elab.Env.to_core(sig()))
 
   # The kernel's inferred type for `{:bounded_lit, k}` is `Bounded(k+1)` (the
   # minimal bound), i.e. the value `{:vdata, :Bounded, [{:vnat, k+1}]}`.
-  defp bounded_val(bound), do: {:vdata, Inductive.builtin(sig(), :bounded), [{:vnat, bound}]}
+  defp bounded_val(bound), do: {:vdata, Cure.Elab.Env.builtin(sig(), :bounded), [{:vnat, bound}]}
 
   describe "shape + typing" do
     test "term? / value? accept non-negative literals and reject negatives" do
@@ -133,7 +133,7 @@ defmodule Cure.Core.CompactBoundedTest do
       # Elaborate the module ONCE up front (that cost is not what we are timing);
       # the timed block exercises only the kernel operations on the compact literal.
       s = sig()
-      c = Context.empty(s)
+      c = Context.empty(Cure.Elab.Env.to_core(s))
       char_ty = bounded_val(1_114_112)
 
       {micros, _} =

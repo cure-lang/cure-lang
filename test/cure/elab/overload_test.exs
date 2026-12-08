@@ -35,7 +35,7 @@ defmodule Cure.Elab.OverloadTest do
   # feeding a member's own domains back in as "argument types" must resolve to
   # exactly that member — a behavioral round-trip that needs no synthetic terms.
   defp domains(env, key) do
-    %{type: pi} = Cure.Core.Env.get_def(env, key)
+    %{type: pi} = Cure.Elab.Env.get_def(env, key)
     walk(pi)
   end
 

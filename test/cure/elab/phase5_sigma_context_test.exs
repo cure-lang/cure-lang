@@ -1,7 +1,9 @@
 defmodule Cure.Elab.Phase5SigmaContextTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Env, Kernel}
+  alias Cure.Core.Kernel
+
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   test "a nested Sigma preserves implicit arguments from the preceding telescope" do
@@ -35,8 +37,8 @@ defmodule Cure.Elab.Phase5SigmaContextTest do
     """
 
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def_type(env, :"SigmaAnnotationContext#inspect_nested")
-    assert :ok = Kernel.check_def(env, :"SigmaAnnotationContext#inspect_nested")
+    assert :ok = Kernel.check_def_type(Cure.Elab.Env.to_core(env), :"SigmaAnnotationContext#inspect_nested")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"SigmaAnnotationContext#inspect_nested")
 
     %{type: {:pi, _, _, {:pi, _, _, {:pi, _, sigma, _}}}} =
       Env.get_def(env, :"SigmaAnnotationContext#inspect_nested")
@@ -74,8 +76,8 @@ defmodule Cure.Elab.Phase5SigmaContextTest do
       """
 
       assert {:ok, env} = Program.elaborate(source)
-      assert :ok = Kernel.check_def_type(env, :"AnnotationContextProbe#inspect")
-      assert :ok = Kernel.check_def(env, :"AnnotationContextProbe#inspect")
+      assert :ok = Kernel.check_def_type(Cure.Elab.Env.to_core(env), :"AnnotationContextProbe#inspect")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"AnnotationContextProbe#inspect")
     end
   end
 
@@ -100,8 +102,8 @@ defmodule Cure.Elab.Phase5SigmaContextTest do
       """
 
       assert {:ok, env} = Program.elaborate(source)
-      assert :ok = Kernel.check_def_type(env, :"SigmaFreshBinderContext#inspect")
-      assert :ok = Kernel.check_def(env, :"SigmaFreshBinderContext#inspect")
+      assert :ok = Kernel.check_def_type(Cure.Elab.Env.to_core(env), :"SigmaFreshBinderContext#inspect")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"SigmaFreshBinderContext#inspect")
     end
   end
 

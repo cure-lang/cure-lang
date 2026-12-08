@@ -40,19 +40,21 @@ defmodule Cure.Core.TotalityCertificatePropertyTest do
     check all(depth <- integer(0..8), max_runs: 40) do
       env =
         Env.empty()
-        |> Env.with_owner("Property")
         |> Env.add_def(
-          :leaf,
+          :"Property#leaf",
           {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}},
           {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}}
         )
 
       body = nested_calls(depth)
-      env = Env.add_def(env, :root, {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}}, body)
-      fresh = Certificate.direct_summary(:root, body, env)
 
-      assert Certificate.cached_summary_valid?(fresh, :root, body, env)
-      assert fresh == Certificate.direct_summary(:root, body, env)
+      env =
+        Env.add_def(env, :"Property#root", {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}}, body)
+
+      fresh = Certificate.direct_summary(:"Property#root", body, env)
+
+      assert Certificate.cached_summary_valid?(fresh, :"Property#root", body, env)
+      assert fresh == Certificate.direct_summary(:"Property#root", body, env)
       assert Enum.count(fresh.calls) == depth
       assert fresh.calls |> Enum.map(& &1.id) |> Enum.uniq() |> length() == depth
     end
@@ -104,16 +106,18 @@ defmodule Cure.Core.TotalityCertificatePropertyTest do
     check all(path <- list_of(member_of(positions), min_length: 1, max_length: 24), max_runs: 100) do
       env =
         Env.empty()
-        |> Env.with_owner("Property")
         |> Env.add_def(
-          :leaf,
+          :"Property#leaf",
           {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}},
           {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}}
         )
 
       body = {:ctor, :Root, [Enum.reduce(path, {:global, :"Property#leaf"}, &wrap_global_position/2)]}
-      env = Env.add_def(env, :root, {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}}, body)
-      summary = Certificate.direct_summary(:root, body, env)
+
+      env =
+        Env.add_def(env, :"Property#root", {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}}, body)
+
+      summary = Certificate.direct_summary(:"Property#root", body, env)
 
       assert Enum.map(summary.calls, & &1.callee) == [:"Property#leaf"]
       assert Enum.all?(summary.calls, &(Cure.Elab.Name.owner(&1.callee) == "Property"))

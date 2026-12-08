@@ -113,7 +113,7 @@ defmodule Cure.Elab.CarriedIndexSiblingTest do
       """)
 
     assert {:ok, env} = Program.elaborate(src)
-    assert Cure.Core.Term.closed?(Cure.Core.Env.get_def(env, :"P#keep_parameter").body)
+    assert Cure.Core.Term.closed?(Cure.Elab.Env.get_def(env, :"P#keep_parameter").body)
   end
 
   test "a later carried sibling is reindexed by the transported earlier sibling" do

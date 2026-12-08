@@ -1,7 +1,7 @@
 defmodule Cure.Elab.DirectCallProvenanceTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   test "a macro-generated call retains its invocation and definition frames in the trusted summary" do

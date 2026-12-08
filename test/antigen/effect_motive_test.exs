@@ -23,7 +23,9 @@ defmodule Antigen.EffectMotiveTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Context, Conv, Env, Grade, Kernel}
+  alias Cure.Core.{Context, Conv, Grade, Kernel}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   @nat {:data, :"P#Nat", [], []}
@@ -52,7 +54,7 @@ defmodule Antigen.EffectMotiveTest do
 
   # (1) ACCEPT PIN — the whole point of the clause.
   test "accept pin: a motive whose body is Effect(T) sorts (no :bad_motive)" do
-    assert {:ok, _} = Kernel.infer(Context.empty(env()), case_on_nat({:effect_type, @nat}))
+    assert {:ok, _} = Kernel.infer(Context.empty(Cure.Elab.Env.to_core(env())), case_on_nat({:effect_type, @nat}))
   end
 
   # (1) REJECT PIN — the accept set is bounded. `Effect(valNat)` is not a type, because
@@ -62,7 +64,7 @@ defmodule Antigen.EffectMotiveTest do
   test "reject pin: a motive whose body is Effect(<value global>) still fails :bad_motive" do
     body = {:effect_type, {:global, :valNat}}
 
-    assert {:error, :bad_motive} = Kernel.infer(Context.empty(env()), case_on_nat(body))
+    assert {:error, :bad_motive} = Kernel.infer(Context.empty(Cure.Elab.Env.to_core(env())), case_on_nat(body))
   end
 
   # (3) TERMINATION PIN — structural descent, so a nested head cannot diverge. Level is
@@ -78,7 +80,7 @@ defmodule Antigen.EffectMotiveTest do
          {:"P#S", 1, {:effect_pure, {:effect_pure, {:ctor, :"P#Z", []}}}}
        ]}
 
-    assert {:ok, _} = Kernel.infer(Context.empty(env()), kase)
+    assert {:ok, _} = Kernel.infer(Context.empty(Cure.Elab.Env.to_core(env())), kase)
   end
 
   # (2) NO-NEW-EQUATIONS PIN. The sorter clause must not have made `Effect` transparent.
@@ -88,7 +90,7 @@ defmodule Antigen.EffectMotiveTest do
   # these go red — which is the intended alarm.
   test "no-new-equations pin: Effect stays congruence-only and equates nothing new" do
     e = env()
-    sig = Context.signature(Context.empty(e))
+    sig = Context.signature(Context.empty(Cure.Elab.Env.to_core(e)))
 
     assert Conv.conv?({:effect_type, @nat}, {:effect_type, @nat}, e, 0, sig),
            "Effect(Nat) must be convertible with itself"

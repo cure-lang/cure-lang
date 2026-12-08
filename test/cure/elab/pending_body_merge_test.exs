@@ -22,7 +22,7 @@ defmodule Cure.Elab.PendingBodyMergeTest do
   """
   use ExUnit.Case, async: false
 
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   @method :"Std.Literal#__impl_ExpressibleByCharacterLiteral_Std.Char#Char_from_character_literal"

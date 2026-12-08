@@ -3,7 +3,9 @@ defmodule Cure.Elab.ProofStateIntegrationTest do
 
   import ExUnit.CaptureIO
 
-  alias Cure.Core.{Context, Env, Eval, Kernel}
+  alias Cure.Core.{Context, Eval, Kernel}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Program, ProofGoal, ProofState}
   alias Cure.LSP.Server
   alias Cure.Pipeline.Events
@@ -24,7 +26,7 @@ defmodule Cure.Elab.ProofStateIntegrationTest do
   test "command observations retain named before/after states and checked closure" do
     Events.subscribe(:type_checker, :proof_state)
     assert {{:ok, env}, states} = ProofState.elaborate(@proof, file: "observed.cure")
-    assert :ok = Kernel.check_def(env, :"Observed#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Observed#theorem")
     assert Enum.map(states, & &1.phase) == [:before, :after, :before, :after, :before, :after]
     assert [] = ProofState.remaining(states)
 
@@ -81,7 +83,7 @@ defmodule Cure.Elab.ProofStateIntegrationTest do
     assert %{phase: :before, goals: [%{goal: "Equivalent(Int, x, x)", context: context}]} = before
     assert "h : Equivalent(Int, x, x)" in context
     assert %{phase: :after, goals: []} = after_state
-    assert :ok = Kernel.check_def(env, :"DirectSolverView#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"DirectSolverView#theorem")
     assert [%{"goal" => "Equivalent(Int, x, x)"}] = request(source, position(source, "by assumption"))
     assert [] = request(source, position(source, "by assumption", :end))
 
@@ -209,7 +211,7 @@ defmodule Cure.Elab.ProofStateIntegrationTest do
                     %{lemmas: [], rules: [%{kind: :proof_adaptation}], command: %{path: "adapt_trace.cure"}},
                     %{file: "adapt_trace.cure"}}
 
-    assert :ok = Kernel.check_def(traced_env, :"AdaptTrace#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(traced_env), :"AdaptTrace#theorem")
     assert {:ok, plain_env} = Program.elaborate(String.replace(source, "simp?", "simplify"))
     assert Env.get_def(traced_env, :theorem).body == Env.get_def(plain_env, :theorem).body
   end
@@ -228,7 +230,7 @@ defmodule Cure.Elab.ProofStateIntegrationTest do
     """
 
     assert {:ok, env} = Program.elaborate(source, file: "explicit_trace.cure")
-    assert :ok = Kernel.check_def(env, :"ExplicitTrace#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"ExplicitTrace#theorem")
     assert_receive {Events, :type_checker, :simp_trace, %{rules: rules}, %{file: "explicit_trace.cure"}}
     assert Enum.any?(rules, &match?(%{kind: :explicit_rule}, &1))
     assert {:ok, plain} = Program.elaborate(String.replace(source, "simp?", "simplify"))
@@ -252,7 +254,7 @@ defmodule Cure.Elab.ProofStateIntegrationTest do
     assert "fact : Equivalent(Int, x, x)" in context
     assert "x : Int" in context
     refute Enum.any?(context, &String.contains?(&1, "Equivalent(Int, fact, fact)"))
-    assert :ok = Kernel.check_def(env, :"NamedHave#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"NamedHave#theorem")
   end
 
   test "simp tracing names the ambient lemma only when it actually rewrites" do
@@ -279,7 +281,7 @@ defmodule Cure.Elab.ProofStateIntegrationTest do
     """
 
     assert {:ok, env} = Program.elaborate(source, file: "ambient_trace.cure")
-    assert :ok = Kernel.check_def(env, :"AmbientTrace#reduced")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"AmbientTrace#reduced")
 
     assert_receive {Events, :type_checker, :simp_trace,
                     %{lemmas: [:"AmbientTrace#plus_zero", :"AmbientTrace#plus_zero"]}, %{file: "ambient_trace.cure"}}
@@ -305,7 +307,7 @@ defmodule Cure.Elab.ProofStateIntegrationTest do
 
   defp equality_goal(env) do
     %{type: {:pi, grade, domain, target}} = Env.get_def(env, :"EqualityView#theorem")
-    context = Context.extend(Context.empty(env), Eval.eval(domain, []), grade)
+    context = Context.extend(Context.empty(Cure.Elab.Env.to_core(env)), Eval.eval(domain, []), grade)
     ProofGoal.new(target, ["x"], context, env)
   end
 

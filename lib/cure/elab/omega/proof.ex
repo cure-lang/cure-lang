@@ -19,7 +19,8 @@ defmodule Cure.Elab.Omega.Proof do
   not assumptions added to the goal.
   """
 
-  alias Cure.Core.{Context, Env, Eval, Kernel, Normalise, Quote}
+  alias Cure.Core.{Context, Eval, Kernel, Normalise, Quote}
+  alias Cure.Elab.Env
 
   @order :"Std.Proof.IntOrder#IsLessThanOrEqual"
   @int :"Std.Int#Int"

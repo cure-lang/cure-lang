@@ -58,7 +58,7 @@ defmodule Antigen.CycleRuleAntibodyTest do
          s
        end).()
 
-  defp one_var_ctx(s), do: Context.extend(Context.empty(s), {:vdata, :Nat, []})
+  defp one_var_ctx(s), do: Context.extend(Context.empty(Cure.Elab.Env.to_core(s)), {:vdata, :Nat, []})
   defp a_lvl, do: {:vneutral, {:nvar, 0}}
 
   # ---- independent reachability oracle (no kernel internals) -----------------
@@ -153,7 +153,7 @@ defmodule Antigen.CycleRuleAntibodyTest do
         Inductive.ctor(:ia, [], [{:app, {:var, 1}, [{:var, 1}]}])
       ])
 
-    ctx = Context.empty(env) |> Context.extend(Eval.eval(wr, []))
+    ctx = Context.empty(Cure.Elab.Env.to_core(env)) |> Context.extend(Eval.eval(wr, []))
     refute :impossible == Kernel.branch_unify(ctx, :IA, :ia, [{:vneutral, {:nvar, 0}}])
   end
 end

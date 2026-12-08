@@ -1,7 +1,9 @@
 defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Context, Env, Eval, Inductive, Kernel, Normalise, Sort, Term, UniverseLevel}
+  alias Cure.Core.{Context, Eval, Inductive, Kernel, Normalise, Sort, Term, UniverseLevel}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Elaborator, Program, Relevance}
 
   @tag_source """
@@ -33,13 +35,13 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
     """
 
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, :"PhantomFixedMajor#inspect")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"PhantomFixedMajor#inspect")
 
     assert %{body: {:lam, _, payload, {:case, scrutinee, motive, branches} = term}} =
              Env.get_def(env, :"PhantomFixedMajor#inspect")
 
     assert {:lam, grade, tag, {:lam, major_grade, major_type, {:data, output, [{:var, 2}], []}}} = motive
-    ctx = Context.extend(Context.empty(env), Eval.eval(payload, []))
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(env)), Eval.eval(payload, []))
     goal = {:data, output, [{:var, 0}], []}
     assert :ok = Kernel.check(ctx, term, Eval.eval(goal, Context.env(ctx)))
 
@@ -61,7 +63,7 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
   test "fixed-index wrappers compose with projected reconstructed-carrier convoys", %{tmp_dir: dir} do
     source = projected_carrier_source(dir)
     assert {:ok, env} = Program.elaborate(source, source_roots: [dir])
-    assert :ok = Kernel.check_def(env, :"TinyPackedCarrier#inspect")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"TinyPackedCarrier#inspect")
     assert %{body: body} = Env.get_def(env, :"TinyPackedCarrier#inspect")
     assert Term.closed?(body)
 
@@ -75,7 +77,7 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
   test "projected reconstructed carriers reject a wrong branch and an unrelated well-typed goal", %{tmp_dir: dir} do
     source = projected_carrier_source(dir)
     assert {:ok, env} = Program.elaborate(source, source_roots: [dir])
-    assert :ok = Kernel.check_def(env, :"TinyPackedCarrier#inspect")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"TinyPackedCarrier#inspect")
 
     wrong_branch = String.replace(source, "WasMore(rest, edge, tail)", "WasDone(edge)")
     assert {:error, _} = Program.elaborate(wrong_branch, source_roots: [dir])
@@ -91,7 +93,7 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
     assert {:error, _} = Program.elaborate(wrong_goal, source_roots: [dir])
 
     %{type: type, body: body} = Env.get_def(env, :"TinyPackedCarrier#inspect")
-    {ctx, result, term} = definition_frame(type, body, Context.empty(env))
+    {ctx, result, term} = definition_frame(type, body, Context.empty(Cure.Elab.Env.to_core(env)))
     assert {:data, view, [n, machine], [input, _package]} = result
     package_type = {:data, :"TinyPackedCarrier#Pack", [n, machine], [input]}
     other_ctx = Context.extend(ctx, Eval.eval(package_type, Context.env(ctx)))
@@ -187,13 +189,13 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
     assert [_, _] = right
     nat = {:data, :"Std.Bounded#Nat", [], []}
     zero = {:ctor, :"Std.Bounded#Z", []}
-    ctx = Context.extend(Context.empty(env), Eval.eval(nat, []))
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(env)), Eval.eval(nat, []))
     ctx = Context.extend(ctx, Eval.eval({:data, :"Std.Bounded#Evidence", [], [zero]}, Context.env(ctx)))
     parameter = {:app, {:global, :"Std.Bounded#unrelated"}, {:var, 1}}
     completed = {:ctor, :"Std.Bounded#OZero", [parameter, {:var, 0}]}
     assert {:ok, _} = Kernel.infer(ctx, completed)
     assert {:error, _} = Kernel.infer(ctx, {:ctor, :"Std.Bounded#OZero", [parameter, parameter, {:var, 0}]})
-    assert :ok = Kernel.check_def(env, :"Std.Bounded#prove")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Std.Bounded#prove")
   end
 
   test "proof wrappers preserve existing zero-parameter constructor bodies" do
@@ -205,7 +207,7 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
       |> String.replace("Output(unrelated(value), choose(value))", "Output(choose(value))")
 
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, :"Std.Bounded#prove")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Std.Bounded#prove")
   end
 
   test "the goal's open sort is shifted past fresh motive binders" do
@@ -213,7 +215,7 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
     payload = {:data, :"Std.Bounded#Payload", [], [{:ctor, :"Std.Bounded#Zero", []}]}
 
     env =
-      Inductive.declare(
+      Env.declare(
         env,
         Inductive.family(
           :LevelView,
@@ -225,7 +227,7 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
       )
 
     ctx =
-      Context.empty(env)
+      Context.empty(Cure.Elab.Env.to_core(env))
       |> Context.extend({:vlevel_type}, :erased)
       |> Context.extend(Eval.eval(payload, []))
 
@@ -265,7 +267,7 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
   test "dependency closure carries hidden unrestricted followers by index" do
     source = shadow_source()
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, :"Std.Bounded#probe")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Std.Bounded#probe")
     assert {:ok, _env} = Program.elaborate(String.replace(source, "    let evidence = evidence\n", ""))
   end
 
@@ -273,7 +275,7 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
     [declarations, _probe] = String.split(shadow_source("@erased "), "  fn probe", parts: 2)
     assert {:ok, env} = Program.elaborate(declarations <> "end\n")
     nat = {:data, :"Std.Bounded#Nat", [], []}
-    ctx = Context.extend(Context.empty(env), Eval.eval(nat, []))
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(env)), Eval.eval(nat, []))
     machine = {:data, :"Std.Bounded#Machine", [], [{:var, 0}]}
     ctx = Context.extend(ctx, Eval.eval(machine, Context.env(ctx)))
     state = {:data, :"Std.Bounded#State", [], [{:var, 1}]}
@@ -382,7 +384,7 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
       case expected do
         :accept ->
           assert {:ok, env} = Program.elaborate(source)
-          assert :ok = Kernel.check_def(env, :"Std.Bounded#probe")
+          assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Std.Bounded#probe")
 
         :reject ->
           assert {:error, _reason} = Program.elaborate(source)
@@ -392,7 +394,7 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
 
   test "a fixed nullary index retains a major-dependent original goal" do
     assert {:ok, env} = Program.elaborate(@tag_source)
-    assert :ok = Kernel.check_def(env, :"Std.Bounded#exact")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Std.Bounded#exact")
   end
 
   test "an indexed index carries its dependent ambient carrier" do
@@ -415,7 +417,7 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
     """
 
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, :"Std.Bounded#exact")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Std.Bounded#exact")
   end
 
   test "a wrong proof branch is still rejected" do
@@ -430,7 +432,7 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
     wrong_type = {:pi, :unrestricted, payload, {:data, :"Std.Bounded#Tag", [], []}}
 
     assert {:error, _reason} =
-             Kernel.check(Context.empty(env), body, Eval.eval(wrong_type, []))
+             Kernel.check(Context.empty(Cure.Elab.Env.to_core(env)), body, Eval.eval(wrong_type, []))
   end
 
   test "the original generic fixed-domain motive remains invalid" do
@@ -438,7 +440,12 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
     tag = {:data, :"Std.Bounded#Tag", [], []}
     payload = fn index -> {:data, :"Std.Bounded#Payload", [], [index]} end
     view = fn value -> {:data, :"Std.Bounded#AtZero", [], [value]} end
-    ctx = Context.extend(Context.empty(env), Eval.eval(payload.({:ctor, :"Std.Bounded#Zero", []}), []))
+
+    ctx =
+      Context.extend(
+        Context.empty(Cure.Elab.Env.to_core(env)),
+        Eval.eval(payload.({:ctor, :"Std.Bounded#Zero", []}), [])
+      )
 
     motive =
       {:lam, :unrestricted, tag, {:lam, :unrestricted, payload.({:var, 0}), view.({:var, 0})}}
@@ -450,7 +457,7 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
   test "computed with refines a folded result goal in both convoy and proof forms" do
     for proof <- ["", " proof observed"] do
       assert {:ok, env} = Program.elaborate(computed_with_source(proof))
-      assert :ok = Kernel.check_def(env, :"Std.Bounded#prove")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Std.Bounded#prove")
       {ctx, _scrutinee, _arms, _goal} = computed_with_context(env)
       opaque_call = {:app, {:global, :"Std.Bounded#unrelated"}, {:var, 1}}
       assert ^opaque_call = Normalise.nf(ctx, opaque_call)
@@ -516,7 +523,7 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
       |> String.replace("False() -> OOne(evidence)", "S(rest) -> OOne(evidence)")
 
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, :"Std.Bounded#prove")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Std.Bounded#prove")
   end
 
   defp computed_with_source(proof \\ "") do
@@ -549,7 +556,7 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
 
   defp computed_with_context(env) do
     nat = {:data, :"Std.Bounded#Nat", [], []}
-    ctx = Context.extend(Context.empty(env), Eval.eval(nat, []))
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(env)), Eval.eval(nat, []))
     evidence = {:data, :"Std.Bounded#Evidence", [], [{:app, {:global, :"Std.Bounded#choose"}, {:var, 0}}]}
     ctx = Context.extend(ctx, Eval.eval(evidence, Context.env(ctx)))
 
@@ -593,12 +600,12 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
     assert Program.semantic_error(error) == :bad_motive
     visible = String.replace(source, "    let h: G(field) = MkG()\n", "")
     assert {:ok, env} = Program.elaborate(visible)
-    assert :ok = Kernel.check_def(env, :"StructuredHiddenPrerequisite#exact")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"StructuredHiddenPrerequisite#exact")
   end
 
   test "a fixed constructor field is abstracted as a caller variable" do
     assert {:ok, env} = Program.elaborate(variable_field_source())
-    assert :ok = Kernel.check_def(env, :"Std.Bounded#exact")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Std.Bounded#exact")
   end
 
   test "multiple present fields must be pairwise distinct caller variables" do
@@ -617,7 +624,7 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
     """
 
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, :"Std.Bounded#exact")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Std.Bounded#exact")
   end
 
   test "a repeated caller variable is not treated as two independent constructor fields" do
@@ -664,7 +671,7 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
     field = {:data, :"Std.Bounded#Field", [], []}
     payload = fn value -> {:data, :"Std.Bounded#Payload", [], [{:ctor, :"Std.Bounded#C", [value]}]} end
     view = fn value, proof -> {:data, :"Std.Bounded#View", [], [value, proof]} end
-    ctx = Context.extend(Context.empty(env), Eval.eval(field, []))
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(env)), Eval.eval(field, []))
     ctx = Context.extend(ctx, Eval.eval(payload.({:var, 0}), Context.env(ctx)))
     assert :ok = Kernel.check(ctx, term, Eval.eval(view.({:var, 1}, {:var, 0}), Context.env(ctx)))
     other = Context.extend(ctx, Eval.eval(field, []))
@@ -682,7 +689,7 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
     index = {:data, :"Std.Bounded#Index", [], []}
     payload = fn value -> {:data, :"Std.Bounded#Payload", [], [value]} end
     view = fn value, proof -> {:data, :"Std.Bounded#View", [], [value, proof]} end
-    ctx = Context.extend(Context.empty(env), Eval.eval(field, []))
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(env)), Eval.eval(field, []))
     ctx = Context.extend(ctx, Eval.eval(payload.({:ctor, :"Std.Bounded#C", [{:var, 0}]}), Context.env(ctx)))
     motive = {:lam, :unrestricted, index, {:lam, :unrestricted, payload.({:var, 0}), view.({:var, 3}, {:var, 0})}}
     term = {:case, {:var, 0}, motive, [{:"Std.Bounded#PC", 1, {:ctor, :"Std.Bounded#VC", [{:var, 0}]}}]}
@@ -743,7 +750,7 @@ defmodule Cure.Elab.Phase5FixedIndexMotiveTest do
     assert {:ok, env} = Program.elaborate(@tag_source)
     tag = {:data, :"Std.Bounded#Tag", [], []}
     payload = {:data, :"Std.Bounded#Payload", [], [{:ctor, :"Std.Bounded#Zero", []}]}
-    ctx = Context.extend(Context.empty(env), Eval.eval(payload, []))
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(env)), Eval.eval(payload, []))
     motive = {:lam, :unrestricted, tag, {:lam, :unrestricted, tag, {:type, Sort.finite_closed(0)}}}
     term = {:case, {:var, 0}, motive, [{:"Std.Bounded#PZero", 0, tag}]}
 

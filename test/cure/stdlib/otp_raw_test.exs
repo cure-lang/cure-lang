@@ -11,7 +11,7 @@ defmodule Cure.Stdlib.OtpRawTest do
 
   alias Cure.Compiler.{Lexer, Parser}
   alias Cure.Elab.Program
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
 
   setup_all do
     src = File.read!("lib/std/otp_raw.cure")

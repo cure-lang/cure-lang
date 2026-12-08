@@ -1,7 +1,8 @@
 defmodule Antigen.Assays.ElabSoundnessTest do
   use ExUnit.Case, async: true
   alias Antigen.{Assays.Elab, Challenge}
-  alias Cure.Core.{Env, Builtins}
+  alias Cure.Core.Builtins
+  alias Cure.Elab.Env
 
   @bool {:data, :"Std.Bool#Bool", [], []}
   @nat {:data, :"Std.Nat#Nat", [], []}
@@ -22,7 +23,7 @@ defmodule Antigen.Assays.ElabSoundnessTest do
   # FunctionClauseError (verified). Call the 1-arity form (uses the `MapSet.new()`
   # default) so every test below actually reaches the assay instead of crashing
   # in the fixture.
-  defp seeded, do: Builtins.seed(Env.empty())
+  defp seeded, do: Cure.Core.Env.empty() |> Builtins.seed() |> Env.from_core()
 
   # An op-map identical to @real_kernel EXCEPT `elaborate`, which returns a
   # synthetic env — the only way to feed the decision procedure a chosen env.defs.
@@ -124,7 +125,7 @@ defmodule Antigen.Assays.ElabSoundnessTest do
         )
 
       ctor = Cure.Core.Inductive.ctor(:Mk, [{:x, {:var, 0}}], [], [:unrestricted], [{:var, 1}])
-      seeded() |> Cure.Core.Inductive.declare(fam, [ctor])
+      seeded() |> Cure.Elab.Env.declare(fam, [ctor])
     end
 
     test "sound parameter-bearing constructor body re-checks :ok (uses check, not infer)" do

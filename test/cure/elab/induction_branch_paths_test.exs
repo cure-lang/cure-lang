@@ -1,13 +1,15 @@
 defmodule Cure.Elab.InductionBranchPathsTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Env, Kernel, Validator}
+  alias Cure.Core.{Kernel, Validator}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   defp checked!(source) do
     assert {:ok, env} = Program.elaborate(source)
     assert Env.total?(env, :theorem)
-    assert :ok = Kernel.check_def(env, Env.resolve_key(env, env.defs, :theorem))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), Env.resolve_key(env, env.defs, :theorem))
     env
   end
 

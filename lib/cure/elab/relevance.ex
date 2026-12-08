@@ -87,7 +87,8 @@ defmodule Cure.Elab.Relevance do
   parameters, so never flagged.
   """
 
-  alias Cure.Core.{Env, Grade, Inductive, Validator}
+  alias Cure.Core.{Grade, Validator}
+  alias Cure.Elab.Env
   alias Cure.Elab.Collapsible
 
   @type site :: :returned | :present_arg | :scrutinee | :applied
@@ -148,7 +149,7 @@ defmodule Cure.Elab.Relevance do
     # Reuse the release position policy without imposing release-hole admission
     # during development. This must see the original body, before q0 arguments
     # are omitted from the usage walk.
-    case Validator.validate(body, %{no_effect_in_erased_position: :reject}, env) do
+    case Validator.validate(body, %{no_effect_in_erased_position: :reject}, Env.to_core(env)) do
       {:ok, _warnings} -> :ok
       {:error, diagnostics} -> {:error, {:final_core_violation, name, diagnostics}}
     end
@@ -345,8 +346,8 @@ defmodule Cure.Elab.Relevance do
   # Constructor: same present/erased split, via the family's ctor quantities.
   defp walk({:ctor, cname, args}, depth, _site, st) do
     quantities =
-      (Inductive.ctor_application_quantities(st.env, cname, length(args)) ||
-         Inductive.ctor_quantities(st.env, cname) || List.duplicate(Grade.unrestricted(), length(args)))
+      (Env.ctor_application_quantities(st.env, cname, length(args)) ||
+         Env.ctor_quantities(st.env, cname) || List.duplicate(Grade.unrestricted(), length(args)))
       |> pad(length(args))
 
     walk_args(args, quantities, depth, st)
@@ -435,9 +436,9 @@ defmodule Cure.Elab.Relevance do
     # head separately can treat a uniform parameter as a present field before
     # the remaining arguments reveal the exact licensed K6 shape.
     all = head_args ++ args
-    quantities = Inductive.ctor_application_quantities(st.env, cname, length(all))
+    quantities = Env.ctor_application_quantities(st.env, cname, length(all))
 
-    case {quantities, Inductive.field_count(st.env, cname)} do
+    case {quantities, Env.field_count(st.env, cname)} do
       {quantities, fields} when is_list(quantities) and is_integer(fields) and length(quantities) > fields ->
         walk_args(all, quantities, depth, st)
 
@@ -480,7 +481,7 @@ defmodule Cure.Elab.Relevance do
     branches
     |> Enum.reduce_while({:ok, []}, fn {cname, arity, body}, {:ok, acc} ->
       ctor_qs =
-        Inductive.ctor_quantities(st.env, cname) || List.duplicate(Grade.unrestricted(), arity)
+        Env.ctor_quantities(st.env, cname) || List.duplicate(Grade.unrestricted(), arity)
 
       branch_erased =
         ctor_qs
@@ -683,7 +684,7 @@ defmodule Cure.Elab.Relevance do
     branches
     |> Enum.reduce_while({:ok, []}, fn {cname, arity, body}, {:ok, acc} ->
       ctor_qs =
-        Inductive.ctor_quantities(st.env, cname) || List.duplicate(Grade.unrestricted(), arity)
+        Env.ctor_quantities(st.env, cname) || List.duplicate(Grade.unrestricted(), arity)
 
       branch_erased =
         ctor_qs
@@ -743,7 +744,7 @@ defmodule Cure.Elab.Relevance do
     branches
     |> Enum.reduce_while({:ok, []}, fn {cname, arity, body}, {:ok, acc} ->
       ctor_qs =
-        Inductive.ctor_quantities(st.env, cname) || List.duplicate(Grade.unrestricted(), arity)
+        Env.ctor_quantities(st.env, cname) || List.duplicate(Grade.unrestricted(), arity)
 
       branch_erased =
         ctor_qs
@@ -811,7 +812,7 @@ defmodule Cure.Elab.Relevance do
     # This fallback sees only the application tail. Exact complete K6 spines
     # were handled by walk_app_spine; treating this partial count as a complete
     # application could invent an erased prefix on an over-applied term.
-    (Inductive.ctor_quantities(env, cname) || List.duplicate(Grade.unrestricted(), arity)) |> pad(arity)
+    (Env.ctor_quantities(env, cname) || List.duplicate(Grade.unrestricted(), arity)) |> pad(arity)
   end
 
   defp callee_quantities(_other, arity, _env), do: List.duplicate(Grade.unrestricted(), arity)

@@ -74,15 +74,13 @@ defmodule Cure.Core.ProofSnapshot do
           {env.ctor_to_family, [:owners]},
           {env.defs, [:globals]},
           {env.builtins, [:builtins]},
-          {env.primitives, [:primitives]},
-          {env.qualified_aliases, [:qualified_aliases]}
+          {env.primitives, [:primitives]}
         ] do
       ensure!(is_map(table) and not is_struct(table), :malformed_table, path)
     end
 
     ensure!(env.builtins == %{}, :unsupported_builtins, [:builtins])
     ensure!(env.primitives == %{}, :unsupported_primitives, [:primitives])
-    ensure!(env.qualified_aliases == %{}, :unsupported_aliases, [:qualified_aliases])
 
     for {table, path} <- [
           {env.families, [:families]},

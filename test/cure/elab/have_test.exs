@@ -1,7 +1,9 @@
 defmodule Cure.Elab.HaveTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Env, Validator}
+  alias Cure.Core.Validator
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Erase, Program}
 
   test "a have fact is checked, bound once as Core let, and usable afterward" do

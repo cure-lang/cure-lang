@@ -1,7 +1,8 @@
 defmodule Cure.Elab.ProofChain do
   @moduledoc "Elaborates equational chains into certified `Std.Equivalent.trans` applications."
 
-  alias Cure.Core.{Context, Env, Eval, Inductive, Kernel, Quote}
+  alias Cure.Core.{Context, Eval, Inductive, Kernel, Quote}
+  alias Cure.Elab.Env
   alias Cure.Elab.Elaborator
   alias Cure.Diagnostic.ProofChainMismatchProblem
   alias Cure.MetaAST.Metadata

@@ -13,7 +13,8 @@ defmodule Cure.Elab.EffectSurfaceTest do
   use ExUnit.Case, async: true
 
   alias Cure.Elab.{Declarations, Program}
-  alias Cure.Core.{Context, Env, Kernel}
+  alias Cure.Core.{Context, Kernel}
+  alias Cure.Elab.Env
 
   defp type_of(env, name), do: Env.get_def(env, name).type
 
@@ -95,7 +96,7 @@ defmodule Cure.Elab.EffectSurfaceTest do
       ast = {:function_call, [name: "Effect"], [{:variable, [scope: :local], "3"}]}
 
       assert {:ok, {:effect_type, {:nat_lit, 3}}} = Declarations.lower_type(ast, [], env)
-      assert {:error, _} = Kernel.infer(Context.empty(env), {:effect_type, {:nat_lit, 3}})
+      assert {:error, _} = Kernel.infer(Context.empty(Cure.Elab.Env.to_core(env)), {:effect_type, {:nat_lit, 3}})
     end
   end
 end

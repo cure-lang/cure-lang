@@ -55,7 +55,7 @@ defmodule Cure.Elab.InductionGeneralizingTest do
       """
 
       assert {:ok, env} = Program.elaborate(source)
-      assert :ok = Kernel.check_def(env, :"InductionGenTest.AddAcc#add_acc_eq_plus")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"InductionGenTest.AddAcc#add_acc_eq_plus")
     end
 
     test "supports single-identifier generalizing form without brackets" do
@@ -76,7 +76,7 @@ defmodule Cure.Elab.InductionGeneralizingTest do
       """
 
       assert {:ok, env} = Program.elaborate(source)
-      assert :ok = Kernel.check_def(env, :"InductionGenTest.Single#add_acc_refl")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"InductionGenTest.Single#add_acc_refl")
     end
 
     test "rejects generalizing unknown variable or the induction subject itself" do

@@ -1,8 +1,7 @@
 defmodule Cure.Core.InterfaceMethodIndexTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.Env
-  alias Cure.Elab.Interface
+  alias Cure.Elab.{Env, Interface}
 
   test "method lookup cost does not grow with unrelated interfaces" do
     small = environment_with_interfaces(1)

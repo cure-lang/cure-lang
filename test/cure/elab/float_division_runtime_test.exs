@@ -23,7 +23,9 @@ defmodule Cure.Elab.FloatDivisionRuntimeTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Builtins, Env}
+  alias Cure.Core.Builtins
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Emit, Program}
 
   describe "dependent pipeline (Emit)" do
@@ -64,7 +66,7 @@ defmodule Cure.Elab.FloatDivisionRuntimeTest do
     end
 
     test "float_div and int_div carry distinct op keys" do
-      env = Builtins.seed(Env.empty())
+      env = Cure.Core.Env.empty() |> Builtins.seed() |> Env.from_core()
       assert Env.builtin_op(env, :int_div) == :div
       assert Env.builtin_op(env, :float_div) == :fdiv
     end

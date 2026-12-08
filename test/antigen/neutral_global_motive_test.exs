@@ -11,7 +11,9 @@ defmodule Antigen.NeutralGlobalMotiveTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Context, Env, Grade, Kernel}
+  alias Cure.Core.{Context, Grade, Kernel}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   # A real Nat env, extended with:
@@ -29,7 +31,7 @@ defmodule Antigen.NeutralGlobalMotiveTest do
   end
 
   test "accept pin: a motive whose body is a typealias global sorts (no :bad_motive)" do
-    ctx = Context.empty(env())
+    ctx = Context.empty(Cure.Elab.Env.to_core(env()))
     nat = {:data, :"P#Nat", [], []}
     # motive λ(_ : Nat). AliasNat — body is the neutral global {:nglobal, :AliasNat}.
     # AliasNat δ-unfolds to Nat, so the Z/S branches returning {:ctor, :Z, []} : Nat
@@ -43,7 +45,7 @@ defmodule Antigen.NeutralGlobalMotiveTest do
   end
 
   test "reject pin: a motive whose body is a VALUE global still fails :bad_motive" do
-    ctx = Context.empty(env())
+    ctx = Context.empty(Cure.Elab.Env.to_core(env()))
     nat = {:data, :"P#Nat", [], []}
     # motive λ(_ : Nat). valNat — valNat : Nat is a value, not a type. The reify +
     # infer yields Nat (not {:vtype, _}), so the motive is refused.

@@ -14,7 +14,7 @@ defmodule Cure.Elab.LetBindOnceTest do
   of any private function.
   """
   use ExUnit.Case, async: true
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   @nat "  type Nat = Z | S(Nat)\n"

@@ -11,7 +11,7 @@ defmodule Cure.Elab.BoolConnectiveLoweringTest do
   use ExUnit.Case, async: true
 
   alias Cure.Elab.Program
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
 
   # Body of a nullary top-level fn `name` (no lambda wrapper).
   defp body(src, name) do

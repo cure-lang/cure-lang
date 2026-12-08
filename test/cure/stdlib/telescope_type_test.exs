@@ -7,8 +7,6 @@ defmodule Cure.Stdlib.TelescopeTypeTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cure.Core.Inductive
-
   defp elab(src) do
     try do
       Cure.Elab.Program.elaborate(src)
@@ -22,7 +20,7 @@ defmodule Cure.Stdlib.TelescopeTypeTest do
   test "Std.Telescope declares Telescope as an inductive with Empty and More constructors" do
     src = File.read!("lib/std/telescope.cure")
     assert {:ok, env} = elab(src)
-    ctor_names = env |> Inductive.ctors_of(:Telescope) |> Enum.map(& &1.name) |> Enum.sort()
+    ctor_names = env |> Cure.Elab.Env.ctors_of(:Telescope) |> Enum.map(& &1.name) |> Enum.sort()
     assert ctor_names == [:"Std.Telescope#Empty", :"Std.Telescope#More"]
   end
 end

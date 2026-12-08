@@ -44,7 +44,7 @@ defmodule Cure.Elab.Phase5ReflexiveRewriteTest do
              )
 
     proof_type = Rewrite.mk_eq(list(nat()), global(:nil_nats), global(:nil_nats))
-    ctx = Context.extend(Context.empty(env), Eval.eval(proof_type, []))
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(env)), Eval.eval(proof_type, []))
     goal = Rewrite.mk_eq(list(bool()), global(:nil_bools), global(:nil_bools))
     body = invoke("reflexive", [invoke("nil_bools", [])])
     expr = {:rewrite_expr, [], [variable("proof"), body]}
@@ -54,12 +54,12 @@ defmodule Cure.Elab.Phase5ReflexiveRewriteTest do
   @tag :reflexive_transport_source
   test "typed mixed-carrier Nil rewrite becomes a complete independently checked definition" do
     assert {:ok, env} = Program.elaborate(@prefix <> @preserve <> "end\n")
-    assert :ok = Kernel.check_def(env, q(:preserve))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), q(:preserve))
 
     assert {:ok, ordinary} =
              Program.elaborate(@prefix <> String.replace(@preserve, "rewrite proof in\n", "") <> "end\n")
 
-    assert :ok = Kernel.check_def(ordinary, q(:preserve))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(ordinary), q(:preserve))
   end
 
   @tag :reflexive_transport_retained
@@ -82,7 +82,7 @@ defmodule Cure.Elab.Phase5ReflexiveRewriteTest do
     assert proof == old.proof
     assert body == old.body
     assert :ok = Kernel.check(f.ctx, candidate, Eval.eval(f.goal, Context.env(f.ctx)))
-    assert {:ok, _} = Validator.validate(candidate, Validator.release_config(), f.env)
+    assert {:ok, _} = Validator.validate(candidate, Validator.release_config(), Cure.Elab.Env.to_core(f.env))
     assert :ok = Relevance.check(f.env, q(:local), Enum.reverse(f.ctx.grades), candidate)
     assert [[ty, ^raw_goal]] = calls(events, Rewrite, :constant_motive)
     assert ty == old.ty
@@ -105,7 +105,7 @@ defmodule Cure.Elab.Phase5ReflexiveRewriteTest do
 
   @tag :reflexive_transport_working
   test "a working legacy transport returns its exact old Core without the retry", %{fixture: f} do
-    numbers = Context.extend(Context.empty(f.env), Eval.eval(nat(), []))
+    numbers = Context.extend(Context.empty(Cure.Elab.Env.to_core(f.env)), Eval.eval(nat(), []))
     equality = Rewrite.mk_eq(nat(), {:var, 0}, {:var, 0})
     ctx = Context.extend(numbers, Eval.eval(equality, Context.env(numbers)))
     goal = Rewrite.mk_eq(nat(), {:var, 1}, {:var, 1})
@@ -124,7 +124,7 @@ defmodule Cure.Elab.Phase5ReflexiveRewriteTest do
   test "a non-reflexive hypothesis with a changed body goal preserves the exact old failure", %{fixture: f} do
     carrier = list(list(nat()))
     proof_type = Rewrite.mk_eq(carrier, global(:nil_nat_lists), global(:one_nat_list))
-    ctx = Context.extend(Context.empty(f.env), Eval.eval(proof_type, []))
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(f.env)), Eval.eval(proof_type, []))
     goal = Rewrite.mk_eq(list(list(bool())), global(:nil_bool_lists), global(:nil_bool_lists))
     body = invoke("reflexive", [invoke("one_bool_list", [])])
     expr = {:rewrite_expr, [], [variable("proof"), body]}
@@ -189,7 +189,7 @@ defmodule Cure.Elab.Phase5ReflexiveRewriteTest do
     old = legacy(f)
     motive = constant_motive(old.ty, f.goal)
     body_hole = {:app, Rewrite.transport_case(old.proof, old.ty, motive, old.a), {:hole, "body-negative"}}
-    assert {:error, _} = Validator.validate(body_hole, Validator.release_config(), f.env)
+    assert {:error, _} = Validator.validate(body_hole, Validator.release_config(), Cure.Elab.Env.to_core(f.env))
     assert {:error, _} = Kernel.infer(f.ctx, {:hole, "proof-negative"})
     expression = {:rewrite_expr, [], [{:hole, [], "proof-negative"}, f.body]}
     {result, events} = trace_operation(fn -> checked(f, expression) end)
@@ -201,7 +201,7 @@ defmodule Cure.Elab.Phase5ReflexiveRewriteTest do
 
   test "the ordinary relevance gate still rejects an erased runtime result", %{fixture: f} do
     goal = {:data, q(:Mark), [], [global(:nil_bools)]}
-    values = Context.extend(Context.empty(f.env), Eval.eval(goal, []), :erased)
+    values = Context.extend(Context.empty(Cure.Elab.Env.to_core(f.env)), Eval.eval(goal, []), :erased)
     proof_type = Rewrite.mk_eq(list(nat()), global(:nil_nats), global(:nil_nats))
     ctx = Context.extend(values, Eval.eval(proof_type, Context.env(values)))
     body = variable("value")
@@ -277,8 +277,8 @@ defmodule Cure.Elab.Phase5ReflexiveRewriteTest do
     file = Path.join(dir, "reflexive_legacy.cure")
     File.write!(file, source)
     assert {:ok, env} = Cure.Compiler.check_source(source, file: file, source_roots: [dir])
-    assert :ok = Kernel.check_def(env, q(:preserve))
-    assert :ok = Kernel.check_def(env, q(:run))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), q(:preserve))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), q(:run))
     module = :"Cure.ReflexiveLegacy"
     functions = [:nil_nats, :nil_bools, :preserve, :run]
 

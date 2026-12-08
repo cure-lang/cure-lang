@@ -30,12 +30,12 @@ defmodule Cure.Core.CertificateTest do
 
   defp certify(env, name) do
     certified = TotalityClosure.certify_available(env, name)
-    if Env.total?(certified, name), do: {:ok, certified}, else: {:error, :not_total}
+    if Cure.Elab.Env.total?(certified, name), do: {:ok, certified}, else: {:error, :not_total}
   end
 
   test "a structurally-total global certifies and then delta-reduces in conversion" do
     env = Env.add_def(base(), :and, and_type(), and_body())
-    assert :ok == Kernel.check_def(env, :and)
+    assert :ok == Kernel.check_def(Cure.Elab.Env.to_core(env), :and)
     assert {:ok, env2} = certify(env, :and)
 
     # Before certification: and(Causal,Causal) is stuck (no δ).
@@ -78,21 +78,21 @@ defmodule Cure.Core.CertificateTest do
     """
 
     assert {:ok, env} = Program.elaborate(source)
-    assert Env.total?(env, :consume)
+    assert Cure.Elab.Env.total?(env, :consume)
 
     assert %{matrix: matrix} =
              Enum.find(
-               Env.direct_call_summary(env, :consume).calls,
+               Cure.Elab.Env.direct_call_summary(env, :consume).calls,
                &(&1.callee == :"IndexedViewTermination#consume")
              )
 
     assert Cure.Core.SizeChange.to_dense(matrix) == [[:smaller]]
 
-    refute Env.total?(env, :diverge)
+    refute Cure.Elab.Env.total?(env, :diverge)
 
     assert %{matrix: control_matrix} =
              Enum.find(
-               Env.direct_call_summary(env, :diverge).calls,
+               Cure.Elab.Env.direct_call_summary(env, :diverge).calls,
                &(&1.callee == :"IndexedViewTermination#diverge")
              )
 
@@ -102,7 +102,7 @@ defmodule Cure.Core.CertificateTest do
   test "replacing a definition invalidates its prior totality certificate" do
     env = Env.add_def(base(), :stable, @dec, @causal)
     assert {:ok, certified} = certify(env, :stable)
-    assert Env.certified?(certified, :stable)
+    assert Cure.Elab.Env.certified?(certified, :stable)
     :ok = Cure.Pipeline.Events.subscribe(:kernel, :totality_metric)
 
     replaced = Env.add_def(certified, :stable, @dec, {:global, :stable})
@@ -115,7 +115,7 @@ defmodule Cure.Core.CertificateTest do
                       invalidated_components: 1
                     }, _metadata}
 
-    refute Env.certified?(replaced, :stable)
+    refute Cure.Elab.Env.certified?(replaced, :stable)
     assert {:error, :not_total} = certify(replaced, :stable)
   end
 
@@ -149,14 +149,13 @@ defmodule Cure.Core.CertificateTest do
 
     env =
       base()
-      |> Env.with_owner("Summary")
-      |> Env.add_def(:id, ty, id_body)
-      |> Env.add_def(:use_id, ty, use_body)
+      |> Env.add_def(:"Summary#id", ty, id_body)
+      |> Env.add_def(:"Summary#use_id", ty, use_body)
 
-    assert {:ok, checked} = certify(env, :use_id)
+    assert {:ok, checked} = certify(env, :"Summary#use_id")
 
     assert %{caller: :"Summary#use_id", body_hash: body_hash, summary_hash: summary_hash, calls: [call]} =
-             Env.direct_call_summary(checked, :use_id)
+             Cure.Elab.Env.direct_call_summary(checked, :"Summary#use_id")
 
     assert is_binary(body_hash) and byte_size(body_hash) == 32
     assert is_binary(summary_hash) and byte_size(summary_hash) == 32
@@ -174,18 +173,17 @@ defmodule Cure.Core.CertificateTest do
 
     env =
       base()
-      |> Env.with_owner("Summary")
-      |> Env.add_def(:id, ty, id_body)
-      |> Env.add_def(:twice, ty, body)
+      |> Env.add_def(:"Summary#id", ty, id_body)
+      |> Env.add_def(:"Summary#twice", ty, body)
 
-    summary = Certificate.direct_summary(:twice, body, env)
+    summary = Certificate.direct_summary(:"Summary#twice", body, env)
     assert [left, right] = summary.calls
     assert left.callee == right.callee
     assert left.matrix == right.matrix
     refute left.id == right.id
     refute left.provenance.core_path == right.provenance.core_path
 
-    assert summary == Certificate.direct_summary(:twice, body, env)
+    assert summary == Certificate.direct_summary(:"Summary#twice", body, env)
   end
 
   test "an applied dependent case preserves the proof parameter as a branch alias" do
@@ -247,10 +245,10 @@ defmodule Cure.Core.CertificateTest do
   test "replacing a definition invalidates its cached direct-call summary" do
     env = Env.add_def(base(), :stable, @dec, @causal)
     assert {:ok, checked} = certify(env, :stable)
-    assert Env.direct_call_summary(checked, :stable)
+    assert Cure.Elab.Env.direct_call_summary(checked, :stable)
 
     replaced = Env.add_def(checked, :stable, @dec, {:global, :stable})
-    assert is_nil(Env.direct_call_summary(replaced, :stable))
+    assert is_nil(Cure.Elab.Env.direct_call_summary(replaced, :stable))
   end
 
   test "an unchanged checked body is summarized once across repeated preparation" do
@@ -271,11 +269,11 @@ defmodule Cure.Core.CertificateTest do
   test "a pending forward declaration preserves a sealed definition certificate" do
     env = Env.add_def(base(), :stable, @dec, @causal)
     assert {:ok, checked} = certify(env, :stable)
-    summary = Env.direct_call_summary(checked, :stable)
+    summary = Cure.Elab.Env.direct_call_summary(checked, :stable)
 
     skeleton = Env.add_def(checked, :stable, @dec, {:hole, "__pending__"})
 
-    assert Env.total?(skeleton, :stable)
-    assert Env.direct_call_summary(skeleton, :stable) == summary
+    assert Cure.Elab.Env.total?(skeleton, :stable)
+    assert Cure.Elab.Env.direct_call_summary(skeleton, :stable) == summary
   end
 end

@@ -1,7 +1,7 @@
 defmodule Cure.Elab.Phase5U5StdlibPolymorphismTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Inductive, Kernel, Sort, UniverseLevel}
+  alias Cure.Core.{Kernel, Sort, UniverseLevel}
   alias Cure.Elab.Program
 
   describe "U5 §18 / §21.3 single polymorphic stdlib definitions at arbitrary levels" do
@@ -25,7 +25,7 @@ defmodule Cure.Elab.Phase5U5StdlibPolymorphismTest do
             :"U5.PolyEquivalent#eq_type37",
             :"U5.PolyEquivalent#sym_type"
           ] do
-        assert :ok = Kernel.check_def(env, name)
+        assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), name)
       end
     end
 
@@ -55,7 +55,7 @@ defmodule Cure.Elab.Phase5U5StdlibPolymorphismTest do
             :"U5.PolyContainers#opt_of_type",
             :"U5.PolyContainers#opt_of_type37"
           ] do
-        assert :ok = Kernel.check_def(env, name)
+        assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), name)
       end
     end
 
@@ -71,7 +71,7 @@ defmodule Cure.Elab.Phase5U5StdlibPolymorphismTest do
       """
 
       assert {:ok, env} = Program.elaborate(source)
-      sigma = Inductive.get_family(env, :Sigma)
+      sigma = Cure.Elab.Env.get_family(env, :Sigma)
 
       assert [
                {:la, {:level_type}},
@@ -89,7 +89,7 @@ defmodule Cure.Elab.Phase5U5StdlibPolymorphismTest do
             :"U5.PolySigma#pair_type_and_val",
             :"U5.PolySigma#pair_type37_and_val"
           ] do
-        assert :ok = Kernel.check_def(env, name)
+        assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), name)
       end
     end
   end

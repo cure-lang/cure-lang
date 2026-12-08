@@ -16,7 +16,7 @@ defmodule Cure.Elab.ModuleInterfaceTest do
     assert is_map(iface.canonical_declarations.direct_call_summaries)
     assert iface.canonical_declarations.direct_call_summaries != %{}
 
-    assert {:ok, %Cure.Core.Env{} = restored} =
+    assert {:ok, %Cure.Elab.Env{} = restored} =
              Cure.Compiler.ModulePipeline.Interface.to_env(iface)
 
     assert restored.direct_call_summaries ==

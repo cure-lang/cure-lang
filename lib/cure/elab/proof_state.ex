@@ -11,7 +11,8 @@ defmodule Cure.Elab.ProofState do
   coarse definition-return compatibility summary, not a nested-hole obligation.
   """
 
-  alias Cure.Core.{Env, Printer}
+  alias Cure.Core.Printer
+  alias Cure.Elab.Env
   alias Cure.Diagnostic.Span
   alias Cure.Elab.{Name, ProofGoal}
   alias Cure.MetaAST.Metadata

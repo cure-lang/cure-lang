@@ -16,7 +16,7 @@ defmodule Cure.Elab.WellFounded do
   decrease proof is rejected by the kernel.
   """
 
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
 
   @nat_wf_rec :"Std.Proof.WellFounded#nat_wf_rec"
   @measure_wf_rec :"Std.Proof.WellFounded#measure_wf_rec"

@@ -2,7 +2,7 @@ defmodule Cure.Elab.SignatureForwardReferenceIdentityTest do
   use ExUnit.Case, async: true
 
   alias Cure.Audit.Refs
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   test "a later local function has one canonical identity inside earlier signatures" do

@@ -1,7 +1,7 @@
 defmodule Cure.Elab.ComposeTest do
   use ExUnit.Case, async: true
   alias Cure.Compiler.{Lexer, Parser}
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.Declarations
 
   @src """

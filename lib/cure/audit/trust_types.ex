@@ -3,12 +3,12 @@ defmodule Cure.Audit.TrustTypes do
 
   alias Cure.Audit.Trusted
   alias Cure.Core.{Context, Normalise}
-  alias Cure.Elab.{Name, SourceMetadata}
+  alias Cure.Elab.{Env, Name, SourceMetadata}
   alias Cure.MetaAST.Metadata
 
   @doc false
   def check(env, ast, opts \\ []) do
-    ctx = Context.empty(env)
+    ctx = Context.empty(Env.to_core(env))
     fuel = Keyword.get(opts, :normalization_fuel, 10_000)
     authored = for {:function_def, meta, body} <- Trusted.nodes(ast), do: {meta, body}
     equations = env.equations |> Map.values() |> List.flatten() |> MapSet.new(& &1.theorem)

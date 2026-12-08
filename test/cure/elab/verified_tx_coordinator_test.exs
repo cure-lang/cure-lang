@@ -16,7 +16,7 @@ defmodule Cure.Elab.VerifiedTxCoordinatorTest do
           :"VerifiedTxCoordinator#replica_replay_safe",
           :"VerifiedTxCoordinator#record_commit"
         ] do
-      assert :ok = Kernel.check_def(env, name)
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), name)
     end
 
     assert {:ok, mod} =

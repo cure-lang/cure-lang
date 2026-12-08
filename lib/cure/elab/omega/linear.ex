@@ -29,7 +29,8 @@ defmodule Cure.Elab.Omega.Linear do
   guessing.
   """
 
-  alias Cure.Core.{Context, Env, Normalise, Quote}
+  alias Cure.Core.{Context, Normalise, Quote}
+  alias Cure.Elab.Env
   alias Cure.Elab.Omega
 
   @equivalent :"Std.Equivalent#Equivalent"

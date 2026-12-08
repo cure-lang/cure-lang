@@ -1,7 +1,8 @@
 defmodule Cure.Elab.Equation do
   @moduledoc "Generates kernel-checked defining equations from certified decision trees."
 
-  alias Cure.Core.{Context, Env, Eval, Grade, Inductive, Kernel, Normalise, Quote, Term}
+  alias Cure.Core.{Context, Eval, Grade, Kernel, Normalise, Quote, Term}
+  alias Cure.Elab.Env
   alias Cure.Elab.{Name, Rewrite, SourceMetadata, Subst}
   alias Cure.MetaAST.Metadata
 
@@ -183,7 +184,7 @@ defmodule Cure.Elab.Equation do
 
     carrier =
       case Kernel.infer(theorem_ctx, left) do
-        {:ok, inferred} -> Quote.reify(inferred, Context.length(theorem_ctx), env)
+        {:ok, inferred} -> Quote.reify(inferred, Context.length(theorem_ctx), Env.to_core(env))
         {:error, _} -> carrier
       end
 
@@ -228,7 +229,7 @@ defmodule Cure.Elab.Equation do
     canonical_theorem = Env.resolve_key(installed, installed.defs, theorem)
     installed = put_in(installed.defs[canonical_theorem][:generated_equation], true)
 
-    with :ok <- Kernel.check_def(installed, canonical_theorem),
+    with :ok <- Kernel.check_def(Env.to_core(installed), canonical_theorem),
          certified = Cure.Elab.TotalityClosure.certify_available(installed, canonical_theorem),
          true <- Env.total?(certified, canonical_theorem) do
       info = Metadata.source_info(meta)
@@ -307,7 +308,7 @@ defmodule Cure.Elab.Equation do
 
   defp equation_fields(env, telescope, steps, parameter_count) do
     Enum.reduce(steps, {[], []}, fn step, {fields, quantities} ->
-      constructor = Inductive.get_ctor(env, step.constructor)
+      constructor = Env.get_ctor(env, step.constructor)
       position = parameter_count - 1 - step.scrutinee
       {_grade, scrutinee_domain} = Enum.at(telescope, position)
       params = data_params(scrutinee_domain)
@@ -374,7 +375,7 @@ defmodule Cure.Elab.Equation do
   # constructor declaration the kernel already checks.
   defp refinement_replacements(env, telescope, steps, parameter_count, total_fields) do
     Enum.reduce(steps, %{}, fn step, replacements ->
-      constructor = Inductive.get_ctor(env, step.constructor)
+      constructor = Env.get_ctor(env, step.constructor)
       position = parameter_count - 1 - step.scrutinee
       later_fields = total_fields - step.offset - step.arity
 
@@ -648,7 +649,7 @@ defmodule Cure.Elab.Equation do
   end
 
   defp context_for(env, telescope) do
-    Enum.reduce(telescope, Context.empty(env), fn {_grade, domain}, ctx ->
+    Enum.reduce(telescope, Context.empty(Env.to_core(env)), fn {_grade, domain}, ctx ->
       Context.extend(ctx, Eval.eval(domain, Context.env(ctx)))
     end)
   end
@@ -663,7 +664,7 @@ defmodule Cure.Elab.Equation do
     level =
       case Kernel.infer(ctx, carrier) do
         {:ok, {:vtype, _} = sort_val} ->
-          case Cure.Core.Normalise.nf(ctx, Quote.reify(sort_val, Context.length(ctx), env)) do
+          case Cure.Core.Normalise.nf(ctx, Quote.reify(sort_val, Context.length(ctx), Env.to_core(env))) do
             {:type, {:finite, %Cure.Core.UniverseLevel{} = lvl}} -> {:level_value, lvl}
             _ -> nil
           end

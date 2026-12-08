@@ -182,7 +182,7 @@ defmodule Cure.Core.CompactNatTest do
     end
 
     test "the index of an applied type `Bounded(5)` is a compact nat_lit" do
-      env = Env.empty()
+      env = Cure.Elab.Env.empty()
       # `Bounded` is unregistered here, so the head falls to a global spine — the
       # point is the ARGUMENT: it is `{:nat_lit, 5}`, not the old `{:global, :\"5\"}`.
       ast = {:function_call, [name: "Bounded"], [num(5)]}
@@ -193,7 +193,7 @@ defmodule Cure.Core.CompactNatTest do
 
     test "a genuine type variable in scope still resolves to its de Bruijn index" do
       # Regression guard: the numeric rule must not shadow real (non-numeric) names.
-      env = Env.empty()
+      env = Cure.Elab.Env.empty()
       assert {:ok, {:var, 0}} = Declarations.lower_type({:variable, [scope: :local], "n"}, ["n"], env)
     end
   end

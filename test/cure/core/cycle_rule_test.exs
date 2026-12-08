@@ -30,7 +30,7 @@ defmodule Cure.Core.CycleRuleTest do
          s
        end).()
 
-  defp one_var_ctx(s), do: Context.extend(Context.empty(s), {:vdata, :Nat, []})
+  defp one_var_ctx(s), do: Context.extend(Context.empty(Cure.Elab.Env.to_core(s)), {:vdata, :Nat, []})
 
   test "merged strongly-rigid cycle: `same : SameLen(k,k)` vs SameLen(a, S(a)) is :impossible" do
     s = same_sig()
@@ -60,7 +60,7 @@ defmodule Cure.Core.CycleRuleTest do
         Inductive.ctor(:iw, [{:p, dec}], [{:ctor, :MkWr, [{:var, 1}]}])
       ])
 
-    ctx = Context.empty(env) |> Context.extend(Eval.eval(wr, []))
+    ctx = Context.empty(Cure.Elab.Env.to_core(env)) |> Context.extend(Eval.eval(wr, []))
     scrut_index = {:vneutral, {:nvar, 0}}
     assert :impossible = Kernel.branch_unify(ctx, :IW, :iw, [scrut_index])
   end
@@ -84,7 +84,7 @@ defmodule Cure.Core.CycleRuleTest do
         Inductive.ctor(:ia, [], [{:app, {:var, 1}, [{:var, 1}]}])
       ])
 
-    ctx = Context.empty(env) |> Context.extend(Eval.eval(wr, []))
+    ctx = Context.empty(Cure.Elab.Env.to_core(env)) |> Context.extend(Eval.eval(wr, []))
     scrut_index = {:vneutral, {:nvar, 0}}
     refute :impossible == Kernel.branch_unify(ctx, :IA, :ia, [scrut_index])
   end

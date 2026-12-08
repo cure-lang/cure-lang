@@ -7,7 +7,7 @@ defmodule Cure.Elab.Record do
   unknown records, duplicate fields, and field mismatches.
   """
 
-  alias Cure.Core.{Env, Inductive}
+  alias Cure.Elab.Env
   alias Cure.Diagnostic.Span
   alias Cure.MetaAST.{Metadata, SourceInfo}
 
@@ -21,7 +21,7 @@ defmodule Cure.Elab.Record do
     name = Keyword.fetch!(meta, :name)
     atom = String.to_atom(name)
 
-    case Inductive.get_ctor(env, atom) do
+    case Env.get_ctor(env, atom) do
       nil ->
         {:error, {:unknown_record, atom}}
 
@@ -62,7 +62,7 @@ defmodule Cure.Elab.Record do
     name = Keyword.fetch!(meta, :name)
     atom = String.to_atom(name)
 
-    case Inductive.get_ctor(env, atom) do
+    case Env.get_ctor(env, atom) do
       nil ->
         {:error, {:unknown_record, atom}}
 
@@ -174,7 +174,7 @@ defmodule Cure.Elab.Record do
   def field_context(meta, field_pairs, context, env, span_fn) do
     index = Map.get(context, :argument_index) || singleton_field_index(field_pairs)
     name = Keyword.get(meta, :name)
-    ctor = name && Inductive.get_ctor(env, String.to_atom(name))
+    ctor = name && Env.get_ctor(env, String.to_atom(name))
 
     with index when is_integer(index) <- index,
          %{args: fields} <- ctor,

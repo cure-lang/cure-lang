@@ -1,7 +1,8 @@
 defmodule Cure.Elab.ProofGoal do
   @moduledoc "Typed, compile-time-only state for compositional proof commands."
 
-  alias Cure.Core.{Context, Env, Eval, Grade, Kernel, Quote}
+  alias Cure.Core.{Context, Eval, Grade, Kernel, Quote}
+  alias Cure.Elab.Env
   alias Cure.Diagnostic.{ProofChainMismatchProblem, ProofChainSyntaxProblem, RewriteProblem}
   alias Cure.Elab.{Elaborator, Rewrite, Subst}
   alias Cure.Elab.Tactic.{Result, Script, Step}
@@ -32,7 +33,7 @@ defmodule Cure.Elab.ProofGoal do
           declaration_frame: Cure.Elab.Induction.Frame.t() | nil,
           names: [String.t()],
           context: Cure.Core.Context.t(),
-          env: Cure.Core.Env.t(),
+          env: Cure.Elab.Env.t(),
           source: term(),
           status: status(),
           builders: [term()],
@@ -484,7 +485,7 @@ defmodule Cure.Elab.ProofGoal do
   end
 
   defp lemma_proof(name, goal) do
-    if Env.certified?(goal.env, name) and Kernel.check_def(goal.env, name) == :ok,
+    if Env.certified?(goal.env, name) and Kernel.check_def(Env.to_core(goal.env), name) == :ok,
       do: {:ok, {:global, name}},
       else: {:error, :uncertified_lemma}
   end
@@ -647,7 +648,7 @@ defmodule Cure.Elab.ProofGoal do
   def admit_generated_rule(env, theorem) do
     case Env.get_def(env, theorem) do
       %{generated_equation: true, type: type} ->
-        if Env.certified?(env, theorem) and Kernel.check_def(env, theorem) == :ok,
+        if Env.certified?(env, theorem) and Kernel.check_def(Env.to_core(env), theorem) == :ok,
           do: {:ok, type},
           else: {:error, :forged_generated_equation}
 

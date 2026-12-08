@@ -7,7 +7,7 @@ defmodule Cure.Elab.ProofSearch do
   the kernel (`Cure.Core.Kernel.check/3`), so search can never make an
   ill-typed program type-check.
   """
-  alias Cure.Core.{Context, Eval, Inductive, Kernel}
+  alias Cure.Core.{Context, Eval, Kernel}
   alias Cure.Elab.{MetaCtx, Unify, Subst}
 
   @type goal :: term()
@@ -17,14 +17,14 @@ defmodule Cure.Elab.ProofSearch do
   # per-branch "already trying this goal" cycle stack.
   @depth_limit 5
 
-  @spec resolve(goal(), Context.t(), Cure.Core.Env.t()) :: result()
+  @spec resolve(goal(), Context.t(), Cure.Elab.Env.t()) :: result()
   def resolve(goal, ctx, env) do
     resolve(goal, ctx, env, %{depth: 0, trying: []})
     |> Cure.Elab.ProofAdmission.observe_result()
   end
 
   @doc "Resolve with only the selected strategy, including recursive premises."
-  @spec resolve_strategy(goal(), Context.t(), Cure.Core.Env.t(), :search | :positivity | :assumption) :: result()
+  @spec resolve_strategy(goal(), Context.t(), Cure.Elab.Env.t(), :search | :positivity | :assumption) :: result()
   def resolve_strategy(goal, ctx, env, strategy) when strategy in [:search, :positivity, :assumption] do
     resolve(goal, ctx, env, %{depth: 0, trying: [], strategy: strategy})
     |> Cure.Elab.ProofAdmission.observe_result()
@@ -214,8 +214,8 @@ defmodule Cure.Elab.ProofSearch do
   # the same def the kernel will check against. Returns nil when the def is not
   # in scope (e.g. `Std.Proof.Math` not `use`d), so the solver simply skips it.
   defp virtual_lemma_entry(env, name) do
-    case Cure.Core.Env.get_def(env, name) do
-      %{type: pi} -> %{name: Cure.Core.Env.resolve_key(env, env.defs, name), type: pi}
+    case Cure.Elab.Env.get_def(env, name) do
+      %{type: pi} -> %{name: Cure.Elab.Env.resolve_key(env, env.defs, name), type: pi}
       _ -> nil
     end
   end
@@ -324,7 +324,7 @@ defmodule Cure.Elab.ProofSearch do
   end
 
   defp proposition_family?(fam_key, ctx, env, depth) do
-    case Inductive.ctors_of(env, fam_key) do
+    case Cure.Elab.Env.ctors_of(env, fam_key) do
       # Zero constructors: an empty (uninhabited) family is vacuously
       # proof-irrelevant — every proof of it is absurd, so a local of that type
       # is a sound (if unreachable) proof.
@@ -385,7 +385,7 @@ defmodule Cure.Elab.ProofSearch do
   defp sigma_params(nil, _ctx, _env), do: :error
 
   defp sigma_params(type_value, ctx, env) do
-    case Cure.Core.Inductive.builtin(env, :sigma) do
+    case Cure.Elab.Env.builtin(env, :sigma) do
       nil ->
         :error
 
@@ -433,9 +433,9 @@ defmodule Cure.Elab.ProofSearch do
   # The global to head the second projection with: `Std.Refine.refinement_proof`
   # when the refinement API is in scope, else the kernel builtin `sigma_second`.
   defp second_projection_head(env) do
-    case Cure.Core.Env.get_def(env, "refinement_proof") do
+    case Cure.Elab.Env.get_def(env, "refinement_proof") do
       nil -> :sigma_second
-      _def -> Cure.Core.Env.resolve_key(env, env.defs, "refinement_proof")
+      _def -> Cure.Elab.Env.resolve_key(env, env.defs, "refinement_proof")
     end
   end
 
@@ -496,17 +496,17 @@ defmodule Cure.Elab.ProofSearch do
   # The resolved `Std.Proof.IntMath#IsTrue` family key, or nil when the reflection
   # family is not in scope (so conjunction elimination stays inert).
   defp is_true_family(env) do
-    case Cure.Core.Inductive.get_family(env, :IsTrue) do
+    case Cure.Elab.Env.get_family(env, :IsTrue) do
       nil -> nil
-      _fam -> Cure.Core.Env.resolve_key(env, env.families, :IsTrue)
+      _fam -> Cure.Elab.Env.resolve_key(env, env.families, :IsTrue)
     end
   end
 
   # The resolved `Std.Bool#and` def key, or nil when `Std.Bool` is not in scope.
   defp boolean_and_head(env) do
-    case Cure.Core.Env.get_def(env, "and") do
+    case Cure.Elab.Env.get_def(env, "and") do
       nil -> nil
-      _def -> Cure.Core.Env.resolve_key(env, env.defs, "and")
+      _def -> Cure.Elab.Env.resolve_key(env, env.defs, "and")
     end
   end
 
@@ -514,18 +514,18 @@ defmodule Cure.Elab.ProofSearch do
   # `Std.Proof.BooleanReflection` is not in scope (so the candidate is dropped by
   # the `global != nil` guard). Mirrors `second_projection_head/1`.
   defp and_left_projection_head(env) do
-    case Cure.Core.Env.get_def(env, "left_operand_is_true_from_true_conjunction") do
+    case Cure.Elab.Env.get_def(env, "left_operand_is_true_from_true_conjunction") do
       nil -> nil
-      _def -> Cure.Core.Env.resolve_key(env, env.defs, "left_operand_is_true_from_true_conjunction")
+      _def -> Cure.Elab.Env.resolve_key(env, env.defs, "left_operand_is_true_from_true_conjunction")
     end
   end
 
   # The global heading the right-operand projection, or nil when the module is not
   # in scope. Mirrors `second_projection_head/1`.
   defp and_right_projection_head(env) do
-    case Cure.Core.Env.get_def(env, "right_operand_is_true_from_true_conjunction") do
+    case Cure.Elab.Env.get_def(env, "right_operand_is_true_from_true_conjunction") do
       nil -> nil
-      _def -> Cure.Core.Env.resolve_key(env, env.defs, "right_operand_is_true_from_true_conjunction")
+      _def -> Cure.Elab.Env.resolve_key(env, env.defs, "right_operand_is_true_from_true_conjunction")
     end
   end
 
@@ -546,7 +546,7 @@ defmodule Cure.Elab.ProofSearch do
       head ->
         results =
           env
-          |> Cure.Core.Env.lemmas(head)
+          |> Cure.Elab.Env.lemmas(head)
           |> Enum.map(&try_lemma(&1, goal, ctx, env, state))
 
         candidates =
@@ -654,6 +654,6 @@ defmodule Cure.Elab.ProofSearch do
   # Up-to-conversion equality of two goal Core terms. `Conv.conv?/5` takes Core
   # terms and evaluates them itself, so pass the terms directly (not pre-evaled).
   defp same_goal?(a, b, ctx, env) do
-    Cure.Core.Conv.conv?(a, b, Context.env(ctx), Context.length(ctx), env)
+    Cure.Core.Conv.conv?(a, b, Context.env(ctx), Context.length(ctx), Cure.Elab.Env.to_core(env))
   end
 end

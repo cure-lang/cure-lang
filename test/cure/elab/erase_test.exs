@@ -1,6 +1,7 @@
 defmodule Cure.Elab.EraseTest do
   use ExUnit.Case, async: true
-  alias Cure.Core.{Env, Eval, Grade}
+  alias Cure.Core.{Eval, Grade}
+  alias Cure.Elab.Env
   alias Cure.Elab.{Declarations, Erase, Subst}
 
   @src """

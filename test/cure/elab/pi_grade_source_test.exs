@@ -20,7 +20,9 @@ defmodule Cure.Elab.PiGradeSourceTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Env, Eval, Context, Kernel}
+  alias Cure.Core.{Eval, Context, Kernel}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   # Grades along a Π (or λ) spine, outermost first.
@@ -94,7 +96,7 @@ defmodule Cure.Elab.PiGradeSourceTest do
       {:ok, env} = Program.elaborate(@dict_src)
       d = Env.get_def(env, :ignore)
 
-      ctx = Context.empty(env)
+      ctx = Context.empty(Cure.Elab.Env.to_core(env))
       assert :ok == Kernel.check(ctx, d.body, Eval.eval(d.type, Context.env(ctx)))
     end
 
@@ -102,7 +104,7 @@ defmodule Cure.Elab.PiGradeSourceTest do
       {:ok, env} = Program.elaborate("mod I\n  fn id({a: Type}, x: a) -> a = x\nend\n")
       d = Env.get_def(env, :id)
 
-      ctx = Context.empty(env)
+      ctx = Context.empty(Cure.Elab.Env.to_core(env))
       assert :ok == Kernel.check(ctx, d.body, Eval.eval(d.type, Context.env(ctx)))
     end
   end

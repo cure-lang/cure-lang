@@ -25,7 +25,7 @@ defmodule Cure.Elab.PreludeSliceCoherenceClosureTest do
   """
   use ExUnit.Case, async: false
 
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   defp dangling_refs(env, refs) do

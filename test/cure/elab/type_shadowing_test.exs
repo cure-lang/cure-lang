@@ -215,7 +215,7 @@ defmodule Cure.Elab.TypeShadowingTest do
       # `Int`, so an integer literal is an `int_lit`. Had the annotation resolved to
       # the ambient `Std.Char#Char`, `97` would go through that type's
       # `ExpressibleByNaturalLiteral` implementation instead.
-      assert Cure.Core.Env.get_def(env, :a).body == {:int_lit, 97}
+      assert Cure.Elab.Env.get_def(env, :a).body == {:int_lit, 97}
     end
 
     test "the alias's own right-hand side governs the literal protocol" do
@@ -228,7 +228,7 @@ defmodule Cure.Elab.TypeShadowingTest do
       """
 
       assert {:ok, env} = elaborate(src)
-      assert Cure.Core.Env.get_def(env, :a).body == {:bounded_lit, 97}
+      assert Cure.Elab.Env.get_def(env, :a).body == {:bounded_lit, 97}
     end
 
     test "the alias's own right-hand side governs the bound check too" do
@@ -261,7 +261,7 @@ defmodule Cure.Elab.TypeShadowingTest do
       """
 
       assert {:ok, env} = elaborate(src)
-      definition = Cure.Core.Env.get_def(env, :a)
+      definition = Cure.Elab.Env.get_def(env, :a)
 
       assert definition.body == {:bounded_lit, 97}
       assert definition.type == {:data, :"Std.Char#Char", [], []}
@@ -314,7 +314,7 @@ defmodule Cure.Elab.TypeShadowingTest do
 
       assert env.ctor_to_family[:"CtorNameCollision#Ok"] == :"CtorNameCollision#Res"
 
-      assert Cure.Core.Env.get_def(env, :mk).body ==
+      assert Cure.Elab.Env.get_def(env, :mk).body ==
                {:ctor, :"CtorNameCollision#Ok", [int_lit: 5]}
     end
 

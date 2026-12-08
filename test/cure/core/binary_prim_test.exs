@@ -20,7 +20,7 @@ defmodule Cure.Core.BinaryPrimTest do
   alias Cure.Core.{Context, Conv, Env, Kernel, Quote, Term, Serialize, Eval}
   alias Cure.Elab.Program
 
-  defp ctx, do: Context.empty(Env.empty())
+  defp ctx, do: Context.empty(Cure.Elab.Env.to_core(Env.empty()))
 
   test "kernel types the Binary base type at Type 0" do
     assert {:ok, {:vtype, {:finite, %Cure.Core.LevelValue{constant: 0, atoms: []}}}} =
@@ -55,7 +55,7 @@ defmodule Cure.Core.BinaryPrimTest do
   test "a `Binary` signature elaborates to the primitive, not the free global :Binary" do
     {:ok, env} = Program.elaborate("mod M\n  fn f(b: Binary) -> Binary = b\nend\n")
 
-    assert Env.get_def(env, :f).type ==
+    assert Cure.Elab.Env.get_def(env, :f).type ==
              {:pi, Cure.Core.Grade.unrestricted(), {:binary_type}, {:binary_type}}
   end
 end

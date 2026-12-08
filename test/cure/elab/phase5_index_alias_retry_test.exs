@@ -1,7 +1,9 @@
 defmodule Cure.Elab.Phase5IndexAliasRetryTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Context, Env, Eval, Kernel, Normalise, Term}
+  alias Cure.Core.{Context, Eval, Kernel, Normalise, Term}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Elaborator, Program}
 
   @moduletag :tmp_dir
@@ -9,7 +11,7 @@ defmodule Cure.Elab.Phase5IndexAliasRetryTest do
   @tag :index_alias_retry
   test "a published field alias supports a dependent read result", %{tmp_dir: dir} do
     {env, source} = fixture(dir)
-    assert :ok = Kernel.check_def(env, :"AliasConsumer#inspect")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"AliasConsumer#inspect")
     wrong = String.replace(source, "MkOutput(answer)", "MkOutput(Z())")
     assert {:error, _} = Program.elaborate(wrong, source_roots: [dir])
   end
@@ -29,7 +31,7 @@ defmodule Cure.Elab.Phase5IndexAliasRetryTest do
     end
 
     expected = goal.(size, [size, named])
-    assert Cure.Core.Inductive.ctor_application_quantities(env, constructor, 2) == [:erased, :unrestricted]
+    assert Cure.Elab.Env.ctor_application_quantities(env, constructor, 2) == [:erased, :unrestricted]
     assert {:ok, term} = Elaborator.elaborate_match(major, arms, expected, ["value", "number", "size"], ctx, env)
     assert :ok = Kernel.check(ctx, term, Eval.eval(expected, Context.env(ctx)))
     aliased_size = {:app, {:global, :"ParamAliasCarrier#identity"}, size}
@@ -109,11 +111,11 @@ defmodule Cure.Elab.Phase5IndexAliasRetryTest do
     {env, _} = fixture(dir)
     {ctx, major, arms, goal} = match_fixture(env)
     opaque = Env.put_reducible(env, :"AliasCarrier#named", false)
-    opaque_ctx = %{ctx | signature: opaque}
+    opaque_ctx = %{ctx | signature: Cure.Elab.Env.to_core(opaque)}
     assert {:ok, {:vtype, _}} = Kernel.infer(opaque_ctx, goal)
     assert_not_admitted(major, arms, goal, opaque_ctx, opaque)
     uncertified = %{env | certified: MapSet.delete(env.certified, :"AliasCarrier#named")}
-    assert_not_admitted(major, arms, goal, %{ctx | signature: uncertified}, uncertified)
+    assert_not_admitted(major, arms, goal, %{ctx | signature: Cure.Elab.Env.to_core(uncertified)}, uncertified)
   end
 
   test "a malformed raw annotation cannot be erased to salvage the retry", %{tmp_dir: dir} do
@@ -149,7 +151,7 @@ defmodule Cure.Elab.Phase5IndexAliasRetryTest do
     key = :"AliasCarrier#C"
     ctor = Map.fetch!(env.ctors, key)
     env = %{env | ctors: Map.put(env.ctors, key, %{ctor | quantities: [:erased]})}
-    ctx = %{ctx | signature: env}
+    ctx = %{ctx | signature: Cure.Elab.Env.to_core(env)}
     assert {:ok, {:vtype, _}} = Kernel.infer(ctx, goal)
 
     {result, events} =
@@ -336,7 +338,12 @@ defmodule Cure.Elab.Phase5IndexAliasRetryTest do
     """
 
     assert {:ok, env} = Program.elaborate(source, source_roots: [dir])
-    ctx = Context.empty(env) |> Context.extend(Eval.eval(nat(), [])) |> Context.extend(Eval.eval(nat(), []))
+
+    ctx =
+      Context.empty(Cure.Elab.Env.to_core(env))
+      |> Context.extend(Eval.eval(nat(), []))
+      |> Context.extend(Eval.eval(nat(), []))
+
     canonical = {:app, {:global, :"ParamAliasCarrier#canonical"}, {:var, 0}}
     index = {:ctor, :"ParamAliasCarrier#C", [{:var, 1}, canonical]}
     payload = {:data, :"ParamAliasCarrier#Payload", [{:var, 1}], [index]}
@@ -348,7 +355,7 @@ defmodule Cure.Elab.Phase5IndexAliasRetryTest do
   end
 
   defp match_fixture(env) do
-    ctx = Context.extend(Context.empty(env), Eval.eval(nat(), []))
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(env)), Eval.eval(nat(), []))
     canonical = {:app, {:global, :"AliasCarrier#canonical"}, {:var, 0}}
     payload = {:data, :"AliasCarrier#Payload", [], [{:ctor, :"AliasCarrier#C", [canonical]}]}
     ctx = Context.extend(ctx, Eval.eval(payload, Context.env(ctx)))

@@ -1,7 +1,7 @@
 defmodule Cure.Elab.Phase5U6ErasureBackendTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.{Emit, Program}
 
   @forbidden_atoms MapSet.new([

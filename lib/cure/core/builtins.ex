@@ -241,13 +241,13 @@ defmodule Cure.Core.Builtins do
   # declare carries the same name the seed would have used. The canonical name is therefore the
   # correct snapshot under both orders, and the op signatures no longer vary with seeding order.
   defp bool_family_id(env),
-    do: Inductive.builtin(env, :bool) || bool_family(Env.with_owner(env, "Std.Bool")).name
+    do: Inductive.builtin(env, :bool) || :"Std.Bool#Bool"
 
   # Int is now the inductive family Std.Int#Int (FromNat | NegativeSuccessor); the
   # primitive-arithmetic operators (@int_binops/@int_unops) take it as their operand
   # domain. Mirrors bool_family_id/1's canonical-name snapshot under either seed order.
   defp int_family_id(env),
-    do: Inductive.builtin(env, :int) || int_family(Env.with_owner(env, "Std.Int")).name
+    do: Inductive.builtin(env, :int) || :"Std.Int#Int"
 
   # `Std.Nat` excludes its own family while its source declaration is being
   # elaborated. Int is nevertheless seeded into that working environment, so
@@ -256,7 +256,7 @@ defmodule Cure.Core.Builtins do
   # produced `{:data, nil, ...}` in FromNat/NegativeSuccessor and poisoned every
   # transitive interface compiled through the Nat bootstrap.
   defp nat_family_id(env),
-    do: Inductive.builtin(env, :nat) || nat_family(Env.with_owner(env, "Std.Nat")).name
+    do: Inductive.builtin(env, :nat) || :"Std.Nat#Nat"
 
   # struct_eq/struct_ne : Pi(a: Type0). Pi(_: a). Pi(_: a). Bool — under the
   # second binder the type param a is {:var, 0}; under the third it is {:var, 1}.
@@ -315,74 +315,25 @@ defmodule Cure.Core.Builtins do
   end
 
   defp seed_builtin(env, :bool, exclude),
-    do:
-      seed_builtin(
-        env,
-        :bool,
-        bool_family(Env.with_owner(env, "Std.Bool")),
-        bool_ctors(Env.with_owner(env, "Std.Bool")),
-        exclude
-      )
+    do: seed_builtin(env, :bool, bool_family(), bool_ctors(), exclude)
 
   defp seed_builtin(env, :any, exclude),
-    do:
-      seed_builtin(
-        env,
-        :any,
-        any_family(Env.with_owner(env, "Std.Any")),
-        [],
-        exclude
-      )
+    do: seed_builtin(env, :any, any_family(), [], exclude)
 
   defp seed_builtin(env, :nat, exclude),
-    do:
-      seed_builtin(
-        env,
-        :nat,
-        nat_family(Env.with_owner(env, "Std.Nat")),
-        nat_ctors(Env.with_owner(env, "Std.Nat")),
-        exclude
-      )
+    do: seed_builtin(env, :nat, nat_family(), nat_ctors(), exclude)
 
   defp seed_builtin(env, :int, exclude),
-    do:
-      seed_builtin(
-        env,
-        :int,
-        int_family(Env.with_owner(env, "Std.Int")),
-        int_ctors(Env.with_owner(env, "Std.Int")),
-        exclude
-      )
+    do: seed_builtin(env, :int, int_family(), int_ctors(env), exclude)
 
   defp seed_builtin(env, :eq, exclude),
-    do:
-      seed_builtin(
-        env,
-        :eq,
-        eq_family(Env.with_owner(env, "Std.Equivalent")),
-        eq_ctors(Env.with_owner(env, "Std.Equivalent")),
-        exclude
-      )
+    do: seed_builtin(env, :eq, eq_family(), eq_ctors(), exclude)
 
   defp seed_builtin(env, :sigma, exclude),
-    do:
-      seed_builtin(
-        env,
-        :sigma,
-        sigma_family(Env.with_owner(env, "Std.Sigma")),
-        sigma_ctors(Env.with_owner(env, "Std.Sigma")),
-        exclude
-      )
+    do: seed_builtin(env, :sigma, sigma_family(), sigma_ctors(), exclude)
 
   defp seed_builtin(env, :list, exclude),
-    do:
-      seed_builtin(
-        env,
-        :list,
-        list_family(Env.with_owner(env, "Std.List")),
-        list_ctors(Env.with_owner(env, "Std.List")),
-        exclude
-      )
+    do: seed_builtin(env, :list, list_family(), list_ctors(), exclude)
 
   defp seed_builtin(env, key, family, ctors, exclude), do: maybe_seed(env, key, family, ctors, exclude)
 
@@ -396,31 +347,31 @@ defmodule Cure.Core.Builtins do
   # `Any` is an opaque top type: every value can be checked at it through the
   # kernel's subtyping rule, but it has no eliminator and therefore cannot be
   # abused as an empty inductive after widening.
-  defp any_family(env), do: Inductive.opaque_family(Env.owned_name(env, :Any), [], Cure.Core.Sort.finite_closed(0))
+  defp any_family, do: Inductive.opaque_family(:"Std.Any#Any", [], Cure.Core.Sort.finite_closed(0))
 
   # Bool : Type0 = False | True  (both nullary)
-  defp bool_family(env), do: Inductive.family(Env.owned_name(env, :Bool), [], [], Cure.Core.Sort.finite_closed(0))
+  defp bool_family, do: Inductive.family(:"Std.Bool#Bool", [], [], Cure.Core.Sort.finite_closed(0))
 
-  defp bool_ctors(env),
+  defp bool_ctors,
     do: [
-      Inductive.ctor(Env.owned_name(env, :False), [], []),
-      Inductive.ctor(Env.owned_name(env, :True), [], [])
+      Inductive.ctor(:"Std.Bool#False", [], []),
+      Inductive.ctor(:"Std.Bool#True", [], [])
     ]
 
   # Nat : Type0 = Z | S(Nat)  (S's field references the Nat family)
-  defp nat_family(env), do: Inductive.family(Env.owned_name(env, :Nat), [], [], Cure.Core.Sort.finite_closed(0))
+  defp nat_family, do: Inductive.family(:"Std.Nat#Nat", [], [], Cure.Core.Sort.finite_closed(0))
 
-  defp nat_ctors(env),
+  defp nat_ctors,
     do: [
-      Inductive.ctor(Env.owned_name(env, :Z), [], []),
-      Inductive.ctor(Env.owned_name(env, :S), [{:_a0, {:data, Env.owned_name(env, :Nat), [], []}}], [])
+      Inductive.ctor(:"Std.Nat#Z", [], []),
+      Inductive.ctor(:"Std.Nat#S", [{:_a0, {:data, :"Std.Nat#Nat", [], []}}], [])
     ]
 
   # Int : Type0 = FromNat(Nat) | NegativeSuccessor(Nat). Both fields reference the
   # Nat family (like S's field references Nat). Source of truth is the
   # @builtin(:int) decl in Std.Int (lib/std/int.cure); this seed is its
   # byte-for-byte mirror, pinned by the conformance drift harness.
-  defp int_family(env), do: Inductive.family(Env.owned_name(env, :Int), [], [], Cure.Core.Sort.finite_closed(0))
+  defp int_family, do: Inductive.family(:"Std.Int#Int", [], [], Cure.Core.Sort.finite_closed(0))
 
   # FromNat / NegativeSuccessor belong to Std.Int (so the ctor NAMES are owned by
   # this env), but their single field is a *canonical* Nat — it must point at the
@@ -431,8 +382,8 @@ defmodule Cure.Core.Builtins do
     nat = {:data, nat_family_id(env), [], []}
 
     [
-      Inductive.ctor(Env.owned_name(env, :FromNat), [{:_a0, nat}], []),
-      Inductive.ctor(Env.owned_name(env, :NegativeSuccessor), [{:_a0, nat}], [])
+      Inductive.ctor(:"Std.Int#FromNat", [{:_a0, nat}], []),
+      Inductive.ctor(:"Std.Int#NegativeSuccessor", [{:_a0, nat}], [])
     ]
   end
 
@@ -447,22 +398,22 @@ defmodule Cure.Core.Builtins do
   # unification when matching `reflexive` and dropped at runtime, while the surface
   # still supplies it explicitly at construction (`reflexive(x)`). K/UIP is
   # inherited from the existing index unifier — operator-signed-off 2026-07-04.
-  defp eq_family(env) do
+  defp eq_family do
     level_var_0 = Cure.Core.UniverseLevel.atom({:var, 0})
     level_var_3 = Cure.Core.UniverseLevel.atom({:var, 3})
 
     Inductive.family(
-      Env.owned_name(env, :Equivalent),
+      :"Std.Equivalent#Equivalent",
       [l: {:level_type}, a: {:type, Cure.Core.Sort.finite(level_var_0)}],
       [x: {:var, 0}, y: {:var, 1}],
       Cure.Core.Sort.finite(level_var_3)
     )
   end
 
-  defp eq_ctors(env),
+  defp eq_ctors,
     do: [
       Inductive.ctor(
-        Env.owned_name(env, :reflexive),
+        :"Std.Equivalent#reflexive",
         [w: {:var, 0}],
         [{:var, 0}, {:var, 0}],
         [:erased],
@@ -476,14 +427,14 @@ defmodule Cure.Core.Builtins do
   # primitive {:sigma}/{:pair}/{:fst}/{:snd} Core forms. Level-0 like Equivalent.
   # Source of truth is the @builtin(:sigma) decl in Std.Sigma; this seed is its
   # byte-for-byte mirror, pinned by the conformance drift test.
-  defp sigma_family(env) do
+  defp sigma_family do
     la_for_a = Cure.Core.UniverseLevel.atom({:var, 1})
     lb_for_b = Cure.Core.UniverseLevel.atom({:var, 2})
     la_sort = Cure.Core.UniverseLevel.atom({:var, 3})
     lb_sort = Cure.Core.UniverseLevel.atom({:var, 2})
 
     Inductive.family(
-      Env.owned_name(env, :Sigma),
+      :"Std.Sigma#Sigma",
       [
         la: {:level_type},
         lb: {:level_type},
@@ -495,10 +446,10 @@ defmodule Cure.Core.Builtins do
     )
   end
 
-  defp sigma_ctors(env),
+  defp sigma_ctors,
     do: [
       Inductive.ctor(
-        Env.owned_name(env, :mk_pair),
+        :"Std.Sigma#mk_pair",
         # Second field `b(x)` is anonymous in the surface ctor sig, so the
         # elaborator auto-names it `_a1` (positional; the drift test pins this).
         [x: {:var, 1}, _a1: {:app, {:var, 1}, {:var, 0}}],
@@ -515,12 +466,12 @@ defmodule Cure.Core.Builtins do
   # references List itself, like nat's S). Source of truth is the @builtin(:list)
   # decl in Std.List; this seed is its byte-for-byte mirror, pinned by
   # builtin_list_drift_test.exs.
-  defp list_family(env) do
+  defp list_family do
     level_var_0 = Cure.Core.UniverseLevel.atom({:var, 0})
     level_var_1 = Cure.Core.UniverseLevel.atom({:var, 1})
 
     Inductive.family(
-      Env.owned_name(env, :List),
+      :"Std.List#List",
       [l: {:level_type}, a: {:type, Cure.Core.Sort.finite(level_var_0)}],
       [],
       Cure.Core.Sort.finite(level_var_1)
@@ -530,12 +481,12 @@ defmodule Cure.Core.Builtins do
   # Field names auto-generated positionally by the elaborator (`_a0`/`_a1`); the
   # result-param terms are the family's own params `[l, a]` reindexed under the
   # ctor's field binders (Nil: `[1, 0]`; Cons: `[3, 2]` beneath its two fields).
-  defp list_ctors(env),
+  defp list_ctors,
     do: [
-      Inductive.ctor(Env.owned_name(env, :Nil), [], [], [], [{:var, 1}, {:var, 0}]),
+      Inductive.ctor(:"Std.List#Nil", [], [], [], [{:var, 1}, {:var, 0}]),
       Inductive.ctor(
-        Env.owned_name(env, :Cons),
-        [_a0: {:var, 0}, _a1: {:data, Env.owned_name(env, :List), [{:var, 2}, {:var, 1}], []}],
+        :"Std.List#Cons",
+        [_a0: {:var, 0}, _a1: {:data, :"Std.List#List", [{:var, 2}, {:var, 1}], []}],
         [],
         [:unrestricted, :unrestricted],
         [{:var, 3}, {:var, 2}]

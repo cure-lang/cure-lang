@@ -5,7 +5,7 @@ defmodule Cure.Elab.Slice1ConformanceTest do
   be rejected. This is the falsifiable acceptance the whole initiative targets.
   """
   use ExUnit.Case, async: true
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.{Emit, Erase, Program}
 
   # Emit ONLY the program's own definitions through the live codegen gate

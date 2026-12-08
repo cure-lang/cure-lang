@@ -16,7 +16,8 @@ defmodule Cure.Elab.Resolve do
   ordinary implicit applicator threads it through.
   """
 
-  alias Cure.Core.{Context, Env, Eval, Quote, Term}
+  alias Cure.Core.{Context, Eval, Quote, Term}
+  alias Cure.Elab.Env
   alias Cure.Elab.{Coherence, Elaborator, Interface}
 
   @doc "Is `atom` the name of a method declared by some in-scope interface?"

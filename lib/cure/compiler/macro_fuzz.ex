@@ -11,7 +11,8 @@ defmodule Cure.Compiler.MacroFuzz do
   alias Antigen.Backend.StreamData, as: Backend
   alias Antigen.Generators.{SigMenu, Term}
   alias Cure.Compiler.{Lexer, LiftModule, Parser, Token}
-  alias Cure.Core.{Context, Env, Eval, Inductive, Kernel, Normalise}
+  alias Cure.Core.{Context, Eval, Kernel, Normalise}
+  alias Cure.Elab.Env
   alias Cure.Elab.{Elaborator, MacroExpand, Program}
   alias Cure.MetaAST.Metadata
 
@@ -20,7 +21,7 @@ defmodule Cure.Compiler.MacroFuzz do
 
   @type generator_info :: %{
           category: String.t(),
-          env: Cure.Core.Env.t(),
+          env: Cure.Elab.Env.t(),
           ctx: Context.t(),
           goal: Cure.Core.Term.t() | nil,
           domain: atom(),
@@ -35,16 +36,17 @@ defmodule Cure.Compiler.MacroFuzz do
 
   @spec hole_generator(String.t()) ::
           {:ok, generator_info()} | {:error, {:unsupported_hole_type, String.t()}}
-  def hole_generator(category) when is_binary(category), do: hole_generator(category, SigMenu.env_of(:v1))
+  def hole_generator(category) when is_binary(category),
+    do: hole_generator(category, Env.from_core(SigMenu.env_of(:v1)))
 
   @doc "Resolve a grammar category against a real module environment."
-  @spec hole_generator(String.t(), Cure.Core.Env.t()) ::
+  @spec hole_generator(String.t(), Cure.Elab.Env.t()) ::
           {:ok, generator_info()} | {:error, {:unsupported_hole_type, String.t()}}
   def hole_generator(category, env) when is_binary(category) do
     case Map.fetch(@category_goals, category) do
       {:ok, goal} ->
         generation_env = SigMenu.env_of(:v1)
-        ctx = Context.empty(generation_env)
+        ctx = Context.empty(Env.to_core(generation_env))
         {:ok, %{category: category, domain: :core, env: env, ctx: ctx, goal: goal, generator: Term.gen_term(ctx, goal)}}
 
       :error ->
@@ -57,7 +59,7 @@ defmodule Cure.Compiler.MacroFuzz do
 
   defp native_hole_generator(category, _env) do
     generation_env = SigMenu.env_of(:v1)
-    ctx = Context.empty(generation_env)
+    ctx = Context.empty(Env.to_core(generation_env))
 
     case category do
       "Number" ->
@@ -192,12 +194,12 @@ defmodule Cure.Compiler.MacroFuzz do
   defp module_hole_generator(category, env) do
     family_name = String.to_atom(category)
 
-    with true <- Inductive.family?(env, family_name),
-         family = Inductive.get_family(env, family_name),
-         ctors = Inductive.ctors_of(env, family_name),
+    with true <- Env.family?(env, family_name),
+         family = Env.get_family(env, family_name),
+         ctors = Env.ctors_of(env, family_name),
          nullary = Enum.filter(ctors, &(Map.get(&1, :args, []) == [])),
          true <- nullary != [] do
-      ctx = Context.empty(env)
+      ctx = Context.empty(Env.to_core(env))
 
       case canonical_parameters(ctx, family.params) do
         {:ok, params} ->
@@ -278,10 +280,10 @@ defmodule Cure.Compiler.MacroFuzz do
           | {:error, {:generated_hole_not_well_typed, term()}}
   def sample_holes(category, count, seed)
       when is_binary(category) and is_integer(count) and count >= 0 and is_integer(seed) do
-    sample_holes(category, count, seed, SigMenu.env_of(:v1))
+    sample_holes(category, count, seed, Env.from_core(SigMenu.env_of(:v1)))
   end
 
-  @spec sample_holes(String.t(), non_neg_integer(), integer(), Cure.Core.Env.t()) ::
+  @spec sample_holes(String.t(), non_neg_integer(), integer(), Cure.Elab.Env.t()) ::
           {:ok, generator_info(), [Cure.Core.Term.t()]}
           | {:error, {:unsupported_hole_type, String.t()}}
           | {:error, {:generated_hole_not_well_typed, term()}}
@@ -295,7 +297,7 @@ defmodule Cure.Compiler.MacroFuzz do
   end
 
   @doc "Proof-check supported syntax rules against generated use-sites."
-  @spec check_expansion_proof(tuple(), Cure.Core.Env.t(), keyword()) ::
+  @spec check_expansion_proof(tuple(), Cure.Elab.Env.t(), keyword()) ::
           :ok
           | {:error, {:expansion_ill_typed, map()}}
           | {:error, {:unsupported_hole_type, String.t()}}
@@ -306,7 +308,7 @@ defmodule Cure.Compiler.MacroFuzz do
   end
 
   @doc "Return the proof manifest and whether this lookup reused cached work."
-  @spec proof_manifest(tuple(), Cure.Core.Env.t(), keyword()) ::
+  @spec proof_manifest(tuple(), Cure.Elab.Env.t(), keyword()) ::
           {:ok, %{cached?: boolean(), rules: [map()]}}
           | {:error, term(), %{cached?: boolean(), rules: [map()]}}
   def proof_manifest(macro_def, env, opts \\ []) do
@@ -320,7 +322,7 @@ defmodule Cure.Compiler.MacroFuzz do
   end
 
   @doc "Report every typed hole domain and open category used by a macro."
-  @spec category_coverage(tuple(), Cure.Core.Env.t()) :: {:ok, map()}
+  @spec category_coverage(tuple(), Cure.Elab.Env.t()) :: {:ok, map()}
   def category_coverage({:macro_def, _meta, rules}, env) do
     open_categories =
       rules
@@ -594,7 +596,7 @@ defmodule Cure.Compiler.MacroFuzz do
   defp block_items(item), do: [item]
 
   defp check_expression_expansion(keyword, input, expansion, env) do
-    case Elaborator.elaborate_expr_typed(expansion, [], Context.empty(env), env) do
+    case Elaborator.elaborate_expr_typed(expansion, [], Context.empty(Env.to_core(env)), env) do
       {:ok, _term, _type} ->
         :ok
 
@@ -625,7 +627,7 @@ defmodule Cure.Compiler.MacroFuzz do
   # subterms can hide a relevant unsolved metavariable), and the errored callee's
   # every parameter must be erased (no relevant parameter left unsolved).
   @doc false
-  @spec parametric_erased_call?(term(), Cure.Core.Env.t(), atom()) :: boolean()
+  @spec parametric_erased_call?(term(), Cure.Elab.Env.t(), atom()) :: boolean()
   def parametric_erased_call?({:function_call, _meta, []}, env, name) do
     case Env.get_def(env, name) do
       %{type: type, quantities: quantities} when is_list(quantities) ->

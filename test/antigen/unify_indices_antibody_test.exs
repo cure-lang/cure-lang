@@ -40,7 +40,7 @@ defmodule Antigen.UnifyIndicesAntibodyTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Kernel, Context, Conv, Quote, Term, Inductive}
+  alias Cure.Core.{Kernel, Context, Conv, Quote, Term}
   alias Cure.Elab.Program
 
   # Families/constructors elaborate to owner-qualified identities; `branch_unify`
@@ -87,7 +87,7 @@ defmodule Antigen.UnifyIndicesAntibodyTest do
   # A context with `n` outer Nat vars in scope; scrutinee index VALUES are levels.
   defp ctx_with(sig, n, owner),
     do:
-      Enum.reduce(1..n, Context.empty(sig), fn _, c ->
+      Enum.reduce(1..n, Context.empty(Cure.Elab.Env.to_core(sig)), fn _, c ->
         Context.extend(c, {:vdata, q(owner, :Nat), []})
       end)
 
@@ -139,7 +139,7 @@ defmodule Antigen.UnifyIndicesAntibodyTest do
   # the ctor's result_indices (vars < arity) and the shifted scrutinee vector.
   defp branch_frame_vectors(ctx, cname, scrut_values) do
     sig = Context.signature(ctx)
-    %{args: tele, result_indices: result_indices} = Inductive.get_ctor(sig, cname)
+    %{args: tele, result_indices: result_indices} = Cure.Elab.Env.get_ctor(sig, cname)
     arity = length(tele)
     outer_depth = Context.length(ctx)
 

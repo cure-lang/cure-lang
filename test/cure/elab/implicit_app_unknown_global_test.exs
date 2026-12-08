@@ -15,10 +15,12 @@ defmodule Cure.Elab.ImplicitAppUnknownGlobalTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Builtins, Context, Env}
+  alias Cure.Core.{Builtins, Context}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.Elaborator
 
-  defp env, do: Builtins.seed(Env.empty())
+  defp env, do: Cure.Core.Env.empty() |> Builtins.seed() |> Env.from_core()
 
   test "an absent global yields a diagnostic instead of raising" do
     env = env()
@@ -30,7 +32,7 @@ defmodule Cure.Elab.ImplicitAppUnknownGlobalTest do
                :"Nope#absent",
                [],
                [],
-               Context.empty(env)
+               Context.empty(Env.to_core(env))
              )
   end
 
@@ -45,7 +47,7 @@ defmodule Cure.Elab.ImplicitAppUnknownGlobalTest do
                :"Nope#absent",
                args,
                [],
-               Context.empty(env)
+               Context.empty(Env.to_core(env))
              )
   end
 
@@ -58,7 +60,7 @@ defmodule Cure.Elab.ImplicitAppUnknownGlobalTest do
 
     survivors =
       Enum.reduce(candidates, [], fn mangled, acc ->
-        case Elaborator.elaborate_implicit_global_app(env, mangled, [], [], Context.empty(env)) do
+        case Elaborator.elaborate_implicit_global_app(env, mangled, [], [], Context.empty(Env.to_core(env))) do
           {:ok, term, _type} -> [term | acc]
           {:error, _} -> acc
         end

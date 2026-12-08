@@ -13,7 +13,8 @@ defmodule Cure.Elab.Elaborator do
   name resolves to its de Bruijn index by position.
   """
 
-  alias Cure.Core.{Context, Conv, Env, Eval, Grade, Inductive, Kernel, Normalise, Quote, Term}
+  alias Cure.Core.{Context, Conv, Eval, Grade, Inductive, Kernel, Normalise, Quote, Term}
+  alias Cure.Elab.Env
   alias Cure.Elab.{AttemptCache, CallAttemptProfile, Coherence, GuardLint, MetaCtx, Rewrite, Subst, Unify}
   alias Cure.Elab.Subst.{Frame, Prefix}
 
@@ -72,7 +73,7 @@ defmodule Cure.Elab.Elaborator do
 
   defp validate_record_update_base(meta, [base | _fields], names, ctx, env) do
     record = meta |> Keyword.fetch!(:name) |> String.to_atom()
-    expected = Inductive.ctor_family(env, record)
+    expected = Env.ctor_family(env, record)
 
     with {:ok, _term, type} <- elaborate_expr_typed(base, names, ctx, env) do
       actual = Quote.reify(type, Context.length(ctx))
@@ -108,7 +109,7 @@ defmodule Cure.Elab.Elaborator do
           :error -> cname
         end
 
-      Inductive.get_ctor(env, cname) != nil ->
+      Env.get_ctor(env, cname) != nil ->
         Env.resolve_key(env, env.ctors, cname)
 
       true ->
@@ -151,7 +152,7 @@ defmodule Cure.Elab.Elaborator do
             ctor: cname0,
             shadowed_module: mod_id,
             local_family: dname,
-            local_ctors: Enum.map(Inductive.ctors_of(sig, dname), & &1.name),
+            local_ctors: Enum.map(Env.ctors_of(sig, dname), & &1.name),
             hint: mod_id <> "." <> Atom.to_string(cname0)
           ]}}
 
@@ -160,9 +161,9 @@ defmodule Cure.Elab.Elaborator do
          {:source_context, {:foreign_ctor, cname},
           %{
             constructor: cname,
-            actual_family: Inductive.ctor_family(sig, cname),
+            actual_family: Env.ctor_family(sig, cname),
             expected_family: dname,
-            expected_constructors: Enum.map(Inductive.ctors_of(sig, dname), & &1.name),
+            expected_constructors: Enum.map(Env.ctors_of(sig, dname), & &1.name),
             expectation_origin: :pattern_constructor,
             expression_category: :constructor_pattern
           }}}
@@ -174,7 +175,7 @@ defmodule Cure.Elab.Elaborator do
   # or a ctor the signature does not know) never count as a collision.
   defp shadowed_ctor_origin(env, sig, cname, dname, cname0) do
     with {:ok, mod_id, _key} <- Cure.Elab.Resolution.shadowed_origin(env, cname0),
-         ctor_family when not is_nil(ctor_family) <- Inductive.ctor_family(sig, cname),
+         ctor_family when not is_nil(ctor_family) <- Env.ctor_family(sig, cname),
          local_base when not is_nil(local_base) <- Cure.Elab.Name.base(dname),
          ^local_base <- Cure.Elab.Name.base(ctor_family) do
       {:ok, mod_id}
@@ -219,7 +220,7 @@ defmodule Cure.Elab.Elaborator do
             :error -> atom
           end
 
-        Inductive.get_ctor(env, atom) != nil ->
+        Env.get_ctor(env, atom) != nil ->
           Env.resolve_key(env, env.ctors, atom)
 
         true ->
@@ -229,7 +230,7 @@ defmodule Cure.Elab.Elaborator do
           end
       end
 
-    {meta, args} = normalize_constructor_named_args(meta, args, Inductive.get_ctor(env, resolved))
+    {meta, args} = normalize_constructor_named_args(meta, args, Env.get_ctor(env, resolved))
 
     # Ph2 label enforcement for a SINGLE call target. An overloaded name (≥2
     # candidates) is handled by the pruner clause below, which tie-breaks on
@@ -245,7 +246,7 @@ defmodule Cure.Elab.Elaborator do
       if overloaded? do
         {:ok, args}
       else
-        if ctor = Inductive.get_ctor(env, resolved) do
+        if ctor = Env.get_ctor(env, resolved) do
           align_constructor_args(resolved, ctor, meta, args)
         else
           if Cure.Elab.Resolve.method?(env, atom) do
@@ -419,7 +420,7 @@ defmodule Cure.Elab.Elaborator do
         # against it (validating that `x` inhabits `a` and the indices unify).
         with {:ok, arg_term, arg_type} <- elaborate_expr_typed(arg, names, ctx, env),
              reflexive = resolve_ctor_key(env, :reflexive),
-             equivalent = Inductive.ctor_family(env, reflexive),
+             equivalent = Env.ctor_family(env, reflexive),
              term = {:ctor, reflexive, [arg_term]},
              arg_val = Eval.eval(arg_term, Context.env(ctx)),
              level_val = infer_carrier_level_value(ctx, arg_type),
@@ -428,7 +429,7 @@ defmodule Cure.Elab.Elaborator do
           {:ok, term, type}
         end
 
-      Inductive.get_ctor(env, resolved) ->
+      Env.get_ctor(env, resolved) ->
         with_constructor_retry_cache(fn ->
           result =
             profile_attempt(resolved, :constructor_infer, fn ->
@@ -818,11 +819,11 @@ defmodule Cure.Elab.Elaborator do
 
   defp application_named_head(name, args, names, ctx, env) do
     cname = resolve_ctor_key(env, String.to_atom(name))
-    ctor = if name in names, do: nil, else: Inductive.get_ctor(env, cname)
+    ctor = if name in names, do: nil, else: Env.get_ctor(env, cname)
 
     if ctor do
-      family = Inductive.ctor_family(env, cname)
-      params = Inductive.param_telescope(env, family) || []
+      family = Env.ctor_family(env, cname)
+      params = Env.param_telescope(env, family) || []
       entries = params ++ ctor.args
       grades = List.duplicate(:erased, length(params)) ++ ctor.quantities
       result = {:data, family, Map.get(ctor, :result_params, []), ctor.result_indices}
@@ -1320,9 +1321,9 @@ defmodule Cure.Elab.Elaborator do
              elaborate_expr_typed(scrut, names, ctx, env),
            {:ok, {cname, pattern_vars, body_expr}} <- first_constructor_arm(arms, env),
            %{args: telescope, quantities: quantities, plicities: plicities} <-
-             Inductive.get_ctor(env, cname),
+             Env.get_ctor(env, cname),
            arity = length(telescope),
-           pc = Inductive.param_count(env, dname),
+           pc = Env.param_count(env, dname),
            {param_vals, _idx_vals} = Enum.split(combined_vals, pc),
            branch_names = branch_scope(telescope, quantities, plicities, pattern_vars) ++ names,
            branch_ctx = extend_context(ctx, telescope, param_vals),
@@ -1768,7 +1769,7 @@ defmodule Cure.Elab.Elaborator do
   # under the fresh Σ binder (non-dependent, so the binder is unused).
   defp build_telescope_value(parts, ctx, env) do
     mk_pair = sigma_ctor_name(env)
-    fam = Inductive.builtin(env, :sigma)
+    fam = Env.builtin(env, :sigma)
     unit_ctor = unit_ctor_name(env)
     unit_family = unit_family_name(env)
 
@@ -1989,7 +1990,7 @@ defmodule Cure.Elab.Elaborator do
     Env.get_def(env, atom) != nil or
       Cure.Elab.Resolve.method?(env, atom) or
       Cure.Elab.Resolve.constrained?(env, atom) or
-      Inductive.get_ctor(env, atom) != nil or
+      Env.get_ctor(env, atom) != nil or
       match?({:ok, _}, Cure.Elab.Resolution.resolve_bare(env, atom))
   end
 
@@ -2041,7 +2042,7 @@ defmodule Cure.Elab.Elaborator do
           {:ok, {cname0, pattern_vars}} ->
             cname = resolve_ctor_key(env, cname0)
 
-            case Inductive.get_ctor(env, cname) do
+            case Env.get_ctor(env, cname) do
               nil ->
                 {:cont, acc}
 
@@ -2235,7 +2236,7 @@ defmodule Cure.Elab.Elaborator do
   # explicitly. These are ordinary canonical `Std.Sigma.tprojN` applications;
   # no projection or tuple type is special-cased in the kernel.
   defp elaborate_telescope_projection(i, inner, names, ctx, env) do
-    sigma_fam = Inductive.builtin(env, :sigma)
+    sigma_fam = Env.builtin(env, :sigma)
     unit_ctor = unit_ctor_name(env)
 
     with {:ok, inner_term, type_value} <- elaborate_expr_typed(inner, names, ctx, env),
@@ -2277,7 +2278,7 @@ defmodule Cure.Elab.Elaborator do
   defp telescope_arity_of(inner, names, ctx, env) do
     case elaborate_expr_typed(inner, names, ctx, env) do
       {:ok, _term, type_value} ->
-        case Inductive.builtin(env, :sigma) do
+        case Env.builtin(env, :sigma) do
           nil ->
             :not_telescope
 
@@ -2342,7 +2343,7 @@ defmodule Cure.Elab.Elaborator do
     with {:ok, _obj_term, obj_type} <- elaborate_expr_typed(inner, names, ctx, env) do
       case Quote.reify(obj_type, Context.length(ctx), Context.signature(ctx)) do
         {:data, rec, params, _indices} ->
-          ctor = Inductive.get_ctor(env, rec)
+          ctor = Env.get_ctor(env, rec)
 
           cond do
             is_nil(ctor) or ctor.name != rec ->
@@ -2526,7 +2527,7 @@ defmodule Cure.Elab.Elaborator do
     # shadow, present only as `:"Std.Nat#S"`) constructor to its registry key
     # (spec §3.3); a non-dotted, registry-present name maps to itself.
     cres = resolve_ctor_key(env, atom)
-    ctor = Inductive.get_ctor(env, cres)
+    ctor = Env.get_ctor(env, cres)
     {meta, args} = normalize_constructor_named_args(meta, args, ctor)
     expr = {:function_call, meta, args}
 
@@ -2905,7 +2906,7 @@ defmodule Cure.Elab.Elaborator do
   # through to the fallback exactly as the former arity-2 clause did.
   def elaborate_expr_checked({:tuple, _meta, elems} = expr, expected_core, names, ctx, env)
       when is_list(elems) and length(elems) >= 2 do
-    sigma_fam = Inductive.builtin(env, :sigma)
+    sigma_fam = Env.builtin(env, :sigma)
 
     case Kernel.normalize(ctx, expected_core) do
       {:data, fam, [_la, _lb, _dom, _b_fn], []} when fam == sigma_fam and not is_nil(sigma_fam) ->
@@ -2987,14 +2988,14 @@ defmodule Cure.Elab.Elaborator do
     result =
       case Kernel.normalize(ctx, expected_core) do
         {:data, family, [_level, element_type], []} ->
-          if family == Inductive.builtin(env, :list) do
+          if family == Env.builtin(env, :list) do
             check_list_literal(meta, elements, expected_core, element_type, names, ctx, env)
           else
             elaborate_expr_checked(desugar_list(node), expected_core, names, ctx, env)
           end
 
         {:data, family, [element_type], []} ->
-          if family == Inductive.builtin(env, :list) do
+          if family == Env.builtin(env, :list) do
             check_list_literal(meta, elements, expected_core, element_type, names, ctx, env)
           else
             elaborate_expr_checked(desugar_list(node), expected_core, names, ctx, env)
@@ -3290,10 +3291,10 @@ defmodule Cure.Elab.Elaborator do
     with :ok <- whole_index_raw_sort(ctx, raw_goal),
          {:ok, major_type} <- Kernel.infer(ctx, major),
          {:vdata, family_name, combined} <- Normalise.whnf_value(major_type, signature),
-         %{indices: [_ | _] = indices} = family <- Inductive.get_family(signature, family_name),
+         %{indices: [_ | _] = indices} = family <- Env.get_family(signature, family_name),
          false <- Inductive.opaque_family?(family),
          true <- length(indices) <= 8,
-         {params, actual} = Enum.split(combined, Inductive.param_count(signature, family_name)),
+         {params, actual} = Enum.split(combined, Env.param_count(signature, family_name)),
          true <- length(actual) == length(indices),
          param_terms = Enum.map(params, &Quote.reify(&1, ctx.length, signature)),
          actual_terms = Enum.map(actual, &Quote.reify(&1, ctx.length, signature)),
@@ -3377,7 +3378,7 @@ defmodule Cure.Elab.Elaborator do
   defp whole_index_data({:data, name, params, indices}, fresh, caller, targets, state) do
     signature = Context.signature(caller)
 
-    with %{params: parameter_types, indices: index_types} <- Inductive.get_family(signature, name),
+    with %{params: parameter_types, indices: index_types} <- Env.get_family(signature, name),
          true <- length(params) == length(parameter_types) and length(indices) == length(index_types),
          {:ok, ^params, state} <-
            whole_index_telescope(params, parameter_types, [], false, fresh, caller, targets, state),
@@ -3543,7 +3544,7 @@ defmodule Cure.Elab.Elaborator do
     if length(nodes) <= 64 and
          Enum.all?(nodes, fn
            {:ctor, name, arguments} ->
-             case Inductive.ctor_application_quantities(signature, name, length(arguments)) do
+             case Env.ctor_application_quantities(signature, name, length(arguments)) do
                quantities when is_list(quantities) -> Enum.all?(quantities, &Grade.grade?/1)
                _ -> false
              end
@@ -3566,7 +3567,7 @@ defmodule Cure.Elab.Elaborator do
     if length(nodes) <= 64 and
          Enum.all?(nodes, fn
            {:ctor, name, arguments} ->
-             case Inductive.ctor_application_quantities(signature, name, length(arguments)) do
+             case Env.ctor_application_quantities(signature, name, length(arguments)) do
                quantities when is_list(quantities) -> Enum.all?(quantities, &Grade.grade?/1)
                _ -> false
              end
@@ -3993,7 +3994,7 @@ defmodule Cure.Elab.Elaborator do
     do: check_tuple_against([], expected_core, [], ctx, env)
 
   defp check_tuple_against([e | rest], expected_core, names, ctx, env, index) do
-    sigma_fam = Inductive.builtin(env, :sigma)
+    sigma_fam = Env.builtin(env, :sigma)
 
     case sigma_data_dom_cod(Kernel.normalize(ctx, expected_core), sigma_fam) do
       {:ok, dom, b_fn} ->
@@ -4008,7 +4009,7 @@ defmodule Cure.Elab.Elaborator do
               ok
           end
         else
-          [%{name: mk_pair} | _] = Inductive.ctors_of(env, sigma_fam)
+          [%{name: mk_pair} | _] = Env.ctors_of(env, sigma_fam)
 
           case elaborate_expr_checked(e, dom, names, ctx, env) do
             {:error, reason} ->
@@ -4254,7 +4255,7 @@ defmodule Cure.Elab.Elaborator do
   # normalization must see that same canonical world rather than the older
   # snapshot retained by `ctx.signature`. The module-system follow-up replaces
   # both with one CompilationWorld and removes this helper.
-  defp literal_normalization_context(ctx, env), do: %{ctx | signature: env}
+  defp literal_normalization_context(ctx, env), do: %{ctx | signature: Env.to_core(env)}
 
   defp literal_protocol_argument({:decimal_argument, descriptor}, _value), do: descriptor
 
@@ -4325,9 +4326,9 @@ defmodule Cure.Elab.Elaborator do
   # read from context). `:no_bounded` when neither family is registered, so the
   # caller reports a fix-naming error rather than crashing.
   defp char_type_value(sig) do
-    case Inductive.builtin(sig, :char) do
+    case Env.builtin(sig, :char) do
       nil ->
-        case Inductive.builtin(sig, :bounded) do
+        case Env.builtin(sig, :bounded) do
           nil -> :no_bounded
           fid -> {:ok, {:vdata, fid, [{:vnat, 0x110000}]}}
         end
@@ -4505,7 +4506,7 @@ defmodule Cure.Elab.Elaborator do
   end
 
   defp name_candidates(
-         %Cure.Core.Env{defs: defs, module_owner: module_owner, import_modules: import_modules},
+         %Cure.Elab.Env{defs: defs, module_owner: module_owner, import_modules: import_modules},
          spelling
        ) do
     spelling = to_string(spelling)
@@ -4619,7 +4620,7 @@ defmodule Cure.Elab.Elaborator do
   # value falls through to ordinary checking — the proof is required, never
   # invented.
   defp try_discharge_refinement(expr, expected_core, names, ctx, env) do
-    sigma_fam = Inductive.builtin(env, :sigma)
+    sigma_fam = Env.builtin(env, :sigma)
 
     with false <- is_nil(sigma_fam),
          {:ok, dom, cod} <- sigma_data_dom_cod(Normalise.whnf(ctx, expected_core), sigma_fam),
@@ -4698,7 +4699,7 @@ defmodule Cure.Elab.Elaborator do
   defp reflection_proof({:data, fam_key, _p, _i} = obligation, ctx, env) do
     obligation_value = Eval.eval(obligation, Context.env(ctx))
 
-    Inductive.ctors_of(env, fam_key)
+    Env.ctors_of(env, fam_key)
     |> Enum.filter(fn ctor -> ctor.args == [] end)
     |> Enum.find_value(fn ctor ->
       candidate = {:ctor, ctor.name, []}
@@ -4723,7 +4724,7 @@ defmodule Cure.Elab.Elaborator do
   # matches `:data`, not `:vdata`). The inserted projection is independently
   # re-verified by the fallback's `Kernel.check`, so a wrong coercion is caught.
   defp maybe_coerce_refined_to_base(term, type, expected_core, ctx, env) do
-    sigma_fam = Inductive.builtin(env, :sigma)
+    sigma_fam = Env.builtin(env, :sigma)
     depth = Context.length(ctx)
     sig = Context.signature(ctx)
 
@@ -4788,7 +4789,7 @@ defmodule Cure.Elab.Elaborator do
   # Up-to-conversion equality of two Core types, mirroring proof_search.ex:317.
   # `Conv.conv?/5` takes Core terms and evaluates them itself.
   defp convertible?(a_term, b_term, ctx, env) do
-    Conv.conv?(a_term, b_term, Context.env(ctx), Context.length(ctx), env)
+    Conv.conv?(a_term, b_term, Context.env(ctx), Context.length(ctx), Env.to_core(env))
   end
 
   defp build_app(head, args), do: Enum.reduce(args, head, fn a, f -> {:app, f, a} end)
@@ -4805,7 +4806,7 @@ defmodule Cure.Elab.Elaborator do
          true <- Cure.Elab.Union.union_family?(ukey),
          {:ok, key} <- Cure.Elab.Union.literal_key(Keyword.get(meta, :subtype), value),
          cname <- Cure.Elab.Union.ctor_key(ukey, %{key: key}),
-         true <- Inductive.get_ctor(env, cname) != nil do
+         true <- Env.get_ctor(env, cname) != nil do
       cname
     else
       _ -> nil
@@ -4854,7 +4855,7 @@ defmodule Cure.Elab.Elaborator do
   """
   @spec refinement_return?(term(), Context.t(), Env.t()) :: boolean()
   def refinement_return?(expected_core, ctx, env) do
-    sigma_fam = Inductive.builtin(env, :sigma)
+    sigma_fam = Env.builtin(env, :sigma)
 
     not is_nil(sigma_fam) and not Unify.has_meta?(expected_core) and
       sigma_typed?(expected_core, sigma_fam, ctx) and
@@ -4878,7 +4879,7 @@ defmodule Cure.Elab.Elaborator do
   """
   @spec inferred_refinement_value?(Cure.Core.Value.t(), Context.t(), Env.t()) :: boolean()
   def inferred_refinement_value?(type, ctx, env) do
-    sigma_fam = Inductive.builtin(env, :sigma)
+    sigma_fam = Env.builtin(env, :sigma)
     sig = Context.signature(ctx)
 
     not is_nil(sigma_fam) and
@@ -4939,7 +4940,7 @@ defmodule Cure.Elab.Elaborator do
           cname =
             Cure.Elab.Union.ctor_key(ukey, %{key: Cure.Elab.Union.member_key(member_term)})
 
-          if Inductive.get_ctor(env, cname), do: {:ctor, cname, [term]}, else: term
+          if Env.get_ctor(env, cname), do: {:ctor, cname, [term]}, else: term
       end
     else
       _ -> term
@@ -4958,13 +4959,13 @@ defmodule Cure.Elab.Elaborator do
 
     branches =
       env
-      |> Inductive.ctors_of(from_key)
+      |> Env.ctors_of(from_key)
       |> Enum.map(fn ctor ->
         suffix = ctor.name |> Atom.to_string() |> String.replace_prefix(from_prefix, "")
         target = String.to_atom(Atom.to_string(to_key) <> "$" <> suffix)
 
         cond do
-          Inductive.get_ctor(env, target) == nil -> :missing
+          Env.get_ctor(env, target) == nil -> :missing
           ctor.args == [] -> {ctor.name, 0, {:ctor, target, []}}
           true -> {ctor.name, 1, {:ctor, target, [{:var, 0}]}}
         end
@@ -5125,7 +5126,7 @@ defmodule Cure.Elab.Elaborator do
 
   defp resplit_data({:data, name, params, indices}, env) do
     combined = Enum.map(params ++ indices, &resplit_data(&1, env))
-    {ps, is} = Enum.split(combined, Inductive.param_count(env, name))
+    {ps, is} = Enum.split(combined, Env.param_count(env, name))
     {:data, name, ps, is}
   end
 
@@ -5323,7 +5324,7 @@ defmodule Cure.Elab.Elaborator do
         # would turn `IsPositive(n)` (zero parameters, one index) into a bogus
         # one-parameter family before it is unified with a dependent call slot.
         {:ok, term, type} ->
-          {:cont, {:ok, acc ++ [{term, Quote.reify(type, depth, env)}]}}
+          {:cont, {:ok, acc ++ [{term, Quote.reify(type, depth, Env.to_core(env))}]}}
 
         {:error, _} = error ->
           {:halt, error}
@@ -5432,7 +5433,7 @@ defmodule Cure.Elab.Elaborator do
     if Keyword.get(meta, :record, false) do
       name = Keyword.fetch!(meta, :name)
 
-      case Inductive.get_ctor(env, String.to_atom(name)) do
+      case Env.get_ctor(env, String.to_atom(name)) do
         %{args: fields} ->
           provided =
             Map.new(field_pairs, fn
@@ -5593,7 +5594,7 @@ defmodule Cure.Elab.Elaborator do
       # conversion still preserves the authored alias for diagnostics.
       case Normalise.whnf_value(scrut_type, Context.signature(ctx)) do
         {:vdata, dname, combined_vals} ->
-          family = Inductive.get_family(env, dname)
+          family = Env.get_family(env, dname)
           # A computed scrutinee can occur in the goal only behind one or more
           # published reducible definitions. Expose that dependency before both
           # motive construction and per-branch goal refinement; otherwise
@@ -5606,7 +5607,7 @@ defmodule Cure.Elab.Elaborator do
           # The scrutinee's args are parameters ++ indices; split off the leading
           # parameters. Only the indices are abstracted by the motive and refined
           # per branch — parameters are uniform (never matched).
-          pc = Inductive.param_count(env, dname)
+          pc = Env.param_count(env, dname)
           {param_vals, idx_vals} = Enum.split(combined_vals, pc)
           param_terms = Enum.map(param_vals, &Quote.reify(&1, Context.length(ctx), Context.signature(ctx)))
           idx_terms = Enum.map(idx_vals, &Quote.reify(&1, Context.length(ctx), Context.signature(ctx)))
@@ -5903,7 +5904,7 @@ defmodule Cure.Elab.Elaborator do
          true <- length(Cure.Core.Validator.nodes(cfg.original_goal)) <= 4_096,
          carriers when carriers != [] and length(carriers) <= 8 <-
            collect_index_dependent_carriers(cfg.original_goal, idx_term, cfg.scrut_term, cfg.ctx, cfg.env),
-         ctors when ctors != [] <- Inductive.ctors_of(cfg.env, cfg.family.name),
+         ctors when ctors != [] <- Env.ctors_of(cfg.env, cfg.family.name),
          {:ok, ctor_specs} <- computed_carrier_ctor_specs(ctors, cfg.env),
          {:ok, {arm_map, nil}} <- partition_arms(cfg.arms, cfg.ctx, cfg.env, cfg.family.name),
          true <- Enum.all?(ctor_specs, &Map.has_key?(arm_map, &1.ctor.name)),
@@ -6011,7 +6012,7 @@ defmodule Cure.Elab.Elaborator do
 
       with [{:var, idx_arg_db}] <- ctor.result_indices,
            true <- idx_arg_db >= 0 and idx_arg_db < arity,
-           grades when is_list(grades) <- Inductive.ctor_application_quantities(env, ctor.name, arity) do
+           grades when is_list(grades) <- Env.ctor_application_quantities(env, ctor.name, arity) do
         p_idx = arity - 1 - idx_arg_db
 
         rem_specs =
@@ -6509,7 +6510,7 @@ defmodule Cure.Elab.Elaborator do
     do: {:ok, %{}, MapSet.new([variable])}
 
   defp goal_value_computational_refs({:ctor, name, arguments}, env) do
-    case Inductive.ctor_application_quantities(env, name, length(arguments)) do
+    case Env.ctor_application_quantities(env, name, length(arguments)) do
       quantities when is_list(quantities) ->
         arguments
         |> Enum.zip(quantities)
@@ -6618,7 +6619,7 @@ defmodule Cure.Elab.Elaborator do
         {:cont, acc}
 
       {:ctor, name, arguments} = target, {:ok, acc} ->
-        case Inductive.ctor_application_quantities(env, name, length(arguments)) do
+        case Env.ctor_application_quantities(env, name, length(arguments)) do
           quantities when is_list(quantities) -> {:cont, {:ok, acc ++ [{target, quantities}]}}
           _ -> {:halt, :unsupported}
         end
@@ -6643,7 +6644,7 @@ defmodule Cure.Elab.Elaborator do
          cfg
        )
        when length(arguments) == length(targets) do
-    if Inductive.ctor_application_quantities(cfg.env, name, length(arguments)) == quantities do
+    if Env.ctor_application_quantities(cfg.env, name, length(arguments)) == quantities do
       arguments =
         Enum.zip([arguments, targets, quantities])
         |> Enum.map(fn {argument, target, grade} ->
@@ -6756,7 +6757,7 @@ defmodule Cure.Elab.Elaborator do
                  cfg.env
                ),
              {:ok, helper, arguments} <- close_fixed_index_wrapper(wrapper, motive_ctx),
-             {:ok, _} <- Kernel.infer(Context.empty(cfg.env), helper),
+             {:ok, _} <- Kernel.infer(Context.empty(Env.to_core(cfg.env)), helper),
              body <- Enum.reduce(arguments, helper, fn argument, function -> {:app, function, argument} end),
              repaired <-
                Enum.reduce(Enum.reverse(domains), body, fn {grade, domain}, acc ->
@@ -6962,9 +6963,9 @@ defmodule Cure.Elab.Elaborator do
     with true <- count_ok?,
          {:ok, items, variables} <-
            Enum.reduce_while(constructors, {:ok, [], []}, fn {position, name, arguments}, {:ok, acc, vars} ->
-             with %{args: telescope, quantities: quantities} <- Inductive.get_ctor(env, name),
+             with %{args: telescope, quantities: quantities} <- Env.get_ctor(env, name),
                   true <- length(telescope) == length(quantities),
-                  parameter_count <- Inductive.param_count(env, Inductive.ctor_family(env, name)),
+                  parameter_count <- Env.param_count(env, Env.ctor_family(env, name)),
                   {:ok, arguments} <- fixed_constructor_fields(arguments, length(telescope), parameter_count),
                   fields <-
                     arguments
@@ -7019,7 +7020,7 @@ defmodule Cure.Elab.Elaborator do
          env
        ) do
     with {:ok, {:vdata, dname, combined}} <- Kernel.infer(ctx, scrutinee),
-         true <- Inductive.ctor_family(env, selected) == dname do
+         true <- Env.ctor_family(env, selected) == dname do
       fixed_index_type_case(
         scrutinee,
         dname,
@@ -7051,8 +7052,8 @@ defmodule Cure.Elab.Elaborator do
          names,
          env
        ) do
-    family = Inductive.get_family(env, dname)
-    {params, indices} = Enum.split(combined, Inductive.param_count(env, dname))
+    family = Env.get_family(env, dname)
+    {params, indices} = Enum.split(combined, Env.param_count(env, dname))
     depth = Context.length(ctx)
     param_terms = Enum.map(params, &Quote.reify(&1, depth, Context.signature(ctx)))
     index_terms = Enum.map(indices, &Quote.reify(&1, depth, Context.signature(ctx)))
@@ -7087,7 +7088,7 @@ defmodule Cure.Elab.Elaborator do
 
       branches =
         env
-        |> Inductive.ctors_of(dname)
+        |> Env.ctors_of(dname)
         |> Enum.reduce_while({:ok, []}, fn ctor, {:ok, acc} ->
           if motivegen_branch_verdict(branch_cfg, ctor.name) == :impossible do
             {:cont, {:ok, acc}}
@@ -7513,9 +7514,9 @@ defmodule Cure.Elab.Elaborator do
              {:ok, target_type} <- Kernel.infer(cfg.ctx, target),
              signature = Context.signature(cfg.ctx),
              {:vdata, family, []} <- Normalise.whnf_value(target_type, signature),
-             %{indices: [], params: []} = declaration <- Inductive.get_family(signature, family),
+             %{indices: [], params: []} = declaration <- Env.get_family(signature, family),
              false <- Inductive.opaque_family?(declaration),
-             [_ | _] = constructors <- Inductive.ctors_of(signature, family),
+             [_ | _] = constructors <- Env.ctors_of(signature, family),
              true <- Enum.all?(constructors, &(&1.args == [])),
              :ok <- Kernel.check(cfg.ctx, target, target_type),
              {:ok, prepared} <- computed_with_prepare_goal(cfg.goal, target, cfg.ctx),
@@ -7884,7 +7885,7 @@ defmodule Cure.Elab.Elaborator do
 
       case scrut_type do
         {:vdata, dname, combined_vals} ->
-          family = Inductive.get_family(env, dname)
+          family = Env.get_family(env, dname)
 
           with {:ok, siblings} <- collect_with_siblings(scrut_term, names, ctx, env) do
             # An Eq-arrow is needed when the user asked for a proof OR when a
@@ -7934,7 +7935,7 @@ defmodule Cure.Elab.Elaborator do
               # family; an indexed scrutinee that also needs transport must use the
               # multi-column LHS-rematch form (`elaborate_with_rematch`) instead.
               family.indices == [] ->
-                pc = Inductive.param_count(env, dname)
+                pc = Env.param_count(env, dname)
                 {param_vals, _idx_vals} = Enum.split(combined_vals, pc)
                 scrut_type_term = resplit_data(Quote.reify(scrut_type, Context.length(ctx)), env)
                 g_abs = abstract_term(result_type_term, scrut_term, 0)
@@ -7990,8 +7991,8 @@ defmodule Cure.Elab.Elaborator do
 
       case scrut_type do
         {:vdata, dname, combined_vals} ->
-          family = Inductive.get_family(env, dname)
-          pc = Inductive.param_count(env, dname)
+          family = Env.get_family(env, dname)
+          pc = Env.param_count(env, dname)
           {param_vals, idx_vals} = Enum.split(combined_vals, pc)
           depth = Context.length(ctx)
           param_terms = Enum.map(param_vals, &Quote.reify(&1, depth, Context.signature(ctx)))
@@ -8056,10 +8057,10 @@ defmodule Cure.Elab.Elaborator do
         with_pattern = rekey_pattern_name(with_pattern, cname)
 
         cond do
-          Inductive.get_ctor(env, cname) == nil ->
+          Env.get_ctor(env, cname) == nil ->
             {:halt, unknown_pattern_constructor_error(with_pattern, cname, env, dname)}
 
-          Inductive.ctor_family(sig, cname) != dname ->
+          Env.ctor_family(sig, cname) != dname ->
             {:halt, shadowed_or_foreign_ctor(env, sig, cname0, cname, dname)}
 
           Map.has_key?(acc, cname) ->
@@ -8208,7 +8209,7 @@ defmodule Cure.Elab.Elaborator do
     sig = Context.signature(ctx)
 
     sig
-    |> Inductive.ctors_of(dname)
+    |> Env.ctors_of(dname)
     |> Enum.map(& &1.name)
     |> Enum.reduce_while({:ok, []}, fn cname, {:ok, acc} ->
       verdict = Kernel.branch_unify(ctx, dname, cname, idx_vals, param_vals)
@@ -8264,7 +8265,7 @@ defmodule Cure.Elab.Elaborator do
     {:ok, {^cname, pattern_vars}} = constructor_pattern(with_pattern)
 
     %{args: telescope, quantities: quantities, plicities: plicities, result_indices: result_indices} =
-      Inductive.get_ctor(env, cname)
+      Env.get_ctor(env, cname)
 
     arity = length(telescope)
 
@@ -8574,7 +8575,7 @@ defmodule Cure.Elab.Elaborator do
 
   defp structured_index_var_targets({:ctor, constructor, args}, env) do
     value_fields =
-      case Inductive.get_ctor(env, constructor) do
+      case Env.get_ctor(env, constructor) do
         nil ->
           args
 
@@ -8920,7 +8921,7 @@ defmodule Cure.Elab.Elaborator do
 
     pattern = internalize_branch_wildcards(pattern)
     {:ok, {^cname, pattern_vars}} = constructor_pattern(pattern)
-    %{args: telescope, quantities: quantities, plicities: plicities} = Inductive.get_ctor(env, cname)
+    %{args: telescope, quantities: quantities, plicities: plicities} = Env.get_ctor(env, cname)
     arity = length(telescope)
     branch_names0 = branch_scope(telescope, quantities, plicities, pattern_vars) ++ names
     branch_ctx0 = extend_context(ctx, telescope, param_vals)
@@ -9008,9 +9009,9 @@ defmodule Cure.Elab.Elaborator do
   # that fields-only spine is not inferable. Carry exactly the expected family's
   # parameters through the existing K6 prefix grammar; full spines stay intact.
   defp complete_checked_constructor_prefix({:ctor, name, arguments} = term, expected, ctx, env) do
-    with %{args: telescope} <- Inductive.get_ctor(env, name),
-         family <- Inductive.ctor_family(env, name),
-         %{params: parameters, indices: indices} <- Inductive.get_family(env, family),
+    with %{args: telescope} <- Env.get_ctor(env, name),
+         family <- Env.ctor_family(env, name),
+         %{params: parameters, indices: indices} <- Env.get_family(env, family),
          true <- parameters != [] and length(arguments) == length(telescope),
          expected_value <- Normalise.whnf_value(Eval.eval(expected, Context.env(ctx)), Context.signature(ctx)),
          {:vdata, ^family, combined} <- expected_value,
@@ -9075,7 +9076,7 @@ defmodule Cure.Elab.Elaborator do
       |> abstract_term(scrut_term, 0)
 
     motive = {:lam, Cure.Core.Grade.unrestricted(), scrut_type_term, motive_body}
-    pc = Inductive.param_count(env, dname)
+    pc = Env.param_count(env, dname)
     {param_vals, _idx_vals} = Enum.split(combined_vals, pc)
 
     cfg = %{
@@ -9333,7 +9334,7 @@ defmodule Cure.Elab.Elaborator do
     {:ok, {^cname, pattern_vars}} = constructor_pattern(pattern)
 
     %{args: telescope, quantities: quantities, plicities: plicities, result_indices: result_indices} =
-      Inductive.get_ctor(env, cname)
+      Env.get_ctor(env, cname)
 
     arity = length(telescope)
 
@@ -9584,15 +9585,15 @@ defmodule Cure.Elab.Elaborator do
     |> Enum.find_value(fn index ->
       case Normalise.whnf_value(Context.lookup(ctx, index), Context.signature(ctx)) do
         {:vdata, dname, args} ->
-          family = Inductive.get_family(env, dname)
+          family = Env.get_family(env, dname)
 
           if family != nil and not Inductive.opaque_family?(family) do
-            pc = Inductive.param_count(env, dname)
+            pc = Env.param_count(env, dname)
             {params, indices} = Enum.split(args, pc)
 
             impossible? =
               env
-              |> Inductive.ctors_of(dname)
+              |> Env.ctors_of(dname)
               |> Enum.all?(fn ctor ->
                 Kernel.branch_unify(ctx, dname, ctor.name, indices, params) == :impossible
               end)
@@ -9734,8 +9735,8 @@ defmodule Cure.Elab.Elaborator do
     # carriers (Nil at List(Char), List(Evidence), and so on). Replacing every
     # occurrence by one index binder would cross those types. Keep the authored
     # occurrences fixed; ordinary motive and final-goal checking remain required.
-    case Inductive.get_ctor(env, name) do
-      %{args: []} -> Inductive.param_count(env, Inductive.ctor_family(env, name)) > 0
+    case Env.get_ctor(env, name) do
+      %{args: []} -> Env.param_count(env, Env.ctor_family(env, name)) > 0
       _ -> false
     end
   end
@@ -10071,7 +10072,7 @@ defmodule Cure.Elab.Elaborator do
        ) do
     with {:ok, {arm_map, default}} <- partition_arms(arms, ctx, env, dname) do
       sig = Context.signature(ctx)
-      cnames = sig |> Inductive.ctors_of(dname) |> Enum.map(& &1.name)
+      cnames = sig |> Env.ctors_of(dname) |> Enum.map(& &1.name)
 
       known_value =
         case Eval.eval(scrut_term, Context.env(ctx)) do
@@ -10146,7 +10147,7 @@ defmodule Cure.Elab.Elaborator do
                 # let-binder's depth. The catch-all body is elaborated exactly once,
                 # below, instead of once per uncovered constructor.
                 join? ->
-                  arity = length(Inductive.get_ctor(env, cname).args)
+                  arity = length(Env.get_ctor(env, cname).args)
                   {:cont, {:ok, acc ++ [{cname, arity, @join_marker}]}}
 
                 default != nil ->
@@ -11205,7 +11206,7 @@ defmodule Cure.Elab.Elaborator do
   defp missing_branch_reason(_result), do: :error
 
   defp authored_tuple_arms(arms, branch, env) do
-    branch_family = Inductive.ctor_family(env, branch)
+    branch_family = Env.ctor_family(env, branch)
 
     arms
     |> Enum.flat_map(fn {:match_arm, meta, body} ->
@@ -11242,7 +11243,7 @@ defmodule Cure.Elab.Elaborator do
       end
 
     key = resolve_ctor_key(env, name)
-    Inductive.ctor_family(env, key) == branch_family
+    Env.ctor_family(env, key) == branch_family
   end
 
   defp pattern_from_family?(_pattern, _branch_family, _env), do: false
@@ -11275,7 +11276,7 @@ defmodule Cure.Elab.Elaborator do
 
   defp tuple_pattern_arity(scrut, names, ctx, env) do
     with {:ok, _term, type_value} <- elaborate_expr_typed(scrut, names, ctx, env),
-         sigma_fam when not is_nil(sigma_fam) <- Inductive.builtin(env, :sigma) do
+         sigma_fam when not is_nil(sigma_fam) <- Env.builtin(env, :sigma) do
       type_term = Quote.reify(type_value, Context.length(ctx), Context.signature(ctx))
       unit_fam = unit_family_name(env)
       unit_ctor = unit_ctor_name(env)
@@ -11648,7 +11649,7 @@ defmodule Cure.Elab.Elaborator do
   # The Core **term** for the canonical Bool inductive (the term-level counterpart
   # of Kernel.bool_type_value/1); `eval(bool_type_term(sig), _) == bool_type_value(sig)`.
   defp bool_type_term(sig) do
-    fid = Inductive.builtin(sig, :bool) || raise "builtin :bool not seeded (bootstrap/load-order bug)"
+    fid = Env.builtin(sig, :bool) || raise "builtin :bool not seeded (bootstrap/load-order bug)"
     {:data, fid, [], []}
   end
 
@@ -11684,8 +11685,8 @@ defmodule Cure.Elab.Elaborator do
   # flip. Any other nullary family (e.g. `Nat`) stays `:error` → struct_eq path.
   defp primitive_scrut_kind({:vdata, fid, []}, sig) do
     cond do
-      fid == Inductive.builtin(sig, :bool) -> {:ok, :bool}
-      fid == Inductive.builtin(sig, :int) -> {:ok, :int}
+      fid == Env.builtin(sig, :bool) -> {:ok, :bool}
+      fid == Env.builtin(sig, :int) -> {:ok, :int}
       # `Char` is its own nullary builtin carrier, no longer a typealias for
       # `Bounded(0x110000)`, so it never reaches the applied-`Bounded` clause
       # below. It behaves identically for pattern purposes: its values are
@@ -11694,7 +11695,7 @@ defmodule Cure.Elab.Elaborator do
       # every char-literal pattern — `['"' | rest]`, the whole of the pure-Cure
       # regex parser — falls out of the literal chain into the constructor
       # matrix, which reports the arm as `{:unsupported_pattern, :literal}`.
-      fid == Inductive.builtin(sig, :char) -> {:ok, :bounded}
+      fid == Env.builtin(sig, :char) -> {:ok, :bounded}
       true -> :error
     end
   end
@@ -11706,7 +11707,7 @@ defmodule Cure.Elab.Elaborator do
   # (the arithmetic `build_binop` clause has no `:bounded` arm), preserving the
   # `0 ≤ k < n` invariant.
   defp primitive_scrut_kind({:vdata, fid, [_bound]}, sig) do
-    if fid == Inductive.builtin(sig, :bounded), do: {:ok, :bounded}, else: :error
+    if fid == Env.builtin(sig, :bounded), do: {:ok, :bounded}, else: :error
   end
 
   defp primitive_scrut_kind(_type, _sig), do: :error
@@ -12578,9 +12579,9 @@ defmodule Cure.Elab.Elaborator do
   defp desugar_nullary_ctor_pattern({:variable, _meta, vname} = pat, sig, env, dname) do
     cname = resolve_ctor_key(env, String.to_atom(vname))
 
-    case Inductive.get_ctor(env, cname) do
+    case Env.get_ctor(env, cname) do
       %{args: []} ->
-        if Inductive.ctor_family(sig, cname) == dname,
+        if Env.ctor_family(sig, cname) == dname,
           do: {:function_call, [name: vname], []},
           else: pat
 
@@ -12628,7 +12629,7 @@ defmodule Cure.Elab.Elaborator do
 
             {:ok, {cname0, _vars}} ->
               cname = resolve_ctor_key(env, cname0)
-              ctor = Inductive.get_ctor(env, cname)
+              ctor = Env.get_ctor(env, cname)
               arity_check = if ctor, do: validate_constructor_pattern_arity(pattern, ctor, cname), else: :ok
               pattern = rekey_pattern_name(pattern, cname)
 
@@ -12636,7 +12637,7 @@ defmodule Cure.Elab.Elaborator do
                 ctor == nil ->
                   {:halt, unknown_pattern_constructor_error(pattern, cname, env, dname)}
 
-                Inductive.ctor_family(sig, cname) != dname ->
+                Env.ctor_family(sig, cname) != dname ->
                   {:halt, shadowed_or_foreign_ctor(env, sig, cname0, cname, dname)}
 
                 match?({:error, _}, arity_check) ->
@@ -12753,7 +12754,7 @@ defmodule Cure.Elab.Elaborator do
        ) do
     # A surface constructor pattern names only the PRESENT (non-erased) args; the
     # erased indices are reconstructed from the telescope, not bound in the source.
-    %{quantities: quantities} = Inductive.get_ctor(env, cname)
+    %{quantities: quantities} = Env.get_ctor(env, cname)
     present = Enum.count(quantities, &Grade.present?/1)
     fresh = default_pattern_vars(cname, present)
     syn_pattern = {:function_call, [name: Atom.to_string(cname)], Enum.map(fresh, &{:variable, [], &1})}
@@ -12819,7 +12820,7 @@ defmodule Cure.Elab.Elaborator do
     {:ok, {cname, pattern_vars}} = constructor_pattern(pattern)
 
     %{args: telescope, quantities: quantities, result_indices: result_indices, plicities: plicities} =
-      Inductive.get_ctor(env, cname)
+      Env.get_ctor(env, cname)
 
     arity = length(telescope)
 
@@ -13160,7 +13161,7 @@ defmodule Cure.Elab.Elaborator do
           term()
         ) :: :ok | {:forced_pattern_mismatch, term(), term()} | {:named_implicit_unforced, String.t()}
   def forced_check_probe(env, ctx, cname, scrut_param_vals, subst, name, t_term) do
-    %{args: telescope} = Inductive.get_ctor(env, cname)
+    %{args: telescope} = Env.get_ctor(env, cname)
     arity = length(telescope)
 
     branch_ctx =
@@ -13365,7 +13366,7 @@ defmodule Cure.Elab.Elaborator do
   defp dependent_pack_type([domain], _env), do: domain
 
   defp dependent_pack_type([domain | rest], env) do
-    sigma = Inductive.builtin(env, :sigma)
+    sigma = Env.builtin(env, :sigma)
     tail = dependent_pack_type(rest, env)
     family = {:lam, Cure.Core.Grade.unrestricted(), domain, tail}
     zero = {:level_value, Cure.Core.UniverseLevel.zero()}
@@ -13386,7 +13387,7 @@ defmodule Cure.Elab.Elaborator do
   defp dependent_pack_projections(_type, value, 1, _ctx, _env), do: [value]
 
   defp dependent_pack_projections(type, value, count, ctx, env) when count > 1 do
-    sigma = Inductive.builtin(env, :sigma)
+    sigma = Env.builtin(env, :sigma)
 
     case Kernel.normalize(ctx, type) do
       {:data, ^sigma, [la, lb, domain, family], []} ->
@@ -13473,7 +13474,7 @@ defmodule Cure.Elab.Elaborator do
           elaborate_expr_checked(expr, expected, names, ctx, env)
 
         is_binary(name) and
-            Inductive.get_ctor(env, resolve_ctor_key(env, String.to_atom(name))) != nil ->
+            Env.get_ctor(env, resolve_ctor_key(env, String.to_atom(name))) != nil ->
           # A constructor branch body. Infer FIRST — this preserves every case that
           # already worked, including a reconstruction whose indices the present
           # arguments determine and the carried-index-Eq transport (which wraps an
@@ -13990,7 +13991,7 @@ defmodule Cure.Elab.Elaborator do
                {:error, _} = error -> {:halt, error}
              end
            end),
-         %{name: failure_ctor} <- Inductive.get_ctor(env, :Failure) do
+         %{name: failure_ctor} <- Env.get_ctor(env, :Failure) do
       name = Keyword.get(meta, :name, "?")
       {:ok, {:ctor, failure_ctor, [{:atom_lit, String.to_atom(name)}, core_list(Enum.reverse(arg_terms))]}}
     else
@@ -15055,8 +15056,8 @@ defmodule Cure.Elab.Elaborator do
   defp infer_list_literal(meta, [head | rest], names, ctx, env) do
     case elaborate_expr_typed(head, names, ctx, env) do
       {:ok, head_core, element_value} ->
-        element_type = Quote.reify(element_value, Context.length(ctx), env)
-        family = Inductive.builtin(env, :list)
+        element_type = Quote.reify(element_value, Context.length(ctx), Env.to_core(env))
+        family = Env.builtin(env, :list)
 
         if is_nil(family) do
           :fallback
@@ -15655,7 +15656,7 @@ defmodule Cure.Elab.Elaborator do
   end
 
   defp validate_typed_pattern_annotations(arms, {:vdata, dname, combined_vals}, names, ctx, env) do
-    pc = Inductive.param_count(env, dname)
+    pc = Env.param_count(env, dname)
     {param_vals, _idx_vals} = Enum.split(combined_vals, pc)
 
     Enum.reduce_while(arms, :ok, fn
@@ -15668,7 +15669,7 @@ defmodule Cure.Elab.Elaborator do
             pattern = Keyword.fetch!(meta, :pattern)
 
             with {:ok, {cname, _pattern_vars}} <- constructor_pattern(pattern),
-                 %{args: telescope, quantities: quantities} <- Inductive.get_ctor(env, cname),
+                 %{args: telescope, quantities: quantities} <- Env.get_ctor(env, cname),
                  branch_ctx <- extend_context(ctx, telescope, param_vals),
                  :ok <-
                    validate_constructor_payload_types(
@@ -16002,7 +16003,7 @@ defmodule Cure.Elab.Elaborator do
 
     candidates =
       env
-      |> Inductive.ctors_of(family)
+      |> Env.ctors_of(family)
       |> Enum.map(fn ctor ->
         {owner, name} = Cure.Elab.Name.split(ctor.name)
 
@@ -16416,8 +16417,8 @@ defmodule Cure.Elab.Elaborator do
   @spec elaborate_ctor_app(Env.t(), atom(), [{term(), term()}], Context.t() | nil) ::
           {:ok, term(), Cure.Core.Value.t()} | {:error, term()}
   def elaborate_ctor_app(env, cname, present_args, ctx \\ nil, expected_core \\ nil) do
-    ctor = Inductive.get_ctor(env, cname)
-    family = Inductive.ctor_family(env, cname)
+    ctor = Env.get_ctor(env, cname)
+    family = Env.ctor_family(env, cname)
 
     if is_nil(ctor) or is_nil(family) do
       {:error, {:unknown_constructor, cname}}
@@ -16428,7 +16429,7 @@ defmodule Cure.Elab.Elaborator do
       # parameters as leading erased slots: their metavariables are seeded into
       # the substitution frame and solved by unifying the present arguments. For
       # a parameter-free family this prefix is empty (unchanged behavior).
-      param_tele = Inductive.param_telescope(env, family) || []
+      param_tele = Env.param_telescope(env, family) || []
       # Family parameters are always solved (never positional) → plicity :implicit.
       param_slots = Enum.map(param_tele, fn entry -> {entry, :erased, :implicit} end)
       plicities = Inductive.plicities_of(ctor)
@@ -16635,7 +16636,7 @@ defmodule Cure.Elab.Elaborator do
   defp inject_arg_into_union(arg, arg_type_term, {:data, ukey, [], []}, env) do
     if Cure.Elab.Union.union_family?(ukey) do
       cname = Cure.Elab.Union.ctor_key(ukey, %{key: Cure.Elab.Union.member_key(arg_type_term)})
-      if Inductive.get_ctor(env, cname), do: {:ctor, cname, [arg]}, else: nil
+      if Env.get_ctor(env, cname), do: {:ctor, cname, [arg]}, else: nil
     end
   end
 
@@ -17030,7 +17031,7 @@ defmodule Cure.Elab.Elaborator do
               # flat `{:data, :Equivalent, all, []}` shape. This term may become the
               # solution for a codomain metavariable (`?P := λn. Equivalent(Nat,n,n)`),
               # and the later `P(Zero)` kernel check expects the split form.
-              body_ty_term = Quote.reify(body_ty, Context.length(ctx1), env)
+              body_ty_term = Quote.reify(body_ty, Context.length(ctx1), Env.to_core(env))
 
               case Unify.unify(
                      {:pi, Cure.Core.Grade.unrestricted(), dom_term, cod_term},
@@ -17155,9 +17156,9 @@ defmodule Cure.Elab.Elaborator do
   defp solve_deferred_domain({:function_call, meta, cargs}, dom_inst, mctx, names, ctx, env) do
     with name when is_binary(name) <- Keyword.get(meta, :name),
          cname = resolve_ctor_key(env, String.to_atom(name)),
-         ctor when not is_nil(ctor) <- Inductive.get_ctor(env, cname),
-         family when not is_nil(family) <- Inductive.ctor_family(env, cname),
-         pc = length(Inductive.param_telescope(env, family) || []),
+         ctor when not is_nil(ctor) <- Env.get_ctor(env, cname),
+         family when not is_nil(family) <- Env.ctor_family(env, cname),
+         pc = length(Env.param_telescope(env, family) || []),
          {mctx_try, seed} <- fresh_seed(mctx, pc + length(ctor.args)),
          params = Enum.map(Map.get(ctor, :result_params, []), &Subst.instantiate(&1, seed)),
          indices = Enum.map(ctor.result_indices, &Subst.instantiate(&1, seed)),
@@ -17324,9 +17325,9 @@ defmodule Cure.Elab.Elaborator do
     # indices and fails as `:unsolved_metavariables` (or later `:ctor_arity`),
     # even though the aliased goal determines them completely.
     expected_core = Kernel.normalize(ctx, expected_core)
-    ctor = Inductive.get_ctor(env, cname)
-    family = Inductive.ctor_family(env, cname)
-    param_tele = Inductive.param_telescope(env, family) || []
+    ctor = Env.get_ctor(env, cname)
+    family = Env.ctor_family(env, cname)
+    param_tele = Env.param_telescope(env, family) || []
     pc = length(param_tele)
 
     cond do
@@ -17604,7 +17605,7 @@ defmodule Cure.Elab.Elaborator do
             resolve_ctor_fields_state(state)
 
           true ->
-            family = Inductive.ctor_family(state.env, state.cname)
+            family = Env.ctor_family(state.env, state.cname)
 
             level_mctx =
               if family != nil,
@@ -18051,7 +18052,7 @@ defmodule Cure.Elab.Elaborator do
 
   defp nullary_constructor_call?({:function_call, meta, args}, env) when is_list(meta) do
     with name when is_binary(name) <- Keyword.get(meta, :name),
-         ctor = Inductive.get_ctor(env, resolve_ctor_key(env, String.to_atom(name))),
+         ctor = Env.get_ctor(env, resolve_ctor_key(env, String.to_atom(name))),
          true <- not is_nil(ctor) do
       Enum.count(Inductive.plicities_of(ctor), &(&1 == :explicit)) == 0 and args == []
     else
@@ -18140,9 +18141,9 @@ defmodule Cure.Elab.Elaborator do
   # application strategy used by Idris (`checkRtoL`), Lean (result propagation +
   # postponed terms), and Agda (blocked argument constraints).
   defp elaborate_ctor_app_infer_bidirectional(env, cname, arg_asts, names, ctx) do
-    ctor = Inductive.get_ctor(env, cname)
-    family = Inductive.ctor_family(env, cname)
-    param_tele = Inductive.param_telescope(env, family) || []
+    ctor = Env.get_ctor(env, cname)
+    family = Env.ctor_family(env, cname)
+    param_tele = Env.param_telescope(env, family) || []
     pc = length(param_tele)
 
     cond do
@@ -18184,7 +18185,7 @@ defmodule Cure.Elab.Elaborator do
   end
 
   defp validate_constructor_arity(env, cname, args, display_name) do
-    case Inductive.get_ctor(env, cname) do
+    case Env.get_ctor(env, cname) do
       nil ->
         :ok
 
@@ -18416,7 +18417,7 @@ defmodule Cure.Elab.Elaborator do
   defp solve_ctor_universe_level_metas(family, chosen, pc, mctx, ctx, ctor \\ nil) do
     if ctx != nil do
       env = Context.signature(ctx)
-      param_tele = Inductive.param_telescope(env, family) || []
+      param_tele = Env.param_telescope(env, family) || []
       ctor_tele = if ctor, do: ctor.args, else: []
       domains = Enum.map(param_tele ++ ctor_tele, fn {_name, dom} -> dom end)
       slice = if ctor, do: chosen, else: Enum.take(chosen, pc)
@@ -18710,8 +18711,8 @@ defmodule Cure.Elab.Elaborator do
   # builtin registry (§1.4) rather than hard-coded; defaults to `:mk_pair` when no
   # Sigma family is registered (a raw `Env.empty()` elaboration).
   defp sigma_ctor_name(env) do
-    with fam when not is_nil(fam) <- Inductive.builtin(env, :sigma),
-         [%{name: n} | _] <- Inductive.ctors_of(env, fam) do
+    with fam when not is_nil(fam) <- Env.builtin(env, :sigma),
+         [%{name: n} | _] <- Env.ctors_of(env, fam) do
       n
     else
       _ -> :mk_pair
@@ -18739,7 +18740,7 @@ defmodule Cure.Elab.Elaborator do
     name = Keyword.fetch!(meta, :name)
     atom = String.to_atom(name)
     resolved_ctor = resolve_ctor_key(env, atom)
-    ctor = Inductive.get_ctor(env, resolved_ctor)
+    ctor = Env.get_ctor(env, resolved_ctor)
     resolved_def = resolve_def_key(env, name, atom)
     {meta, args} = normalize_constructor_named_args(meta, args, ctor)
 
@@ -18780,10 +18781,10 @@ defmodule Cure.Elab.Elaborator do
         # this the head resolved to `{:data, atom, [], []}` and the arguments were
         # `{:app}`-chained OUTSIDE it, so the kernel saw a 0-parameter data node
         # where the family needs parameters → a false `:arg_arity`.
-        name not in scope and Inductive.family?(env, atom) ->
+        name not in scope and Env.family?(env, atom) ->
           family_key = Env.resolve_key(env, env.families, atom)
-          ptele = Inductive.param_telescope(env, family_key) || []
-          itele = Inductive.index_telescope(env, family_key) || []
+          ptele = Env.param_telescope(env, family_key) || []
+          itele = Env.index_telescope(env, family_key) || []
           level_prefix = Enum.take_while(ptele, fn {_n, d} -> d == {:level_type} end) |> length()
 
           full_args =
@@ -18794,7 +18795,7 @@ defmodule Cure.Elab.Elaborator do
               core_args
             end
 
-          {params, indices} = Enum.split(full_args, Inductive.param_count(env, family_key))
+          {params, indices} = Enum.split(full_args, Env.param_count(env, family_key))
           {:ok, {:data, family_key, params, indices}}
 
         true ->
@@ -18810,10 +18811,10 @@ defmodule Cure.Elab.Elaborator do
     atom = String.to_atom(name)
 
     cond do
-      Inductive.get_ctor(env, atom) ->
+      Env.get_ctor(env, atom) ->
         eta_expand_bare_ctor(env, Env.resolve_key(env, env.ctors, atom))
 
-      Inductive.family?(env, atom) ->
+      Env.family?(env, atom) ->
         {:ok, {:data, Env.resolve_key(env, env.families, atom), [], []}}
 
       # A machine PRIMITIVE base type (Int/Float/Binary/Atom) in value position
@@ -18843,8 +18844,16 @@ defmodule Cure.Elab.Elaborator do
       # the name, resolve to that qualified key; else keep the bare global.
       true ->
         case Cure.Elab.Resolution.resolve_bare(env, atom) do
-          {:ok, key} -> {:ok, {:global, key}}
-          _ -> {:ok, {:global, atom}}
+          {:ok, key} ->
+            {:ok, {:global, key}}
+
+          _ ->
+            if (not is_nil(env.bare_bindings) or not is_nil(env.bare_modules)) and
+                 Cure.Core.Env.get_def(Env.to_core(env), atom) != nil do
+              {:error, {:unknown_global, atom, %{candidates: []}}}
+            else
+              {:ok, {:global, atom}}
+            end
         end
     end
   end
@@ -18861,7 +18870,7 @@ defmodule Cure.Elab.Elaborator do
       primitive = Env.primitive(env, name) ->
         {:ok, primitive}
 
-      Inductive.family?(env, atom) ->
+      Env.family?(env, atom) ->
         {:ok, {:data, Env.resolve_key(env, env.families, atom), [], []}}
 
       Env.get_def(env, atom) ->
@@ -18871,7 +18880,7 @@ defmodule Cure.Elab.Elaborator do
         {:ok, key} = Cure.Elab.Resolution.resolve_bare(env, atom)
 
         cond do
-          Inductive.family?(env, key) -> {:ok, {:data, key, [], []}}
+          Env.family?(env, key) -> {:ok, {:data, key, [], []}}
           Env.get_def(env, key) -> {:ok, {:global, key}}
           true -> :error
         end
@@ -18892,7 +18901,7 @@ defmodule Cure.Elab.Elaborator do
   # would produce an unusable value rather than a working one.
   defp eta_expand_bare_ctor(env, atom) do
     %{args: tele, quantities: qs, result_params: rp, result_indices: ri} =
-      Inductive.get_ctor(env, atom)
+      Env.get_ctor(env, atom)
 
     k = length(tele)
 

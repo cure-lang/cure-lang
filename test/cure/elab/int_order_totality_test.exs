@@ -1,7 +1,9 @@
 defmodule Cure.Elab.IntOrderTotalityTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Env, Kernel}
+  alias Cure.Core.Kernel
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Program, TotalityClosure}
 
   @proofs [
@@ -39,7 +41,7 @@ defmodule Cure.Elab.IntOrderTotalityTest do
     names = Enum.map(@proofs, &Cure.Elab.Name.qualify("Std.Proof.IntOrder", &1))
 
     for name <- names do
-      assert :ok = Kernel.check_def(env, name)
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), name)
       assert Env.total?(env, name), "uncertified arithmetic proof: #{name}"
     end
 

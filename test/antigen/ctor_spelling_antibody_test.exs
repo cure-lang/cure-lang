@@ -45,9 +45,9 @@ defmodule Antigen.CtorSpellingAntibodyTest do
   # reflexive value at a shared Equivalent type.
   test "A4.ii: Conv equates the two spellings of one ctor value" do
     sig = base_sig()
-    fields_only = Eval.eval({:ctor, :reflexive, [z()]}, Context.env(Context.empty(sig)))
-    spine = Eval.eval({:ctor, :reflexive, [@nat, z()]}, Context.env(Context.empty(sig)))
-    assert Conv.conv_values?(fields_only, spine, 0, sig)
+    fields_only = Eval.eval({:ctor, :reflexive, [z()]}, Context.env(Context.empty(Cure.Elab.Env.to_core(sig))))
+    spine = Eval.eval({:ctor, :reflexive, [@nat, z()]}, Context.env(Context.empty(Cure.Elab.Env.to_core(sig))))
+    assert Conv.conv_values?(fields_only, spine, 0, Cure.Elab.Env.to_core(sig))
   end
 
   # A4.iii — the SAME de Bruijn-misalignment repro as A4.i, but entered via
@@ -75,7 +75,7 @@ defmodule Antigen.CtorSpellingAntibodyTest do
     sig = base_sig()
     # Context.extend/2 wants a VALUE, not a term — {:vdata, :Nat, []}, not @nat.
     # one outer binder
-    ctx = Context.extend(Context.empty(sig), {:vdata, :Nat, []})
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(sig)), {:vdata, :Nat, []})
 
     node =
       {:case, {:ctor, :reflexive, [@nat, z()]},

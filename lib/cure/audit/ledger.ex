@@ -2,15 +2,14 @@ defmodule Cure.Audit.Ledger do
   @moduledoc """
   Enumerate what a module assumes without proof.
 
-  Reads the elaborated `Cure.Core.Env`, never source text: a macro may emit an
-  `@extern`, and macro output is re-elaborated, so `Core.Env` is the only vantage
+  Reads the elaborated `Cure.Elab.Env`, never source text: a macro may emit an
+  `@extern`, and macro output is re-elaborated, so `Elab.Env` is the only vantage
   point that observes every axiom. Untrusted; outside the TCB.
   """
 
   alias Cure.Audit.Refs
-  alias Cure.Core.Env
   alias Cure.Core.Printer
-  alias Cure.Elab.Program
+  alias Cure.Elab.{Env, Program}
 
   defmodule Axiom do
     @moduledoc false
@@ -181,7 +180,7 @@ defmodule Cure.Audit.Ledger do
 
     env.families
     |> Map.keys()
-    |> Enum.filter(&Cure.Core.Inductive.opaque?(env, &1))
+    |> Enum.filter(&Env.opaque?(env, &1))
     |> Enum.reject(&(&1 in Map.values(env.builtins)))
     |> Enum.filter(&(declared_here?(env, &1) or MapSet.member?(mentioned, &1)))
     |> Enum.sort()

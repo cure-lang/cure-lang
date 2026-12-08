@@ -40,7 +40,7 @@ defmodule Cure.Elab.GradeSyntaxTest do
   use ExUnit.Case, async: true
 
   alias Cure.Compiler
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Diagnostic.Renderer
   alias Cure.Elab.Program
 

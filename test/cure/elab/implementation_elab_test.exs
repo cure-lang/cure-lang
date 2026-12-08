@@ -1,7 +1,7 @@
 defmodule Cure.Elab.ImplementationElabTest do
   use ExUnit.Case, async: true
   alias Cure.Elab.{Program, Coherence}
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
 
   defp env!(src) do
     {:ok, e} = Program.elaborate(src)

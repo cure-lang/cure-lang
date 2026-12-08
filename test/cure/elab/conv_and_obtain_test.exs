@@ -33,8 +33,8 @@ defmodule Cure.Elab.ConvAndObtainTest do
       """
 
       assert {:ok, env} = Program.elaborate(source)
-      assert :ok = Kernel.check_def(env, :"ConvTest.Sides#rewrite_only_lhs")
-      assert :ok = Kernel.check_def(env, :"ConvTest.Sides#rewrite_only_rhs")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"ConvTest.Sides#rewrite_only_lhs")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"ConvTest.Sides#rewrite_only_rhs")
     end
 
     test "refuses conv lhs on a non-equality goal (fail-closed)" do
@@ -73,7 +73,7 @@ defmodule Cure.Elab.ConvAndObtainTest do
       """
 
       assert {:ok, env} = Program.elaborate(source)
-      assert :ok = Kernel.check_def(env, :"ObtainTest.Basic#unpack_in_proof")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"ObtainTest.Basic#unpack_in_proof")
     end
 
     test "rejects non-exhaustive obtain pattern on Option (fail-closed)" do

@@ -1,7 +1,9 @@
 defmodule Cure.Elab.ComputedPhase4Test do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Env, Kernel}
+  alias Cure.Core.Kernel
+
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   defp source(callback, opts \\ []) do
@@ -108,7 +110,7 @@ defmodule Cure.Elab.ComputedPhase4Test do
 
   defp elaborate!(source) do
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, :"ComputedPhase4#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"ComputedPhase4#theorem")
     env
   end
 
@@ -298,7 +300,7 @@ defmodule Cure.Elab.ComputedPhase4Test do
              )
 
     env = Map.fetch!(checked.body_envs, {"computed-test", "ComputedPhase4"})
-    assert :ok = Kernel.check_def(env, :"ComputedPhase4#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"ComputedPhase4#theorem")
   end
 
   test "callback source caches are restored on success and refusal" do

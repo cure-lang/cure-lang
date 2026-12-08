@@ -34,7 +34,8 @@ defmodule Cure.Elab.JoinPointTest do
   use ExUnit.Case, async: true
 
   alias Cure.Elab.{Emit, Program}
-  alias Cure.Core.{Env, Validator}
+  alias Cure.Core.Validator
+  alias Cure.Elab.Env
 
   defp body(env, name), do: env |> Env.get_def(name) |> Map.fetch!(:body)
 

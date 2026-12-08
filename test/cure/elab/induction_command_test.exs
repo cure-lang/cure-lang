@@ -2,7 +2,8 @@ defmodule Cure.Elab.InductionCommandTest do
   use ExUnit.Case, async: false
 
   alias Cure.Compiler.{Lexer, Parser}
-  alias Cure.Core.{Context, Env, Eval, Kernel, Validator}
+  alias Cure.Core.{Context, Eval, Kernel, Validator}
+  alias Cure.Elab.Env
   alias Cure.Elab.{Program, ProofGoal, ProofState, Tactic}
   alias Cure.Elab.Induction.Frame
   alias Cure.Elab.Tactic.{Result, Step}
@@ -24,7 +25,7 @@ defmodule Cure.Elab.InductionCommandTest do
     assert {:ok, env} = Program.elaborate(source)
     assert Env.certified?(env, name)
     assert Env.total?(env, name)
-    assert :ok = Kernel.check_def(env, Env.resolve_key(env, env.defs, name))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), Env.resolve_key(env, env.defs, name))
     env
   end
 
@@ -63,7 +64,7 @@ defmodule Cure.Elab.InductionCommandTest do
     """
 
     {{:ok, env}, states} = ProofState.elaborate(source)
-    assert :ok = Kernel.check_def(env, Env.resolve_key(env, env.defs, :theorem))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), Env.resolve_key(env, env.defs, :theorem))
     before = Enum.filter(states, &(&1.phase == :before))
     assert [_root, _zero_branch, _ih, _have, _rewrite, _simplify | _] = before
     assert MapSet.size(MapSet.new(before, & &1.id)) == 3
@@ -92,7 +93,7 @@ defmodule Cure.Elab.InductionCommandTest do
 
     helper = :"LiftedTemplateInductionCommand#__induction_theorem_1"
     assert Env.certified?(env, helper)
-    assert :ok = Kernel.check_def(env, helper)
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), helper)
   end
 
   test "template case binders are hygienic and explicit captures remain outside them" do
@@ -173,7 +174,7 @@ defmodule Cure.Elab.InductionCommandTest do
     definition = Env.get_def(env, :theorem)
     {:pi, grade, domain, expected} = definition.type
     env = Env.with_current_def(env, :theorem)
-    context = Context.extend(Context.empty(env), Eval.eval(domain, []), grade)
+    context = Context.extend(Context.empty(Cure.Elab.Env.to_core(env)), Eval.eval(domain, []), grade)
 
     signature = %{
       name: :theorem,

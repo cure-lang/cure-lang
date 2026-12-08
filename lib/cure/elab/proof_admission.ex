@@ -13,8 +13,7 @@ defmodule Cure.Elab.ProofAdmission do
   This module neither manufactures certificates nor extends trusted Core.
   """
 
-  alias Cure.Core.Env
-  alias Cure.Elab.{Erase, Name}
+  alias Cure.Elab.{Env, Erase, Name}
 
   @proof_forms [
     :proof_chain,

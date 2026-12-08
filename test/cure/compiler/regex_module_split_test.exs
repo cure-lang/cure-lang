@@ -5,7 +5,7 @@ defmodule Cure.Compiler.RegexModuleSplitTest do
   alias Cure.Compiler.ModuleIndex
   alias Cure.Elab.Program
   alias Cure.Compiler.ModulePipeline
-  alias Cure.Core.{Env, Inductive}
+  alias Cure.Elab.Env
   alias Cure.Elab.Name
 
   @moduletag :tmp_dir
@@ -137,8 +137,8 @@ defmodule Cure.Compiler.RegexModuleSplitTest do
     Enum.each(public_families, fn {name, _arity} ->
       facade_key = String.to_atom("Std.Regex##{name}")
       core_key = String.to_atom("Std.Regex.Core##{name}")
-      assert Inductive.get_family(env, facade_key) == nil
-      family = Inductive.get_family(env, core_key)
+      assert Cure.Elab.Env.get_family(env, facade_key) == nil
+      family = Cure.Elab.Env.get_family(env, core_key)
       assert family.name == core_key
     end)
 
@@ -152,10 +152,10 @@ defmodule Cure.Compiler.RegexModuleSplitTest do
 
     # Constructors are also part of the inventory and must resolve through the
     # Core owner without leaving a façade-owned duplicate.
-    assert Inductive.get_ctor(env, :"Std.Regex#PatternEmpty") == nil
-    assert Inductive.get_ctor(env, :"Std.Regex.Core#PatternEmpty").name == :"Std.Regex.Core#PatternEmpty"
-    assert Inductive.get_ctor(env, :"Std.Regex#PatternPredicate") == nil
-    assert Inductive.get_ctor(env, :"Std.Regex.Core#PatternPredicate").name == :"Std.Regex.Core#PatternPredicate"
+    assert Cure.Elab.Env.get_ctor(env, :"Std.Regex#PatternEmpty") == nil
+    assert Cure.Elab.Env.get_ctor(env, :"Std.Regex.Core#PatternEmpty").name == :"Std.Regex.Core#PatternEmpty"
+    assert Cure.Elab.Env.get_ctor(env, :"Std.Regex#PatternPredicate") == nil
+    assert Cure.Elab.Env.get_ctor(env, :"Std.Regex.Core#PatternPredicate").name == :"Std.Regex.Core#PatternPredicate"
 
     # The inventory above is intentionally readable. This second assertion is
     # exhaustive for all public Core/Runtime families visible through the
@@ -167,7 +167,7 @@ defmodule Cure.Compiler.RegexModuleSplitTest do
       |> Enum.filter(&(Name.owner(&1) in ["Std.Regex.Core", "Std.Regex.Runtime"]))
 
     Enum.each(canonical_families, fn key ->
-      refute Inductive.get_family(env, String.to_atom("Std.Regex##{Name.base(key)}"))
+      refute Cure.Elab.Env.get_family(env, String.to_atom("Std.Regex##{Name.base(key)}"))
       assert Name.owner(key) in ["Std.Regex.Core", "Std.Regex.Runtime"]
     end)
   end

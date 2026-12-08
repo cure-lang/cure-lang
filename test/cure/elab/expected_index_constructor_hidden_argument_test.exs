@@ -1,7 +1,7 @@
 defmodule Cure.Elab.ExpectedIndexConstructorHiddenArgumentTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   test "a result-index constructor learns a hidden index from an explicit field" do

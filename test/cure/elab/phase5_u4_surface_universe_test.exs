@@ -1,7 +1,9 @@
 defmodule Cure.Elab.Phase5U4SurfaceUniverseTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Env, Inductive, Kernel, Sort, Term, UniverseLevel}
+  alias Cure.Core.{Kernel, Sort, Term, UniverseLevel}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   describe "U4 surface syntax and use-site level inference (§19.4)" do
@@ -18,7 +20,7 @@ defmodule Cure.Elab.Phase5U4SurfaceUniverseTest do
       assert {:ok, env} = Program.elaborate(source)
 
       for name <- [:"U4.PolyId#id", :"U4.PolyId#at_int", :"U4.PolyId#at_type", :"U4.PolyId#at_type37"] do
-        assert :ok = Kernel.check_def(env, name)
+        assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), name)
         %{type: type, body: body} = Env.get_def(env, name)
         assert Term.closed?(type)
         assert Term.closed?(body)
@@ -36,8 +38,8 @@ defmodule Cure.Elab.Phase5U4SurfaceUniverseTest do
       """
 
       assert {:ok, env} = Program.elaborate(source)
-      assert :ok = Kernel.check_def(env, :"U4.LevelOps#lift_id")
-      assert :ok = Kernel.check_def(env, :"U4.LevelOps#zero_type")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"U4.LevelOps#lift_id")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"U4.LevelOps#zero_type")
     end
 
     test "data family storing Type37 infers least family sort Type38 without a ceiling" do
@@ -48,9 +50,9 @@ defmodule Cure.Elab.Phase5U4SurfaceUniverseTest do
       """
 
       assert {:ok, env} = Program.elaborate(source)
-      family = Inductive.get_family(env, :"U4.HighFamily#BigBox")
+      family = Cure.Elab.Env.get_family(env, :"U4.HighFamily#BigBox")
       assert family.sort == Sort.finite_closed(38)
-      assert :ok = Kernel.check_family(env, family)
+      assert :ok = Kernel.check_family(Cure.Elab.Env.to_core(env), family)
     end
 
     test "universe-polymorphic data family infers least upper bound Type(l)" do
@@ -62,8 +64,8 @@ defmodule Cure.Elab.Phase5U4SurfaceUniverseTest do
       """
 
       assert {:ok, env} = Program.elaborate(source)
-      family = Inductive.get_family(env, :"U4.PolyBox#Box")
-      assert :ok = Kernel.check_family(env, family)
+      family = Cure.Elab.Env.get_family(env, :"U4.PolyBox#Box")
+      assert :ok = Kernel.check_family(Cure.Elab.Env.to_core(env), family)
       assert {:finite, %UniverseLevel{constant: 0, atoms: [{{:var, 1}, 0}]}} = family.sort
     end
 
@@ -76,8 +78,8 @@ defmodule Cure.Elab.Phase5U4SurfaceUniverseTest do
       """
 
       assert {:ok, env} = Program.elaborate(source)
-      assert :ok = Kernel.check_def(env, :"U4.Limits#id_limit")
-      assert :ok = Kernel.check_def(env, :"U4.Limits#id_limit3")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"U4.Limits#id_limit")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"U4.Limits#id_limit3")
       assert %{type: {:pi, :erased, {:type, {:omega, 0}}, _}} = Env.get_def(env, :"U4.Limits#id_limit")
       assert %{type: {:pi, :erased, {:type, {:omega, 3}}, _}} = Env.get_def(env, :"U4.Limits#id_limit3")
     end

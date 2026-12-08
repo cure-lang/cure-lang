@@ -2,7 +2,8 @@ defmodule Cure.Elab.Induction.Frame do
   @moduledoc false
 
   alias Cure.Compiler.Context, as: CompilerContext
-  alias Cure.Core.{Context, Conv, Env}
+  alias Cure.Core.{Context, Conv}
+  alias Cure.Elab.Env
 
   @enforce_keys [:signature, :context, :owner, :module_owner]
   defstruct [:signature, :context, :owner, :module_owner]

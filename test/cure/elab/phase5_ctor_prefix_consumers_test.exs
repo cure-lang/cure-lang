@@ -1,7 +1,9 @@
 defmodule Cure.Elab.Phase5CtorPrefixConsumersTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Builtins, Context, Env, Eval, Grade, Inductive, Kernel, Sort, UniverseLevel, Validator}
+  alias Cure.Core.{Builtins, Context, Eval, Grade, Inductive, Kernel, Sort, UniverseLevel, Validator}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Emit, Erase, Relevance}
   alias Cure.Elab.Program
 
@@ -18,15 +20,15 @@ defmodule Cure.Elab.Phase5CtorPrefixConsumersTest do
     env =
       Env.empty()
       |> Env.with_owner("CtorPrefixFixture")
-      |> Inductive.declare(
+      |> Env.declare(
         Inductive.family(:Carrier, params, [], Sort.finite_zero()),
         [Inductive.ctor(:Wrap, fields, [], quantities, result_params)]
       )
 
-    family = Inductive.get_family(env, :Carrier)
-    ctor = Inductive.get_ctor(env, :Wrap)
-    assert :ok = Kernel.check_family(env, family)
-    assert :ok = Kernel.check_ctor(env, family, ctor)
+    family = Cure.Elab.Env.get_family(env, :Carrier)
+    ctor = Cure.Elab.Env.get_ctor(env, :Wrap)
+    assert :ok = Kernel.check_family(Cure.Elab.Env.to_core(env), family)
+    assert :ok = Kernel.check_ctor(Cure.Elab.Env.to_core(env), family, ctor)
     parameters = for index <- indices(parameter_count), do: {:atom_lit, String.to_atom("p#{index}")}
     values = for index <- indices(length(fields)), do: {:atom_lit, String.to_atom("f#{index}")}
     %{env: env, family: family.name, ctor: ctor.name, parameters: parameters, values: values}
@@ -35,7 +37,7 @@ defmodule Cure.Elab.Phase5CtorPrefixConsumersTest do
   defp checked_pair(info, parameters \\ nil, values \\ nil, ctx \\ nil) do
     parameters = parameters || info.parameters
     values = values || info.values
-    ctx = ctx || Context.empty(info.env)
+    ctx = ctx || Context.empty(Cure.Elab.Env.to_core(info.env))
     fields = {:ctor, info.ctor, values}
     prefixed = {:ctor, info.ctor, parameters ++ values}
     goal = {:data, info.family, parameters, []}
@@ -54,20 +56,20 @@ defmodule Cure.Elab.Phase5CtorPrefixConsumersTest do
     for count <- [0, 1, 2, 3] do
       info = fixture(count, [:erased, :linear, :affine, :unrestricted])
       fields = [:erased, :linear, :affine, :unrestricted]
-      assert Inductive.ctor_quantities(info.env, info.ctor) == fields
-      assert Inductive.ctor_application_quantities(info.env, info.ctor, 4) == fields
+      assert Cure.Elab.Env.ctor_quantities(info.env, info.ctor) == fields
+      assert Cure.Elab.Env.ctor_application_quantities(info.env, info.ctor, 4) == fields
 
-      assert Inductive.ctor_application_quantities(info.env, info.ctor, count + 4) ==
+      assert Cure.Elab.Env.ctor_application_quantities(info.env, info.ctor, count + 4) ==
                List.duplicate(Grade.zero(), count) ++ fields
 
-      assert is_nil(Inductive.ctor_application_quantities(info.env, info.ctor, 3))
-      assert is_nil(Inductive.ctor_application_quantities(info.env, info.ctor, count + 5))
-      assert is_nil(Inductive.ctor_application_quantities(info.env, :UnknownConstructor, 4))
-      assert is_nil(Inductive.ctor_application_quantities(info.env, info.ctor, -1))
+      assert is_nil(Cure.Elab.Env.ctor_application_quantities(info.env, info.ctor, 3))
+      assert is_nil(Cure.Elab.Env.ctor_application_quantities(info.env, info.ctor, count + 5))
+      assert is_nil(Cure.Elab.Env.ctor_application_quantities(info.env, :UnknownConstructor, 4))
+      assert is_nil(Cure.Elab.Env.ctor_application_quantities(info.env, info.ctor, -1))
 
       env = info.env
       malformed = put_in(env.ctors[info.ctor].quantities, [:unrestricted])
-      assert is_nil(Inductive.ctor_application_quantities(malformed, info.ctor, count + 4))
+      assert is_nil(Cure.Elab.Env.ctor_application_quantities(malformed, info.ctor, count + 4))
     end
   end
 
@@ -85,7 +87,7 @@ defmodule Cure.Elab.Phase5CtorPrefixConsumersTest do
   test "an app-only arity cannot invent a parameter prefix on an unlicensed total spine" do
     info = fixture(1, [:unrestricted])
     term = curried(info.ctor, [{:atom_lit, :constant_head}, {:var, 0}, {:atom_lit, :extra}], 1)
-    assert is_nil(Inductive.ctor_application_quantities(info.env, info.ctor, 3))
+    assert is_nil(Cure.Elab.Env.ctor_application_quantities(info.env, info.ctor, 3))
 
     assert {:error, {:erased_used_relevantly, %{site: :present_arg}}} =
              Relevance.check(info.env, :overapplied_tail, [:erased], term)
@@ -119,8 +121,8 @@ defmodule Cure.Elab.Phase5CtorPrefixConsumersTest do
         |> Env.add_def(:fields, goal, fields, [])
         |> Env.add_def(:prefixed, goal, prefixed, [])
 
-      assert :ok = Kernel.check_def(env, :"CtorPrefixFixture#fields")
-      assert :ok = Kernel.check_def(env, :"CtorPrefixFixture#prefixed")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"CtorPrefixFixture#fields")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"CtorPrefixFixture#prefixed")
       assert {:ok, forms} = Emit.compile_forms(env, module, [:fields, :prefixed])
       {:function, _, :fields, 0, left} = Enum.find(forms, &match?({:function, _, :fields, 0, _}, &1))
       {:function, _, :prefixed, 0, right} = Enum.find(forms, &match?({:function, _, :prefixed, 0, _}, &1))
@@ -148,8 +150,8 @@ defmodule Cure.Elab.Phase5CtorPrefixConsumersTest do
   end
 
   test "Type, Nat and closed universe-level uniform parameters share the same erased ABI" do
-    env = Builtins.seed(Env.empty()) |> Env.with_owner("MixedCtorPrefix")
-    nat = {:data, Inductive.builtin(env, :nat), [], []}
+    env = Cure.Core.Env.empty() |> Builtins.seed() |> Env.from_core() |> Env.with_owner("MixedCtorPrefix")
+    nat = {:data, Cure.Elab.Env.builtin(env, :nat), [], []}
 
     family =
       Inductive.family(
@@ -160,17 +162,17 @@ defmodule Cure.Elab.Phase5CtorPrefixConsumersTest do
       )
 
     ctor = Inductive.ctor(:MixedWrap, [evidence: {:var, 2}], [], [:unrestricted], [{:var, 3}, {:var, 2}, {:var, 1}])
-    env = Inductive.declare(env, family, [ctor])
-    family = Inductive.get_family(env, :Mixed)
-    ctor = Inductive.get_ctor(env, :MixedWrap)
-    assert :ok = Kernel.check_family(env, family)
-    assert :ok = Kernel.check_ctor(env, family, ctor)
+    env = Env.declare(env, family, [ctor])
+    family = Cure.Elab.Env.get_family(env, :Mixed)
+    ctor = Cure.Elab.Env.get_ctor(env, :MixedWrap)
+    assert :ok = Kernel.check_family(Cure.Elab.Env.to_core(env), family)
+    assert :ok = Kernel.check_ctor(Cure.Elab.Env.to_core(env), family, ctor)
     params = [{:atom_type}, {:nat_lit, 37}, {:level_value, UniverseLevel.closed(37)}]
     expected = Eval.eval({:data, family.name, params, []}, [])
     fields = {:ctor, ctor.name, [{:atom_lit, :evidence}]}
     prefixed = {:ctor, ctor.name, params ++ [{:atom_lit, :evidence}]}
-    assert :ok = Kernel.check(Context.empty(env), fields, expected)
-    assert :ok = Kernel.check(Context.empty(env), prefixed, expected)
+    assert :ok = Kernel.check(Context.empty(Cure.Elab.Env.to_core(env)), fields, expected)
+    assert :ok = Kernel.check(Context.empty(Cure.Elab.Env.to_core(env)), prefixed, expected)
     assert :ok = Relevance.check(env, :mixed_prefix, [], prefixed)
     assert Erase.erase(env, prefixed) == fields
     assert Erase.erase(env, Erase.erase(env, prefixed)) == fields
@@ -199,7 +201,7 @@ defmodule Cure.Elab.Phase5CtorPrefixConsumersTest do
       quantities = List.duplicate(:erased, count) ++ [field_grade]
 
       ctx =
-        Enum.reduce(quantities, Context.empty(info.env), fn grade, context ->
+        Enum.reduce(quantities, Context.empty(Cure.Elab.Env.to_core(info.env)), fn grade, context ->
           Context.extend(context, {:vatom_type}, grade)
         end)
 
@@ -218,7 +220,7 @@ defmodule Cure.Elab.Phase5CtorPrefixConsumersTest do
   test "an erased binder in a present field remains forbidden in flat and defensive curried spellings" do
     for field_grade <- [:linear, :affine, :unrestricted] do
       info = fixture(2, [field_grade])
-      ctx = Context.extend(Context.empty(info.env), {:vatom_type}, :erased)
+      ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(info.env)), {:vatom_type}, :erased)
       {fields, prefixed, _goal} = checked_pair(info, nil, [{:var, 0}], ctx)
       {:ctor, _, all} = prefixed
 
@@ -246,7 +248,7 @@ defmodule Cure.Elab.Phase5CtorPrefixConsumersTest do
     partial = curried(info.ctor, [{:var, 0}])
 
     for term <- [flat, partial] do
-      assert is_nil(Inductive.ctor_application_quantities(info.env, info.ctor, 1))
+      assert is_nil(Cure.Elab.Env.ctor_application_quantities(info.env, info.ctor, 1))
       assert Erase.erase(info.env, term) == term
       assert Erase.erase(info.env, Erase.erase(info.env, term)) == term
 
@@ -272,7 +274,7 @@ defmodule Cure.Elab.Phase5CtorPrefixConsumersTest do
     {fields, prefixed, goal} = checked_pair(info, [prefix])
     assert Erase.erase(env, prefixed) == fields
     env = Env.add_def(env, :make, goal, prefixed, [])
-    assert :ok = Kernel.check_def(env, :"CtorPrefixFixture#make")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"CtorPrefixFixture#make")
     module = :"Cure.CtorPrefixPoison"
 
     try do
@@ -292,7 +294,7 @@ defmodule Cure.Elab.Phase5CtorPrefixConsumersTest do
     assert {:error, diagnostics} = Validator.validate(prefixed, Validator.release_config())
     assert Enum.any?(diagnostics, &(&1.clause == :no_hole))
     env = Env.add_def(info.env, :make, goal, prefixed, [])
-    assert :ok = Kernel.check_def(env, :"CtorPrefixFixture#make")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"CtorPrefixFixture#make")
 
     assert {:error, {:unfilled_hole, _}} =
              Emit.compile_forms(env, :"Cure.CtorPrefixHole", [:make])
@@ -307,15 +309,15 @@ defmodule Cure.Elab.Phase5CtorPrefixConsumersTest do
     env =
       Env.empty()
       |> Env.with_owner("CtorPrefixEffect")
-      |> Inductive.declare(family, [ctor])
+      |> Env.declare(family, [ctor])
 
-    family = Inductive.get_family(env, :EffectCarrier)
-    ctor = Inductive.get_ctor(env, :EffectWrap)
-    assert :ok = Kernel.check_family(env, family)
-    assert :ok = Kernel.check_ctor(env, family, ctor)
+    family = Cure.Elab.Env.get_family(env, :EffectCarrier)
+    ctor = Cure.Elab.Env.get_ctor(env, :EffectWrap)
+    assert :ok = Kernel.check_family(Cure.Elab.Env.to_core(env), family)
+    assert :ok = Kernel.check_ctor(Cure.Elab.Env.to_core(env), family, ctor)
     goal = {:data, family.name, [computation], []}
     term = {:ctor, ctor.name, [computation, {:atom_lit, :evidence}]}
-    assert :ok = Kernel.check(Context.empty(env), term, Eval.eval(goal, []))
+    assert :ok = Kernel.check(Context.empty(Cure.Elab.Env.to_core(env)), term, Eval.eval(goal, []))
     {env, goal, term, ctor.name}
   end
 
@@ -326,14 +328,16 @@ defmodule Cure.Elab.Phase5CtorPrefixConsumersTest do
     for computation <- [pure, bind] do
       {env, goal, term, name} = effect_fixture(computation)
       env = Env.add_def(env, :make, goal, term, [])
-      assert :ok = Kernel.check_def(env, :"CtorPrefixEffect#make")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"CtorPrefixEffect#make")
 
       # The compatibility API has no constructor metadata. It is deliberately
       # not the admission seam used by Relevance or direct emission below.
       assert {:ok, []} = Validator.validate(term, Validator.release_config())
 
       for original <- [term, curried(name, [computation, {:atom_lit, :evidence}])] do
-        assert {:error, diagnostics} = Validator.validate(original, Validator.release_config(), env)
+        assert {:error, diagnostics} =
+                 Validator.validate(original, Validator.release_config(), Cure.Elab.Env.to_core(env))
+
         assert Enum.any?(diagnostics, &(&1.clause == :no_effect_in_erased_position))
 
         assert {:error, {:final_core_violation, :effect_prefix, relevance_diagnostics}} =
@@ -351,7 +355,7 @@ defmodule Cure.Elab.Phase5CtorPrefixConsumersTest do
       # Erasure itself is not an admission test: its result has already lost
       # the forbidden computation. Every rejection above uses the original.
       erased = Erase.erase(env, term)
-      assert {:ok, []} = Validator.validate(erased, Validator.release_config(), env)
+      assert {:ok, []} = Validator.validate(erased, Validator.release_config(), Cure.Elab.Env.to_core(env))
     end
   end
 
@@ -365,15 +369,15 @@ defmodule Cure.Elab.Phase5CtorPrefixConsumersTest do
       env =
         Env.empty()
         |> Env.with_owner("CtorFieldEffect")
-        |> Inductive.declare(family, [ctor])
+        |> Env.declare(family, [ctor])
 
       term = {:ctor, :"CtorFieldEffect#FieldWrap", [computation]}
       goal = {:data, :"CtorFieldEffect#EffectFields", [], []}
-      assert :ok = Kernel.check(Context.empty(env), term, Eval.eval(goal, []))
+      assert :ok = Kernel.check(Context.empty(Cure.Elab.Env.to_core(env)), term, Eval.eval(goal, []))
       env = Env.add_def(env, :make, goal, term, [])
 
       if grade == :erased do
-        assert {:error, diagnostics} = Validator.validate(term, Validator.release_config(), env)
+        assert {:error, diagnostics} = Validator.validate(term, Validator.release_config(), Cure.Elab.Env.to_core(env))
         assert Enum.any?(diagnostics, &(&1.clause == :no_effect_in_erased_position))
 
         assert {:error, {:final_core_violation, :field_effect, _}} =
@@ -384,7 +388,7 @@ defmodule Cure.Elab.Phase5CtorPrefixConsumersTest do
 
         assert Enum.any?(release_diagnostics, &(&1.clause == :no_effect_in_erased_position))
       else
-        assert {:ok, []} = Validator.validate(term, Validator.release_config(), env)
+        assert {:ok, []} = Validator.validate(term, Validator.release_config(), Cure.Elab.Env.to_core(env))
         assert :ok = Relevance.check(env, :field_effect, [], term)
         assert {:ok, _forms} = Emit.compile_forms(env, :"Cure.CtorFieldEffect", [:make])
       end
@@ -397,7 +401,7 @@ defmodule Cure.Elab.Phase5CtorPrefixConsumersTest do
     untrusted_type = {:pi, :unrestricted, {:atom_type}, term}
 
     assert {:error, diagnostics} =
-             Validator.validate(untrusted_type, %{no_effect_in_type_position: :reject}, env)
+             Validator.validate(untrusted_type, %{no_effect_in_type_position: :reject}, Cure.Elab.Env.to_core(env))
 
     assert Enum.any?(diagnostics, &(&1.clause == :no_effect_in_type_position))
   end
@@ -491,7 +495,7 @@ defmodule Cure.Elab.Phase5CtorPrefixConsumersTest do
         end
 
       assert {:ok, env} = Program.elaborate(source)
-      assert :ok = Kernel.check_def(env, :"Std.Bounded#prove")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Std.Bounded#prove")
       definition = Env.get_def(env, :"Std.Bounded#prove")
 
       assert :ok =

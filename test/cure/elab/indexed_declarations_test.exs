@@ -1,7 +1,7 @@
 defmodule Cure.Elab.IndexedDeclarationsTest do
   use ExUnit.Case, async: true
   alias Cure.Compiler.{Lexer, Parser}
-  alias Cure.Core.{Env, Inductive}
+  alias Cure.Elab.Env
   alias Cure.Elab.Declarations
 
   defp elaborate_all(src) do
@@ -34,23 +34,23 @@ defmodule Cure.Elab.IndexedDeclarationsTest do
 
   test "elaborates the SF GADT to a kernel-accepted indexed family" do
     assert {:ok, env} = elaborate_all(@src)
-    assert Inductive.family?(env, :SF)
-    assert length(Inductive.index_telescope(env, :SF)) == 3
-    assert Inductive.ctor_family(env, :seq) == :SF
-    assert Inductive.ctor_family(env, :prim) == :SF
+    assert Cure.Elab.Env.family?(env, :SF)
+    assert length(Cure.Elab.Env.index_telescope(env, :SF)) == 3
+    assert Cure.Elab.Env.ctor_family(env, :seq) == :SF
+    assert Cure.Elab.Env.ctor_family(env, :prim) == :SF
   end
 
   test "seq infers 5 implicit index vars + 2 explicit args, with computed result index" do
     {:ok, env} = elaborate_all(@src)
-    assert length(Inductive.arg_telescope(env, :seq)) == 7
+    assert length(Cure.Elab.Env.arg_telescope(env, :seq)) == 7
 
-    assert [_as, _cs, and_index] = Inductive.ctor_result_indices(env, :seq)
+    assert [_as, _cs, and_index] = Cure.Elab.Env.ctor_result_indices(env, :seq)
     assert {:app, {:app, {:global, :andd}, {:var, _}}, {:var, _}} = and_index
   end
 
   test "prim has only the two implicit index vars and a Causal result index" do
     {:ok, env} = elaborate_all(@src)
-    assert length(Inductive.arg_telescope(env, :prim)) == 2
-    assert [_as, _bs, {:ctor, :Causal, []}] = Inductive.ctor_result_indices(env, :prim)
+    assert length(Cure.Elab.Env.arg_telescope(env, :prim)) == 2
+    assert [_as, _bs, {:ctor, :Causal, []}] = Cure.Elab.Env.ctor_result_indices(env, :prim)
   end
 end

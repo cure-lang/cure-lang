@@ -2,7 +2,8 @@ defmodule Cure.Compiler.TacticMacroAuditTest do
   use ExUnit.Case, async: false
 
   alias Cure.Compiler.{Lexer, Parser, Printer}
-  alias Cure.Core.{Env, Kernel}
+  alias Cure.Core.Kernel
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   defp parse!(source) do
@@ -13,7 +14,7 @@ defmodule Cure.Compiler.TacticMacroAuditTest do
 
   defp checked!(source) do
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, Env.resolve_key(env, env.defs, :theorem))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), Env.resolve_key(env, env.defs, :theorem))
     env
   end
 
@@ -217,7 +218,7 @@ defmodule Cure.Compiler.TacticMacroAuditTest do
              Cure.Compiler.ModulePipeline.check([consumer, provider, helper], package: "audit", source_roots: [dir])
 
     env = Map.fetch!(checked.body_envs, {"audit", "Audit.Consumer"})
-    assert :ok = Kernel.check_def(env, :"Audit.Consumer#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Audit.Consumer#theorem")
   end
 
   test "nested alias expansion pins compare commands, not internal wrappers" do

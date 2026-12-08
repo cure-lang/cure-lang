@@ -128,15 +128,19 @@ defmodule Cure.Elab.DependentEliminatorTest do
       env
     end
 
-    defp bad_motive_case(motive) do
-      {:case, {:ctor, :Z, []}, motive, [{:Z, 0, {:ctor, :Z, []}}, {:S, 1, {:ctor, :Z, []}}]}
+    defp bad_motive_case(motive, z_name, s_name) do
+      {:case, {:ctor, z_name, []}, motive, [{z_name, 0, {:ctor, z_name, []}}, {s_name, 1, {:ctor, z_name, []}}]}
     end
 
     test "motive applying a non-function head rejects :bad_motive" do
-      ctx = Context.empty(nat_env())
-      nat = {:data, :Nat, [], []}
-      motive = {:lam, Cure.Core.Grade.unrestricted(), nat, {:app, {:var, 0}, {:ctor, :Z, []}}}
-      assert {:error, :bad_motive} = Kernel.infer(ctx, bad_motive_case(motive))
+      env = nat_env()
+      ctx = Context.empty(Cure.Elab.Env.to_core(env))
+      nat_name = Cure.Elab.Env.resolve_key(env, env.families, :Nat)
+      z_name = Cure.Elab.Env.resolve_key(env, env.ctors, :Z)
+      s_name = Cure.Elab.Env.resolve_key(env, env.ctors, :S)
+      nat = {:data, nat_name, [], []}
+      motive = {:lam, Cure.Core.Grade.unrestricted(), nat, {:app, {:var, 0}, {:ctor, z_name, []}}}
+      assert {:error, :bad_motive} = Kernel.infer(ctx, bad_motive_case(motive, z_name, s_name))
     end
 
     # NOTE (D2): the former "function-typed head applied to a bare `{:pair,…}`"

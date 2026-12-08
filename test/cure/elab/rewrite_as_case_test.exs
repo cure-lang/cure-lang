@@ -20,7 +20,8 @@ defmodule Cure.Elab.RewriteAsCaseTest do
   use ExUnit.Case, async: true
 
   alias Cure.Elab.Program
-  alias Cure.Core.{Env, Validator}
+  alias Cure.Core.Validator
+  alias Cure.Elab.Env
 
   defp rewrite_nodes(env, fn_name) do
     env

@@ -100,10 +100,10 @@ defmodule Cure.Core.ResolveKeyAliasTest do
 
   describe "module ownership" do
     test "the current module's own key wins over another module's alias" do
-      owned = %Env{module_owner: "Std.Map"}
+      owned = %Cure.Elab.Env{module_owner: "Std.Map"}
       table = %{:"Std.List#map" => %{}, :"Std.Map#map" => %{}}
 
-      assert Env.resolve_key(owned, table, :map) == :"Std.Map#map"
+      assert Cure.Elab.Env.resolve_key(owned, table, :map) == :"Std.Map#map"
     end
 
     test "a non-atom key is never an owner-qualified alias" do

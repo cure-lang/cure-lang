@@ -41,7 +41,7 @@ defmodule Antigen.OpaqueFormerAntibodyTest do
   alias Cure.Core.{Kernel, Context, Conv, Eval, Inductive}
   alias Cure.Elab.Program
 
-  defp nat(sig), do: {:data, Inductive.builtin(sig, :nat), [], []}
+  defp nat(sig), do: {:data, Cure.Elab.Env.builtin(sig, :nat), [], []}
 
   # A signature seeding two DISTINCT opaque families (both 1-param, 0-index) plus
   # a genuine empty inductive Void — the three players in the contrast.
@@ -53,25 +53,25 @@ defmodule Antigen.OpaqueFormerAntibodyTest do
   end
 
   defp datatype(sig, name, params, indices) do
-    %{name: canonical} = Inductive.get_family(sig, name)
+    %{name: canonical} = Cure.Elab.Env.get_family(sig, name)
     {:data, canonical, params, indices}
   end
 
   # Evaluate the registered family identity, not an unresolved source alias.
   defp data_val(sig, name, params, indices),
-    do: Eval.eval(datatype(sig, name, params, indices), Context.env(Context.empty(sig)))
+    do: Eval.eval(datatype(sig, name, params, indices), Context.env(Context.empty(Cure.Elab.Env.to_core(sig))))
 
   # ---- SOUNDNESS: opaque is NON-ELIMINABLE -----------------------------------
 
   test "NON-ELIMINABLE: case on an opaque-typed scrutinee is refused before coverage" do
     sig = sig()
     # Confirm the family really is marked opaque (guards against a silent rename).
-    assert Inductive.opaque_family?(Inductive.get_family(sig, :Effect))
+    assert Inductive.opaque_family?(Cure.Elab.Env.get_family(sig, :Effect))
 
     # A hypothetical `e : Effect(Nat)` in context; scrutinise it with an empty
     # branch list — the ex-falso shape a zero-ctor family would otherwise admit.
     effect_val = data_val(sig, :Effect, [nat(sig)], [])
-    ctx = Context.extend(Context.empty(sig), effect_val)
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(sig)), effect_val)
     motive = {:lam, Cure.Core.Grade.unrestricted(), datatype(sig, :Effect, [nat(sig)], []), nat(sig)}
     assert {:ok, _} = Kernel.infer(ctx, motive)
 
@@ -87,10 +87,10 @@ defmodule Antigen.OpaqueFormerAntibodyTest do
   test "MARKER-NOT-COUNT: the same zero-branch case on genuine empty Void is NOT refused for opaqueness" do
     sig = sig()
     # Void is a real empty inductive — zero ctors, but NOT marked opaque.
-    refute Inductive.opaque_family?(Inductive.get_family(sig, :Void))
+    refute Inductive.opaque_family?(Cure.Elab.Env.get_family(sig, :Void))
 
     void_val = data_val(sig, :Void, [], [])
-    ctx = Context.extend(Context.empty(sig), void_val)
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(sig)), void_val)
     motive = {:lam, Cure.Core.Grade.unrestricted(), datatype(sig, :Void, [], []), nat(sig)}
     assert {:ok, _} = Kernel.infer(ctx, motive)
 
@@ -129,7 +129,7 @@ defmodule Antigen.OpaqueFormerAntibodyTest do
 
     # Same family, DISTINCT payload: non-convertible. The payload is COMPARED
     # structurally — it is never unfolded (there is no delta rule for a postulate).
-    bool_ty = {:data, Inductive.builtin(sig, :bool), [], []}
+    bool_ty = {:data, Cure.Elab.Env.builtin(sig, :bool), [], []}
 
     refute Conv.conv_values?(effect_nat, data_val(sig, :Effect, [bool_ty], []), len, sig),
            "distinct opaque payloads must be distinguished by structural comparison of the args"
@@ -140,7 +140,7 @@ defmodule Antigen.OpaqueFormerAntibodyTest do
   test "opaque-case inference and opaque conversion halt (bounded)" do
     sig = sig()
     effect_val = data_val(sig, :Effect, [nat(sig)], [])
-    ctx = Context.extend(Context.empty(sig), effect_val)
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(sig)), effect_val)
     motive = {:lam, Cure.Core.Grade.unrestricted(), datatype(sig, :Effect, [nat(sig)], []), nat(sig)}
 
     jobs = [

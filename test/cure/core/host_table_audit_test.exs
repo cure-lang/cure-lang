@@ -64,7 +64,7 @@ defmodule Cure.Core.HostTableAuditTest do
       # in maps, which cannot hold duplicate keys, so the invariant holds
       # structurally. Exercise it on a POPULATED registry so the check is
       # not vacuous.
-      env = ProofSnapshotFixture.environment()
+      env = Cure.Elab.Env.from_core(ProofSnapshotFixture.environment())
 
       family_keys = Map.keys(env.families)
       ctor_keys = Map.keys(env.ctors)
@@ -94,7 +94,7 @@ defmodule Cure.Core.HostTableAuditTest do
       # tuples, while `defs` is keyed by bare atoms. The two key spaces
       # are disjoint by construction, which is exactly the separation
       # `alias-cannot-shadow` needs.
-      env = ProofSnapshotFixture.environment()
+      env = Cure.Elab.Env.from_core(ProofSnapshotFixture.environment())
 
       # The fixture registers no aliases, so the separation is asserted on
       # the KEY SHAPES the two tables admit, not on their current contents:

@@ -1,7 +1,9 @@
 defmodule Cure.Elab.SolverTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Context, Env, Kernel}
+  alias Cure.Core.{Context, Kernel}
+
+  alias Cure.Elab.Env
   alias Cure.Diagnostic.{Adapter, ProofChainMismatchProblem}
   alias Cure.Elab.{Program, Solver}
 
@@ -29,7 +31,7 @@ defmodule Cure.Elab.SolverTest do
                "fn branch(n: Nat, h: IsPositive(n), flag: Bool) -> IsPositive(n) = if flag then by search else by positivity"
              )
 
-    assert :ok = Kernel.check_def(env, :branch)
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :branch)
   end
 
   test "positivity does not use arbitrary tagged lemmas even recursively" do
@@ -111,7 +113,7 @@ defmodule Cure.Elab.SolverTest do
       assert {:ok, env} =
                elaborate("fn decided() -> Equivalent(Bool, #{value}, #{value}) = by decide")
 
-      assert :ok = Kernel.check_def(env, :decided)
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :decided)
     end
   end
 
@@ -119,7 +121,7 @@ defmodule Cure.Elab.SolverTest do
     assert {:ok, env} =
              elaborate("fn positive() -> IsPositive(S(Z())) = by decide using decide_is_positive(S(Z()))")
 
-    assert :ok = Kernel.check_def(env, :positive)
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :positive)
 
     assert {:ok, env} =
              elaborate(
@@ -127,7 +129,7 @@ defmodule Cure.Elab.SolverTest do
                "use Std.Proof.Math\n  use Std.Decision"
              )
 
-    assert :ok = Kernel.check_def(env, :local)
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :local)
   end
 
   test "decide refuses No, a stuck decision, a Bool, and evidence for another goal" do
@@ -171,7 +173,7 @@ defmodule Cure.Elab.SolverTest do
 
     key = Env.resolve_key(env, env.defs, :decide_is_positive)
     env = %{env | certified: MapSet.delete(env.certified, key)}
-    ctx = Context.empty(env)
+    ctx = Context.empty(Cure.Elab.Env.to_core(env))
     expected = {:data, :"Std.Proof.Math#IsPositive", [], [{:nat_lit, 1}]}
     zero = {:function_call, [name: "Z"], []}
     one = {:function_call, [name: "S"], [zero]}

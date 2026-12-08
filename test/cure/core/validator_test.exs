@@ -217,7 +217,7 @@ defmodule Cure.Core.ValidatorTest do
            {:var, 0}}
         )
 
-      assert :ok == Kernel.check_def(env, :idty)
+      assert :ok == Kernel.check_def(Cure.Elab.Env.to_core(env), :idty)
     end
 
     test "with a reject-override config, a hole-bearing def fails admission" do
@@ -234,7 +234,8 @@ defmodule Cure.Core.ValidatorTest do
       Application.put_env(:cure, :final_core_config, Map.put(Validator.wave0_config(), :no_hole, :reject))
       on_exit(fn -> Application.delete_env(:cure, :final_core_config) end)
 
-      assert {:error, {:final_core_violation, [%{clause: :no_hole}]}} = Kernel.check_def(env, :withhole)
+      assert {:error, {:final_core_violation, [%{clause: :no_hole}]}} =
+               Kernel.check_def(Cure.Elab.Env.to_core(env), :withhole)
     end
 
     # (The legacy-node-in-TYPE test — {:eq} type / {:refl} body through
@@ -260,18 +261,18 @@ defmodule Cure.Core.ValidatorTest do
 
       env =
         env0
-        |> Env.add_def(
+        |> Cure.Elab.Env.add_def(
           :natty,
           {:type, {:finite, %Cure.Core.UniverseLevel{constant: 0, atoms: []}}},
           {:data, :Nat, [], []}
         )
-        |> Env.add_def(:natalias, {:global, :natty}, {:hole, "inhabit"})
+        |> Cure.Elab.Env.add_def(:natalias, {:global, :natty}, {:hole, "inhabit"})
 
       cfg = Map.put(Validator.wave0_config(), :qualified_syms, :reject)
       Application.put_env(:cure, :final_core_config, cfg)
       on_exit(fn -> Application.delete_env(:cure, :final_core_config) end)
 
-      assert {:error, {:final_core_violation, rejections}} = Kernel.check_def(env, :natalias)
+      assert {:error, {:final_core_violation, rejections}} = Kernel.check_def(Cure.Elab.Env.to_core(env), :natalias)
       assert Enum.any?(rejections, &(&1.clause == :qualified_syms))
     end
   end

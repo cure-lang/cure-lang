@@ -1,7 +1,8 @@
 defmodule Cure.Elab.TypedExprTest do
   use ExUnit.Case, async: true
   alias Cure.Compiler.{Lexer, Parser}
-  alias Cure.Core.{Context, Env, Eval}
+  alias Cure.Core.{Context, Eval}
+  alias Cure.Elab.Env
   alias Cure.Elab.{Declarations, Elaborator}
 
   @src """
@@ -35,7 +36,7 @@ defmodule Cure.Elab.TypedExprTest do
 
   test "elaborates a bare variable to its de Bruijn index and context type" do
     env = build_env()
-    ctx = Context.empty(env) |> Context.extend(sf(:SVNil, :SVNil, :Causal))
+    ctx = Context.empty(Cure.Elab.Env.to_core(env)) |> Context.extend(sf(:SVNil, :SVNil, :Causal))
 
     assert {:ok, {:var, 0}, {:vdata, :SF, _}} =
              Elaborator.elaborate_expr_typed({:variable, [], "x"}, ["x"], ctx, env)
@@ -45,7 +46,7 @@ defmodule Cure.Elab.TypedExprTest do
     env = build_env()
 
     ctx =
-      Context.empty(env)
+      Context.empty(Cure.Elab.Env.to_core(env))
       |> Context.extend(sf(:SVNil, :SVNil, :Causal))
       |> Context.extend(sf(:SVNil, :SVNil, :Causal))
 

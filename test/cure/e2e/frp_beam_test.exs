@@ -70,7 +70,7 @@ defmodule Cure.E2E.FrpBeamTest do
     # declaration (declarations.ex → Relevance.check); {:ok, env} therefore
     # certifies the erased SF indices are used only in type/index positions —
     # the precondition that *licenses* the erasure below.
-    assert {:ok, %Cure.Core.Env{}} = Program.elaborate(@src)
+    assert {:ok, %Cure.Elab.Env{}} = Program.elaborate(@src)
   end
 
   test "the FRP slice erases, emits, loads, and RUNS on the BEAM" do

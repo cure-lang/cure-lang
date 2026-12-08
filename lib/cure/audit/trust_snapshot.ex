@@ -6,7 +6,7 @@ defmodule Cure.Audit.TrustSnapshot do
 
   @doc false
   def normalize_signatures(report, env, opts \\ []) do
-    ctx = Context.empty(env)
+    ctx = Context.empty(Cure.Elab.Env.to_core(env))
     fuel = Keyword.get(opts, :normalization_fuel, 10_000)
 
     Enum.reduce_while(report.axioms, {:ok, []}, fn axiom, {:ok, rows} ->

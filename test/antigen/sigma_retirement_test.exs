@@ -14,7 +14,7 @@ defmodule Antigen.SigmaRetirementTest do
         `release_config`, already `:reject`).
   """
   use ExUnit.Case, async: true
-  alias Cure.Core.{Builtins, Context, Env, Eval, Inductive, Kernel, Normalise, Validator}
+  alias Cure.Core.{Builtins, Context, Env, Eval, Kernel, Normalise, Validator}
 
   @nat {:data, :"Std.Nat#Nat", [], []}
   @z {:ctor, :"Std.Nat#Z", []}
@@ -22,11 +22,11 @@ defmodule Antigen.SigmaRetirementTest do
   @l0 {:level_value, Cure.Core.UniverseLevel.zero()}
   @sigma {:data, :"Std.Sigma#Sigma", [@l0, @l0, @nat, {:lam, Cure.Core.Grade.unrestricted(), @nat, @nat}], []}
 
-  defp seeded_ctx, do: Context.empty(Builtins.seed(Env.empty()))
+  defp seeded_ctx, do: Context.empty(Cure.Elab.Env.to_core(Builtins.seed(Env.empty())))
 
   test "(a) mk_pair intro checks against the inductive Sigma and projections ι-reduce" do
     ctx = seeded_ctx()
-    assert Inductive.builtin(Context.signature(ctx), :sigma) == :"Std.Sigma#Sigma"
+    assert Cure.Elab.Env.builtin(Context.signature(ctx), :sigma) == :"Std.Sigma#Sigma"
 
     pair = {:ctor, :"Std.Sigma#mk_pair", [@z, @sz]}
     sigma_value = Eval.eval(@sigma, Context.env(ctx))
@@ -61,7 +61,7 @@ defmodule Antigen.SigmaRetirementTest do
     """
 
     assert {:ok, env} = Cure.Elab.Program.elaborate(src)
-    assert %{body: body} = Env.get_def(env, :recover)
+    assert %{body: body} = Cure.Elab.Env.get_def(env, :recover)
     # No primitive projection node survives in the elaborated body.
     refute has_head?(body, :snd)
     refute has_head?(body, :fst)

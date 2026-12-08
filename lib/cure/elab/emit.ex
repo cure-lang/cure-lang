@@ -21,8 +21,11 @@ defmodule Cure.Elab.Emit do
   """
 
   alias Cure.Compiler.BeamWriter
-  alias Cure.Core.{Grade, Env, Inductive, RuntimeRefs, Validator}
-  alias Cure.Elab.{Erase, Name}
+  alias Cure.Core.Env, as: CoreEnv
+  alias Cure.Core.{Grade, RuntimeRefs, Validator}
+  alias Cure.Elab.{Env, Erase, Name}
+
+  @type any_env :: Env.t() | CoreEnv.t()
 
   @line 1
 
@@ -33,7 +36,9 @@ defmodule Cure.Elab.Emit do
   requested function still contains a hole, or `{:error, reason}` if the Erlang
   compiler rejects the forms.
   """
-  @spec compile_and_load(Env.t(), keyword()) :: {:ok, module()} | {:error, term()}
+  @spec compile_and_load(any_env(), keyword()) :: {:ok, module()} | {:error, term()}
+  def compile_and_load(%CoreEnv{} = core, opts), do: compile_and_load(Env.from_core(core), opts)
+
   def compile_and_load(%Env{} = env, opts) do
     module = Keyword.fetch!(opts, :module)
     names = opts |> Keyword.fetch!(:functions) |> Enum.map(&emission_root_key(env, &1))
@@ -60,7 +65,9 @@ defmodule Cure.Elab.Emit do
   (§6 negative #5) and reports a definition the runtime fragment cannot express
   rather than crashing the pipeline.
   """
-  @spec compile_forms(Env.t(), module()) :: {:ok, [tuple()]} | {:error, term()}
+  @spec compile_forms(any_env(), module()) :: {:ok, [tuple()]} | {:error, term()}
+  def compile_forms(%CoreEnv{} = core, module), do: compile_forms(Env.from_core(core), module)
+
   def compile_forms(%Env{defs: defs} = env, module) do
     # Builtin-op defs are body-less (K2): nothing to emit — saturated uses
     # inline to BEAM operators and first-class uses become local wrappers.
@@ -77,20 +84,27 @@ defmodule Cure.Elab.Emit do
   Imported definitions may be present in the Core env so conversion can unfold
   them, but an importing module should emit only its own local definitions.
   """
-  @spec compile_forms(Env.t(), module(), [atom()]) :: {:ok, [tuple()]} | {:error, term()}
+  @spec compile_forms(any_env(), module(), [atom()]) :: {:ok, [tuple()]} | {:error, term()}
+  def compile_forms(%CoreEnv{} = core, module, names), do: compile_forms(Env.from_core(core), module, names)
   def compile_forms(%Env{} = env, module, names), do: compile_forms(env, module, names, %{})
 
   @doc """
   Compatibility form of `compile_forms/3`. The `origins` argument is ignored:
   qualified Core identities are the sole authority for remote-call routing.
   """
-  @spec compile_forms(Env.t(), module(), [atom()], map()) :: {:ok, [tuple()]} | {:error, term()}
+  @spec compile_forms(any_env(), module(), [atom()], map()) :: {:ok, [tuple()]} | {:error, term()}
+  def compile_forms(%CoreEnv{} = core, module, names, origins),
+    do: compile_forms(Env.from_core(core), module, names, origins)
+
   def compile_forms(%Env{} = env, module, names, origins),
     do: compile_forms(env, module, names, origins, [])
 
   @doc "As `compile_forms/4`, with `emit_opts` (`:prefix`/`:local_owners`, see `module_forms/5`)."
-  @spec compile_forms(Env.t(), module(), [atom()], map(), keyword()) ::
+  @spec compile_forms(any_env(), module(), [atom()], map(), keyword()) ::
           {:ok, [tuple()]} | {:error, term()}
+  def compile_forms(%CoreEnv{} = core, module, names, origins, emit_opts),
+    do: compile_forms(Env.from_core(core), module, names, origins, emit_opts)
+
   def compile_forms(%Env{} = env, module, names, origins, emit_opts) do
     # Type-level definitions — those whose type ends in a universe (`… -> Type`) —
     # are type synonyms / type-level computations (a large-elim kind selector, a
@@ -124,7 +138,10 @@ defmodule Cure.Elab.Emit do
   This runs before Erlang lowering so a malformed closure is a structured
   compiler diagnostic rather than an `ArgumentError` from `function_form/2`.
   """
-  @spec validate_emission_closure(Env.t(), [atom()]) :: :ok | {:error, term()}
+  @spec validate_emission_closure(any_env(), [atom()]) :: :ok | {:error, term()}
+  def validate_emission_closure(%CoreEnv{} = core, names),
+    do: validate_emission_closure(Env.from_core(core), names)
+
   def validate_emission_closure(%Env{} = env, names) do
     selected =
       names
@@ -242,11 +259,15 @@ defmodule Cure.Elab.Emit do
   defp universe_codomain?(_), do: false
 
   @doc "The Erlang abstract forms for `functions` in `env`, as module `module`."
-  @spec module_forms(Env.t(), module(), [atom()]) :: [tuple()]
+  @spec module_forms(any_env(), module(), [atom()]) :: [tuple()]
+  def module_forms(%CoreEnv{} = core, module, names), do: module_forms(Env.from_core(core), module, names)
   def module_forms(%Env{} = env, module, names), do: module_forms(env, module, names, %{})
 
   @doc "Compatibility form of `module_forms/3`; `origins` is ignored."
-  @spec module_forms(Env.t(), module(), [atom()], map()) :: [tuple()]
+  @spec module_forms(any_env(), module(), [atom()], map()) :: [tuple()]
+  def module_forms(%CoreEnv{} = core, module, names, origins),
+    do: module_forms(Env.from_core(core), module, names, origins)
+
   def module_forms(%Env{} = env, module, names, origins),
     do: module_forms(env, module, names, origins, [])
 
@@ -260,7 +281,10 @@ defmodule Cure.Elab.Emit do
 
   With `prefix: ""` the forms are byte-for-byte identical to `module_forms/4`.
   """
-  @spec module_forms(Env.t(), module(), [atom()], map(), keyword()) :: [tuple()]
+  @spec module_forms(any_env(), module(), [atom()], map(), keyword()) :: [tuple()]
+  def module_forms(%CoreEnv{} = core, module, names, origins, emit_opts),
+    do: module_forms(Env.from_core(core), module, names, origins, emit_opts)
+
   def module_forms(%Env{} = env, module, names, origins, emit_opts) do
     # Callers commonly select every definition owned by a module. Type formers
     # and interface method signatures are real Core definitions, but neither has
@@ -425,7 +449,7 @@ defmodule Cure.Elab.Emit do
   defp reject_holes(env, names) do
     Enum.reduce_while(names, :ok, fn name, :ok ->
       with {:ok, body} <- def_body(env, name) do
-        case Validator.validate(body, Validator.release_config(), env) do
+        case Validator.validate(body, Validator.release_config(), Env.to_core(env)) do
           {:ok, _warnings} ->
             {:cont, :ok}
 
@@ -1236,7 +1260,7 @@ defmodule Cure.Elab.Emit do
   # `First`, matching literal 0; one present field -> `Next`, matching a fresh N
   # with guard `N > 0` and binding the predecessor `pred = N - 1`.
   defp bounded_branch_clause(env, {name, arity, body}, ctx) do
-    quantities = Inductive.ctor_quantities(env, name) || List.duplicate(:unrestricted, arity)
+    quantities = Env.ctor_quantities(env, name) || List.duplicate(:unrestricted, arity)
     field_names = for _i <- indices(arity), do: fresh_var("V")
     new_ctx = Enum.reverse(field_names) ++ ctx
     body_form = lower(env, body, new_ctx)
@@ -1258,7 +1282,7 @@ defmodule Cure.Elab.Emit do
   end
 
   defp generic_branch_clause(env, {cname, arity, body}, ctx) do
-    quantities = Inductive.ctor_quantities(env, cname) || List.duplicate(:unrestricted, arity)
+    quantities = Env.ctor_quantities(env, cname) || List.duplicate(:unrestricted, arity)
 
     fields =
       for i <- indices(arity) do
@@ -1351,14 +1375,14 @@ defmodule Cure.Elab.Emit do
   # constructors `True`/`False` lower to the atoms `true`/`false` (matching what
   # `{:prim}` comparisons already return at runtime), and a `:case` on Bool tests
   # those same lowercase atoms.
-  defp bool_ctor?(env, name), do: Inductive.builtin(env, :bool) == Inductive.ctor_family(env, name)
+  defp bool_ctor?(env, name), do: Env.builtin(env, :bool) == Env.ctor_family(env, name)
 
   # The canonical Std.Nat family (registry-keyed, nominal): its values are BEAM
   # machine integers (spec 2026-07-08-nat-int-erasure). A locally-redeclared
   # structural twin has a different family-id and keeps tuples.
   defp nat_ctor?(env, name) do
-    fam = Inductive.builtin(env, :nat)
-    fam != nil and Inductive.ctor_family(env, name) == fam
+    fam = Env.builtin(env, :nat)
+    fam != nil and Env.ctor_family(env, name) == fam
   end
 
   # The canonical Std.Int family (registry-keyed, nominal): its values are native
@@ -1368,15 +1392,15 @@ defmodule Cure.Elab.Emit do
   #   NegativeSuccessor(n) -> -(n + 1)
   # A locally-redeclared structural twin has a different family-id and keeps tuples.
   defp int_ctor?(env, name) do
-    fam = Inductive.builtin(env, :int)
-    fam != nil and Inductive.ctor_family(env, name) == fam
+    fam = Env.builtin(env, :int)
+    fam != nil and Env.ctor_family(env, name) == fam
   end
 
   # The canonical Std.Bounded family (registry-keyed, nominal): its `First`/`Next`
   # values erase to native BEAM integers (Fin-as-int), like Nat's Z/S.
   defp bounded_ctor?(env, name) do
-    fam = Inductive.builtin(env, :bounded)
-    fam != nil and Inductive.ctor_family(env, name) == fam
+    fam = Env.builtin(env, :bounded)
+    fam != nil and Env.ctor_family(env, name) == fam
   end
 
   # Keep only the runtime-present args of a Bounded ctor app, dropping the erased
@@ -1384,7 +1408,7 @@ defmodule Cure.Elab.Emit do
   # the present-quantity count) they are already the present ones; otherwise
   # filter the full arg list against the ctor's declared quantities.
   defp bounded_present_args(env, name, args) do
-    case Inductive.ctor_quantities(env, name) do
+    case Env.ctor_quantities(env, name) do
       qs when is_list(qs) and length(qs) == length(args) ->
         for {arg, quantity} <- Enum.zip(args, qs),
             Grade.present?(quantity),
@@ -1399,15 +1423,15 @@ defmodule Cure.Elab.Emit do
   # BEAM 2-tuples the primitive pair always compiled to (spec 2026-07-09 D2 §1.5) —
   # Std.Pair's element/2 interop and AtomVM depend on the untagged shape.
   defp sigma_ctor?(env, name) do
-    fam = Inductive.builtin(env, :sigma)
-    fam != nil and Inductive.ctor_family(env, name) == fam
+    fam = Env.builtin(env, :sigma)
+    fam != nil and Env.ctor_family(env, name) == fam
   end
 
   # The canonical Std.List family (registry-keyed, nominal): its values are native
   # BEAM lists — Nil is [], Cons(h,t) is [H|T] — so Erlang/AtomVM list NIFs interop.
   defp list_ctor?(env, name) do
-    fam = Inductive.builtin(env, :list)
-    fam != nil and Inductive.ctor_family(env, name) == fam
+    fam = Env.builtin(env, :list)
+    fam != nil and Env.ctor_family(env, name) == fam
   end
 
   defp bool_atom(name) do

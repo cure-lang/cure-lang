@@ -5,7 +5,7 @@ defmodule Cure.Elab.PrimitiveDeclTest do
   """
   use ExUnit.Case, async: true
   alias Cure.Elab.Program
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
 
   test "a well-formed primitive declaration confirms its binding" do
     {:ok, env} = Program.elaborate("mod M\n  @builtin(:float) primitive Float\nend\n")

@@ -2,7 +2,7 @@ defmodule Cure.Diagnostic.SimpDeclarationTest do
   use ExUnit.Case, async: true
 
   alias Cure.Compiler.Errors
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Diagnostic.{Adapter, Renderer, SimplificationProblem}
   alias Cure.Elab.{Program, SimpSet}
 
@@ -45,7 +45,7 @@ defmodule Cure.Diagnostic.SimpDeclarationTest do
     env = Env.empty()
 
     type =
-      {:data, Cure.Core.Inductive.builtin(env, :eq), [{:int_type}],
+      {:data, Cure.Elab.Env.builtin(env, :eq), [{:int_type}],
        [
          {:app, {:global, :f}, {:var, 0}},
          {:var, 0}

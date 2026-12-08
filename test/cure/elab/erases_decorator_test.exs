@@ -5,8 +5,6 @@ defmodule Cure.Elab.ErasesDecoratorTest do
   inferred; it is asserted by the author of the sealed `unsafe` module. Spec §3.1.
   """
   use ExUnit.Case, async: true
-
-  alias Cure.Core.Inductive
   alias Cure.Elab.Program
 
   test "an @erases class is recorded on the opaque family" do
@@ -18,7 +16,7 @@ defmodule Cure.Elab.ErasesDecoratorTest do
     """
 
     assert {:ok, env} = Program.elaborate(src)
-    assert %{opaque: true, erasure: :pid} = Inductive.get_family(env, :Handle)
+    assert %{opaque: true, erasure: :pid} = Cure.Elab.Env.get_family(env, :Handle)
   end
 
   test "an opaque type without @erases has no declared erasure" do
@@ -29,7 +27,7 @@ defmodule Cure.Elab.ErasesDecoratorTest do
     """
 
     assert {:ok, env} = Program.elaborate(src)
-    assert %{opaque: true, erasure: nil} = Inductive.get_family(env, :Handle)
+    assert %{opaque: true, erasure: nil} = Cure.Elab.Env.get_family(env, :Handle)
   end
 
   test "an unrecognised erasure class is a compile error" do

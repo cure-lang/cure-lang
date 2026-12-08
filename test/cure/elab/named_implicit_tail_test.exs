@@ -111,7 +111,7 @@ defmodule Cure.Elab.NamedImplicitTailTest do
   # pick whichever `Inductive.ctor_quantities` actually resolves in this env.
   defp ctor_atom(env, base) do
     Enum.find([base, String.to_atom("P." <> to_string(base))], base, fn c ->
-      is_list(Cure.Core.Inductive.ctor_quantities(env, c))
+      is_list(Cure.Elab.Env.ctor_quantities(env, c))
     end)
   end
 

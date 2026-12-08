@@ -7,7 +7,8 @@ defmodule Cure.Elab.GuardLintTest do
   use ExUnit.Case, async: false
 
   alias Cure.Compiler.Errors
-  alias Cure.Core.{Builtins, Context, Env}
+  alias Cure.Core.{Builtins, Context}
+  alias Cure.Elab.Env
   alias Cure.Diagnostic.Renderer
   alias Cure.Elab.GuardLint
 
@@ -15,7 +16,7 @@ defmodule Cure.Elab.GuardLintTest do
   # seeded signature (K2: the lint resolves comparison SPINES through the
   # def-record registry, so the ctx must carry the op defs).
   defp int_ctx do
-    Context.empty(Builtins.seed(Env.empty()))
+    Context.empty(Cure.Elab.Env.to_core(Cure.Core.Env.empty() |> Builtins.seed() |> Env.from_core()))
     |> Context.extend({:vint_type})
     |> Context.extend({:vint_type})
   end

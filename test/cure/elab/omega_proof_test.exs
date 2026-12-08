@@ -1,7 +1,9 @@
 defmodule Cure.Elab.Omega.ProofTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Context, Env, Eval, Kernel}
+  alias Cure.Core.{Context, Eval, Kernel}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.Omega.Proof
   alias Cure.Elab.Program
 
@@ -45,7 +47,7 @@ defmodule Cure.Elab.Omega.ProofTest do
   end
 
   defp context(env, integers, inequalities) do
-    initial = Enum.reduce(integers, {Context.empty(env), []}, &bind(&2, &1, @int))
+    initial = Enum.reduce(integers, {Context.empty(Cure.Elab.Env.to_core(env)), []}, &bind(&2, &1, @int))
 
     Enum.reduce(inequalities, initial, fn {name, left, right}, {_ctx, names} = acc ->
       bind(acc, name, order(var(names, left), var(names, right)))
@@ -143,7 +145,7 @@ defmodule Cure.Elab.Omega.ProofTest do
   end
 
   test "refuses a false closed goal and an unconstrained open goal", %{env: env} do
-    assert :unknown = Proof.solve(order({:int_lit, 1}, {:int_lit, 0}), Context.empty(env), env)
+    assert :unknown = Proof.solve(order({:int_lit, 1}, {:int_lit, 0}), Context.empty(Cure.Elab.Env.to_core(env)), env)
     {ctx, names} = context(env, [:a, :b], [])
     assert :unknown = Proof.solve(order(var(names, :a), var(names, :b)), ctx, env)
   end
@@ -224,7 +226,7 @@ defmodule Cure.Elab.Omega.ProofTest do
     for name <- [:checked_holds, :goal_evaluates_true, :close_less_than_or_equal, :close_less_than] do
       key = String.to_existing_atom("Std.Proof.LinearArithmetic.Reflection#" <> Atom.to_string(name))
       assert Env.get_def(env, key)
-      assert :ok = Kernel.check_def(env, key)
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), key)
     end
   end
 
@@ -254,7 +256,7 @@ defmodule Cure.Elab.Omega.ProofTest do
     """
 
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, :"OmegaCheckerEvidenceRefusal#preserve")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"OmegaCheckerEvidenceRefusal#preserve")
 
     invalid =
       String.replace(source, "checked_holds(h, g, w, evidence)", "checked_holds(h, g, w, check_lia_candidate(h, g, w))")
@@ -276,7 +278,7 @@ defmodule Cure.Elab.Omega.ProofTest do
     """
 
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, :"OmegaSemanticEvidenceRefusal#preserve")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"OmegaSemanticEvidenceRefusal#preserve")
     invalid = String.replace(source, "goal_evaluates_true(g, v, evidence)", "goal_evaluates_true(g, v, Confirmed())")
     assert {:error, _} = Program.elaborate(invalid)
   end

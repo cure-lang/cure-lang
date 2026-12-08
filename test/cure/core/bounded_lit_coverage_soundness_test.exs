@@ -43,7 +43,7 @@ defmodule Cure.Core.BoundedLitCoverageSoundnessTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Context, Env, Eval, Inductive, Kernel}
+  alias Cure.Core.{Context, Eval, Inductive, Kernel}
   alias Cure.Elab.Program
 
   @nat {:data, :Nat, [], []}
@@ -64,17 +64,17 @@ defmodule Cure.Core.BoundedLitCoverageSoundnessTest do
     # synthetic `Bx` family on it would owner-qualify its ctors (`M#bx0`), so the
     # bare `:Bx`/`:bx0` the tests name below would no longer resolve. Strip the
     # owner first — `Bx` is a hand-rolled stand-in, not a member of any module.
-    base = Env.with_owner(elaborated, nil)
-    bounded_fid = Inductive.builtin(base, :bounded)
+    base = Cure.Elab.Env.with_owner(elaborated, nil)
+    bounded_fid = Cure.Elab.Env.builtin(base, :bounded)
     bounded10 = {:data, bounded_fid, [], [{:nat_lit, 10}]}
 
-    Inductive.declare(base, Inductive.family(:Bx, [], [{:k, bounded10}], Cure.Core.Sort.finite_closed(0)), [
+    Cure.Elab.Env.declare(base, Inductive.family(:Bx, [], [{:k, bounded10}], Cure.Core.Sort.finite_closed(0)), [
       Inductive.ctor(:bx0, [], [{:bounded_lit, 0}]),
       Inductive.ctor(:bx1, [], [{:bounded_lit, 1}])
     ])
   end
 
-  defp ctx, do: Context.empty(sig())
+  defp ctx, do: Context.empty(Cure.Elab.Env.to_core(sig()))
 
   test "KB1: bx0 is reachable when the scrutinee index is the definitionally-equal First-tower value" do
     # Eval.bounded_to_ctor({:vbounded, 0}) == {:vctor, :First, [{:vnat, 0}]},
@@ -113,9 +113,9 @@ defmodule Cure.Core.BoundedLitCoverageSoundnessTest do
     tower_zero = Eval.bounded_to_ctor({:vbounded, 0})
     signature = sig()
     scrut_ty = {:vdata, :Bx, [tower_zero]}
-    case_ctx = Context.extend(Context.empty(signature), scrut_ty)
+    case_ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(signature)), scrut_ty)
 
-    bounded_fid = Inductive.builtin(signature, :bounded)
+    bounded_fid = Cure.Elab.Env.builtin(signature, :bounded)
     bounded10 = {:data, bounded_fid, [], [{:nat_lit, 10}]}
     # motive : (k : Bounded(10)) -> Bx(k) -> Type, constant at Nat.
     motive =

@@ -1,7 +1,9 @@
 defmodule Cure.Elab.OmegaPipelineTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Context, Env, Eval, Kernel}
+  alias Cure.Core.{Context, Eval, Kernel}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Omega, Program}
   alias Cure.Elab.Omega.{Certificate, Linear}
 
@@ -16,7 +18,7 @@ defmodule Cure.Elab.OmegaPipelineTest do
              """)
 
     %{type: type} = Env.get_def(env, :seed)
-    {context, target} = open_telescope(type, Context.empty(env))
+    {context, target} = open_telescope(type, Context.empty(Cure.Elab.Env.to_core(env)))
     %{env: env, context: context, target: target}
   end
 
@@ -124,7 +126,7 @@ defmodule Cure.Elab.OmegaPipelineTest do
     goal = {{0, %{5 => 1, 9 => -1}}, :le}
     hypotheses = [goal]
     assert Env.certified?(env, :"Std.Proof.LinearArithmetic#check_lia_candidate")
-    assert :ok = Kernel.check_def(env, :"Std.Proof.LinearArithmetic#check_lia_candidate")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Std.Proof.LinearArithmetic#check_lia_candidate")
     assert {:ctor, :"Std.Bool#True", []} = candidate(hypotheses, goal, [1, 1], env)
     assert {:ctor, :"Std.Bool#False", []} = candidate(hypotheses, goal, [0, 0], env)
     assert {:ctor, :"Std.Bool#False", []} = candidate(hypotheses, goal, [1], env)
@@ -142,8 +144,8 @@ defmodule Cure.Elab.OmegaPipelineTest do
 
   defp candidate(hypotheses, goal, witness, env) do
     assert {:ok, term} = Certificate.term(hypotheses, goal, witness)
-    context = Context.empty(env)
-    assert :ok = Kernel.check(context, term, Kernel.bool_type_value(env))
+    context = Context.empty(Cure.Elab.Env.to_core(env))
+    assert :ok = Kernel.check(context, term, Kernel.bool_type_value(Cure.Elab.Env.to_core(env)))
     Kernel.normalize(context, term)
   end
 

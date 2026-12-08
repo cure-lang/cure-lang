@@ -15,7 +15,8 @@ defmodule Cure.Elab.CharLiteralTest do
   use ExUnit.Case, async: true
 
   alias Cure.Elab.{Program, Elaborator}
-  alias Cure.Core.{Env, Context}
+  alias Cure.Core.Context
+  alias Cure.Elab.Env
 
   defp body_of(env, name), do: Env.get_def(env, name).body
 
@@ -93,7 +94,7 @@ defmodule Cure.Elab.CharLiteralTest do
 
     test "an out-of-range codepoint is rejected cleanly (both loci, no crash)" do
       {:ok, sig} = Program.elaborate("mod M\n  use Std.Bounded\nend\n")
-      ctx = Context.empty(sig)
+      ctx = Context.empty(Cure.Elab.Env.to_core(sig))
 
       # locus 1 (infer)
       assert {:error, {:char_literal_out_of_range, 0x110000}} =
@@ -116,7 +117,7 @@ defmodule Cure.Elab.CharLiteralTest do
       # source containing `use Std.Bounded`. `Env.empty()` has `builtins: %{}`,
       # so `char_type_value/1`'s `:no_bounded` branch is reached for real.
       env = Env.empty()
-      ctx = Context.empty(env)
+      ctx = Context.empty(Cure.Elab.Env.to_core(env))
 
       assert {:error, {:char_literal_needs_bounded, 97}} =
                Elaborator.elaborate_expr_typed(char_node(97), [], ctx, env)

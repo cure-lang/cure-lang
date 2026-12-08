@@ -26,8 +26,8 @@ defmodule Cure.Compiler.ModulePipeline do
     SemanticGraph
   }
 
-  alias Cure.Core.{Builtins, Env}
-  alias Cure.Elab.{MacroExpand, Name, Program}
+  alias Cure.Core.Builtins
+  alias Cure.Elab.{Env, MacroExpand, Name, Program}
 
   @spec check([Path.t()], keyword()) :: {:ok, Result.t()} | {:error, term()}
   def check(paths, opts \\ []) when is_list(paths) and is_list(opts) do

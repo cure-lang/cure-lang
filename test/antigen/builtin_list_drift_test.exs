@@ -1,6 +1,6 @@
 defmodule Antigen.BuiltinListDriftTest do
   use ExUnit.Case, async: true
-  alias Cure.Core.{Env, Inductive, Builtins}
+  alias Cure.Core.{Env, Builtins}
 
   # The @builtin(:list) surface declaration in Std.List is the source of truth;
   # Builtins.seed/2 carries a byte-for-byte programmatic mirror so [..]/[h|t] work
@@ -17,11 +17,11 @@ defmodule Antigen.BuiltinListDriftTest do
 
   test "the seeded :list family exists with ctors Nil/0 and Cons/2" do
     seeded = Builtins.seed(Env.empty())
-    assert Inductive.builtin(seeded, :list) == :"Std.List#List"
+    assert Cure.Elab.Env.builtin(seeded, :list) == :"Std.List#List"
 
     ctors =
       seeded
-      |> Inductive.ctors_of(:List)
+      |> Cure.Elab.Env.ctors_of(:List)
       |> Enum.map(fn c -> {c.name, length(c.args)} end)
       |> Enum.sort()
 
@@ -32,14 +32,14 @@ defmodule Antigen.BuiltinListDriftTest do
     {:ok, env} = Cure.Elab.Program.elaborate(@list_src)
     seeded = Builtins.seed(Env.empty())
 
-    assert Inductive.get_family(env, :List) == Inductive.get_family(seeded, :List)
+    assert Cure.Elab.Env.get_family(env, :List) == Cure.Elab.Env.get_family(seeded, :List)
 
-    from_prelude = env |> Inductive.ctors_of(:List) |> Enum.sort_by(& &1.name)
-    from_seed = seeded |> Inductive.ctors_of(:List) |> Enum.sort_by(& &1.name)
+    from_prelude = env |> Cure.Elab.Env.ctors_of(:List) |> Enum.sort_by(& &1.name)
+    from_seed = seeded |> Cure.Elab.Env.ctors_of(:List) |> Enum.sort_by(& &1.name)
     assert from_prelude == from_seed
   end
 
-  test "Inductive.builtin(env, :list) resolves after seeding" do
-    assert Inductive.builtin(Builtins.seed(Env.empty()), :list) == :"Std.List#List"
+  test "Cure.Elab.Env.builtin(env, :list) resolves after seeding" do
+    assert Cure.Elab.Env.builtin(Builtins.seed(Env.empty()), :list) == :"Std.List#List"
   end
 end

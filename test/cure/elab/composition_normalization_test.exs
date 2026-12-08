@@ -1,7 +1,9 @@
 defmodule Cure.Elab.CompositionNormalizationTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Context, Env, Eval, Grade, Inductive, Kernel, Normalise, Sort}
+  alias Cure.Core.{Context, Eval, Grade, Inductive, Kernel, Normalise, Sort}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Elaborator, MetaCtx, Program, Unify}
 
   test "goal-directed implicits do not fully normalize a visible family's indices" do
@@ -31,7 +33,7 @@ defmodule Cure.Elab.CompositionNormalizationTest do
 
     index = {:app, {:app, {:global, :"GoalHeadRegression#grow"}, count}, {:var, 0}}
     goal = {:data, :"GoalHeadRegression#Indexed", [], [index]}
-    ctx = Context.extend(Context.empty(env), {:vdata, :"GoalHeadRegression#Tree", []})
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(env)), {:vdata, :"GoalHeadRegression#Tree", []})
     arguments = [{:variable, [], "x"}]
 
     refute Normalise.with_fuel(2_000, fn ->
@@ -104,7 +106,7 @@ defmodule Cure.Elab.CompositionNormalizationTest do
     function_type = {:pi, grade, type, {:pi, grade, type, type}}
 
     Env.empty()
-    |> Inductive.declare(Inductive.family(:T, [], [], Sort.finite_closed(0)), [
+    |> Env.declare(Inductive.family(:T, [], [], Sort.finite_closed(0)), [
       Inductive.ctor(:A, [], []),
       Inductive.ctor(:B, [], [])
     ])

@@ -8,8 +8,6 @@ defmodule Cure.Stdlib.UnitTypeTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cure.Core.Inductive
-
   defp elab(src) do
     try do
       Cure.Elab.Program.elaborate(src)
@@ -23,13 +21,13 @@ defmodule Cure.Stdlib.UnitTypeTest do
   test "lib/std/unit.cure elaborates and declares Unit with the nullary `unit` ctor" do
     src = File.read!("lib/std/unit.cure")
     assert {:ok, env} = elab(src)
-    ctors = Inductive.ctors_of(env, :Unit)
+    ctors = Cure.Elab.Env.ctors_of(env, :Unit)
     assert [%{name: :"Std.Unit#unit", args: []}] = ctors
   end
 
   test "`type Unit = ()` produces the same family the compiler seeds" do
     {:ok, env} = elab("@group(:core)\nmod Std.Unit\n  type Unit = ()\n")
-    assert [%{name: :"Std.Unit#unit", args: []}] = Inductive.ctors_of(env, :Unit)
+    assert [%{name: :"Std.Unit#unit", args: []}] = Cure.Elab.Env.ctors_of(env, :Unit)
   end
 
   test "`()` is a value of type Unit" do

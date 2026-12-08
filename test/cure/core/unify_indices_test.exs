@@ -26,7 +26,7 @@ defmodule Cure.Core.UnifyIndicesTest do
     # level 0, `b` (extended second) at level 1. `branch_unify`'s scrut_indices
     # are VALUES (levels); `unify_indices` reifies them to indices internally.
     ctx =
-      Context.empty(s)
+      Context.empty(Cure.Elab.Env.to_core(s))
       |> Context.extend({:vdata, q("M", :Nat), []})
       |> Context.extend({:vdata, q("M", :Nat), []})
 
@@ -53,7 +53,7 @@ defmodule Cure.Core.UnifyIndicesTest do
          s
        end).()
 
-  defp one_var_ctx(s), do: Context.extend(Context.empty(s), {:vdata, q("G", :Nat), []})
+  defp one_var_ctx(s), do: Context.extend(Context.empty(Cure.Elab.Env.to_core(s)), {:vdata, q("G", :Nat), []})
 
   # Does any key of `subst` occur in its own bound value? (a cyclic binding)
   defp cyclic?(subst) do
@@ -155,7 +155,7 @@ defmodule Cure.Core.UnifyIndicesTest do
     s = cycle_sig()
 
     ctx =
-      Context.empty(s)
+      Context.empty(Cure.Elab.Env.to_core(s))
       |> Context.extend({:vdata, :Nat, []})
       |> Context.extend({:vdata, :Nat, []})
 

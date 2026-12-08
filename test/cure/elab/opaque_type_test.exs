@@ -12,18 +12,17 @@ defmodule Cure.Elab.OpaqueTypeTest do
   use ExUnit.Case, async: true
 
   alias Cure.Elab.Program
-  alias Cure.Core.Inductive
 
   test "`opaque type Effect(a)` declares a marked, constructor-less family" do
     {:ok, env} = Program.elaborate("mod M\n  opaque type Effect(a)\nend\n")
-    assert Inductive.get_family(env, :Effect)
-    assert Inductive.opaque?(env, :Effect)
-    assert Inductive.ctors_of(env, :Effect) == []
+    assert Cure.Elab.Env.get_family(env, :Effect)
+    assert Cure.Elab.Env.opaque?(env, :Effect)
+    assert Cure.Elab.Env.ctors_of(env, :Effect) == []
   end
 
   test "a nullary `opaque type Widget` works" do
     {:ok, env} = Program.elaborate("mod M\n  opaque type Widget\nend\n")
-    assert Inductive.opaque?(env, :Widget)
+    assert Cure.Elab.Env.opaque?(env, :Widget)
   end
 
   test "an opaque value carries through uninspected (non-eliminable, still usable)" do
@@ -33,7 +32,7 @@ defmodule Cure.Elab.OpaqueTypeTest do
 
   test "a genuine empty inductive is NOT marked opaque (the marker is the distinction)" do
     {:ok, env} = Program.elaborate("mod M\n  type Void =\n    |\nend\n")
-    assert Inductive.get_family(env, :Void)
-    refute Inductive.opaque?(env, :Void)
+    assert Cure.Elab.Env.get_family(env, :Void)
+    refute Cure.Elab.Env.opaque?(env, :Void)
   end
 end

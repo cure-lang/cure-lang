@@ -7,7 +7,7 @@ defmodule Cure.Elab.ExternTest do
   """
   use ExUnit.Case, async: true
   alias Cure.Elab.{Program, Emit, TotalityClosure}
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
 
   test "a bodyless @extern declaration elaborates" do
     src = "mod M\n  @extern(:erlang, :length, 1)\n  fn length(xs: List(Int)) -> Int\nend\n"

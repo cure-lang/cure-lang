@@ -15,7 +15,7 @@ defmodule Cure.Elab.Phase5FixedIndexGuardTest do
         {:close_fixed_prerequisites, 8}
       ])
 
-    assert :ok = Kernel.check_def(env, :"GuardCarrier#inspect")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"GuardCarrier#inspect")
 
     cfg =
       Enum.find_value(events, fn
@@ -94,7 +94,7 @@ defmodule Cure.Elab.Phase5FixedIndexGuardTest do
   test "self and mutual dependencies reach the new graph guard and cannot be admitted" do
     assert {:ok, env} = Program.elaborate(graph_source())
     field = {:data, :"GuardGraph#Field", [], []}
-    ctx = Context.extend(Context.empty(env), Eval.eval(field, []))
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(env)), Eval.eval(field, []))
     payload = {:data, :"GuardGraph#Payload", [], [{:ctor, :"GuardGraph#C", [{:var, 0}]}]}
     ctx = Context.extend(ctx, Eval.eval(payload, Context.env(ctx)))
 

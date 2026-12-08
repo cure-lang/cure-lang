@@ -1,7 +1,9 @@
 defmodule Cure.Elab.Phase5NumericIndexTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Env, Kernel}
+  alias Cure.Core.Kernel
+
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   test "numeric equality indices retain their checked Int, Nat and Bounded carriers" do
@@ -19,8 +21,8 @@ defmodule Cure.Elab.Phase5NumericIndexTest do
     """
 
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def_type(env, :"NumericIndexCarriers#keep")
-    assert :ok = Kernel.check_def(env, :"NumericIndexCarriers#keep")
+    assert :ok = Kernel.check_def_type(Cure.Elab.Env.to_core(env), :"NumericIndexCarriers#keep")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"NumericIndexCarriers#keep")
 
     %{type: {:pi, :erased, int, {:pi, :erased, nat, {:pi, :erased, bounded, _}}}} =
       Env.get_def(env, :"NumericIndexCarriers#keep")

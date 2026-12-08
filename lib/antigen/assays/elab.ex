@@ -246,7 +246,7 @@ defmodule Antigen.Assays.Elab do
 
   # Fold env.defs in a fixed key order; first infection wins (deterministic).
   defp check_all_defs(env, k) do
-    ctx = Context.empty(env)
+    ctx = Context.empty(Cure.Elab.Env.to_core(env))
 
     env.defs
     |> Enum.sort_by(fn {name, _} -> name end)
@@ -336,7 +336,7 @@ defmodule Antigen.Assays.Elab do
   # -- elab/nat_rep helpers ----------------------------------------------------
 
   defp kernel_nat(env) do
-    ctx = Context.empty(env)
+    ctx = Context.empty(Cure.Elab.Env.to_core(env))
 
     case Cure.Core.Normalise.nf(ctx, {:global, :main}, delta: :certified, mode: :nf) do
       :fuel_exhausted -> {:stuck, :fuel_exhausted}

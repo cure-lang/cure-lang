@@ -34,8 +34,8 @@ defmodule Cure.Elab.SourceContextTest do
     assert Enum.map([nested, first, second, other], & &1.occurrence_index) == [0, 1, 2, 3]
     assert other.goal == "Float"
     assert [_, _, _] = SourceContext.remaining(context)
-    assert :ok = Kernel.check_def(env, :"SourceGoals#convert")
-    assert :ok = Kernel.check_def(env, :"SourceGoals#text")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"SourceGoals#convert")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"SourceGoals#text")
 
     assert {:error, {:unfilled_hole, _}} =
              Emit.compile_forms(env, :SourceGoals, Map.keys(Program.program_owned_definitions(env)))
@@ -175,7 +175,7 @@ defmodule Cure.Elab.SourceContextTest do
 
       assert {{:ok, env}, context} = SourceContext.analyze(source)
       assert [%{goal: ^expected}] = SourceContext.hole_goals(context)
-      assert :ok = Kernel.check_def(env, :"OverloadedGoals#later")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"OverloadedGoals#later")
       assert_receive {Events, :type_checker, :proof_state, %{kind: :hole, goals: [%{goal: ^expected}]}, _}
       refute_receive {Events, :type_checker, :proof_state, _, _}
     end

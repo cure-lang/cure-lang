@@ -8,7 +8,7 @@ defmodule Cure.Elab.Resolution do
   only maps a surface spelling to an already-registered canonical key.
   """
 
-  alias Cure.Core.{Env, Inductive}
+  alias Cure.Elab.Env
 
   @doc """
   Resolve a flattened dotted surface path to an already-canonical registry key.
@@ -258,8 +258,8 @@ defmodule Cure.Elab.Resolution do
   defp try_keys(keys, env, slot) do
     present? =
       case slot do
-        :type -> fn key -> Inductive.family?(env, key) or type_definition?(env, key) end
-        :value -> fn key -> not is_nil(Inductive.get_ctor(env, key)) or Map.has_key?(env.defs, key) end
+        :type -> fn key -> Env.family?(env, key) or type_definition?(env, key) end
+        :value -> fn key -> not is_nil(Env.get_ctor(env, key)) or Map.has_key?(env.defs, key) end
       end
 
     case Enum.find(keys, present?) do

@@ -6,7 +6,8 @@ defmodule Cure.Elab.Slice1RunTest do
   semantics step) on a constructed dependent value.
   """
   use ExUnit.Case, async: true
-  alias Cure.Core.{Env, Eval}
+  alias Cure.Core.Eval
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   @src """

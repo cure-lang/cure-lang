@@ -1,7 +1,9 @@
 defmodule Cure.Elab.RewriteBinderScopeTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.{Context, Env, Eval, Kernel}
+  alias Cure.Core.{Context, Eval, Kernel}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Program, Rewrite, Subst}
 
   @nat {:data, :Nat, [], []}
@@ -81,7 +83,7 @@ defmodule Cure.Elab.RewriteBinderScopeTest do
              """)
 
     %{type: type} = Env.get_def(env, :witness)
-    {context, _target} = open_telescope(type, Context.empty(env))
+    {context, _target} = open_telescope(type, Context.empty(Cure.Elab.Env.to_core(env)))
     nat = {:data, :"RewriteBinderFixture#Nat", [], []}
     x = {:var, 2}
     y = {:var, 1}

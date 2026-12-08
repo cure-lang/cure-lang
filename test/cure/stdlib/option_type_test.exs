@@ -2,8 +2,6 @@ defmodule Cure.Stdlib.OptionTypeTest do
   use ExUnit.Case, async: true
 
   alias Cure.Elab.Program
-  alias Cure.Core.Inductive
-
   # `Option(t)` must be a REAL inductive type a user can read in the stdlib, not
   # an undeclared tag the classic pipeline tolerated. `Std.Option` declares it,
   # so `Some`/`None` resolve as real constructors of a registered `Option`
@@ -23,9 +21,9 @@ defmodule Cure.Stdlib.OptionTypeTest do
     """
 
     assert {:ok, env} = Program.elaborate(src)
-    assert Inductive.get_family(env, :Option)
-    assert Inductive.get_ctor(env, :Some)
-    assert Inductive.get_ctor(env, :None)
+    assert Cure.Elab.Env.get_family(env, :Option)
+    assert Cure.Elab.Env.get_ctor(env, :Some)
+    assert Cure.Elab.Env.get_ctor(env, :None)
   end
 
   test "Std.Option declares the Option type in-source (inspectable)" do

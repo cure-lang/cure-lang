@@ -11,8 +11,8 @@ defmodule Cure.Compiler.ModulePipeline.Environment do
 
   alias Cure.Compiler.ModuleInterface
   alias Cure.Compiler.ModulePipeline.Interface
-  alias Cure.Core.{Builtins, Conv, Env}
-  alias Cure.Elab.Name
+  alias Cure.Core.{Builtins, Conv}
+  alias Cure.Elab.{Env, Name}
 
   defstruct interfaces: %{}, env: nil
 
@@ -95,7 +95,7 @@ defmodule Cure.Compiler.ModulePipeline.Environment do
 
     with {:ok, left_term} <- type_term(env, left),
          {:ok, right_term} <- type_term(env, right) do
-      Conv.conv?(left_term, right_term, [], 0, env)
+      Conv.conv?(left_term, right_term, [], 0, Env.to_core(env))
     else
       :error -> false
     end
@@ -105,7 +105,7 @@ defmodule Cure.Compiler.ModulePipeline.Environment do
   # asked against the same ground the elaborator stands on — builtin families
   # included, or `Int` would be an unknown name rather than a type.
   defp query_env(%__MODULE__{env: %Env{} = env}) do
-    seeded = Builtins.seed(Env.empty(), MapSet.new())
+    seeded = Builtins.seed(Cure.Core.Env.empty(), MapSet.new())
 
     %Env{
       env

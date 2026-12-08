@@ -69,7 +69,7 @@ defmodule Cure.Compiler.ShapeInterfaceReloadPropertyTest do
     assert {:ok, reloaded_env} =
              Cure.Compiler.ModulePipeline.Interface.to_env(reloaded_interface)
 
-    assert Cure.Core.Env.certified?(reloaded_env, :"Shape.Provider#Sem")
+    assert Cure.Elab.Env.certified?(reloaded_env, :"Shape.Provider#Sem")
     File.rm!(provider)
 
     assert {:ok, checked_consumer} =

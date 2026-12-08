@@ -7,7 +7,7 @@ defmodule Cure.Elab.BoundedLiteralTest do
   use ExUnit.Case, async: true
 
   alias Cure.Elab.Program
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
 
   defp body_of(env, name), do: Env.get_def(env, name).body
 

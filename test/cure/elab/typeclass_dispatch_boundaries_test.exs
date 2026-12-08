@@ -44,8 +44,7 @@ defmodule Cure.Elab.TypeclassDispatchBoundariesTest do
   The tests below hold that boundary in place.
   """
   use ExUnit.Case, async: true
-
-  alias Cure.Core.{Env, Inductive}
+  alias Cure.Elab.Env
   alias Cure.Elab.{Coherence, Program}
 
   describe "a method name shared by two in-scope interfaces" do
@@ -139,7 +138,7 @@ defmodule Cure.Elab.TypeclassDispatchBoundariesTest do
 
       assert Env.get_interface(env, :Functor).head_kind == {:arrow, :type, :type}
 
-      refute Inductive.family?(env, :Functor),
+      refute Cure.Elab.Env.family?(env, :Functor),
              "if this now passes, the HKT dictionary former exists — delete this test and " <>
                "enable abstract dispatch below"
     end

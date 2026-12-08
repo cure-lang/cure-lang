@@ -1,7 +1,9 @@
 defmodule Cure.Elab.Phase4ClosureAuditTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Env, Kernel}
+  alias Cure.Core.Kernel
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Program, ProofState}
 
   @parameters """
@@ -32,7 +34,7 @@ defmodule Cure.Elab.Phase4ClosureAuditTest do
   defp checked(source) do
     assert {:ok, env} = Program.elaborate(source)
     assert %{body: _} = Env.get_def(env, :"Phase4ClosureAudit#theorem")
-    assert :ok = Kernel.check_def(env, :"Phase4ClosureAudit#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Phase4ClosureAudit#theorem")
     env
   end
 
@@ -213,7 +215,7 @@ defmodule Cure.Elab.Phase4ClosureAuditTest do
     assert {{:ok, env}, observations} =
              ProofState.capture(fn -> Program.elaborate(source, file: "closure-audit.cure") end)
 
-    assert :ok = Kernel.check_def(env, :"Phase4ClosureAudit#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Phase4ClosureAudit#theorem")
 
     after_steps =
       Enum.filter(observations, fn state ->

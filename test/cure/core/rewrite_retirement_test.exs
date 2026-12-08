@@ -27,9 +27,9 @@ defmodule Cure.Core.RewriteRetirementTest do
     sig = base_sig()
 
     eq_val =
-      Eval.eval({:data, :Equivalent, [@nat], [z(), z()]}, Context.env(Context.empty(sig)))
+      Eval.eval({:data, :Equivalent, [@nat], [z(), z()]}, Context.env(Context.empty(Cure.Elab.Env.to_core(sig))))
 
-    ctx = Context.extend(Context.empty(sig), eq_val)
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(sig)), eq_val)
     node = {:rewrite, {:var, 0}, {:lam, Cure.Core.Grade.unrestricted(), @nat, @nat}, z()}
 
     assert_raise FunctionClauseError, fn -> Kernel.infer(ctx, opaque(node)) end

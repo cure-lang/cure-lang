@@ -44,8 +44,8 @@ defmodule Cure.Elab.TotalDecoratorTest do
   test "a total function marked @total true elaborates" do
     src = in_module("  @total true\n", @total_fn)
     assert {:ok, env} = Program.elaborate(src)
-    assert Cure.Core.Env.total_required?(env, :count)
-    assert Cure.Core.Env.total?(env, :count)
+    assert Cure.Elab.Env.total_required?(env, :count)
+    assert Cure.Elab.Env.total?(env, :count)
   end
 
   test "@total true on a non-terminating function is rejected" do
@@ -60,13 +60,13 @@ defmodule Cure.Elab.TotalDecoratorTest do
     # opt-in (or a type-level use) forces a proof.
     src = in_module("", @diverging_fn)
     assert {:ok, env} = Program.elaborate(src)
-    refute Cure.Core.Env.total_required?(env, :down)
+    refute Cure.Elab.Env.total_required?(env, :down)
   end
 
   test "@total false is an explicit opt-out and registers no obligation" do
     src = in_module("  @total false\n", @diverging_fn)
     assert {:ok, env} = Program.elaborate(src)
-    refute Cure.Core.Env.total_required?(env, :down)
+    refute Cure.Elab.Env.total_required?(env, :down)
   end
 
   test "a bare @total is a compile error, not a silently-absent declaration" do

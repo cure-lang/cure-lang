@@ -11,7 +11,8 @@ defmodule Cure.Elab.Overload do
   `align_candidates/5` followed by candidate-specific bidirectional checking.
   """
 
-  alias Cure.Core.{Env, Grade}
+  alias Cure.Core.Grade
+  alias Cure.Elab.Env
 
   @type label :: String.t() | nil
 

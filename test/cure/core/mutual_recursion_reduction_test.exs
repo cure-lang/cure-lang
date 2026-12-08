@@ -19,7 +19,6 @@ defmodule Cure.Core.MutualRecursionReductionTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cure.Core.Env
   alias Cure.Elab.Program
 
   # `dual` declared FIRST (the order that failed pre-fix).
@@ -60,14 +59,14 @@ defmodule Cure.Core.MutualRecursionReductionTest do
 
   test "mutual pair reduces in a later proof regardless of declaration order (dual first)" do
     assert {:ok, sig} = Program.elaborate(@dual_first)
-    assert Env.certified?(sig, :"DualFirst#dual"), "dual must be certified"
-    assert Env.certified?(sig, :"DualFirst#dual_branches"), "dual_branches must be certified"
+    assert Cure.Elab.Env.certified?(sig, :"DualFirst#dual"), "dual must be certified"
+    assert Cure.Elab.Env.certified?(sig, :"DualFirst#dual_branches"), "dual_branches must be certified"
   end
 
   test "mutual pair reduces in a later proof regardless of declaration order (branches first)" do
     assert {:ok, sig} = Program.elaborate(@branches_first)
-    assert Env.certified?(sig, :"BranchesFirst#dual")
-    assert Env.certified?(sig, :"BranchesFirst#dual_branches")
+    assert Cure.Elab.Env.certified?(sig, :"BranchesFirst#dual")
+    assert Cure.Elab.Env.certified?(sig, :"BranchesFirst#dual_branches")
   end
 
   # Soundness guardrail: certifying the whole SCC must NOT certify a NON-total
@@ -84,7 +83,7 @@ defmodule Cure.Core.MutualRecursionReductionTest do
 
   test "a divergent mutual pair stays uncertified (fix does not over-certify)" do
     assert {:ok, sig} = Program.elaborate(@divergent)
-    refute Env.certified?(sig, :"Divergent#f"), "divergent f must NOT be certified"
-    refute Env.certified?(sig, :"Divergent#g"), "divergent g must NOT be certified"
+    refute Cure.Elab.Env.certified?(sig, :"Divergent#f"), "divergent f must NOT be certified"
+    refute Cure.Elab.Env.certified?(sig, :"Divergent#g"), "divergent g must NOT be certified"
   end
 end

@@ -6,7 +6,8 @@ defmodule Cure.Elab.DependentMatchSurfaceTest do
   """
   use ExUnit.Case, async: true
   alias Cure.Elab.Program
-  alias Cure.Core.{Env, Validator}
+  alias Cure.Core.Validator
+  alias Cure.Elab.Env
 
   @vec """
   type Nat = Z | S(Nat)

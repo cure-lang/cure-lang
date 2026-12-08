@@ -1,7 +1,9 @@
 defmodule Cure.Elab.Phase5ComputedWithGoalTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Context, Env, Eval, Kernel, Normalise, Term, Validator}
+  alias Cure.Core.{Context, Eval, Kernel, Normalise, Term, Validator}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Declarations, Elaborator, Emit, Program, Relevance}
 
   @guard {Elaborator, :computed_with_goal_retry}
@@ -101,8 +103,8 @@ defmodule Cure.Elab.Phase5ComputedWithGoalTest do
     source = @prefix <> @direct <> @split <> "end\n"
     assert length(String.split(source, "\n", trim: true)) == 24
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, q(:direct))
-    assert :ok = Kernel.check_def(env, q(:split))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), q(:direct))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), q(:split))
     assert Env.get_def(env, q(:direct)).type == Env.get_def(env, q(:split)).type
   end
 
@@ -113,9 +115,9 @@ defmodule Cure.Elab.Phase5ComputedWithGoalTest do
       trace(fn -> invoke(f) end, [{Elaborator, :elaborate_with_original, 8}, {Elaborator, :elaborate_with, 8}])
 
     assert :ok = Kernel.check(f.ctx, term, expected(f))
-    assert {:ok, []} = Validator.validate(term, Validator.release_config(), f.env)
+    assert {:ok, []} = Validator.validate(term, Validator.release_config(), Cure.Elab.Env.to_core(f.env))
     assert :ok = Relevance.check(f.env, q(:split), Enum.reverse(f.ctx.grades), term)
-    assert :ok = Kernel.check_def(close(f, term), q(:split))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(close(f, term)), q(:split))
     assert [[_, _, prepared_ctx]] = calls(events, :computed_with_prepare_goal)
     assert prepared_ctx == f.ctx
 
@@ -236,7 +238,7 @@ defmodule Cure.Elab.Phase5ComputedWithGoalTest do
     unrelated_env = %{f.env | certified: MapSet.delete(f.env.certified, q(:copy_values))}
     assert {:ok, _} = invoke(%{f | env: unrelated_env})
     no_certificate = %{f.env | certified: MapSet.delete(f.env.certified, q(:copy_values))}
-    refused = %{f | env: no_certificate, ctx: %{f.ctx | signature: no_certificate}}
+    refused = %{f | env: no_certificate, ctx: %{f.ctx | signature: Cure.Elab.Env.to_core(no_certificate)}}
     old = original(refused)
     {result, events} = trace(fn -> invoke(refused) end)
     assert result == old
@@ -258,7 +260,7 @@ defmodule Cure.Elab.Phase5ComputedWithGoalTest do
           altered
         else
           env = %{altered.env | certified: MapSet.delete(altered.env.certified, q(:copy_values))}
-          %{altered | env: env, ctx: %{altered.ctx | signature: env}}
+          %{altered | env: env, ctx: %{altered.ctx | signature: Cure.Elab.Env.to_core(env)}}
         end
 
       old = original(altered)
@@ -316,7 +318,7 @@ defmodule Cure.Elab.Phase5ComputedWithGoalTest do
     padded = {:lam, grade, domain, {:let, :unrestricted, nat(), large, Term.shift(body, 1, 0)}}
     altered = put_definition(f, :copy_values, :body, padded)
     assert {:ok, _} = Kernel.infer(altered.ctx, altered.goal)
-    assert :ok = Kernel.check(Context.empty(altered.env), padded, Eval.eval(definition.type, []))
+    assert :ok = Kernel.check(Context.empty(Cure.Elab.Env.to_core(altered.env)), padded, Eval.eval(definition.type, []))
     old = original(altered)
     {result, events} = trace(fn -> invoke(altered) end)
     assert result == old
@@ -335,7 +337,7 @@ defmodule Cure.Elab.Phase5ComputedWithGoalTest do
     padded = replace_nil_branch(definition.body, list)
     altered = put_definition(f, :sift, :body, padded)
     frame = %{altered | goal: replace(altered.goal, q(:copy_values), q(:wrap_6))}
-    assert :ok = Kernel.check(Context.empty(frame.env), padded, Eval.eval(definition.type, []))
+    assert :ok = Kernel.check(Context.empty(Cure.Elab.Env.to_core(frame.env)), padded, Eval.eval(definition.type, []))
     assert {:ok, _} = Kernel.infer(frame.ctx, frame.goal)
     old = original(frame)
     {result, events} = trace(fn -> invoke(frame) end, [{Elaborator, :computed_with_frontier, 2}])
@@ -428,7 +430,10 @@ defmodule Cure.Elab.Phase5ComputedWithGoalTest do
 
   @tag :computed_with_protection
   test "a protected global is not enrolled at a different typed argument spine", %{fixture: f} do
-    ctx = Context.empty(f.env) |> Context.extend(Eval.eval(bool(), [])) |> Context.extend(Eval.eval(bool(), []))
+    ctx =
+      Context.empty(Cure.Elab.Env.to_core(f.env))
+      |> Context.extend(Eval.eval(bool(), []))
+      |> Context.extend(Eval.eval(bool(), []))
 
     frame = %{
       f
@@ -496,12 +501,12 @@ defmodule Cure.Elab.Phase5ComputedWithGoalTest do
     {{:ok, term}, events} = trace(fn -> invoke(frame) end)
     assert [[_, _, _]] = calls(events, :computed_with_prepare_goal)
     assert :ok = Kernel.check(frame.ctx, term, expected(frame))
-    assert {:error, _} = Validator.validate(term, Validator.release_config(), frame.env)
+    assert {:error, _} = Validator.validate(term, Validator.release_config(), Cure.Elab.Env.to_core(frame.env))
     domains = f.domains ++ [{:unrestricted, nat()}]
     type = Enum.reduce(Enum.reverse(domains), frame.goal, fn {grade, domain}, rest -> {:pi, grade, domain, rest} end)
     body = Enum.reduce(Enum.reverse(domains), term, fn {grade, domain}, rest -> {:lam, grade, domain, rest} end)
     env = Env.add_def(frame.env, q(:hole_split), type, body, Enum.map(domains, &elem(&1, 0)))
-    assert :ok = Kernel.check_def(env, q(:hole_split))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), q(:hole_split))
     assert {:error, {:unfilled_hole, _}} = Emit.compile_forms(env, :ComputedWithHoleNegative, [:hole_split])
   end
 
@@ -522,7 +527,7 @@ defmodule Cure.Elab.Phase5ComputedWithGoalTest do
     path = Path.join(dir, "computed_with_goal.cure")
     File.write!(path, source)
     assert {:ok, env} = Cure.Compiler.check_source(source, file: path, source_roots: [dir])
-    assert :ok = Kernel.check_def(env, q(:split))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), q(:split))
     module = :"Cure.FilterGoalProbe"
 
     functions = [
@@ -572,9 +577,10 @@ defmodule Cure.Elab.Phase5ComputedWithGoalTest do
     names = for {:param, _, name} <- Keyword.fetch!(meta, :params), do: name
 
     {ctx, names, goal, domains} =
-      Enum.reduce(names, {Context.empty(env), [], definition.type, []}, fn name,
-                                                                           {ctx, names, {:pi, grade, domain, body},
-                                                                            domains} ->
+      Enum.reduce(names, {Context.empty(Cure.Elab.Env.to_core(env)), [], definition.type, []}, fn name,
+                                                                                                  {ctx, names,
+                                                                                                   {:pi, grade, domain,
+                                                                                                    body}, domains} ->
         {Context.extend(ctx, Eval.eval(domain, Context.env(ctx)), grade), [name | names], body,
          domains ++ [{grade, domain}]}
       end)
@@ -662,7 +668,7 @@ defmodule Cure.Elab.Phase5ComputedWithGoalTest do
 
   defp put_definition(f, name, field, value) do
     env = %{f.env | defs: Map.update!(f.env.defs, q(name), &Map.put(&1, field, value))}
-    %{f | env: env, ctx: %{f.ctx | signature: env}}
+    %{f | env: env, ctx: %{f.ctx | signature: Cure.Elab.Env.to_core(env)}}
   end
 
   defp budgeted(operation),

@@ -13,15 +13,15 @@ defmodule Cure.Elab.Erase do
   with holes typechecks but must not be emitted (§6 negative #5).
   """
 
-  alias Cure.Core.{Grade, Inductive}
+  alias Cure.Core.Grade
   alias Cure.Elab.Collapsible
 
   @doc "Erase a Core term to its runtime form (drop erased constructor arguments)."
-  @spec erase(Cure.Core.Env.t(), Cure.Core.Term.t()) :: Cure.Core.Term.t()
+  @spec erase(Cure.Core.Env.t() | Cure.Elab.Env.t(), Cure.Core.Term.t()) :: Cure.Core.Term.t()
   def erase(env, {:ctor, cname, args}) do
     quantities =
-      Inductive.ctor_application_quantities(env, cname, length(args)) ||
-        Inductive.ctor_quantities(env, cname) || List.duplicate(:unrestricted, length(args))
+      Cure.Elab.Env.ctor_application_quantities(env, cname, length(args)) ||
+        Cure.Elab.Env.ctor_quantities(env, cname) || List.duplicate(:unrestricted, length(args))
 
     if length(args) == length(quantities) do
       kept =
@@ -108,7 +108,7 @@ defmodule Cure.Elab.Erase do
 
         {:global, name} ->
           quantities =
-            case Cure.Core.Env.get_def(env, name) do
+            case Cure.Elab.Env.get_def(env, name) do
               %{quantities: qs} when is_list(qs) -> qs
               _ -> List.duplicate(:unrestricted, length(args))
             end
@@ -145,8 +145,8 @@ defmodule Cure.Elab.Erase do
           all = head_args ++ args
 
           quantities =
-            Inductive.ctor_application_quantities(env, cname, length(all)) ||
-              Inductive.ctor_quantities(env, cname) || List.duplicate(:unrestricted, length(all))
+            Cure.Elab.Env.ctor_application_quantities(env, cname, length(all)) ||
+              Cure.Elab.Env.ctor_quantities(env, cname) || List.duplicate(:unrestricted, length(all))
 
           if length(all) >= length(quantities) do
             # Saturated (or over-applied, when a field is itself a function): the leading

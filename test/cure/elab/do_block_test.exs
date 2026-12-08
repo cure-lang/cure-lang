@@ -18,7 +18,7 @@ defmodule Cure.Elab.DoBlockTest do
     assert {:ok, tokens} = Lexer.tokenize(source)
     assert {:ok, ast} = Parser.parse(tokens, emit_events: false)
     assert {:ok, env} = Program.elaborate(source)
-    assert %{body: body} = Cure.Core.Env.get_def(env, :value)
+    assert %{body: body} = Cure.Elab.Env.get_def(env, :value)
     assert body != nil
     assert has_do_bind?(ast)
   end
@@ -36,7 +36,7 @@ defmodule Cure.Elab.DoBlockTest do
     """
 
     assert {:ok, env} = Program.elaborate(source)
-    assert %{body: body} = Cure.Core.Env.get_def(env, :value)
+    assert %{body: body} = Cure.Elab.Env.get_def(env, :value)
     assert body != nil
   end
 

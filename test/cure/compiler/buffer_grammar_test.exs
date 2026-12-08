@@ -2,7 +2,9 @@ defmodule Cure.Compiler.BufferGrammarTest do
   use ExUnit.Case, async: false
   import ExUnit.CaptureIO
 
-  alias Cure.Core.{Env, Kernel}
+  alias Cure.Core.Kernel
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Program, SourceContext}
   alias Cure.LSP.Server
 
@@ -58,7 +60,7 @@ defmodule Cure.Compiler.BufferGrammarTest do
 
     assert Enum.map(facts.uses, & &1.target) == ["Std.Equivalent", "Std.List", "Std.Core", "Std.Math"]
     assert {:ok, env} = Cure.Compiler.check_source(source)
-    assert :ok = Kernel.check_def(env, :"GroupedStandardBuffer#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"GroupedStandardBuffer#theorem")
     assert {:ok, :"Cure.GroupedStandardBuffer"} = Cure.Compiler.compile_and_load(source)
   end
 
@@ -71,7 +73,7 @@ defmodule Cure.Compiler.BufferGrammarTest do
 
     opts = [file: Path.join(root, "grouped.cure"), source_roots: [root]]
     assert {:ok, env} = Cure.Compiler.check_source(source, opts)
-    assert :ok = Kernel.check_def(env, :"Buffer.GroupedConsumer#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Buffer.GroupedConsumer#theorem")
     assert {:ok, :"Cure.Buffer.GroupedConsumer"} = Cure.Compiler.compile_and_load(source, opts)
   end
 
@@ -96,7 +98,7 @@ defmodule Cure.Compiler.BufferGrammarTest do
       refute File.exists?(path)
       assert {:ok, env} = Cure.Compiler.check_source(source, opts)
       definition = String.to_atom("Buffer.#{name}#theorem")
-      assert :ok = Kernel.check_def(env, definition)
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), definition)
       assert Env.total?(env, definition)
       assert {:ok, plain} = Program.elaborate(source, opts)
       assert Env.get_def(plain, definition).body == Env.get_def(env, definition).body
@@ -319,7 +321,7 @@ defmodule Cure.Compiler.BufferGrammarTest do
     opts = [file: Path.join(root, "virtual.cure"), source_roots: [root]]
     assert {:error, _} = Cure.Compiler.check_source(source, opts)
     assert {:ok, env} = Cure.Compiler.check_source(String.replace(source, "exact missing_local_wins", "simplify"), opts)
-    assert :ok = Kernel.check_def(env, :"Cycle.Consumer#theorem")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Cycle.Consumer#theorem")
   end
 
   test "supplied canonical providers outside empty source roots survive nested callback loading", %{tmp_dir: root} do
@@ -331,7 +333,7 @@ defmodule Cure.Compiler.BufferGrammarTest do
       source = consumer(command, "Buffer.IndexedConsumer")
       opts = [file: Path.join(root, "virtual/consumer.cure"), source_roots: [], module_index: index]
       assert {:ok, env} = Cure.Compiler.check_source(source, opts)
-      assert :ok = Kernel.check_def(env, :"Buffer.IndexedConsumer#theorem")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"Buffer.IndexedConsumer#theorem")
       assert {:ok, :"Cure.Buffer.IndexedConsumer"} = Cure.Compiler.compile_and_load(source, opts)
     end
   end

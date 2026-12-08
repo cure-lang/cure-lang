@@ -18,8 +18,8 @@ defmodule Cure.Elab.Ext do
        recursive `by ext`.
   """
 
-  alias Cure.Core.{Context, Env, Eval, Inductive, Kernel, Normalise, Quote}
-  alias Cure.Elab.Rewrite
+  alias Cure.Core.{Context, Eval, Kernel, Normalise, Quote}
+  alias Cure.Elab.{Env, Rewrite}
 
   @max_depth 6
 
@@ -57,7 +57,7 @@ defmodule Cure.Elab.Ext do
   defp validate_conclusion({:pi, _g, _dom, cod}, env), do: validate_conclusion(cod, env)
 
   defp validate_conclusion({:data, fam, _params, [_lhs, _rhs]}, env) do
-    if fam == Inductive.builtin(env, :eq),
+    if fam == Env.builtin(env, :eq),
       do: :ok,
       else: {:error, {:invalid_ext_lemma, :not_equality}}
   end
@@ -184,7 +184,7 @@ defmodule Cure.Elab.Ext do
   # -- Strategy 3: registered `@ext` lemmas -----------------------------------
 
   defp try_ext_lemmas(carrier, lhs, rhs, expected, _local_eqs, ctx, env, depth) do
-    eq_fam = Inductive.builtin(env, :eq)
+    eq_fam = Env.builtin(env, :eq)
 
     env
     |> Env.lemmas(eq_fam)
@@ -264,13 +264,13 @@ defmodule Cure.Elab.Ext do
   # -- Helpers ----------------------------------------------------------------
 
   defp split_eq({:data, fam, [level, carrier], [lhs, rhs]}, env) do
-    if fam == Inductive.builtin(env, :eq),
+    if fam == Env.builtin(env, :eq),
       do: {:ok, fam, level, carrier, lhs, rhs},
       else: :error
   end
 
   defp split_eq({:data, fam, [carrier], [lhs, rhs]}, env) do
-    if fam == Inductive.builtin(env, :eq),
+    if fam == Env.builtin(env, :eq),
       do: {:ok, fam, {:level_value, Cure.Core.UniverseLevel.zero()}, carrier, lhs, rhs},
       else: :error
   end

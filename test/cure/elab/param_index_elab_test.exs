@@ -6,7 +6,6 @@ defmodule Cure.Elab.ParamIndexElabTest do
   `result_params` (prefix) ++ `result_indices` (suffix).
   """
   use ExUnit.Case, async: true
-  alias Cure.Core.Inductive
   alias Cure.Elab.Program
 
   # A param-bearing indexed family in the new surface syntax. `a` is a uniform
@@ -21,18 +20,18 @@ defmodule Cure.Elab.ParamIndexElabTest do
   test "param-bearing declaration registers split telescopes + result_params" do
     assert {:ok, env} = Program.elaborate(@src)
 
-    assert Inductive.param_count(env, :Pair) == 1
-    assert Inductive.param_telescope(env, :Pair) |> length() == 1
-    assert Inductive.index_telescope(env, :Pair) |> length() == 1
+    assert Cure.Elab.Env.param_count(env, :Pair) == 1
+    assert Cure.Elab.Env.param_telescope(env, :Pair) |> length() == 1
+    assert Cure.Elab.Env.index_telescope(env, :Pair) |> length() == 1
 
     # The applied result `Pair(a, Causal)` splits 1 param + 1 index.
-    assert Inductive.ctor_result_params(env, :mk) |> length() == 1
-    assert Inductive.ctor_result_indices(env, :mk) == [{:ctor, :"M#Causal", []}]
+    assert Cure.Elab.Env.ctor_result_params(env, :mk) |> length() == 1
+    assert Cure.Elab.Env.ctor_result_indices(env, :mk) == [{:ctor, :"M#Causal", []}]
 
     # And the kernel accepts it: the restated `a` is a uniform parameter.
-    fam = Inductive.get_family(env, :Pair)
-    ctor = Inductive.get_ctor(env, :mk)
-    assert :ok == Cure.Core.Kernel.check_ctor(env, fam, ctor)
+    fam = Cure.Elab.Env.get_family(env, :Pair)
+    ctor = Cure.Elab.Env.get_ctor(env, :mk)
+    assert :ok == Cure.Core.Kernel.check_ctor(Cure.Elab.Env.to_core(env), fam, ctor)
   end
 
   test "a parameter-free indexed family still elaborates (regression)" do
@@ -44,10 +43,10 @@ defmodule Cure.Elab.ParamIndexElabTest do
     """
 
     assert {:ok, env} = Program.elaborate(src)
-    assert Inductive.param_count(env, :Length) == 0
-    assert Inductive.index_telescope(env, :Length) |> length() == 1
-    assert Inductive.ctor_result_params(env, :zero) == []
-    assert Inductive.ctor_result_indices(env, :zero) |> length() == 1
+    assert Cure.Elab.Env.param_count(env, :Length) == 0
+    assert Cure.Elab.Env.index_telescope(env, :Length) |> length() == 1
+    assert Cure.Elab.Env.ctor_result_params(env, :zero) == []
+    assert Cure.Elab.Env.ctor_result_indices(env, :zero) |> length() == 1
   end
 
   # Task 7: the untrusted match + ctor-app elaborator must thread the actual
@@ -74,7 +73,7 @@ defmodule Cure.Elab.ParamIndexElabTest do
 
     # probe = λ(t). case t of … ; the motive is the case's third element.
     assert {:lam, _g, _t_type, {:case, _scrut, motive, _branches}} =
-             Cure.Core.Env.get_def(env, :probe).body
+             Cure.Elab.Env.get_def(env, :probe).body
 
     # The motive abstracts index_arity(2) + 1 = 3 binders; its innermost (last)
     # domain is the scrutinee-binder type `D params̄ j̄`. Params must be the

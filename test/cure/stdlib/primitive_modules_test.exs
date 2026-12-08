@@ -9,7 +9,7 @@ defmodule Cure.Stdlib.PrimitiveModulesTest do
   """
   use ExUnit.Case, async: true
   alias Cure.Elab.Program
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
 
   test "Std.Int declares the inductive Int family and elaborates cleanly" do
     {:ok, env} = Program.elaborate(File.read!("lib/std/int.cure"))

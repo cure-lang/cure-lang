@@ -21,10 +21,10 @@ defmodule Cure.Audit.LedgerTest do
 
   test "trusted callers can retain distinct extern bindings before semantic normalization" do
     env =
-      Cure.Core.Env.empty()
+      Cure.Elab.Env.empty()
       |> Map.put(:module_owner, "Test.Bindings")
-      |> Cure.Core.Env.add_def(:"Test.Bindings#first", {:binary_type}, {:extern, {:custom, :value, 0}}, [])
-      |> Cure.Core.Env.add_def(:"Test.Bindings#second", {:binary_type}, {:extern, {:custom, :value, 0}}, [])
+      |> Cure.Elab.Env.add_def(:"Test.Bindings#first", {:binary_type}, {:extern, {:custom, :value, 0}}, [])
+      |> Cure.Elab.Env.add_def(:"Test.Bindings#second", {:binary_type}, {:extern, {:custom, :value, 0}}, [])
 
     assert [_] = Ledger.audit_env(env).axioms
     assert [first, second] = Ledger.audit_env(env, deduplicate_axioms: false).axioms
@@ -197,9 +197,9 @@ defmodule Cure.Audit.UnresolvedTest do
     assert [{"Test.Dangling", {:unknown_global, :Widget, _}}] = source_report.unaudited
 
     env =
-      Cure.Core.Env.empty()
+      Cure.Elab.Env.empty()
       |> Map.put(:module_owner, "Test.Dangling")
-      |> Cure.Core.Env.add_def(:"Test.Dangling#me", {:global, :Widget}, {:extern, {:erlang, :self, 0}}, [])
+      |> Cure.Elab.Env.add_def(:"Test.Dangling#me", {:global, :Widget}, {:extern, {:erlang, :self, 0}}, [])
 
     report = Ledger.audit_env(env)
     assert report.unresolved == [:Widget]

@@ -4,7 +4,9 @@ defmodule Cure.Elab.SimplifierTest do
   # contention instead of simplifier cost.
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Env, Kernel}
+  alias Cure.Core.Kernel
+
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   test "the audited default reduction set is finite and explicit" do
@@ -25,7 +27,7 @@ defmodule Cure.Elab.SimplifierTest do
 
     assert {:ok, env} = Program.elaborate(source)
     assert Env.certified?(env, :theorem)
-    assert :ok = Kernel.check_def(env, Env.resolve_key(env, env.defs, :theorem))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), Env.resolve_key(env, env.defs, :theorem))
   end
 
   test "a residual simplification goal reports E112 data instead of accepting it" do
@@ -58,7 +60,7 @@ defmodule Cure.Elab.SimplifierTest do
     """
 
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, Env.resolve_key(env, env.defs, :adapt))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), Env.resolve_key(env, env.defs, :adapt))
   end
 
   test "equal-size ambiguous rules are rejected by the orientation policy" do
@@ -94,7 +96,7 @@ defmodule Cure.Elab.SimplifierTest do
     """
 
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, Env.resolve_key(env, env.defs, :prove))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), Env.resolve_key(env, env.defs, :prove))
   end
 
   test "duplicate decreasing rules are deterministic and harmless" do
@@ -109,7 +111,7 @@ defmodule Cure.Elab.SimplifierTest do
     """
 
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, Env.resolve_key(env, env.defs, :adapt))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), Env.resolve_key(env, env.defs, :adapt))
   end
 
   test "mutually cycling and symmetric explicit rules are rejected before traversal" do

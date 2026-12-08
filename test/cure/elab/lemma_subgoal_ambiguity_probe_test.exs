@@ -1,7 +1,8 @@
 defmodule Cure.Elab.LemmaSubgoalAmbiguityProbeTest do
   use ExUnit.Case, async: true
   alias Cure.Elab.ProofSearch
-  alias Cure.Core.{Context, Env, Eval, Inductive}
+  alias Cure.Core.{Context, Eval, Inductive}
+  alias Cure.Elab.Env
 
   # Family P (a proof-carrying witness) and Q, with a single lemma `needs_p`
   # that proves Q from a P hypothesis. Two DISTINCT local hypotheses of type P
@@ -10,11 +11,11 @@ defmodule Cure.Elab.LemmaSubgoalAmbiguityProbeTest do
     env = Env.empty()
     p_family = Inductive.family(:P, [], [], Cure.Core.Sort.finite_closed(0))
     p_ctor = Inductive.ctor(:mkP, [], [])
-    env = Inductive.declare(env, p_family, [p_ctor])
+    env = Cure.Elab.Env.declare(env, p_family, [p_ctor])
 
     q_family = Inductive.family(:Q, [], [], Cure.Core.Sort.finite_closed(0))
     q_ctor = Inductive.ctor(:mkQ, [{:explicit, {:data, :P, [], []}}], [])
-    env = Inductive.declare(env, q_family, [q_ctor])
+    env = Cure.Elab.Env.declare(env, q_family, [q_ctor])
 
     pi = {:pi, :omega, {:data, :P, [], []}, {:data, :Q, [], []}}
     Env.put_lemma(env, :Q, %{name: :needs_p, type: pi, arity: 1})
@@ -25,7 +26,7 @@ defmodule Cure.Elab.LemmaSubgoalAmbiguityProbeTest do
     p_val = Eval.eval({:data, :P, [], []}, [])
     # Two local hypotheses `a : P` and `b : P` — the lemma's hypothesis is
     # satisfiable two distinct ways.
-    ctx = Context.empty(env) |> Context.extend(p_val) |> Context.extend(p_val)
+    ctx = Context.empty(Cure.Elab.Env.to_core(env)) |> Context.extend(p_val) |> Context.extend(p_val)
 
     goal = {:data, :Q, [], []}
 

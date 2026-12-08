@@ -1,7 +1,7 @@
 defmodule Cure.Elab.DependentLocalHelperContractTest do
   use ExUnit.Case, async: true
 
-  alias Cure.Core.Env
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   test "where helpers have no compiler arity ceiling" do

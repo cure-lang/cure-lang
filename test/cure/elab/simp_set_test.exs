@@ -1,7 +1,9 @@
 defmodule Cure.Elab.SimpSetTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Context, Env, Kernel, Validator}
+  alias Cure.Core.{Context, Kernel, Validator}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Program, ProofGoal, Rewrite}
 
   @provider """
@@ -33,8 +35,8 @@ defmodule Cure.Elab.SimpSetTest do
 
   test "an explicitly tagged quantified induction theorem simplifies to a kernel checked proof" do
     assert {:ok, env} = Program.elaborate(with_consumer(@provider, "simplify"))
-    assert :ok = Kernel.check_def(env, :"SimpProvider#plus_zero_right")
-    assert :ok = Kernel.check_def(env, :"SimpProvider#reduced")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"SimpProvider#plus_zero_right")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"SimpProvider#reduced")
     assert Env.certified?(env, :"SimpProvider#plus_zero_right")
 
     assert [%{simp: true, arity: 1}] =
@@ -51,18 +53,18 @@ defmodule Cure.Elab.SimpSetTest do
   test "@lemma(:simp) uses the supported decorator argument syntax" do
     source = String.replace(@provider, "@simp", "@lemma(:simp)")
     assert {:ok, env} = Program.elaborate(with_consumer(source, "simplify"))
-    assert :ok = Kernel.check_def(env, :"SimpProvider#reduced")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"SimpProvider#reduced")
   end
 
   test "legacy safe @lemma remains ambient and supports quantified specialization" do
     source = String.replace(@provider, "@simp", "@lemma")
     assert {:ok, env} = Program.elaborate(with_consumer(source, "simplify"))
-    assert :ok = Kernel.check_def(env, :"SimpProvider#reduced")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"SimpProvider#reduced")
   end
 
   test "explicit instantiated lemma rules accept Core proof types from elaboration" do
     assert {:ok, env} = Program.elaborate(with_consumer(@provider, "simplify using [plus_zero_right(value)]"))
-    assert :ok = Kernel.check_def(env, :"SimpProvider#reduced")
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"SimpProvider#reduced")
   end
 
   test "non-decreasing explicit simp declarations are rejected before elaborating the body" do
@@ -153,7 +155,7 @@ defmodule Cure.Elab.SimpSetTest do
                end
                """)
 
-      assert :ok = Kernel.check_def(env, :"SimpConsumer#reduced")
+      assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), :"SimpConsumer#reduced")
     after
       if previous, do: Process.put(:cure_source_roots, previous), else: Process.delete(:cure_source_roots)
     end
@@ -171,7 +173,8 @@ defmodule Cure.Elab.SimpSetTest do
     statement = {:proof_justification, [], [{:simplify_command, [], []}]}
 
     for rejected <- [uncertified, forged] do
-      context = rejected |> Context.empty() |> Context.extend({:vdata, :"SimpProvider#Nat", []})
+      context =
+        rejected |> Cure.Elab.Env.to_core() |> Context.empty() |> Context.extend({:vdata, :"SimpProvider#Nat", []})
 
       assert {:error, {:simplification_failed, _problem}} =
                ProofGoal.run(statement, expected, ["value"], context, rejected, 0)
@@ -193,7 +196,7 @@ defmodule Cure.Elab.SimpSetTest do
         %{name: name, type: {:pi, grade, domain, expected}, arity: 1, simp: true}
       ])
 
-    context = forged |> Context.empty() |> Context.extend({:vdata, :"SimpProvider#Nat", []})
+    context = forged |> Cure.Elab.Env.to_core() |> Context.empty() |> Context.extend({:vdata, :"SimpProvider#Nat", []})
     statement = {:proof_justification, [], [{:simplify_command, [], []}]}
 
     assert {:error, {:simplification_failed, _problem}} =

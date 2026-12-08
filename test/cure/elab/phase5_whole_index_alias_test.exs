@@ -1,7 +1,9 @@
 defmodule Cure.Elab.Phase5WholeIndexAliasTest do
   use ExUnit.Case, async: false
 
-  alias Cure.Core.{Context, Env, Eval, Inductive, Kernel, Normalise, Term, Validator}
+  alias Cure.Core.{Context, Eval, Kernel, Normalise, Term, Validator}
+
+  alias Cure.Elab.Env
   alias Cure.Elab.{Elaborator, Emit, Program, Relevance}
 
   @prefix """
@@ -42,12 +44,12 @@ defmodule Cure.Elab.Phase5WholeIndexAliasTest do
   @tag :whole_index_source
   test "the genuine seventeen-line nested source closes under the original Kernel" do
     assert {:ok, control} = Program.elaborate(@prefix <> @direct <> "end\n")
-    assert :ok = Kernel.check_def(control, q(:direct))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(control), q(:direct))
     source = @prefix <> @direct <> @nested <> "end\n"
     assert length(String.split(source, "\n", trim: true)) == 17
     assert {:ok, env} = Program.elaborate(source)
-    assert :ok = Kernel.check_def(env, q(:direct))
-    assert :ok = Kernel.check_def(env, q(:nested))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), q(:direct))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), q(:nested))
   end
 
   @tag :whole_index_case
@@ -73,10 +75,10 @@ defmodule Cure.Elab.Phase5WholeIndexAliasTest do
     assert {:data, ^family, ^params, _} = new_body
     assert {:ok, _} = Kernel.infer(f.ctx, new_motive)
     assert :ok = Kernel.check(f.ctx, repaired, expected(f))
-    assert {:ok, _} = Validator.validate(repaired, Validator.release_config(), f.env)
+    assert {:ok, _} = Validator.validate(repaired, Validator.release_config(), Cure.Elab.Env.to_core(f.env))
     assert :ok = Relevance.check(f.env, q(:checked_case), Enum.reverse(f.ctx.grades), repaired)
     {env, _} = close(f, repaired)
-    assert :ok = Kernel.check_def(env, q(:checked_case))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), q(:checked_case))
 
     for function <- [:elaborate_match, :elaborate_branch_body, :elaborate_expr_checked] do
       assert [] = calls(during(events), Elaborator, function)
@@ -85,7 +87,7 @@ defmodule Cure.Elab.Phase5WholeIndexAliasTest do
 
   @tag :whole_index_working
   test "working checked matches keep exact Core and the exact old delta-service budget", %{fixture: f} do
-    flags = Context.extend(Context.empty(f.env), Eval.eval(bool(), []))
+    flags = Context.extend(Context.empty(Cure.Elab.Env.to_core(f.env)), Eval.eval(bool(), []))
     domain = witness(global(:fixed_tag), {:var, 0})
     ctx = Context.extend(flags, Eval.eval(domain, Context.env(flags)))
     goal = equality(project(global(:fixed_tag), {:var, 1}, {:var, 0}), zero())
@@ -188,7 +190,7 @@ defmodule Cure.Elab.Phase5WholeIndexAliasTest do
 
     ctx =
       Context.extend(
-        Context.empty(f.env),
+        Context.empty(Cure.Elab.Env.to_core(f.env)),
         Eval.eval({:data, q(:TypeWitness), [], [nat(), false_term()]}, [])
       )
 
@@ -204,8 +206,8 @@ defmodule Cure.Elab.Phase5WholeIndexAliasTest do
       {:pi, :unrestricted, {:type, Cure.Core.Sort.finite_closed(0)},
        {:pi, :unrestricted, bool(), {:pi, :unrestricted, {:data, q(:TypeWitness), [], [{:var, 1}, {:var, 0}]}, tag()}}}
 
-    assert {:ok, {:vtype, _}} = Kernel.infer(Context.empty(f.env), function_type)
-    functions = Context.extend(Context.empty(f.env), Eval.eval(function_type, []))
+    assert {:ok, {:vtype, _}} = Kernel.infer(Context.empty(Cure.Elab.Env.to_core(f.env)), function_type)
+    functions = Context.extend(Context.empty(Cure.Elab.Env.to_core(f.env)), Eval.eval(function_type, []))
     present_ctx = Context.extend(functions, Eval.eval({:data, q(:TypeWitness), [], [nat(), false_term()]}, []))
     application = call_term({:var, 1}, [global(:SmallNat), false_term(), {:var, 0}])
     present_goal = equality(application, application, tag())
@@ -234,7 +236,7 @@ defmodule Cure.Elab.Phase5WholeIndexAliasTest do
 
     root = q(:fixed_tag)
     uncertified = %{f.env | certified: MapSet.delete(f.env.certified, root)}
-    frame = %{f | env: uncertified, ctx: %{f.ctx | signature: uncertified}}
+    frame = %{f | env: uncertified, ctx: %{f.ctx | signature: Cure.Elab.Env.to_core(uncertified)}}
     assert {:error, _} = Kernel.infer(frame.ctx, frame.goal)
     {_result, events} = trace(fn -> checked(frame) end)
     assert [] = calls(events, Elaborator, :whole_index_alias_nf)
@@ -253,7 +255,7 @@ defmodule Cure.Elab.Phase5WholeIndexAliasTest do
   test "identical Nil syntax at different carriers never licenses an index substitution", %{fixture: f} do
     nil_term = {:ctor, :"Std.List#Nil", []}
     domain = {:data, q(:ListWitness), [], [nil_term, false_term()]}
-    ctx = Context.extend(Context.empty(f.env), Eval.eval(domain, []))
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(f.env)), Eval.eval(domain, []))
 
     value =
       call(q(:ignore_list), [
@@ -286,7 +288,7 @@ defmodule Cure.Elab.Phase5WholeIndexAliasTest do
           %{f.env | certified: MapSet.delete(f.env.certified, name)},
           %{f.env | defs: Map.update!(f.env.defs, name, &Map.put(&1, :body, {:ctor, q(:Fixed), [{:var, 0}]}))}
         ] do
-      frame = %{f | env: env, ctx: %{f.ctx | signature: env}, goal: equality(value, zero())}
+      frame = %{f | env: env, ctx: %{f.ctx | signature: Cure.Elab.Env.to_core(env)}, goal: equality(value, zero())}
       assert {:ok, {:vtype, _}} = Kernel.infer(frame.ctx, frame.goal)
       {_result, events} = trace(fn -> checked(frame) end)
       refute Enum.any?(calls(events, Elaborator, :whole_index_alias_nf), fn [canonical | _] -> canonical == name end)
@@ -301,12 +303,12 @@ defmodule Cure.Elab.Phase5WholeIndexAliasTest do
     project = Map.fetch!(f.env.defs, q(:project))
     {:pi, _, domain, result} = project.type
     env = %{f.env | defs: Map.put(f.env.defs, q(:project), %{project | type: {:pi, :invalid, domain, result}})}
-    frame = %{f | env: env, ctx: %{f.ctx | signature: env}}
+    frame = %{f | env: env, ctx: %{f.ctx | signature: Cure.Elab.Env.to_core(env)}}
     assert_rejected(frame, false)
 
     env = %{f.env | defs: Map.update!(f.env.defs, q(:alias_0), &Map.put(&1, :body, {:ctor, q(:Fixed), []}))}
     value = call(q(:take_tag), [project(global(:fixed_tag), false_term(), {:var, 0}), global(:alias_0)])
-    frame = %{f | env: env, ctx: %{f.ctx | signature: env}, goal: equality(value, zero())}
+    frame = %{f | env: env, ctx: %{f.ctx | signature: Cure.Elab.Env.to_core(env)}, goal: equality(value, zero())}
     {_result, events} = assert_rejected(frame, true)
     assert [_partial_preparation] = calls(events, Elaborator, :whole_index_alias_nf)
 
@@ -318,7 +320,7 @@ defmodule Cure.Elab.Phase5WholeIndexAliasTest do
         defs: Map.update!(f.env.defs, q(:alias_0), &Map.put(&1, :body, other()))
     }
 
-    frame = %{f | env: env, ctx: %{f.ctx | signature: env}, goal: equality(value, zero())}
+    frame = %{f | env: env, ctx: %{f.ctx | signature: Cure.Elab.Env.to_core(env)}, goal: equality(value, zero())}
     assert :ok = Kernel.check(frame.ctx, other(), Eval.eval(tag(), []))
     {_result, events} = assert_rejected(frame, true)
     assert [_only_the_valid_alias] = calls(events, Elaborator, :whole_index_alias_nf)
@@ -326,7 +328,11 @@ defmodule Cure.Elab.Phase5WholeIndexAliasTest do
 
   @tag :whole_index_entry
   test "nine-index and computed-major cases remain outside the checked plain-variable class", %{fixture: f} do
-    flags = Enum.reduce(1..8, Context.empty(f.env), fn _, ctx -> Context.extend(ctx, Eval.eval(bool(), [])) end)
+    flags =
+      Enum.reduce(1..8, Context.empty(Cure.Elab.Env.to_core(f.env)), fn _, ctx ->
+        Context.extend(ctx, Eval.eval(bool(), []))
+      end)
+
     arguments = for i <- 7..0//-1, do: {:var, i}
     domain = {:data, q(:ManyWitness), [], [fixed() | arguments]}
     ctx = Context.extend(flags, Eval.eval(domain, Context.env(flags)))
@@ -363,7 +369,7 @@ defmodule Cure.Elab.Phase5WholeIndexAliasTest do
     [{name, _old} | tail] = family.indices
     malformed = {:app, {:lam, :unrestricted, nat(), tag()}, false_term()}
     env = %{f.env | families: Map.put(f.env.families, q(:Witness), %{family | indices: [{name, malformed} | tail]})}
-    frame = %{f | env: env, ctx: %{f.ctx | signature: env}}
+    frame = %{f | env: env, ctx: %{f.ctx | signature: Cure.Elab.Env.to_core(env)}}
     assert {:error, _} = Kernel.infer(frame.ctx, malformed)
     {_result, events} = assert_rejected(frame, false)
     assert [_first_raw_domain] = calls(events, Elaborator, :whole_index_prefix)
@@ -372,7 +378,7 @@ defmodule Cure.Elab.Phase5WholeIndexAliasTest do
   @tag :whole_index_ambiguity
   test "multiple typed matching indices refuse the whole attempt", %{fixture: f} do
     domain = {:data, q(:PairWitness), [], [fixed(), fixed()]}
-    ctx = Context.extend(Context.empty(f.env), Eval.eval(domain, []))
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(f.env)), Eval.eval(domain, []))
     value = call(q(:pair_project), [global(:fixed_tag), global(:fixed_tag), {:var, 0}])
 
     frame = %{
@@ -420,7 +426,7 @@ defmodule Cure.Elab.Phase5WholeIndexAliasTest do
     assert {:ok, boundary_term} = checked(%{f | goal: boundary})
     assert :ok = Kernel.check(f.ctx, boundary_term, Eval.eval(boundary, Context.env(f.ctx)))
     domain = {:data, q(:AnyWitness), [], [deep(63), false_term()]}
-    ctx = Context.extend(Context.empty(f.env), Eval.eval(domain, []))
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(f.env)), Eval.eval(domain, []))
     goal = equality(call(q(:any_project), [global(:deep_63), false_term(), {:var, 0}]), zero())
 
     frame = %{
@@ -458,15 +464,18 @@ defmodule Cure.Elab.Phase5WholeIndexAliasTest do
   test "target licenses reject malformed metadata before NF while partial spines fail raw typing", %{fixture: f} do
     ctor = Map.fetch!(f.env.ctors, q(:Fixed))
     env = %{f.env | ctors: Map.put(f.env.ctors, q(:Fixed), %{ctor | quantities: [:invalid]})}
-    frame = %{f | env: env, ctx: %{f.ctx | signature: env}}
+    frame = %{f | env: env, ctx: %{f.ctx | signature: Cure.Elab.Env.to_core(env)}}
     assert :ok = Kernel.check(frame.ctx, fixed(), Eval.eval(tag(), []))
     {_result, events} = assert_rejected(frame, false, [{Elaborator, :whole_index_alias_info, 3}])
     assert [] = calls(events, Elaborator, :whole_index_alias_info)
 
     target = {:ctor, q(:IndexedCtor), [zero()]}
     target_type = {:data, q(:Indexed), [], [{:ctor, :"Std.Nat#S", [zero()]}]}
-    assert {:error, :ctor_arity} = Kernel.check(Context.empty(f.env), target, Eval.eval(target_type, []))
-    assert Inductive.ctor_application_quantities(f.env, q(:IndexedCtor), 1) == nil
+
+    assert {:error, :ctor_arity} =
+             Kernel.check(Context.empty(Cure.Elab.Env.to_core(f.env)), target, Eval.eval(target_type, []))
+
+    assert Cure.Elab.Env.ctor_application_quantities(f.env, q(:IndexedCtor), 1) == nil
     # The actual Kernel refuses this omitted-field spelling first. It is not
     # claimed as reachability of the new target guard above.
   end
@@ -540,7 +549,7 @@ defmodule Cure.Elab.Phase5WholeIndexAliasTest do
     path = Path.join(dir, "whole_index_alias.cure")
     File.write!(path, source)
     assert {:ok, env} = Cure.Compiler.check_source(source, file: path, source_roots: [dir])
-    assert :ok = Kernel.check_def(env, q(:nested))
+    assert :ok = Kernel.check_def(Cure.Elab.Env.to_core(env), q(:nested))
     module = :"Cure.WholeIndexAlias"
     functions = [:fixed_tag, :project, :direct, :nested, :supply, :run]
 
@@ -580,7 +589,7 @@ defmodule Cure.Elab.Phase5WholeIndexAliasTest do
 
   defp fixture(env) do
     domain = witness(fixed(), false_term())
-    ctx = Context.extend(Context.empty(env), Eval.eval(domain, []))
+    ctx = Context.extend(Context.empty(Cure.Elab.Env.to_core(env)), Eval.eval(domain, []))
 
     %{
       env: env,

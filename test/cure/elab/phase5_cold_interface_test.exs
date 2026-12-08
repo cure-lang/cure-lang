@@ -3,7 +3,8 @@ defmodule Cure.Elab.Phase5ColdInterfaceTest do
 
   alias Cure.Compiler.ModuleInterface
   alias Cure.Compiler.ModulePipeline.Interface
-  alias Cure.Core.{Context, Conv, Env, Kernel, Sort}
+  alias Cure.Core.{Context, Conv, Kernel, Sort}
+  alias Cure.Elab.Env
   alias Cure.Elab.Program
 
   @moduletag :tmp_dir
@@ -35,8 +36,8 @@ defmodule Cure.Elab.Phase5ColdInterfaceTest do
     assert {:ok, restored} = Interface.to_env(interface)
     assert MapSet.member?(restored.certified, @a)
     assert MapSet.member?(restored.certified, @b)
-    assert Conv.conv?({:global, @a}, {:global, @b}, [], 0, restored)
-    assert :ok = Kernel.check_def_type(restored, :"ColdAliasProvider#identity")
+    assert Conv.conv?({:global, @a}, {:global, @b}, [], 0, Env.to_core(restored))
+    assert :ok = Kernel.check_def_type(Cure.Elab.Env.to_core(restored), :"ColdAliasProvider#identity")
 
     assert {:ok, checked} = Program.elaborate(source, file: path)
     payload = Interface.canonical_payload(checked, @owner)
@@ -52,7 +53,7 @@ defmodule Cure.Elab.Phase5ColdInterfaceTest do
     assert reread.interface_hash == interface.interface_hash
     assert reread.canonical_declarations == interface.canonical_declarations
     assert {:ok, restored} = Interface.to_env(reread)
-    assert Conv.conv?({:global, @a}, {:global, @b}, [], 0, restored)
+    assert Conv.conv?({:global, @a}, {:global, @b}, [], 0, Env.to_core(restored))
 
     tampered = put_in(reread.canonical_declarations.delta_certified, MapSet.new())
     assert {:error, {:module_interface_hash_mismatch, @owner, _}} = Interface.to_env(tampered)
@@ -86,7 +87,7 @@ defmodule Cure.Elab.Phase5ColdInterfaceTest do
     assert {:ok, restored} = Interface.to_env(interface)
     assert Env.get_def(restored, name).body == {:atom_type}
     refute MapSet.member?(restored.certified, name)
-    refute Conv.conv?({:global, name}, {:atom_type}, [], 0, restored)
+    refute Conv.conv?({:global, name}, {:atom_type}, [], 0, Env.to_core(restored))
 
     # Deliberately forge only the unauthenticated legacy compatibility fields.
     forged = Env.certify(env, name)
@@ -94,8 +95,8 @@ defmodule Cure.Elab.Phase5ColdInterfaceTest do
     assert :ok = ModuleInterface.validate(forged_interface)
     assert {:ok, restored} = Interface.to_env(forged_interface)
     refute MapSet.member?(restored.certified, name)
-    refute Conv.conv?({:global, name}, {:atom_type}, [], 0, restored)
-    assert {:ok, _type} = Kernel.infer(Context.empty(restored), {:global, name})
+    refute Conv.conv?({:global, name}, {:atom_type}, [], 0, Env.to_core(restored))
+    assert {:ok, _type} = Kernel.infer(Context.empty(Cure.Elab.Env.to_core(restored)), {:global, name})
   end
 
   test "cold imported aliases agree in a handwritten method signature" do

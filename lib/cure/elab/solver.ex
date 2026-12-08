@@ -1,7 +1,8 @@
 defmodule Cure.Elab.Solver do
   @moduledoc "Untrusted goal closers; every result is checked against the original goal."
 
-  alias Cure.Core.{Context, Env, Eval, Inductive, Kernel, Normalise}
+  alias Cure.Core.{Context, Eval, Kernel, Normalise}
+  alias Cure.Elab.Env
   alias Cure.Diagnostic.ProofChainMismatchProblem
   alias Cure.Elab.{Elaborator, Ext, Omega, ProofSearch, Ring}
   alias Cure.Elab.Omega.{Certificate, Linear, NatProof, Proof}
@@ -155,8 +156,8 @@ defmodule Cure.Elab.Solver do
 
   defp decision_term([], expected, _decision_type, _names, ctx, env) do
     with {:data, equality, [_level, carrier], [left, right]} <- Normalise.whnf(ctx, expected),
-         true <- equality == Inductive.builtin(env, :eq),
-         true <- carrier == {:data, Inductive.builtin(env, :bool), [], []},
+         true <- equality == Env.builtin(env, :eq),
+         true <- carrier == {:data, Env.builtin(env, :bool), [], []},
          true <- Map.has_key?(env.defs, @bool_decider) and Env.certified?(env, @bool_decider) do
       {:ok, {:app, {:app, {:global, @bool_decider}, left}, right}}
     else

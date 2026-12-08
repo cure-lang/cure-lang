@@ -48,7 +48,7 @@ defmodule Cure.Elab.ListTest do
     assert {:ok, literal_env} = Program.elaborate(literal)
     assert {:ok, explicit_env} = Program.elaborate(explicit)
 
-    assert Cure.Core.Env.get_def(literal_env, :xs).body == Cure.Core.Env.get_def(explicit_env, :xs).body
+    assert Cure.Elab.Env.get_def(literal_env, :xs).body == Cure.Elab.Env.get_def(explicit_env, :xs).body
   end
 
   test "list elements inherit a dependent Bounded element goal" do

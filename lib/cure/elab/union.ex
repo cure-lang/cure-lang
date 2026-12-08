@@ -27,7 +27,8 @@ defmodule Cure.Elab.Union do
   See `docs/superpowers/specs/2026-07-11-anonymous-adts-design.md`.
   """
 
-  alias Cure.Core.{Context, Env, Inductive, Normalise}
+  alias Cure.Core.{Context, Inductive, Normalise}
+  alias Cure.Elab.Env
 
   @type member :: %{
           key: String.t(),
@@ -274,7 +275,7 @@ defmodule Cure.Elab.Union do
   # the bare name is registered.
   defp declared_erasure(env, name) do
     family =
-      Inductive.get_family(env, name) || Inductive.get_family(env, bare_family_name(name))
+      Env.get_family(env, name) || Env.get_family(env, bare_family_name(name))
 
     case family do
       nil -> nil
@@ -515,7 +516,7 @@ defmodule Cure.Elab.Union do
   defp declare_family(members, env) do
     key = family_key(members, env)
 
-    if Inductive.family?(env, key) do
+    if Env.family?(env, key) do
       # Idempotent: the key is content-derived, so re-declaring an identical family
       # would be an identical Map.put.
       {:ok, env, {:data, key, [], []}}
@@ -600,7 +601,7 @@ defmodule Cure.Elab.Union do
   # keys and silently produce two distinct families for one type.
   defp lower_member(ast, scope, env) do
     with {:ok, core} <- Cure.Elab.Declarations.lower_type(ast, scope, env) do
-      case Normalise.nf(Context.empty(env), core, delta: :certified) do
+      case Normalise.nf(Context.empty(Env.to_core(env)), core, delta: :certified) do
         :fuel_exhausted ->
           {:error, {:union_member_not_ground, ast}}
 
@@ -634,7 +635,7 @@ defmodule Cure.Elab.Union do
     prefix = Atom.to_string(family_key) <> "$"
 
     env
-    |> Inductive.ctors_of(family_key)
+    |> Env.ctors_of(family_key)
     |> Enum.map(fn ctor ->
       key = ctor.name |> Atom.to_string() |> String.replace_prefix(prefix, "")
 
@@ -670,7 +671,7 @@ defmodule Cure.Elab.Union do
   end
 
   defp known_global?(env, name) do
-    Inductive.family?(env, name) or Env.get_def(env, name) != nil
+    Env.family?(env, name) or Env.get_def(env, name) != nil
   end
 
   defp has?({tag, _} = term, pred) when tag in [:type, :level_value],
