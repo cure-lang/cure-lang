@@ -74,6 +74,33 @@ defmodule Cure.Diagnostic.SnippetTest do
     assert ansi =~ IO.ANSI.cyan() <> "------" <> IO.ANSI.reset()
   end
 
+  test "multiline_markers: :last_line renders a single pointer line and hint severity uses cyan markers" do
+    source =
+      """
+          [h | rest] ->
+            pickup
+              before(x, h) -> [x | [h | rest]]
+              else         -> [h | insert_sorted(x, rest)]
+      """
+      |> String.trim_trailing("\n")
+
+    registry = SourceRegistry.new() |> SourceRegistry.register(:tip, source, "day1_2.cure")
+    {:ok, span} = SourceRegistry.span(registry, :tip, 4, byte_size(source))
+    primary = %Label{span: span, style: :primary, message: "can be rewritten as a guard"}
+
+    plan = Snippet.plan(primary, [], registry, width: 120, multiline_markers: :last_line)
+    plain = plan |> Snippet.to_doc(:hint, width: 120) |> Doc.plain(width: 120)
+    ansi = plan |> Snippet.to_doc(:hint, width: 120) |> Doc.ansi(width: 120)
+
+    pointer_lines = plain |> String.split("\n") |> Enum.filter(&String.contains?(&1, "^"))
+    assert length(pointer_lines) == 1
+    assert hd(pointer_lines) =~ "> "
+    assert hd(pointer_lines) =~ "can be rewritten as a guard"
+    assert ansi =~ IO.ANSI.cyan() <> ">" <> IO.ANSI.reset()
+    assert ansi =~ IO.ANSI.cyan() <> "^"
+    refute ansi =~ IO.ANSI.red()
+  end
+
   defp labels(source, ranges) do
     registry = SourceRegistry.new() |> SourceRegistry.register(:source, source, "demo.cure")
 

@@ -958,7 +958,7 @@ defmodule Cure.CLI do
         |> Cure.Diagnostic.SourceRegistry.register(path, source, path)
 
       Enum.each(tips, fn tip ->
-        IO.puts(:stderr, Cure.Diagnostic.Renderer.terminal(tip, registry))
+        IO.puts(:stderr, "\n" <> Cure.Diagnostic.Renderer.terminal(tip, registry))
       end)
     end
   end

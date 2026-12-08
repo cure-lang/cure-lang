@@ -81,7 +81,7 @@ defmodule Cure.Diagnostic.Snippet do
 
           markers =
             indexed
-            |> Enum.flat_map(fn {label, order} -> marker_for_line(label, order, source, line_number) end)
+            |> Enum.flat_map(fn {label, order} -> marker_for_line(label, order, source, line_number, opts) end)
 
           {source, markers, leading_clip, trailing_clip} = clip(source, markers, available)
 
@@ -119,8 +119,14 @@ defmodule Cure.Diagnostic.Snippet do
     end
   end
 
-  defp marker_for_line(%Label{span: span} = label, order, source, line_number) do
-    if line_number in span.start_line..span.end_line do
+  defp marker_for_line(%Label{span: span} = label, order, source, line_number, opts) do
+    in_range? =
+      case Keyword.get(opts, :multiline_markers, :all_lines) do
+        :last_line -> line_number == span.end_line
+        :all_lines -> line_number in span.start_line..span.end_line
+      end
+
+    if in_range? do
       start_column = if line_number == span.start_line, do: span.start_column, else: 1
       end_column = if line_number == span.end_line, do: span.end_column, else: String.length(source) + 1
       start = visual_column(source, start_column)
@@ -239,7 +245,7 @@ defmodule Cure.Diagnostic.Snippet do
       if multiline do
         [
           Doc.text(String.duplicate(" ", gutter_width) <> " "),
-          Doc.emphasis(:error_marker, ">"),
+          Doc.emphasis(gutter_role(severity), ">"),
           Doc.text(" ")
         ]
       else
@@ -260,7 +266,12 @@ defmodule Cure.Diagnostic.Snippet do
     Doc.concat(parts ++ [Doc.text(suffix)])
   end
 
+  defp gutter_role(:hint), do: :hint_marker
+  defp gutter_role(:warning), do: :warning_marker
+  defp gutter_role(_severity), do: :error_marker
+
   defp marker_role(:secondary, _severity, _multiline), do: :secondary_marker
+  defp marker_role(:primary, :hint, _multiline), do: :hint_marker
   defp marker_role(:primary, _severity, true), do: :error_marker
   defp marker_role(:primary, :warning, false), do: :warning_marker
   defp marker_role(:primary, _severity, false), do: :error_marker

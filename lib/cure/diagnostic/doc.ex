@@ -15,8 +15,10 @@ defmodule Cure.Diagnostic.Doc do
     :addition,
     :removal,
     :banner,
+    :hint_banner,
     :error_marker,
     :warning_marker,
+    :hint_marker,
     :secondary_marker
   ]
   @default_width 80
@@ -31,8 +33,10 @@ defmodule Cure.Diagnostic.Doc do
           | :addition
           | :removal
           | :banner
+          | :hint_banner
           | :error_marker
           | :warning_marker
+          | :hint_marker
           | :secondary_marker
   @opaque t ::
             :empty
@@ -346,7 +350,8 @@ defmodule Cure.Diagnostic.Doc do
   defp role_ansi(role) when role in [:expected, :addition], do: IO.ANSI.green()
   defp role_ansi(role) when role in [:observed, :removal, :error_marker], do: IO.ANSI.red()
   defp role_ansi(:warning_marker), do: IO.ANSI.yellow()
-  defp role_ansi(role) when role in [:banner, :secondary_marker], do: IO.ANSI.cyan()
+  defp role_ansi(:hint_banner), do: IO.ANSI.blue()
+  defp role_ansi(role) when role in [:banner, :secondary_marker, :hint_marker], do: IO.ANSI.cyan()
   defp role_ansi(:keyword), do: IO.ANSI.magenta()
   defp role_ansi(role) when role in [:name, :type], do: IO.ANSI.cyan()
 end

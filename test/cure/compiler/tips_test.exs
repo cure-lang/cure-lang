@@ -247,4 +247,37 @@ defmodule Cure.Compiler.TipsTest do
     assert tip
     assert Cure.Diagnostic.message(tip) =~ "use Std.{Io, String, List}"
   end
+
+  test "compiler tip terminal rendering uses dark blue header, aqua pointers, and a single pointer line" do
+    src = """
+    mod M
+      fn nth_char(cs: List(Char), n: Int) -> Char =
+        match cs
+          [] -> '?'
+          [c | rest] ->
+            pickup
+              n <= 1 -> c
+              else   -> nth_char(rest, n - 1)
+    """
+
+    path = "day1_2.cure"
+    tips = Tips.analyze_source(src, file: path)
+    tip = Enum.find(tips, &(&1.payload.rule == :match_arm_pickup_to_guard))
+    assert tip
+
+    registry =
+      Cure.Diagnostic.SourceRegistry.new()
+      |> Cure.Diagnostic.SourceRegistry.register(path, src, path)
+
+    plain = Cure.Diagnostic.Renderer.plain(tip, registry, width: 120)
+    ansi = Cure.Diagnostic.Renderer.terminal(tip, registry, width: 120, color: :always)
+
+    assert ansi =~ IO.ANSI.blue() <> "-- COMPILER TIP"
+    assert ansi =~ IO.ANSI.cyan() <> ">" <> IO.ANSI.reset()
+    assert ansi =~ IO.ANSI.cyan() <> "^^^"
+    refute ansi =~ IO.ANSI.red()
+
+    pointer_lines = plain |> String.split("\n") |> Enum.filter(&String.contains?(&1, "^"))
+    assert length(pointer_lines) == 1
+  end
 end

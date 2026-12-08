@@ -45,13 +45,19 @@ defmodule Cure.Diagnostic.Renderer do
         provenance_doc(diagnostic.provenance)
       ])
 
-    Doc.stack([Doc.emphasis(:banner, heading(diagnostic, opts)), body])
+    banner_role = if diagnostic.severity == :hint, do: :hint_banner, else: :banner
+    Doc.stack([Doc.emphasis(banner_role, heading(diagnostic, opts)), body])
   end
 
   defp evidence_doc(%Diagnostic{} = diagnostic, %SourceRegistry{} = registry, opts) do
+    snippet_opts =
+      if diagnostic.severity == :hint,
+        do: Keyword.put_new(opts, :multiline_markers, :last_line),
+        else: opts
+
     diagnostic.primary
-    |> Snippet.plan(diagnostic.secondary, registry, opts)
-    |> Snippet.to_doc(diagnostic.severity, opts)
+    |> Snippet.plan(diagnostic.secondary, registry, snippet_opts)
+    |> Snippet.to_doc(diagnostic.severity, snippet_opts)
   end
 
   defp evidence_doc(%Diagnostic{} = diagnostic, nil, opts), do: location_doc(diagnostic.primary, opts)
