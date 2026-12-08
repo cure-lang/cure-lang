@@ -3042,13 +3042,18 @@ defmodule Cure.Compiler.Parser do
         state = skip_newlines(state)
         parse_program(state, [node | acc])
 
-      %Token{type: :doc_comment} ->
-        # Collect consecutive doc comments (including blocks separated by
-        # blank-line gaps when no statement intervenes), attach to next
-        # definition.
-        {doc_text, state} = collect_all_doc_comments(state)
-        state = skip_newlines(state)
-        parse_documented(state, acc, doc_text)
+      %Token{type: :doc_comment} = doc_token ->
+        if doc_token.lexeme == "###" do
+          state = state |> advance() |> skip_newlines()
+          parse_documented(state, acc, doc_token.value, true)
+        else
+          # Collect contiguous `##` doc comments; a fenced `###` block or a `#`
+          # comment banner terminates attachment so standalone doc blocks are
+          # never fused into a later declaration.
+          {doc_text, state} = collect_doc_comments(state)
+          state = skip_newlines(state)
+          parse_documented(state, acc, doc_text, false)
+        end
 
       _ ->
         state = mark_seen_if_stmt(state)
@@ -3091,20 +3096,31 @@ defmodule Cure.Compiler.Parser do
   # Attaching the doc to that sibling would silently strip the module's
   # documentation, which is exactly `lib/std/core.cure`'s shape: its `##` block
   # sits above `@group(:core)` / `@prelude`.
-  defp parse_documented(state, acc, doc_text) do
+  defp parse_documented(state, acc, doc_text, fenced?) do
     case peek(state) do
       %Token{type: type} when type in [:eof, :dedent] ->
-        {Enum.reverse(acc), state}
+        doc_node = {:doc_comment, [fenced: fenced?], doc_text}
+        {Enum.reverse([doc_node | acc]), state}
 
       %Token{type: :line_comment} ->
-        {node, state} = consume_line_comment(state)
+        # A `#` comment banner separates this doc block from whatever follows;
+        # keep the doc block in place as a standalone `:doc_comment` node so
+        # it is never reordered below `#` or fused into a later function's doc.
+        doc_node = {:doc_comment, [fenced: fenced?], doc_text}
+        {comment_node, state} = consume_line_comment(state)
         state = skip_newlines(state)
-        parse_documented(state, [node | acc], doc_text)
+        parse_program(state, [comment_node, doc_node | acc])
 
-      %Token{type: :doc_comment} ->
-        {more_doc, state} = collect_all_doc_comments(state)
-        state = skip_newlines(state)
-        parse_documented(state, acc, doc_text <> "\n\n" <> more_doc)
+      %Token{type: :doc_comment} = next_doc ->
+        if fenced? or next_doc.lexeme == "###" do
+          doc_node = {:doc_comment, [fenced: fenced?], doc_text}
+          parse_program(state, [doc_node | acc])
+        else
+          {more_doc, state} = collect_doc_comments(state)
+          state = skip_newlines(state)
+          merged = String.trim_trailing(doc_text, "\n") <> "\n\n" <> String.trim_leading(more_doc, "\n")
+          parse_documented(state, acc, merged, false)
+        end
 
       _ ->
         state = mark_seen_if_stmt(state)
@@ -3117,10 +3133,10 @@ defmodule Cure.Compiler.Parser do
 
         case expr do
           {tag, _meta, _payload} when tag in [:decorator, :property] and not errored? ->
-            parse_documented(state, [expr | acc], doc_text)
+            parse_documented(state, [expr | acc], doc_text, fenced?)
 
           _ ->
-            parse_program(state, [attach_doc(expr, doc_text) | acc])
+            parse_program(state, [attach_doc(expr, doc_text, fenced?) | acc])
         end
     end
   end
@@ -10462,12 +10478,14 @@ defmodule Cure.Compiler.Parser do
     # body, so pull them back onto the container's `:doc` meta.
     outer_module = state.enclosing_module
     state = %{state | enclosing_module: join_module_name(outer_module, name)}
+    leading_fenced? = match?(%Token{type: :doc_comment, lexeme: "###"}, peek(state))
     {body_stmts, leading_doc, state} = parse_definition_block_with_lead_doc(state)
     state = %{state | enclosing_module: outer_module}
 
     meta = [container_type: :module, name: name, language: :cure, line: token.line, col: token.col]
     meta = put_body_declaration_source_info(meta, token, name_start, name_end, body_stmts)
     meta = if leading_doc != "", do: Keyword.put(meta, :doc, leading_doc), else: meta
+    meta = if leading_doc != "" and leading_fenced?, do: Keyword.put(meta, :doc_style, :fenced), else: meta
     ast = {:container, meta, body_stmts}
     {ast, state}
   end
@@ -15727,15 +15745,15 @@ defmodule Cure.Compiler.Parser do
         state = skip_newlines(state)
         parse_block_body(state, [node | acc], indent)
 
-      %Token{type: :doc_comment} ->
-        # Collect consecutive doc comment blocks -- including ones
-        # separated by blank-line gaps -- so that prose split across
-        # paragraphs (or intermixed with plain `#` comments the lexer
-        # drops) still attaches to the following definition as a
-        # single docstring.
-        {doc_text, state} = collect_all_doc_comments(state)
-        state = skip_newlines(state)
-        parse_block_documented(state, acc, indent, doc_text)
+      %Token{type: :doc_comment} = doc_token ->
+        if doc_token.lexeme == "###" do
+          state = state |> advance() |> skip_newlines()
+          parse_block_documented(state, acc, indent, doc_token.value, true)
+        else
+          {doc_text, state} = collect_doc_comments(state)
+          state = skip_newlines(state)
+          parse_block_documented(state, acc, indent, doc_text, false)
+        end
 
       _ ->
         prev_errors = length(state.errors)
@@ -15753,25 +15771,36 @@ defmodule Cure.Compiler.Parser do
     end
   end
 
-  defp parse_block_documented(state, acc, indent, doc_text) do
+  defp parse_block_documented(state, acc, indent, doc_text, fenced?) do
     case peek(state) do
       %Token{type: type} when type in [:dedent, :eof] ->
-        {Enum.reverse(acc), state}
+        doc_node = {:doc_comment, [fenced: fenced?], doc_text}
+        {Enum.reverse([doc_node | acc]), state}
 
       %Token{type: :line_comment} ->
-        {node, state} = consume_line_comment(state)
+        # Keep the doc block in place ahead of the `#` banner so standalone
+        # `###` or `##` blocks are never reordered below `#` or fused into a
+        # later declaration's docstring.
+        doc_node = {:doc_comment, [fenced: fenced?], doc_text}
+        {comment_node, state} = consume_line_comment(state)
         state = skip_newlines(state)
-        parse_block_documented(state, [node | acc], indent, doc_text)
+        parse_block_body(state, [comment_node, doc_node | acc], indent)
 
-      %Token{type: :doc_comment} ->
-        {more_doc, state} = collect_all_doc_comments(state)
-        state = skip_newlines(state)
-        parse_block_documented(state, acc, indent, doc_text <> "\n\n" <> more_doc)
+      %Token{type: :doc_comment} = next_doc ->
+        if fenced? or next_doc.lexeme == "###" do
+          doc_node = {:doc_comment, [fenced: fenced?], doc_text}
+          parse_block_body(state, [doc_node | acc], indent)
+        else
+          {more_doc, state} = collect_doc_comments(state)
+          state = skip_newlines(state)
+          merged = String.trim_trailing(doc_text, "\n") <> "\n\n" <> String.trim_leading(more_doc, "\n")
+          parse_block_documented(state, acc, indent, merged, false)
+        end
 
       _ ->
         prev_errors = length(state.errors)
         {expr, state} = parse_expr(state, 0)
-        expr = attach_doc(expr, doc_text)
+        expr = attach_doc(expr, doc_text, fenced?)
         # If this expression introduced new parse errors, skip to the next
         # statement boundary (E063 recovery) so the broken statement cannot
         # consume tokens that belong to subsequent well-formed definitions.
@@ -16171,45 +16200,15 @@ defmodule Cure.Compiler.Parser do
     end
   end
 
-  # Collect every consecutive `:doc_comment` block, merging blocks
-  # separated by blank-line gaps (or by plain `#` comments, which the
-  # lexer drops when `preserve_comments: false`) with a paragraph
-  # break. Used by `parse_program/2` and `parse_block_body/2` where any
-  # leftover doc-comment tokens ahead of the next statement must bind
-  # to that statement -- otherwise the parser would try to recurse
-  # into `parse_expr/2` on a `:doc_comment` prefix and raise an
-  # "unexpected doc_comment" error.
-  defp collect_all_doc_comments(state) do
-    {first, state} = collect_doc_comments(state)
-    collect_all_doc_comments(state, first)
+  defp attach_doc(ast, doc, fenced? \\ false)
+
+  defp attach_doc({type, meta, children}, doc, fenced?) when is_list(meta) do
+    meta = Keyword.put(meta, :doc, doc)
+    meta = if fenced?, do: Keyword.put(meta, :doc_style, :fenced), else: meta
+    {type, meta, children}
   end
 
-  defp collect_all_doc_comments(state, acc) do
-    state_after_ws = skip_newlines(state)
-
-    case peek(state_after_ws) do
-      %Token{type: :doc_comment} ->
-        {next, state_after_ws} = collect_doc_comments(state_after_ws)
-
-        merged =
-          case {acc, next} do
-            {"", n} -> n
-            {a, ""} -> a
-            {a, n} -> a <> "\n\n" <> n
-          end
-
-        collect_all_doc_comments(state_after_ws, merged)
-
-      _ ->
-        {acc, state}
-    end
-  end
-
-  defp attach_doc({type, meta, children}, doc) when is_list(meta) do
-    {type, Keyword.put(meta, :doc, doc), children}
-  end
-
-  defp attach_doc(ast, _doc), do: ast
+  defp attach_doc(ast, _doc, _fenced?), do: ast
 
   # -- Line Comment Helper ----------------------------------------------------
 

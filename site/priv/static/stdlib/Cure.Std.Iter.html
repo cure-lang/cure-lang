@@ -4,37 +4,22 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
-    <meta name="project" content="Cure Standard Library v0.38.0">
+    <meta name="generator" content="ExDoc v0.40.5">
+    <meta name="project" content="Cure Standard Library v0.39.0">
 
       <meta name="author" content="Aleksei Matiushkin">
 
 
-    <title>Std.Iter — Cure Standard Library v0.38.0</title>
+    <title>Std.Iter — Cure Standard Library v0.39.0</title>
 
-    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+    <link rel="stylesheet" href="dist/html-QAIJMREP.css" />
 
       <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Iter.html" />
 
-    <script defer src="dist/sidebar_items-9AB34EAD.js"></script>
+    <script defer src="dist/sidebar_items-2501AD16.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-TOTKIH64.js"></script>
 <style>
-  :root {
-    --main: hsl(24, 88%, 50%);
-    --mainDark: hsl(21, 86%, 41%);
-    --mainDarkest: hsl(18, 84%, 32%);
-    --mainLight: hsl(27, 90%, 60%);
-    --mainLightest: hsl(30, 92%, 72%);
-    --searchBarFocusColor: #e86a17;
-    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
-  }
-
-  body.dark {
-    --link-color: hsl(28, 92%, 68%);
-    --link-visited-color: hsl(24, 82%, 58%);
-  }
-
   .cure-kw {
     color: #c2410c;
     font-weight: 700;
@@ -66,7 +51,7 @@
 
   </head>
   <body>
-    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebar-width",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
 </script>
 
 <div class="body-wrapper">
@@ -85,7 +70,7 @@
 Cure Standard Library
         </a>
         <div class="sidebar-projectVersion" translate="no">
-          v0.38.0
+          v0.39.0
         </div>
       </div>
     </div>
@@ -142,14 +127,14 @@ Cure Standard Library
   <div class="heading-with-actions top-heading">
     <h1>
       <span translate="no">Std.<wbr />Iter</span> 
-      <small class="app-vsn" translate="no">(Cure Standard Library v0.38.0)</small>
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.39.0)</small>
 
     </h1>
 
 
 
 
-      <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
@@ -251,7 +236,7 @@ guard infinite producers with <a href="#take/2"><code class="inline">take/2</cod
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#all/2" data-no-tooltip="" translate="no">all(it: Iter(t), pred: Function(t, Bool)) -&gt; Bool</a>
+        <a href="#all/2" data-no-tooltip="" translate="no">all(it: Iter(t), pred: (t) -&gt; Bool) -&gt; Bool</a>
 
       </div>
 
@@ -262,7 +247,7 @@ the empty iterator). Stops at the first miss.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#any/2" data-no-tooltip="" translate="no">any(it: Iter(t), pred: Function(t, Bool)) -&gt; Bool</a>
+        <a href="#any/2" data-no-tooltip="" translate="no">any(it: Iter(t), pred: (t) -&gt; Bool) -&gt; Bool</a>
 
       </div>
 
@@ -284,7 +269,7 @@ is exhausted.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#count/2" data-no-tooltip="" translate="no">count(it: Iter(t), pred: Function(t, Bool)) -&gt; Int</a>
+        <a href="#count/2" data-no-tooltip="" translate="no">count(it: Iter(t), pred: (t) -&gt; Bool) -&gt; Int</a>
 
       </div>
 
@@ -294,7 +279,7 @@ is exhausted.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#count_acc/3" data-no-tooltip="" translate="no">count_acc(it: Iter(t), pred: Function(t, Bool), acc: Int) -&gt; Int</a>
+        <a href="#count_acc/3" data-no-tooltip="" translate="no">count_acc(it: Iter(t), pred: (t) -&gt; Bool, acc: Int) -&gt; Int</a>
 
       </div>
 
@@ -346,7 +331,7 @@ original list to restart from.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#drop_while/2" data-no-tooltip="" translate="no">drop_while(it: Iter(t), pred: Function(t, Bool)) -&gt; Iter(t)</a>
+        <a href="#drop_while/2" data-no-tooltip="" translate="no">drop_while(it: Iter(t), pred: (t) -&gt; Bool) -&gt; Iter(t)</a>
 
       </div>
 
@@ -356,7 +341,7 @@ original list to restart from.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#drop_while_step/2" data-no-tooltip="" translate="no">drop_while_step(it: Iter(t), pred: Function(t, Bool)) -&gt; Option(IterStep(t))</a>
+        <a href="#drop_while_step/2" data-no-tooltip="" translate="no">drop_while_step(it: Iter(t), pred: (t) -&gt; Bool) -&gt; Option(IterStep(t))</a>
 
       </div>
 
@@ -366,7 +351,7 @@ original list to restart from.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#each/2" data-no-tooltip="" translate="no">each(it: Iter(t), f: Function(t, u)) -&gt; EachDone</a>
+        <a href="#each/2" data-no-tooltip="" translate="no">each(it: Iter(t), f: (t) -&gt; u) -&gt; EachDone</a>
 
       </div>
 
@@ -377,7 +362,7 @@ once the iterator is exhausted.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#each_after/3" data-no-tooltip="" translate="no">each_after(_value: u, rest: Iter(t), f: Function(t, u)) -&gt; EachDone</a>
+        <a href="#each_after/3" data-no-tooltip="" translate="no">each_after(_value: u, rest: Iter(t), f: (t) -&gt; u) -&gt; EachDone</a>
 
       </div>
 
@@ -397,7 +382,7 @@ once the iterator is exhausted.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#filter/2" data-no-tooltip="" translate="no">filter(it: Iter(t), pred: Function(t, Bool)) -&gt; Iter(t)</a>
+        <a href="#filter/2" data-no-tooltip="" translate="no">filter(it: Iter(t), pred: (t) -&gt; Bool) -&gt; Iter(t)</a>
 
       </div>
 
@@ -407,7 +392,7 @@ once the iterator is exhausted.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#filter_step/2" data-no-tooltip="" translate="no">filter_step(it: Iter(t), pred: Function(t, Bool)) -&gt; Option(IterStep(t))</a>
+        <a href="#filter_step/2" data-no-tooltip="" translate="no">filter_step(it: Iter(t), pred: (t) -&gt; Bool) -&gt; Option(IterStep(t))</a>
 
       </div>
 
@@ -417,7 +402,7 @@ once the iterator is exhausted.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#find/3" data-no-tooltip="" translate="no">find(it: Iter(t), pred: Function(t, Bool), default: t) -&gt; t</a>
+        <a href="#find/3" data-no-tooltip="" translate="no">find(it: Iter(t), pred: (t) -&gt; Bool, default: t) -&gt; t</a>
 
       </div>
 
@@ -428,7 +413,7 @@ matches. Stops at the first hit.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#flat_map/2" data-no-tooltip="" translate="no">flat_map(it: Iter(t), f: Function(t, Iter(u))) -&gt; Iter(u)</a>
+        <a href="#flat_map/2" data-no-tooltip="" translate="no">flat_map(it: Iter(t), f: (t) -&gt; Iter(u)) -&gt; Iter(u)</a>
 
       </div>
 
@@ -439,7 +424,7 @@ an iterator per element.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#fold/3" data-no-tooltip="" translate="no">fold(it: Iter(t), acc: u, f: Function(t, Function(u, u))) -&gt; u</a>
+        <a href="#fold/3" data-no-tooltip="" translate="no">fold(it: Iter(t), acc: u, f: (t) -&gt; (u) -&gt; u) -&gt; u</a>
 
       </div>
 
@@ -481,7 +466,7 @@ single-element iterators are passed through unchanged.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#iterate/2" data-no-tooltip="" translate="no">iterate(x0: t, f: Function(t, t)) -&gt; Iter(t)</a>
+        <a href="#iterate/2" data-no-tooltip="" translate="no">iterate(x0: t, f: (t) -&gt; t) -&gt; Iter(t)</a>
 
       </div>
 
@@ -504,7 +489,7 @@ the call site.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#map/2" data-no-tooltip="" translate="no">map(it: Iter(t), f: Function(t, u)) -&gt; Iter(u)</a>
+        <a href="#map/2" data-no-tooltip="" translate="no">map(it: Iter(t), f: (t) -&gt; u) -&gt; Iter(u)</a>
 
       </div>
 
@@ -573,7 +558,7 @@ Safe to call on infinite iterators.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#take_while/2" data-no-tooltip="" translate="no">take_while(it: Iter(t), pred: Function(t, Bool)) -&gt; Iter(t)</a>
+        <a href="#take_while/2" data-no-tooltip="" translate="no">take_while(it: Iter(t), pred: (t) -&gt; Bool) -&gt; Iter(t)</a>
 
       </div>
 
@@ -594,7 +579,7 @@ never return; guard with <a href="#take/2"><code class="inline">take/2</code></a
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#unfold/2" data-no-tooltip="" translate="no">unfold(seed: s, f: Function(s, Option(UnfoldStep(t, s)))) -&gt; Iter(t)</a>
+        <a href="#unfold/2" data-no-tooltip="" translate="no">unfold(seed: s, f: (s) -&gt; Option(UnfoldStep(t, s))) -&gt; Iter(t)</a>
 
       </div>
 
@@ -606,7 +591,7 @@ never return; guard with <a href="#take/2"><code class="inline">take/2</code></a
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#zip_with/3" data-no-tooltip="" translate="no">zip_with(a: Iter(t), b: Iter(u), f: Function(t, Function(u, v))) -&gt; Iter(v)</a>
+        <a href="#zip_with/3" data-no-tooltip="" translate="no">zip_with(a: Iter(t), b: Iter(u), f: (t) -&gt; (u) -&gt; v) -&gt; Iter(v)</a>
 
       </div>
 
@@ -639,7 +624,7 @@ the shorter iterator. <code class="inline">f</code> is <code class="inline">a -&
       <h1 class="signature" translate="no">type EachDone</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L62" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L62" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -667,7 +652,7 @@ the shorter iterator. <code class="inline">f</code> is <code class="inline">a -&
       <h1 class="signature" translate="no">enum Iter</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L59" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L59" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -697,7 +682,7 @@ the shorter iterator. <code class="inline">f</code> is <code class="inline">a -&
       <h1 class="signature" translate="no">enum IterStep</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L60" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L60" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -727,7 +712,7 @@ the shorter iterator. <code class="inline">f</code> is <code class="inline">a -&
       <h1 class="signature" translate="no">type StepToken</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L58" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L58" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -755,7 +740,7 @@ the shorter iterator. <code class="inline">f</code> is <code class="inline">a -&
       <h1 class="signature" translate="no">enum UnfoldStep</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L61" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L61" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -795,10 +780,10 @@ the shorter iterator. <code class="inline">f</code> is <code class="inline">a -&
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">all(it: Iter(t), pred: Function(t, Bool)) -&gt; Bool</h1>
+      <h1 class="signature" translate="no">all(it: Iter(t), pred: (t) -&gt; Bool) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L307" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L307" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -809,7 +794,7 @@ the shorter iterator. <code class="inline">f</code> is <code class="inline">a -&
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">all</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">all</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
 
       </div>
 
@@ -824,10 +809,10 @@ the empty iterator). Stops at the first miss.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">any(it: Iter(t), pred: Function(t, Bool)) -&gt; Bool</h1>
+      <h1 class="signature" translate="no">any(it: Iter(t), pred: (t) -&gt; Bool) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L297" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L297" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -838,7 +823,7 @@ the empty iterator). Stops at the first miss.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">any</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">any</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
 
       </div>
 
@@ -856,7 +841,7 @@ first hit.</p>
       <h1 class="signature" translate="no">concat(a: Iter(t), b: Iter(t)) -&gt; Iter(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L157" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L157" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -882,10 +867,10 @@ is exhausted.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">count(it: Iter(t), pred: Function(t, Bool)) -&gt; Int</h1>
+      <h1 class="signature" translate="no">count(it: Iter(t), pred: (t) -&gt; Bool) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L283" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L283" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -896,7 +881,7 @@ is exhausted.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">count</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">count</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
 
       </div>
 
@@ -910,10 +895,10 @@ is exhausted.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">count_acc(it: Iter(t), pred: Function(t, Bool), acc: Int) -&gt; Int</h1>
+      <h1 class="signature" translate="no">count_acc(it: Iter(t), pred: (t) -&gt; Bool, acc: Int) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L287" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L287" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -924,7 +909,7 @@ is exhausted.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">count_acc</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">acc</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">count_acc</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p">,</span><span class="w"> </span><span class="n">acc</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
 
       </div>
 
@@ -941,7 +926,7 @@ is exhausted.</p>
       <h1 class="signature" translate="no">cycle(list: List(t)) -&gt; Iter(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L118" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L118" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -970,7 +955,7 @@ collapses to <a href="#empty/0"><code class="inline">empty/0</code></a> so consu
       <h1 class="signature" translate="no">cycle_step(remaining: List(t), original: List(t)) -&gt; Iter(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L125" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L125" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -999,7 +984,7 @@ original list to restart from.</p>
       <h1 class="signature" translate="no">drop(it: Iter(t), n: Int) -&gt; Iter(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L220" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L220" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1027,7 +1012,7 @@ original list to restart from.</p>
       <h1 class="signature" translate="no">drop_step(it: Iter(t), n: Int) -&gt; Option(IterStep(t))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L224" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L224" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1052,10 +1037,10 @@ original list to restart from.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">drop_while(it: Iter(t), pred: Function(t, Bool)) -&gt; Iter(t)</h1>
+      <h1 class="signature" translate="no">drop_while(it: Iter(t), pred: (t) -&gt; Bool) -&gt; Iter(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L233" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L233" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1066,7 +1051,7 @@ original list to restart from.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">drop_while</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p" data-group-id="group-4">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">drop_while</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -1080,10 +1065,10 @@ original list to restart from.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">drop_while_step(it: Iter(t), pred: Function(t, Bool)) -&gt; Option(IterStep(t))</h1>
+      <h1 class="signature" translate="no">drop_while_step(it: Iter(t), pred: (t) -&gt; Bool) -&gt; Option(IterStep(t))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L237" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L237" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1094,7 +1079,7 @@ original list to restart from.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">drop_while_step</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-4">(</span><span class="nc">IterStep</span><span class="p" data-group-id="group-5">(</span><span class="n">t</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">drop_while_step</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-4">(</span><span class="nc">IterStep</span><span class="p" data-group-id="group-5">(</span><span class="n">t</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -1108,10 +1093,10 @@ original list to restart from.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">each(it: Iter(t), f: Function(t, u)) -&gt; EachDone</h1>
+      <h1 class="signature" translate="no">each(it: Iter(t), f: (t) -&gt; u) -&gt; EachDone</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L273" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L273" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1122,7 +1107,7 @@ original list to restart from.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">each</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">EachDone</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">each</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">u</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">EachDone</span></code></pre>
 
       </div>
 
@@ -1137,10 +1122,10 @@ once the iterator is exhausted.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">each_after(_value: u, rest: Iter(t), f: Function(t, u)) -&gt; EachDone</h1>
+      <h1 class="signature" translate="no">each_after(_value: u, rest: Iter(t), f: (t) -&gt; u) -&gt; EachDone</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L279" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L279" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1151,7 +1136,7 @@ once the iterator is exhausted.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">each_after</span><span class="p" data-group-id="group-1">(</span><span class="n">_value</span><span class="p">:</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">EachDone</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">each_after</span><span class="p" data-group-id="group-1">(</span><span class="n">_value</span><span class="p">:</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">u</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">EachDone</span></code></pre>
 
       </div>
 
@@ -1168,7 +1153,7 @@ once the iterator is exhausted.</p>
       <h1 class="signature" translate="no">empty() -&gt; Iter(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L71" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L71" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1193,10 +1178,10 @@ once the iterator is exhausted.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">filter(it: Iter(t), pred: Function(t, Bool)) -&gt; Iter(t)</h1>
+      <h1 class="signature" translate="no">filter(it: Iter(t), pred: (t) -&gt; Bool) -&gt; Iter(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L143" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L143" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1207,7 +1192,7 @@ once the iterator is exhausted.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">filter</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p" data-group-id="group-4">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">filter</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -1221,10 +1206,10 @@ once the iterator is exhausted.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">filter_step(it: Iter(t), pred: Function(t, Bool)) -&gt; Option(IterStep(t))</h1>
+      <h1 class="signature" translate="no">filter_step(it: Iter(t), pred: (t) -&gt; Bool) -&gt; Option(IterStep(t))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L147" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L147" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1235,7 +1220,7 @@ once the iterator is exhausted.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">filter_step</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-4">(</span><span class="nc">IterStep</span><span class="p" data-group-id="group-5">(</span><span class="n">t</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">filter_step</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-4">(</span><span class="nc">IterStep</span><span class="p" data-group-id="group-5">(</span><span class="n">t</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -1249,10 +1234,10 @@ once the iterator is exhausted.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">find(it: Iter(t), pred: Function(t, Bool), default: t) -&gt; t</h1>
+      <h1 class="signature" translate="no">find(it: Iter(t), pred: (t) -&gt; Bool, default: t) -&gt; t</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L317" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L317" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1263,7 +1248,7 @@ once the iterator is exhausted.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">find</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">default</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">find</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p">,</span><span class="w"> </span><span class="n">default</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span></code></pre>
 
       </div>
 
@@ -1278,10 +1263,10 @@ matches. Stops at the first hit.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">flat_map(it: Iter(t), f: Function(t, Iter(u))) -&gt; Iter(u)</h1>
+      <h1 class="signature" translate="no">flat_map(it: Iter(t), f: (t) -&gt; Iter(u)) -&gt; Iter(u)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L166" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L166" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1292,7 +1277,7 @@ matches. Stops at the first hit.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">flat_map</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-4">(</span><span class="n">u</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-5">(</span><span class="n">u</span><span class="p" data-group-id="group-5">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">flat_map</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-4">(</span><span class="n">u</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-5">(</span><span class="n">u</span><span class="p" data-group-id="group-5">)</span></code></pre>
 
       </div>
 
@@ -1307,10 +1292,10 @@ an iterator per element.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">fold(it: Iter(t), acc: u, f: Function(t, Function(u, u))) -&gt; u</h1>
+      <h1 class="signature" translate="no">fold(it: Iter(t), acc: u, f: (t) -&gt; (u) -&gt; u) -&gt; u</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L249" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L249" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1321,7 +1306,7 @@ an iterator per element.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">fold</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">acc</span><span class="p">:</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-4">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">u</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">fold</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">acc</span><span class="p">:</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p" data-group-id="group-4">(</span><span class="n">u</span><span class="p" data-group-id="group-4">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">u</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">u</span></code></pre>
 
       </div>
 
@@ -1339,7 +1324,7 @@ an iterator per element.</p>
       <h1 class="signature" translate="no">from_list(list: List(t)) -&gt; Iter(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L75" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L75" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1367,7 +1352,7 @@ an iterator per element.</p>
       <h1 class="signature" translate="no">intersperse(it: Iter(t), sep: t) -&gt; Iter(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L187" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L187" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1396,7 +1381,7 @@ single-element iterators are passed through unchanged.</p>
       <h1 class="signature" translate="no">intersperse_tail(it: Iter(t), sep: t) -&gt; Iter(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L195" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L195" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1421,10 +1406,10 @@ single-element iterators are passed through unchanged.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">iterate(x0: t, f: Function(t, t)) -&gt; Iter(t)</h1>
+      <h1 class="signature" translate="no">iterate(x0: t, f: (t) -&gt; t) -&gt; Iter(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L99" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L99" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1435,7 +1420,7 @@ single-element iterators are passed through unchanged.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">iterate</span><span class="p" data-group-id="group-1">(</span><span class="n">x0</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">iterate</span><span class="p" data-group-id="group-1">(</span><span class="n">x0</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span></code></pre>
 
       </div>
 
@@ -1453,7 +1438,7 @@ a slicer such as <a href="#take/2"><code class="inline">take/2</code></a> or <a 
       <h1 class="signature" translate="no">lazy(list: List(t)) -&gt; Iter(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L85" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L85" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1480,10 +1465,10 @@ the call site.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">map(it: Iter(t), f: Function(t, u)) -&gt; Iter(u)</h1>
+      <h1 class="signature" translate="no">map(it: Iter(t), f: (t) -&gt; u) -&gt; Iter(u)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L135" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L135" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1494,7 +1479,7 @@ the call site.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">map</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-4">(</span><span class="n">u</span><span class="p" data-group-id="group-4">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">map</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">u</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-4">(</span><span class="n">u</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -1511,7 +1496,7 @@ the call site.</p>
       <h1 class="signature" translate="no">prepend(x: t, it: Iter(t)) -&gt; Iter(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L203" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L203" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1539,7 +1524,7 @@ the call site.</p>
       <h1 class="signature" translate="no">range(lo: Int, hi: Int) -&gt; Iter(Int)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L88" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L88" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1567,7 +1552,7 @@ the call site.</p>
       <h1 class="signature" translate="no">range_step(lo: Int, hi: Int) -&gt; Option(IterStep(Int))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L92" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L92" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1595,7 +1580,7 @@ the call site.</p>
       <h1 class="signature" translate="no">repeat(x: t) -&gt; Iter(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L113" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L113" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1623,7 +1608,7 @@ the call site.</p>
       <h1 class="signature" translate="no">step(it: Iter(t)) -&gt; Option(IterStep(t))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L64" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L64" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1651,7 +1636,7 @@ the call site.</p>
       <h1 class="signature" translate="no">take(it: Iter(t), n: Int) -&gt; List(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L256" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L256" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1677,10 +1662,10 @@ Safe to call on infinite iterators.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">take_while(it: Iter(t), pred: Function(t, Bool)) -&gt; Iter(t)</h1>
+      <h1 class="signature" translate="no">take_while(it: Iter(t), pred: (t) -&gt; Bool) -&gt; Iter(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L209" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L209" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1691,7 +1676,7 @@ Safe to call on infinite iterators.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">take_while</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p" data-group-id="group-4">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">take_while</span><span class="p" data-group-id="group-1">(</span><span class="n">it</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">pred</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -1708,7 +1693,7 @@ Safe to call on infinite iterators.</p>
       <h1 class="signature" translate="no">to_list(it: Iter(t)) -&gt; List(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L266" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L266" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1734,10 +1719,10 @@ never return; guard with <a href="#take/2"><code class="inline">take/2</code></a
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">unfold(seed: s, f: Function(s, Option(UnfoldStep(t, s)))) -&gt; Iter(t)</h1>
+      <h1 class="signature" translate="no">unfold(seed: s, f: (s) -&gt; Option(UnfoldStep(t, s))) -&gt; Iter(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L105" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L105" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1748,7 +1733,7 @@ never return; guard with <a href="#take/2"><code class="inline">take/2</code></a
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">unfold</span><span class="p" data-group-id="group-1">(</span><span class="n">seed</span><span class="p">:</span><span class="w"> </span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="nc">UnfoldStep</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-5">(</span><span class="n">t</span><span class="p" data-group-id="group-5">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">unfold</span><span class="p" data-group-id="group-1">(</span><span class="n">seed</span><span class="p">:</span><span class="w"> </span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="n">s</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="nc">UnfoldStep</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-5">(</span><span class="n">t</span><span class="p" data-group-id="group-5">)</span></code></pre>
 
       </div>
 
@@ -1764,10 +1749,10 @@ never return; guard with <a href="#take/2"><code class="inline">take/2</code></a
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">zip_with(a: Iter(t), b: Iter(u), f: Function(t, Function(u, v))) -&gt; Iter(v)</h1>
+      <h1 class="signature" translate="no">zip_with(a: Iter(t), b: Iter(u), f: (t) -&gt; (u) -&gt; v) -&gt; Iter(v)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/iter.cure#L175" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/iter.cure#L175" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1778,7 +1763,7 @@ never return; guard with <a href="#take/2"><code class="inline">take/2</code></a
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">zip_with</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-3">(</span><span class="n">u</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-5">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-6">(</span><span class="n">v</span><span class="p" data-group-id="group-6">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">zip_with</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-3">(</span><span class="n">u</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p" data-group-id="group-4">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p" data-group-id="group-5">(</span><span class="n">u</span><span class="p" data-group-id="group-5">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Iter</span><span class="p" data-group-id="group-6">(</span><span class="n">v</span><span class="p" data-group-id="group-6">)</span></code></pre>
 
       </div>
 
@@ -1805,10 +1790,9 @@ the shorter iterator. <code class="inline">f</code> is <code class="inline">a -&
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
-            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
-
+          <a href="https://cure-lang.org" title="Cure" target="_blank" translate="no">Cure programming language</a>
         </p>
 
 

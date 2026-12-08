@@ -793,10 +793,11 @@ defmodule Cure.Compiler.Printer do
     params = Keyword.get(meta, :params, [])
     params_str = Enum.map_join(params, ", ", fn {:param, _, name} -> name end)
 
-    if has_leading?(body) do
-      # A leading comment on the body can't ride inline after `-> ` — it would
-      # strand `# c\nbody` mid-line and drift to the file top on reparse. Break to
-      # an indented line so the comment stays attached to the body it precedes.
+    if has_leading?(body) or indented_multi_stmt_block?(body) do
+      # A leading comment or an indented multi-statement block can't ride
+      # inline after `-> ` — it would either strand `# c\nbody` mid-line or
+      # collapse the first statement onto `->` and re-associate the remaining
+      # statements with the outer block. Break to an indented line instead.
       pad = String.duplicate(indent, depth + 1)
       "fn(#{params_str}) ->\n" <> pad <> lambda_body_to_string(body, depth + 1, indent)
     else
@@ -1029,16 +1030,29 @@ defmodule Cure.Compiler.Printer do
     end)
   end
 
-  defp to_string({:doc_comment, _meta, text}, depth, indent) when is_binary(text) do
+  defp to_string({:doc_comment, meta, text}, depth, indent) when is_binary(text) do
     pad = String.duplicate(indent, depth)
 
-    text
-    |> String.trim_trailing("\n")
-    |> String.split("\n")
-    |> Enum.map_join("\n" <> pad, fn
-      "" -> "##"
-      line -> "## " <> line
-    end)
+    if is_list(meta) and Keyword.get(meta, :fenced, false) do
+      body =
+        text
+        |> String.trim_trailing("\n")
+        |> String.split("\n")
+        |> Enum.map_join("\n", fn
+          "" -> ""
+          line -> pad <> line
+        end)
+
+      "###\n" <> body <> "\n" <> pad <> "###"
+    else
+      text
+      |> String.trim_trailing("\n")
+      |> String.split("\n")
+      |> Enum.map_join("\n" <> pad, fn
+        "" -> "##"
+        line -> "## " <> line
+      end)
+    end
   end
 
   # -- Binary segment --------------------------------------------------------
@@ -2104,6 +2118,12 @@ defmodule Cure.Compiler.Printer do
   defp lambda_body_to_string(other, depth, indent) do
     render(other, depth, indent)
   end
+
+  defp indented_multi_stmt_block?({:block, bmeta, exprs}) when is_list(bmeta) and is_list(exprs) do
+    length(exprs) > 1 and Keyword.get(bmeta, :block_shape) not in [:brace, :end]
+  end
+
+  defp indented_multi_stmt_block?(_), do: false
 
   defp operator_to_string(:+), do: "+"
   defp operator_to_string(:-), do: "-"

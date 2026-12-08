@@ -73,9 +73,15 @@ Key shortcuts:
   instead of binding fresh.
 - Repeated variable names on the same pattern imply equality:
   `%[x, x]` matches only when both slots are equal.
-Cons is single-head, so `[a, b | rest]` is not supported directly.
-Use nested matches or `Std.Match.first_two/2`. See
-`docs/PATTERNS.md` for the complete reference and
+- Multi-head cons `[a, b | rest]` desugars into nested cons cells.
+- Tuple literal patterns (including negative integers like `%[-1, -1]`)
+  and `matches(expr, Pattern)` boolean pattern tests are supported.
+- Function parameters can destructure tuples (`fn add(%[a, b]: Tuple(Int, Int))`)
+  and single-constructor ADTs (`fn unbox(Box(a, b): Box)`).
+- Pipelines can end in `|> match`, pipe into bare qualified names
+  (`xs |> Std.List.length`), and use operator placeholder lambdas
+  (`filter(xs, _ != "")`, `map(xs, _ * 2)`).
+See `docs/PATTERNS.md` for the complete reference and
 `examples/destructuring.cure` for a tour.
 ## 5. The REPL
 ```bash

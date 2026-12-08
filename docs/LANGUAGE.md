@@ -1,7 +1,7 @@
 # Cure Language — Formal Description
 
 This document is a formal, comprehensive description of the Cure language at
-version 0.34.1. It is written in the style of a language specification:
+version 0.39.0. It is written in the style of a language specification:
 precise, structural, and machine-checkable in intent. Where a behaviour is
 normatively pinned down in another document (pattern matching, `pickup`, the
 kernel, macros, protocol session types), this document states the rule and
@@ -74,6 +74,9 @@ remain ordinary identifiers elsewhere:
 
 - `requires` — interface obligations in function/implementation signatures.
 - `where` — declaration-local definition blocks (former constraint spelling).
+- `const` — module-level constant (`const name: Type = expr`, or `local const`).
+- `proof` — proof containers (`proof Name`), `proof chain`, and inline equality
+  proofs (`proof name : lhs == rhs`).
 - `sup` — supervisor container (v0.25.0).
 - `app` — application container (v0.26.0).
 
@@ -136,8 +139,10 @@ this section is the formal skeleton.
 ```
 Program      := (Module)*
 Module       := 'mod' QualName (Decl)*
-Decl         := Function | TypeDecl | Record | Interface | Implementation
+Decl         := Function | Const | InlineProof | TypeDecl | Record | Interface | Implementation
               | Macro | Fsm | Actor | Supervisor | App | Use | Attribute
+Const        := ('local')? 'const' Name (':' Type)? '=' Expr
+InlineProof  := 'proof' Name ':' Expr '==' Expr
 Function     := ('local')? 'fn' Head '=' Body
               | ('local')? 'fn' Head (Clause)*        -- multi-clause
 Head         := Name '(' Param (',' Param)* ')' ('->' Type)? ('requires' Constraint)*
@@ -145,6 +150,7 @@ Head         := Name '(' Param (',' Param)* ')' ('->' Type)? ('requires' Constra
 Param        := '{' Name ':' Type '}'                  -- implicit
               | '@grade'? Name ':' Type                -- typed, graded
               | '@linear' Name ':' Type
+              | Pattern (':' Type)?                    -- tuple or single-ctor ADT destructuring
 Clause       := '|' Pattern ('when' Guard)? '->' Body
 TypeDecl     := 'type' Name ('(' TypeParam ')')? '=' SumType
               | 'type' Name ('(' TypeParam ')')? 'indices' '(' Index ')'  -- indexed family
@@ -159,13 +165,17 @@ Attribute    := '@' Name '(' (Expr)* ')'
 
 ```
 Body         := Expr | Block
-Block        := (Expr (NEWLINE Expr)*)                  -- last is the value
+Block        := (Expr (NEWLINE Expr)*)                  -- bare Unit stmts allowed; last is the value
 Expr         := Literal | Variable | Call | Match | Pickup | Let
-              | Lambda | Tuple | List | Map | RecordBuild | RecordAccess
-              | RecordUpdate | Binary | Pipe | Unary | BinaryOp | Hole
+              | Lambda | OpPlaceholder | Matches | Tuple | List | Map
+              | RecordBuild | RecordAccess | RecordUpdate | Binary
+              | Pipe | PipeMatch | Unary | BinaryOp | Hole
               | Quote | Splice | Have | ProofChain
 Call         := Expr '(' (Expr (',' Expr)*)? ')'
 Match        := 'match' Expr (NEWLINE MatchArm)*
+PipeMatch    := Expr '|>' 'match' (NEWLINE MatchArm)*
+Matches      := 'matches' '(' Expr ',' Pattern ')'     -- boolean pattern test
+OpPlaceholder := '_' BinOp Expr | Expr BinOp '_' | '_' BinOp '_'
 MatchArm     := Pattern ('when' Guard)? '->' Body
 Pickup       := 'pickup' (NEWLINE Guard '->' Body)* NEWLINE 'else' '->' Body
 Let          := 'let' Pattern '=' Expr

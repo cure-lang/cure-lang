@@ -69,13 +69,28 @@ defmodule Cure.Compiler.AlgebraFormatter do
   end
 
   # Render a sequence of statements with a blank line between them.
-  # Comments attach to the following non-comment statement.
+  # Comments attach to the following non-comment statement, and consecutive
+  # bare `use` imports stay grouped as a single tight block (no blank lines
+  # between adjacent imports).
   defp sequence_doc(children, indent, depth, fixity) do
     children
     |> group_with_comments()
+    |> coalesce_import_groups()
     |> Enum.map(&group_doc(&1, indent, depth, fixity))
     |> intersperse(Algebra.line(2))
     |> Algebra.concat()
+  end
+
+  defp coalesce_import_groups(groups) do
+    groups
+    |> Enum.reduce([], fn
+      [{:import, _, _} = imp], [[{:import, _, _} | _] = prev | rest] ->
+        [prev ++ [imp] | rest]
+
+      group, acc ->
+        [group | acc]
+    end)
+    |> Enum.reverse()
   end
 
   defp group_with_comments(children) do
@@ -100,6 +115,11 @@ defmodule Cure.Compiler.AlgebraFormatter do
 
   defp single_node_doc({:comment, _, text}, _indent, _depth, _fixity) do
     Algebra.string("# " <> text)
+  end
+
+  defp single_node_doc({:doc_comment, meta, text}, _indent, _depth, _fixity) when is_binary(text) do
+    fenced? = is_list(meta) and Keyword.get(meta, :fenced, false)
+    doc_comment_doc(text, fenced?)
   end
 
   defp single_node_doc({:container, meta, body}, indent, depth, fixity) do
@@ -157,7 +177,8 @@ defmodule Cure.Compiler.AlgebraFormatter do
   defp prepend_module_doc(meta, body, body_doc) do
     case Keyword.get(meta, :doc) do
       doc when is_binary(doc) and doc != "" ->
-        doc_block = doc_comment_doc(doc)
+        fenced? = Keyword.get(meta, :doc_style) == :fenced
+        doc_block = doc_comment_doc(doc, fenced?)
 
         if body == [] do
           doc_block
@@ -170,7 +191,20 @@ defmodule Cure.Compiler.AlgebraFormatter do
     end
   end
 
-  defp doc_comment_doc(doc) do
+  defp doc_comment_doc(doc, true) do
+    body_lines =
+      doc
+      |> String.trim_trailing("\n")
+      |> String.split("\n")
+      |> Enum.map(fn
+        "" -> Algebra.string("\n")
+        line -> Algebra.concat(Algebra.line(), Algebra.string(line))
+      end)
+
+    Algebra.concat([Algebra.string("###") | body_lines] ++ [Algebra.line(), Algebra.string("###")])
+  end
+
+  defp doc_comment_doc(doc, _fenced?) do
     doc
     |> String.trim_trailing("\n")
     |> String.split("\n")
@@ -234,17 +268,8 @@ defmodule Cure.Compiler.AlgebraFormatter do
   defp maybe_prepend_doc(meta, doc_node) when is_list(meta) do
     case Keyword.get(meta, :doc) do
       doc when is_binary(doc) and doc != "" ->
-        doc_lines =
-          doc
-          |> String.trim_trailing("\n")
-          |> String.split("\n")
-          |> Enum.map(fn
-            "" -> Algebra.string("##")
-            line -> Algebra.string("## " <> line)
-          end)
-          |> intersperse(Algebra.line())
-
-        Algebra.concat(doc_lines ++ [Algebra.line(), doc_node])
+        fenced? = Keyword.get(meta, :doc_style) == :fenced
+        Algebra.concat([doc_comment_doc(doc, fenced?), Algebra.line(), doc_node])
 
       _ ->
         doc_node

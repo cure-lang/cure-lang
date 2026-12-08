@@ -77,6 +77,7 @@ declared computed tactic; it is not a general tactic-block introducer.
 | Form | Role | §
 |---|---|---|
 | `have <name> [: <Prop>] = <expr>` | name a checked local fact | [3.1](#31-have--named-local-facts) |
+| `proof <name> : <lhs> == <rhs>` | inline kernel-checked equality refinement witness | — |
 | `proof chain` | equational reasoning block | [3.2](#32-proof-chain--equational-reasoning) |
 | `because <expr>` / `because` + block | justify one chain step | [3.3](#33-because--justifying-a-step) |
 | `simplify` | close the goal by approved reduction | [3.4](#34-simplify) |

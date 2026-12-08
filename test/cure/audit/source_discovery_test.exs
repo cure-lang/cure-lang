@@ -88,7 +88,7 @@ defmodule Cure.Audit.SourceDiscoveryTest do
     assert {:ok, _} = Mix.Tasks.Cure.BundleStdlib.bundle("lib/trusted", trusted)
 
     assert {:ok, report} = Cure.Audit.CLI.check_trusted()
-    assert report =~ "6 module(s)"
+    assert report =~ "7 module(s)"
     assert Source.locate("Trusted.Env") == {:ok, Path.join(trusted, "env.cure")}
 
     baseline = Path.join(trusted, "env.trust")

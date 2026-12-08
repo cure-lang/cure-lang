@@ -444,13 +444,11 @@ defmodule Cure.Compiler.DepGraph do
   defp collect_uses(ast), do: walk(ast, [], &use_collector/2) |> Enum.reverse()
 
   defp use_collector({:import, meta, _}, acc) when is_list(meta) do
-    case Keyword.get(meta, :source) do
-      source when is_binary(source) ->
-        [%{target: source, line: Keyword.get(meta, :line, 1)} | acc]
+    line = Keyword.get(meta, :line, 1)
 
-      _ ->
-        acc
-    end
+    meta
+    |> Cure.Compiler.Parser.FixityScan.import_sources()
+    |> Enum.reduce(acc, fn target, a -> [%{target: target, line: line} | a] end)
   end
 
   defp use_collector(_node, acc), do: acc

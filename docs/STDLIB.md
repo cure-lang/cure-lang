@@ -141,7 +141,8 @@ for `Cure.Stdlib.Preload.known_groups/0`):
 - `:network` -- reserved; no `lib/std/*.cure` module currently declares this
   group.
 - `:trusted` -- the second-level library under `lib/trusted/`:
-  `Trusted.Error`, `Trusted.File`, and the namespace probe. These are **not**
+  `Trusted.Beam`, `Trusted.Env`, `Trusted.Error`, `Trusted.File`,
+  `Trusted.Probe`, `Trusted.Random`, and `Trusted.Time`. These are **not**
   kernel-checked; see [`TRUSTED.md`](TRUSTED.md).
 
 Groups are **selection tags only** — they say *which* modules a `kind:`
@@ -159,12 +160,16 @@ through `Cure.Stdlib.Preload.preload/1` and
 `Cure.REPL.Docs.default_uses/1`. See `docs/REPL.md` for the TOML
 shape and worked examples.
 
-## 0.34 module map
+## 0.39 module map
 
 This is a curated map for choosing a module; it is deliberately not an API
 inventory. Signatures, member descriptions, examples, and source links belong
 in the generated module pages so they cannot drift from `lib/std/*.cure`.
-Modules added or substantially reshaped by the dependent pipeline include:
+All container modules (`Std.List`, `Std.Map`, `Std.Set`, `Std.NonEmpty`,
+`Std.Vector`, `Std.Iter`, `Std.String`, `Std.Binary`, `Std.Option`,
+`Std.Result`, `Std.CRDT`) follow a unified **container-first** argument order
+for pipe-friendly chaining (`|>`). Modules added or substantially reshaped by
+the dependent pipeline include:
 
 - **Primitive and bootstrap homes** -- `Std.Int`, `Std.Float`, `Std.Char`,
   `Std.Atom`, `Std.Binary`, `Std.Bool`, `Std.Unit`, and `Std.Nat`.

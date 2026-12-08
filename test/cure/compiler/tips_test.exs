@@ -231,4 +231,20 @@ defmodule Cure.Compiler.TipsTest do
     diags = Cure.LSP.Server.compute_diagnostics("file:///tmp/lsp_tips_demo.cure", src)
     assert Enum.any?(diags, &(&1["code"] == "H001" and &1["severity"] == 4))
   end
+
+  test "consecutive use Std.* imports suggest grouped use Std.{...}" do
+    src = """
+    mod M
+      use Std.Io
+      use Std.String
+      use Std.List
+
+      fn f(x: Int) -> Int = x
+    """
+
+    tips = Tips.analyze_source(src)
+    tip = Enum.find(tips, &(&1.payload.rule == :consecutive_uses_to_group))
+    assert tip
+    assert Cure.Diagnostic.message(tip) =~ "use Std.{Io, String, List}"
+  end
 end

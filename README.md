@@ -216,19 +216,25 @@ Compile it with `mix cure.compile_stdlib`.
 - **`Std.Core`** -- identity, composition, application, and other foundational
   combinators. `Option` and `Result` now live in their canonical
   `Std.Option` and `Std.Result` modules
-- **`Std.List`** (29 functions) -- length, is_empty, head, tail, last, cons,
+- **`Std.List`** (32 functions) -- length, is_empty, head, tail, last, cons,
   append, concat, reverse, map, filter, foldl, foldr, flat_map, zip_with, nth,
   at, set_at, take, drop, contains, find, any, all, uncons, split_first, sum,
-  product, count
-- **`Std.Math`** (18 functions) -- abs, sqrt, pow, log, log2, log10, ceil,
-  floor, round, pi, max, min, clamp, sign, negate, is_even, is_odd, safe_div
-- **`Std.String`** (34 functions) -- characters, from_characters, length,
+  product, count, replicate, with_index, sort_by
+- **`Std.Map` / `Std.Set` / `Std.NonEmpty`** -- container-first (pipe-friendly)
+  collections (`new() |> put(:k, v) |> update(:k, 0, _ + 1) |> fetch(:k)`),
+  including `Std.Map.entries/1`, `Std.Map.frequencies/1`, `Std.Map.put_new/3`,
+  and `Std.Set` over `Map(t, Bool)`
+- **`Std.Math`** (23 functions) -- abs, sqrt, pow, log, log2, log10, ceil,
+  floor, round, pi, max, min, clamp, sign, negate, is_even, is_odd, safe_div,
+  gcd, rem_euclid, isqrt, digits, undigits
+- **`Std.String`** (39 functions) -- characters, from_characters, length,
   is_empty, concat, downcase, upcase, lowercased, uppercased,
   lowercased_character, uppercased_character, has_prefix, has_suffix,
   contains, first, last, prefix, suffix, drop_first, drop_last, trim,
-  trim_leading, trim_trailing, split, split_on, from_int, from_float,
-  from_atom, to_int, to_float, to_existing_atom, unsafe_to_atom, repeat,
-  reverse (`to_atom` was split into `to_existing_atom` and `unsafe_to_atom`)
+  trim_leading, trim_trailing, split, split_once, split_on, from_int,
+  from_int_base, from_float, from_atom, to_int, to_float, to_existing_atom,
+  unsafe_to_atom, repeat, reverse, lines, join, pad_trailing (`to_atom` was
+  split into `to_existing_atom` and `unsafe_to_atom`)
 - **`Std.Tuple`** -- canonical flat tuple types and projections:
   `first`, `second`, `swap`, and n-ary accessors such as `third`
 - **`Std.Optic`** -- statically typed lenses, affine traversals, and
@@ -239,8 +245,13 @@ Compile it with `mix cure.compile_stdlib`.
   `==`, `!=`, `<`, `<=`, `>`, `>=`, and `compare`
 - **`Std.Equivalent`** -- the inductive identity type and its
   kernel-checked `reflexive`, `sym`, `trans`, and `cong` proofs
-- **`Std.Io`** (8 functions) -- put_chars, println, print, int_to_string,
-  float_to_string, atom_to_string, print_int, print_float
+- **`Std.Io`** (9 functions) -- put_chars, println, print, int_to_string,
+  float_to_string, atom_to_string, print_int, println_int, print_float
+- **`Trusted.*`** (7 audited FFI modules) -- `Trusted.Error`, `Trusted.File`
+  (`read`, `read_or`, `read_lines`, `write`, ...), `Trusted.Env`,
+  `Trusted.Random`, `Trusted.Time` (`monotonic_us`, `measure_us`, `measure_ms`,
+  `sleep_ms`), `Trusted.Beam` (`MemoryKind`, `memory`, `memory_total`), and
+  `Trusted.Probe`; see [docs/TRUSTED.md](docs/TRUSTED.md)
 - **`Std.System`** (8 functions) -- monotonic_time, system_time, timestamp_ms,
   timestamp_us, node, otp_version, cpu_count, exit
 - **`Std.Actor`** (v0.25.0; rebuilt as a source macro in 0.34) --
@@ -359,6 +370,7 @@ cure check examples/protocols.cure
 - [Documentation Tooling](docs/DOC.md) -- `cure doc` pipeline, `[doc]` config, placeholder interpolation, Makeup highlighting, REPL Markdown renderer (v0.29.0)
 - [John](docs/JOHN.md) -- `mix cure.john`, `cure john`, and the `:john` REPL meta-command; collector / renderer / Marcli fallback reference (v0.30.0)
 - [Standard Library](docs/STDLIB.md) -- API reference for the stdlib modules (every module now ships a `## Examples` block)
+- [Trusted Layer](docs/TRUSTED.md) -- audited `Trusted.*` FFI boundary (`Trusted.File`, `Trusted.Env`, `Trusted.Random`, `Trusted.Time`, `Trusted.Beam`, `Trusted.Error`) and `cure audit trust --check`
 
 ## Building
 
@@ -393,12 +405,18 @@ full inventory and [`blog/2026-12-07-cure-v0.39.0.md`](blog/2026-12-07-cure-v0.3
 for the latest release narrative.
 
 ### Release history
-- **v0.37.0 – v0.39.0 -- Trusted FFI Boundary, Kernel-Checked Refinements & Proof Tooling**:
-  introduced the audited `Trusted.*` FFI layer with SHA-256 `.trust` snapshots
-  (`cure audit trust --check`), `Std.Refine` (`Sigma`-backed kernel-checked
-  refinements), `Std.CRDT.Proof`, first-class `proofs/` source-root tier,
-  MCP proof-state & tactic tools (`docs/MCP.md`), and major stdlib/elaboration
-  performance improvements. See [`CHANGELOG.md`](CHANGELOG.md) for details.
+- **v0.37.0 – v0.39.0 -- Trusted FFI Boundary, Kernel-Checked Refinements, Ergonomics Sugar & Compiler Tips**:
+  introduced the audited `Trusted.*` FFI layer (7 modules including `Trusted.Beam`,
+  `Trusted.File.read_or`/`read_lines`, `Trusted.Time.measure_us`/`measure_ms`) with
+  SHA-256 `.trust` snapshots (`cure audit trust --check`), `Std.Refine`,
+  `Std.CRDT.Proof`, first-class `proofs/` source-root tier, MCP proof-state &
+  tactic tools (`docs/MCP.md`), container-first `Std.Map`/`Std.Set`/`Std.NonEmpty`,
+  ergonomics sugar (pipe-into-`match`, pipe into bare qualified names, operator
+  placeholder lambdas `_ != ""`, bare `Unit` statements in blocks, `const`/`local const`,
+  inline `proof name : lhs == rhs`, tuple/ADT parameter destructuring, `matches(x, Pat)`,
+  tuple literal patterns, multi-line list literals), and Compiler Tips (`H001`,
+  `--no-tips`, `@allow(:tips)`, LSP severity 4 hints). See [`CHANGELOG.md`](CHANGELOG.md)
+  for details.
 - **v0.36.0 -- Universe Polymorphism, Interactive Tactics & Mechanised Verification**:
   end-to-end Agda-style universe polymorphism (`Cure.Core.UniverseLevel`,
   unbounded cumulativity with `Universe.ceiling/0` removed, surface universe

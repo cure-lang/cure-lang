@@ -40,8 +40,8 @@ mix escript.build
 ```
 
 `mix compile` also compiles the self-hosted standard and trusted libraries
-(75 modules under `lib/std/`, 6 `Trusted.*` modules under `lib/trusted/`, plus
-the 11-module embedded Regex package -- 92 modules total) into
+(75 modules under `lib/std/`, 7 `Trusted.*` modules under `lib/trusted/`, plus
+the 11-module embedded Regex package -- 93 modules total) into
 `_build/cure/ebin/`. `mix escript.build` produces a single executable `cure` in
 the repository root:
 
@@ -646,7 +646,7 @@ cure repl
 ```
 
 ```text
-Cure REPL v0.34.0  (type :help for commands, :quit to exit)
+Cure REPL v0.39.0  (type :help for commands, :quit to exit)
 cure(1)> 1 + 1
 => 2
 cure(2)> :t 42

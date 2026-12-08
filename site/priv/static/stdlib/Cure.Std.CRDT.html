@@ -4,37 +4,22 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
-    <meta name="project" content="Cure Standard Library v0.38.0">
+    <meta name="generator" content="ExDoc v0.40.5">
+    <meta name="project" content="Cure Standard Library v0.39.0">
 
       <meta name="author" content="Aleksei Matiushkin">
 
 
-    <title>Std.CRDT — Cure Standard Library v0.38.0</title>
+    <title>Std.CRDT — Cure Standard Library v0.39.0</title>
 
-    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+    <link rel="stylesheet" href="dist/html-QAIJMREP.css" />
 
       <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.CRDT.html" />
 
-    <script defer src="dist/sidebar_items-9AB34EAD.js"></script>
+    <script defer src="dist/sidebar_items-2501AD16.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-TOTKIH64.js"></script>
 <style>
-  :root {
-    --main: hsl(24, 88%, 50%);
-    --mainDark: hsl(21, 86%, 41%);
-    --mainDarkest: hsl(18, 84%, 32%);
-    --mainLight: hsl(27, 90%, 60%);
-    --mainLightest: hsl(30, 92%, 72%);
-    --searchBarFocusColor: #e86a17;
-    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
-  }
-
-  body.dark {
-    --link-color: hsl(28, 92%, 68%);
-    --link-visited-color: hsl(24, 82%, 58%);
-  }
-
   .cure-kw {
     color: #c2410c;
     font-weight: 700;
@@ -66,7 +51,7 @@
 
   </head>
   <body>
-    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebar-width",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
 </script>
 
 <div class="body-wrapper">
@@ -85,7 +70,7 @@
 Cure Standard Library
         </a>
         <div class="sidebar-projectVersion" translate="no">
-          v0.38.0
+          v0.39.0
         </div>
       </div>
     </div>
@@ -142,14 +127,14 @@ Cure Standard Library
   <div class="heading-with-actions top-heading">
     <h1>
       <span translate="no">Std.<wbr />CRDT</span> 
-      <small class="app-vsn" translate="no">(Cure Standard Library v0.38.0)</small>
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.39.0)</small>
 
     </h1>
 
 
 
 
-      <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/crdt.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
@@ -180,6 +165,885 @@ reconcile conflicting updates deterministically.</p><h2 id="module-examples" cla
 
 </div>
 
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#g_empty/0" data-no-tooltip="" translate="no">g_empty() -&gt; GCounter</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Empty <code class="inline">GCounter</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#g_increment/4" data-no-tooltip="" translate="no">g_increment(replica: Type, c: GCounter, node: replica, by: Int) -&gt; GCounter</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Increment <code class="inline">c</code> by <code class="inline">by</code> on replica <code class="inline">node</code> (positive numbers only).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#g_merge/2" data-no-tooltip="" translate="no">g_merge(a: GCounter, b: GCounter) -&gt; GCounter</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Merge two <code class="inline">GCounter</code>s by taking the per-replica max.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#g_value/1" data-no-tooltip="" translate="no">g_value(c: GCounter) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Current value of the <code class="inline">GCounter</code>: sum of per-replica counts.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#lww_empty/2" data-no-tooltip="" translate="no">lww_empty(replica: Type, node: replica) -&gt; LWWRegister</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Empty <code class="inline">LWWRegister</code> bound to <code class="inline">node</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#lww_merge/2" data-no-tooltip="" translate="no">lww_merge(a: LWWRegister, b: LWWRegister) -&gt; LWWRegister</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Merge by selecting the side with the higher timestamp; ties
+break on node id.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#lww_set/5" data-no-tooltip="" translate="no">lww_set(replica: Type, r: LWWRegister, value: t, stamp: Int, node: replica) -&gt; LWWRegister</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Write <code class="inline">value</code> with timestamp <code class="inline">stamp</code> from replica <code class="inline">node</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#lww_value/1" data-no-tooltip="" translate="no">lww_value(r: LWWRegister) -&gt; Option(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Current value of the register, or <code class="inline">None()</code> if nothing has been written.
+An empty register has no <code class="inline">t</code> to return; it used to hand back the atom
+<code class="inline">:empty</code> under a declared <code class="inline">-&gt; t</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#mv_empty/0" data-no-tooltip="" translate="no">mv_empty() -&gt; MVRegister</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Empty <code class="inline">MVRegister</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#mv_merge/2" data-no-tooltip="" translate="no">mv_merge(a: MVRegister, b: MVRegister) -&gt; MVRegister</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Merge by taking the union of non-dominated writes.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#mv_values/1" data-no-tooltip="" translate="no">mv_values(r: MVRegister) -&gt; List(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>List of currently-live values.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#mv_write/5" data-no-tooltip="" translate="no">mv_write(replica: Type, r: MVRegister, value: t, stamp: Int, node: replica) -&gt; MVRegister</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Write <code class="inline">value</code> on replica <code class="inline">node</code> with timestamp <code class="inline">stamp</code>; concurrent
+writes are retained.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#or_add/5" data-no-tooltip="" translate="no">or_add(replica: Type, s: ORSet, node: replica, tag: Int, elem: t) -&gt; ORSet</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Add <code class="inline">elem</code> to the set on replica <code class="inline">node</code>, identifying the addition
+with <code class="inline">tag</code> so it survives a concurrent remove. <code class="inline">tag</code> must never be
+reused for the same <code class="inline">node</code> — see <code class="inline">lww_set</code>'s <code class="inline">stamp</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#or_empty/0" data-no-tooltip="" translate="no">or_empty() -&gt; ORSet</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Empty <code class="inline">ORSet</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#or_merge/2" data-no-tooltip="" translate="no">or_merge(a: ORSet, b: ORSet) -&gt; ORSet</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Merge two <code class="inline">ORSet</code>s via tag union.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#or_remove/2" data-no-tooltip="" translate="no">or_remove(s: ORSet, elem: t) -&gt; ORSet</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Remove <code class="inline">elem</code> from the set; only removes tags this replica has
+observed, so concurrent re-adds from other replicas are retained.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#or_value/1" data-no-tooltip="" translate="no">or_value(s: ORSet) -&gt; List(t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>List of current elements.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#pn_decrement/4" data-no-tooltip="" translate="no">pn_decrement(replica: Type, c: PNCounter, node: replica, by: Int) -&gt; PNCounter</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Decrement by <code class="inline">by</code> on replica <code class="inline">node</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#pn_empty/0" data-no-tooltip="" translate="no">pn_empty() -&gt; PNCounter</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Empty <code class="inline">PNCounter</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#pn_increment/4" data-no-tooltip="" translate="no">pn_increment(replica: Type, c: PNCounter, node: replica, by: Int) -&gt; PNCounter</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Increment by <code class="inline">by</code> on replica <code class="inline">node</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#pn_merge/2" data-no-tooltip="" translate="no">pn_merge(a: PNCounter, b: PNCounter) -&gt; PNCounter</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Merge two <code class="inline">PNCounter</code>s component-wise.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#pn_value/1" data-no-tooltip="" translate="no">pn_value(c: PNCounter) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Current value: <code class="inline">sum(p) - sum(n)</code>.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="g_empty/0">
+
+  <div class="detail-header">
+    <a href="#g_empty/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">g_empty() -&gt; GCounter</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L82" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">g_empty</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">GCounter</span></code></pre>
+
+      </div>
+
+<p>Empty <code class="inline">GCounter</code>.</p>
+  </section>
+</section>
+<section class="detail" id="g_increment/4">
+
+  <div class="detail-header">
+    <a href="#g_increment/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">g_increment(replica: Type, c: GCounter, node: replica, by: Int) -&gt; GCounter</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L86" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">g_increment</span><span class="p" data-group-id="group-1">(</span><span class="n">replica</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">GCounter</span><span class="p">,</span><span class="w"> </span><span class="n">node</span><span class="p">:</span><span class="w"> </span><span class="n">replica</span><span class="p">,</span><span class="w"> </span><span class="k">by</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">GCounter</span></code></pre>
+
+      </div>
+
+<p>Increment <code class="inline">c</code> by <code class="inline">by</code> on replica <code class="inline">node</code> (positive numbers only).</p>
+  </section>
+</section>
+<section class="detail" id="g_merge/2">
+
+  <div class="detail-header">
+    <a href="#g_merge/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">g_merge(a: GCounter, b: GCounter) -&gt; GCounter</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L94" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">g_merge</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">GCounter</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">GCounter</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">GCounter</span></code></pre>
+
+      </div>
+
+<p>Merge two <code class="inline">GCounter</code>s by taking the per-replica max.</p>
+  </section>
+</section>
+<section class="detail" id="g_value/1">
+
+  <div class="detail-header">
+    <a href="#g_value/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">g_value(c: GCounter) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L90" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">g_value</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">GCounter</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Current value of the <code class="inline">GCounter</code>: sum of per-replica counts.</p>
+  </section>
+</section>
+<section class="detail" id="lww_empty/2">
+
+  <div class="detail-header">
+    <a href="#lww_empty/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">lww_empty(replica: Type, node: replica) -&gt; LWWRegister</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L147" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">lww_empty</span><span class="p" data-group-id="group-1">(</span><span class="n">replica</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">node</span><span class="p">:</span><span class="w"> </span><span class="n">replica</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">LWWRegister</span></code></pre>
+
+      </div>
+
+<p>Empty <code class="inline">LWWRegister</code> bound to <code class="inline">node</code>.</p>
+  </section>
+</section>
+<section class="detail" id="lww_merge/2">
+
+  <div class="detail-header">
+    <a href="#lww_merge/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">lww_merge(a: LWWRegister, b: LWWRegister) -&gt; LWWRegister</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L162" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">lww_merge</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">LWWRegister</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">LWWRegister</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">LWWRegister</span></code></pre>
+
+      </div>
+
+<p>Merge by selecting the side with the higher timestamp; ties
+break on node id.</p>
+  </section>
+</section>
+<section class="detail" id="lww_set/5">
+
+  <div class="detail-header">
+    <a href="#lww_set/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">lww_set(replica: Type, r: LWWRegister, value: t, stamp: Int, node: replica) -&gt; LWWRegister</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L151" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">lww_set</span><span class="p" data-group-id="group-1">(</span><span class="n">replica</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">LWWRegister</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">stamp</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">node</span><span class="p">:</span><span class="w"> </span><span class="n">replica</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">LWWRegister</span></code></pre>
+
+      </div>
+
+<p>Write <code class="inline">value</code> with timestamp <code class="inline">stamp</code> from replica <code class="inline">node</code>.</p>
+  </section>
+</section>
+<section class="detail" id="lww_value/1">
+
+  <div class="detail-header">
+    <a href="#lww_value/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">lww_value(r: LWWRegister) -&gt; Option(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L157" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">lww_value</span><span class="p" data-group-id="group-1">(</span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">LWWRegister</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Current value of the register, or <code class="inline">None()</code> if nothing has been written.
+An empty register has no <code class="inline">t</code> to return; it used to hand back the atom
+<code class="inline">:empty</code> under a declared <code class="inline">-&gt; t</code>.</p>
+  </section>
+</section>
+<section class="detail" id="mv_empty/0">
+
+  <div class="detail-header">
+    <a href="#mv_empty/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">mv_empty() -&gt; MVRegister</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L168" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">mv_empty</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">MVRegister</span></code></pre>
+
+      </div>
+
+<p>Empty <code class="inline">MVRegister</code>.</p>
+  </section>
+</section>
+<section class="detail" id="mv_merge/2">
+
+  <div class="detail-header">
+    <a href="#mv_merge/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">mv_merge(a: MVRegister, b: MVRegister) -&gt; MVRegister</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L181" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">mv_merge</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">MVRegister</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">MVRegister</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">MVRegister</span></code></pre>
+
+      </div>
+
+<p>Merge by taking the union of non-dominated writes.</p>
+  </section>
+</section>
+<section class="detail" id="mv_values/1">
+
+  <div class="detail-header">
+    <a href="#mv_values/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">mv_values(r: MVRegister) -&gt; List(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L177" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">mv_values</span><span class="p" data-group-id="group-1">(</span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">MVRegister</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>List of currently-live values.</p>
+  </section>
+</section>
+<section class="detail" id="mv_write/5">
+
+  <div class="detail-header">
+    <a href="#mv_write/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">mv_write(replica: Type, r: MVRegister, value: t, stamp: Int, node: replica) -&gt; MVRegister</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L173" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">mv_write</span><span class="p" data-group-id="group-1">(</span><span class="n">replica</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">MVRegister</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">stamp</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">node</span><span class="p">:</span><span class="w"> </span><span class="n">replica</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">MVRegister</span></code></pre>
+
+      </div>
+
+<p>Write <code class="inline">value</code> on replica <code class="inline">node</code> with timestamp <code class="inline">stamp</code>; concurrent
+writes are retained.</p>
+  </section>
+</section>
+<section class="detail" id="or_add/5">
+
+  <div class="detail-header">
+    <a href="#or_add/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">or_add(replica: Type, s: ORSet, node: replica, tag: Int, elem: t) -&gt; ORSet</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L128" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">or_add</span><span class="p" data-group-id="group-1">(</span><span class="n">replica</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">ORSet</span><span class="p">,</span><span class="w"> </span><span class="n">node</span><span class="p">:</span><span class="w"> </span><span class="n">replica</span><span class="p">,</span><span class="w"> </span><span class="n">tag</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">elem</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ORSet</span></code></pre>
+
+      </div>
+
+<p>Add <code class="inline">elem</code> to the set on replica <code class="inline">node</code>, identifying the addition
+with <code class="inline">tag</code> so it survives a concurrent remove. <code class="inline">tag</code> must never be
+reused for the same <code class="inline">node</code> — see <code class="inline">lww_set</code>'s <code class="inline">stamp</code>.</p>
+  </section>
+</section>
+<section class="detail" id="or_empty/0">
+
+  <div class="detail-header">
+    <a href="#or_empty/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">or_empty() -&gt; ORSet</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L122" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">or_empty</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ORSet</span></code></pre>
+
+      </div>
+
+<p>Empty <code class="inline">ORSet</code>.</p>
+  </section>
+</section>
+<section class="detail" id="or_merge/2">
+
+  <div class="detail-header">
+    <a href="#or_merge/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">or_merge(a: ORSet, b: ORSet) -&gt; ORSet</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L141" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">or_merge</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">ORSet</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">ORSet</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ORSet</span></code></pre>
+
+      </div>
+
+<p>Merge two <code class="inline">ORSet</code>s via tag union.</p>
+  </section>
+</section>
+<section class="detail" id="or_remove/2">
+
+  <div class="detail-header">
+    <a href="#or_remove/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">or_remove(s: ORSet, elem: t) -&gt; ORSet</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L133" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">or_remove</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">ORSet</span><span class="p">,</span><span class="w"> </span><span class="n">elem</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">ORSet</span></code></pre>
+
+      </div>
+
+<p>Remove <code class="inline">elem</code> from the set; only removes tags this replica has
+observed, so concurrent re-adds from other replicas are retained.</p>
+  </section>
+</section>
+<section class="detail" id="or_value/1">
+
+  <div class="detail-header">
+    <a href="#or_value/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">or_value(s: ORSet) -&gt; List(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L137" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">or_value</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">ORSet</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>List of current elements.</p>
+  </section>
+</section>
+<section class="detail" id="pn_decrement/4">
+
+  <div class="detail-header">
+    <a href="#pn_decrement/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">pn_decrement(replica: Type, c: PNCounter, node: replica, by: Int) -&gt; PNCounter</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L108" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">pn_decrement</span><span class="p" data-group-id="group-1">(</span><span class="n">replica</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">PNCounter</span><span class="p">,</span><span class="w"> </span><span class="n">node</span><span class="p">:</span><span class="w"> </span><span class="n">replica</span><span class="p">,</span><span class="w"> </span><span class="k">by</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">PNCounter</span></code></pre>
+
+      </div>
+
+<p>Decrement by <code class="inline">by</code> on replica <code class="inline">node</code>.</p>
+  </section>
+</section>
+<section class="detail" id="pn_empty/0">
+
+  <div class="detail-header">
+    <a href="#pn_empty/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">pn_empty() -&gt; PNCounter</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L100" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">pn_empty</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">PNCounter</span></code></pre>
+
+      </div>
+
+<p>Empty <code class="inline">PNCounter</code>.</p>
+  </section>
+</section>
+<section class="detail" id="pn_increment/4">
+
+  <div class="detail-header">
+    <a href="#pn_increment/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">pn_increment(replica: Type, c: PNCounter, node: replica, by: Int) -&gt; PNCounter</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L104" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">pn_increment</span><span class="p" data-group-id="group-1">(</span><span class="n">replica</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">PNCounter</span><span class="p">,</span><span class="w"> </span><span class="n">node</span><span class="p">:</span><span class="w"> </span><span class="n">replica</span><span class="p">,</span><span class="w"> </span><span class="k">by</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">PNCounter</span></code></pre>
+
+      </div>
+
+<p>Increment by <code class="inline">by</code> on replica <code class="inline">node</code>.</p>
+  </section>
+</section>
+<section class="detail" id="pn_merge/2">
+
+  <div class="detail-header">
+    <a href="#pn_merge/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">pn_merge(a: PNCounter, b: PNCounter) -&gt; PNCounter</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L116" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">pn_merge</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">PNCounter</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">PNCounter</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">PNCounter</span></code></pre>
+
+      </div>
+
+<p>Merge two <code class="inline">PNCounter</code>s component-wise.</p>
+  </section>
+</section>
+<section class="detail" id="pn_value/1">
+
+  <div class="detail-header">
+    <a href="#pn_value/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">pn_value(c: PNCounter) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/crdt.cure#L112" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">pn_value</span><span class="p" data-group-id="group-1">(</span><span class="n">c</span><span class="p">:</span><span class="w"> </span><span class="nc">PNCounter</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Current value: <code class="inline">sum(p) - sum(n)</code>.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
 
     <footer class="footer">
 
@@ -196,10 +1060,9 @@ reconcile conflicting updates deterministically.</p><h2 id="module-examples" cla
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
-            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
-
+          <a href="https://cure-lang.org" title="Cure" target="_blank" translate="no">Cure programming language</a>
         </p>
 
 

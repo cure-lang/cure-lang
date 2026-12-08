@@ -79,6 +79,9 @@ used throughout.
 
 - [`STDLIB.md`](STDLIB.md) -- the standard-library orientation guide and topic
   map (the generated module pages are authoritative).
+- [`TRUSTED.md`](TRUSTED.md) -- the audited `Trusted.*` FFI layer
+  (`Trusted.File`, `Trusted.Env`, `Trusted.Random`, `Trusted.Time`,
+  `Trusted.Beam`, `Trusted.Error`) and `cure audit trust --check`.
 - [`PUBLISHING.md`](PUBLISHING.md) -- publishing Cure packages.
 - [`PACKAGE_REGISTRY.md`](PACKAGE_REGISTRY.md) -- the package registry design.
 - [`PROOF_CARRYING.md`](PROOF_CARRYING.md) -- proof-carrying packages

@@ -286,9 +286,14 @@ mod Std.List
 
   ## Build a list containing `n` copies of `value` (`[]` when `n <= 0`).
   fn replicate(n: Int, value: t) -> List(t) =
-    pickup
-      n <= 0 -> []
-      else   -> [value | replicate(n - 1, value)]
+    match n
+      FromNat(k) -> replicate_nat(k, value)
+      NegativeSuccessor(_) -> []
+
+  local fn replicate_nat(k: Nat, value: t) -> List(t) =
+    match k
+      Z() -> []
+      S(rest) -> [value | replicate_nat(rest, value)]
 
   ## Pair each element of `list` with its 0-based index: `%[elem, idx]`.
   fn with_index(list: List(t)) -> List(Tuple(t, Int)) = with_index_from(list, 0)

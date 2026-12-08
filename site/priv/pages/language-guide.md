@@ -457,17 +457,37 @@ witness.
 See the dedicated [Patterns reference](https://github.com/cure-lang/cure-lang/blob/main/docs/PATTERNS.md)
 for the full AST-to-Erlang mapping.
 
-## Pipe operator
+## Pipe operator & ergonomics sugar
 
-The pipe operator `|>` passes the result of the left expression as the first argument to the function on the right:
+The pipe operator `|>` passes the result of the left expression as the first argument to the function on the right. Pipelines also support operator placeholder lambdas (`_ > 0`, `_ * 2`, `_ + _`), piping into bare qualified names (`Std.List.sum`), and piping directly into `match`:
 
 ```cure
 fn process(xs: List(Int)) -> Int =
   xs
-  |> Std.List.filter(fn(x) -> x > 0)
-  |> Std.List.map(fn(x) -> x * 2)
-  |> Std.List.sum()
+  |> Std.List.filter(_ > 0)
+  |> Std.List.map(_ * 2)
+  |> Std.List.sum
 ```
+
+All container modules (`Std.Map`, `Std.Set`, `Std.NonEmpty`, `Std.List`, `Std.String`, `Std.Option`, `Std.Result`) take the container first so pipelines compose without wrappers:
+
+```cure
+Std.Map.new()
+|> Std.Map.put(:a, 1)
+|> Std.Map.update(:a, 0, _ + 10)
+|> Std.Map.fetch(:a)
+|> match
+  Some(v) -> v
+  None()  -> 0
+```
+
+Other v0.39 ergonomics:
+- **Bare `Unit` block statements**: sequential `Unit`-typed expressions (`Std.Io.println(...)`, `Std.Test.assert_eq(...)`) need no `let _: Unit =`.
+- **Module-level `const` / `local const`**: `const ring_size: Int = 6`, referenced bare without `()`.
+- **Inline `proof`**: `proof seven_by_seven : 91 + 105 == 196`.
+- **Parameter destructuring**: `fn add(%[a, b]: Tuple(Int, Int)) -> Int = a + b` and `fn sum_box(Box(a, b): Box) -> Int = a + b`.
+- **`matches(expr, Pattern)`**: boolean pattern predicate (`matches(opt, Some(_))`).
+- **Multi-line list literals & tuple literal patterns** (including negative integers like `%[-1, -1]`).
 
 ## ADTs (algebraic data types)
 
@@ -491,7 +511,9 @@ fn nothing() -> Option(Int) = None()
 fn make_color() -> Color = Red()
 
 fn safe_divide(a: Int, b: Int) -> Result(Int, String) =
-  if b == 0 then Error("division by zero") else Ok(a / b)
+  pickup
+    b == 0 -> Error("division by zero")
+    else   -> Ok(a / b)
 ```
 
 Destructure ADTs with `match`:

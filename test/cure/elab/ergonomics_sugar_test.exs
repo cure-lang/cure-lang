@@ -311,4 +311,20 @@ defmodule Cure.Elab.ErgonomicsSugarTest do
     assert apply(:"Cure.ErgoTupleLitPat", :classify, [{0, 42}]) == 42
     assert apply(:"Cure.ErgoTupleLitPat", :classify, [{3, 4}]) == 99
   end
+
+  test "grouped multi-module use Std.{List, Map, Option, String}" do
+    src = """
+    mod ErgoMultiUse
+      use Std.{List, Map, Option, String}
+
+      fn run() -> Int =
+        new()
+        |> put(:a, length("hello"))
+        |> fetch(:a)
+        |> unwrap(0)
+    """
+
+    assert {:ok, _} = Compiler.compile_and_load(src)
+    assert apply(:"Cure.ErgoMultiUse", :run, []) == 5
+  end
 end

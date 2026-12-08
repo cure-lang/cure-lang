@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.5">
+    <meta name="project" content="Cure Standard Library v0.39.0">
+
+      <meta name="author" content="Aleksei Matiushkin">
+
+
+    <title>Trusted.Beam — Cure Standard Library v0.39.0</title>
+
+    <link rel="stylesheet" href="dist/html-QAIJMREP.css" />
+
+      <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Trusted.Beam.html" />
+
+    <script defer src="dist/sidebar_items-2501AD16.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-TOTKIH64.js"></script>
+<style>
+  .cure-kw {
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  body.dark .cure-kw {
+    color: #fb923c;
+    font-weight: 700;
+  }
+
+  .specs pre code.makeup {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .makeup .kd,
+  .makeup .k {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  body.dark .makeup .kd,
+  body.dark .makeup .k {
+    color: #fb923c;
+    font-weight: 600;
+  }
+</style>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebar-width",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+      <div>
+        <a href="api-reference.html" class="sidebar-projectName" translate="no">
+Cure Standard Library
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.39.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of Cure Standard Library</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Trusted.<wbr />Beam</span> 
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.39.0)</small>
+
+    </h1>
+
+
+
+
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/beam.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Runtime BEAM VM introspection for the trusted (unproved) standard library.</p><h2 id="module-why-this-module-exists" class="section-heading"><a href="#module-why-this-module-exists" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Why this module exists</span></h2><p>Inspecting BEAM VM memory is effectful (the answer depends on allocator
+state and garbage collection timing) and therefore cannot live in <code class="inline">Std.*</code>.
+<a href="Cure.Trusted.Beam.html"><code class="inline">Trusted.Beam</code></a> exposes a total, closed-ADT wrapper over <code class="inline">:erlang.memory/1</code>
+so callers cannot pass an unsupported atom and trigger <code class="inline">badarg</code>.</p><h2 id="module-the-trust-contract" class="section-heading"><a href="#module-the-trust-contract" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">The trust contract</span></h2><p>This module satisfies the four rules every <code class="inline">Trusted.*</code> module must meet
+(see <code class="inline">docs/TRUSTED.md</code>):</p><ol><li><strong>Total surface.</strong> <code class="inline">MemoryKind</code> is a closed ADT covering the
+documented OTP memory categories; every public function returns <code class="inline">Int</code>.</li><li><strong>Declared boundary.</strong> Every <code class="inline">@extern</code> carries a <code class="inline">## Trust:</code> block.</li><li><strong>No proof claims.</strong> Nothing here is a proof.</li><li><strong>Reviewable axiom set.</strong> <code class="inline">cure audit trust Trusted.Beam</code> snapshots
+the reachable externs.</li></ol><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">BeamMemoryExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.Beam</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">total_bytes</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">memory</span><span class="p" data-group-id="group-2">(</span><span class="nc">Total</span><span class="p" data-group-id="group-3">(</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:MemoryKind/0" data-no-tooltip="" translate="no">enum MemoryKind</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Category of BEAM VM memory reported by <code class="inline">:erlang.memory/1</code>.</p></div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#memory/1" data-no-tooltip="" translate="no">memory(kind: MemoryKind) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Current BEAM VM memory usage in bytes for <code class="inline">kind</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#memory_total/0" data-no-tooltip="" translate="no">memory_total() -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Total memory currently allocated by the BEAM emulator, in bytes.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_memory/1" data-no-tooltip="" translate="no">raw_memory(kind: Atom) -&gt; Int</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Trust: <code class="inline">:erlang.memory/1</code> answers a non-negative integer byte count for
+every documented memory type atom (<code class="inline">:total</code>, <code class="inline">:processes</code>,
+<code class="inline">:processes_used</code>, <code class="inline">:system</code>, <code class="inline">:atom</code>, <code class="inline">:binary</code>, <code class="inline">:ets</code>). OTP <code class="inline">erts</code>
+reference, <code class="inline">erlang</code> module. <a href="#memory/1"><code class="inline">memory/1</code></a> only ever passes those seven
+atoms, so <code class="inline">badarg</code> cannot occur.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:MemoryKind/0">
+
+  <div class="detail-header">
+    <a href="#t:MemoryKind/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">enum MemoryKind</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/beam.cure#L34" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="n">enum</span><span class="w"> </span><span class="nc">MemoryKind</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Total</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Processes</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">ProcessesUsed</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">System</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Atom</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Binary</span></code></pre>
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="w">  </span><span class="nc">Ets</span></code></pre>
+
+      </div>
+
+<p>Category of BEAM VM memory reported by <code class="inline">:erlang.memory/1</code>.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="memory/1">
+
+  <div class="detail-header">
+    <a href="#memory/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">memory(kind: MemoryKind) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/beam.cure#L62" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">memory</span><span class="p" data-group-id="group-1">(</span><span class="n">kind</span><span class="p">:</span><span class="w"> </span><span class="nc">MemoryKind</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Current BEAM VM memory usage in bytes for <code class="inline">kind</code>.</p><h2 id="memory/1-examples" class="section-heading"><a href="#memory/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">BeamMemoryKindExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.Beam</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">proc_bytes</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">memory</span><span class="p" data-group-id="group-2">(</span><span class="nc">Processes</span><span class="p" data-group-id="group-3">(</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="memory_total/0">
+
+  <div class="detail-header">
+    <a href="#memory_total/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">memory_total() -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/beam.cure#L84" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">memory_total</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Total memory currently allocated by the BEAM emulator, in bytes.</p><p>Shorthand for <code class="inline">memory(Total())</code>.</p><h2 id="memory_total/0-examples" class="section-heading"><a href="#memory_total/0-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">BeamMemoryTotalExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.Beam</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">bytes</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">memory_total</span><span class="p" data-group-id="group-2">(</span><span class="p" data-group-id="group-2">)</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="raw_memory/1">
+
+  <div class="detail-header">
+    <a href="#raw_memory/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_memory(kind: Atom) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/beam.cure#L46" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_memory</span><span class="p" data-group-id="group-1">(</span><span class="n">kind</span><span class="p">:</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+<p>Trust: <code class="inline">:erlang.memory/1</code> answers a non-negative integer byte count for
+every documented memory type atom (<code class="inline">:total</code>, <code class="inline">:processes</code>,
+<code class="inline">:processes_used</code>, <code class="inline">:system</code>, <code class="inline">:atom</code>, <code class="inline">:binary</code>, <code class="inline">:ets</code>). OTP <code class="inline">erts</code>
+reference, <code class="inline">erlang</code> module. <a href="#memory/1"><code class="inline">memory/1</code></a> only ever passes those seven
+atoms, so <code class="inline">badarg</code> cannot occur.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
+
+          <a href="https://cure-lang.org" title="Cure" target="_blank" translate="no">Cure programming language</a>
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+<script>
+  (function () {
+    var kwPattern = /\b(type|proof|fn|interface|indices|struct|enum|actor|sup|app|mod|extern|local)\b/g;
+
+    function highlightElement(el) {
+      if (!el || el.dataset.cureHighlighted) return;
+      el.dataset.cureHighlighted = "1";
+      var text = el.textContent;
+      if (!kwPattern.test(text)) return;
+      kwPattern.lastIndex = 0;
+
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = kwPattern.exec(text)) !== null) {
+        if (m.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        var span = document.createElement("span");
+        span.className = "cure-kw";
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      el.textContent = "";
+      el.appendChild(frag);
+    }
+
+    function run() {
+      document.querySelectorAll("h1.signature, .summary-signature a").forEach(highlightElement);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  })();
+</script>
+
+  </body>
+</html>

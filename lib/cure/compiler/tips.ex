@@ -34,6 +34,7 @@ defmodule Cure.Compiler.Tips do
           | :list_pipeline_to_comprehension
           | :nested_lambda_to_multi_param
           | :eta_wrapper_to_bare_fn
+          | :consecutive_uses_to_group
 
   @doc "Parse `source` and collect all compiler tips as `Cure.Diagnostic` hints."
   @spec analyze_source(String.t(), keyword()) :: [Diagnostic.t()]
@@ -103,6 +104,7 @@ defmodule Cure.Compiler.Tips do
       end
 
     acc = check_container(node, ctx, acc)
+    acc = check_consecutive_uses(children, ctx, acc)
     Enum.reduce(children, acc, &walk(&1, ctx, &2))
   end
 
@@ -215,6 +217,61 @@ defmodule Cure.Compiler.Tips do
   end
 
   defp check_container(_node, _ctx, acc), do: acc
+
+  # consecutive_uses_to_group: `use Std.Io` + `use Std.List` -> `use Std.{Io, List}`
+  defp check_consecutive_uses(children, ctx, acc) when is_list(children) do
+    children
+    |> Enum.chunk_by(fn
+      {:import, meta, _} when is_list(meta) ->
+        if Keyword.get(meta, :alias) == nil and Keyword.get(meta, :items, []) == [] and
+             not Keyword.get(meta, :public, false) do
+          import_prefix(Keyword.get(meta, :source))
+        else
+          :other
+        end
+
+      _ ->
+        :other
+    end)
+    |> Enum.reduce(acc, fn
+      [{:import, first_meta, _} = first, {:import, _, _} | _] = run, a ->
+        case import_prefix(Keyword.get(first_meta, :source)) do
+          prefix when is_binary(prefix) ->
+            tails =
+              Enum.map(run, fn {:import, m, _} ->
+                m |> Keyword.get(:source, "") |> String.replace_prefix(prefix <> ".", "")
+              end)
+
+            if Enum.all?(tails, &(not String.contains?(&1, "."))) do
+              emit(
+                a,
+                ctx,
+                :consecutive_uses_to_group,
+                first,
+                "#{length(run)} consecutive `use #{prefix}.*` imports",
+                "`use #{prefix}.{#{Enum.join(tails, ", ")}}`"
+              )
+            else
+              a
+            end
+
+          _ ->
+            a
+        end
+
+      _chunk, a ->
+        a
+    end)
+  end
+
+  defp import_prefix(source) when is_binary(source) do
+    case String.split(source, ".") do
+      [_single] -> nil
+      parts -> parts |> Enum.drop(-1) |> Enum.join(".")
+    end
+  end
+
+  defp import_prefix(_), do: nil
 
   # raw_file_extern_to_trusted + body_match_to_multi_clause
   defp check_function_def({:function_def, meta, body} = node, ctx, acc) do
@@ -456,7 +513,7 @@ defmodule Cure.Compiler.Tips do
 
       # from_characters(reverse(characters(s))) -> Std.String.reverse(s)
       name == "from_characters" and match?([{:function_call, _, [{:function_call, _, [_]}]}], args) and
-          base_name(call_name(hd(args))) == "reverse" and
+        base_name(call_name(hd(args))) == "reverse" and
           base_name(call_name(hd(elem(hd(args), 2)))) == "characters" ->
         {:function_call, _, [{:function_call, _, [s]}]} = hd(args)
 
@@ -472,7 +529,7 @@ defmodule Cure.Compiler.Tips do
 
       # assert_eq(a == b, false) -> Std.Test.assert_ne(a, b)
       name == "assert_eq" and
-          match?([{:binary_op, _, [_, _]}, {:literal, _, false}], args) and
+        match?([{:binary_op, _, [_, _]}, {:literal, _, false}], args) and
           Keyword.get(elem(hd(args), 1), :operator) == :== ->
         {:binary_op, _, [a, b]} = hd(args)
 

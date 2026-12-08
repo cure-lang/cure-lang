@@ -632,7 +632,7 @@ defmodule Cure.Compiler.Lexer do
       |> Enum.join("\n")
       |> prepend_opening_tail(opening_tail)
 
-    token = Token.new(:doc_comment, text, start_line, start_col)
+    token = %{Token.new(:doc_comment, text, start_line, start_col) | lexeme: "###"}
     maybe_emit_event(state, token)
     state = record_trivia(state, {:doc_comment, text, start_line, start_col})
     {:ok, %{state | tokens: [token | state.tokens]}}

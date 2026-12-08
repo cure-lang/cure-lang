@@ -4,27 +4,13 @@
 # verifies the graph while expanding — every state reachable, no non-terminal
 # dead end, no duplicate row. `with Int` is the machine's data type.
 #
-# The machine becomes a module of its own, so everything the table derives is
-# named through it: `TrafficLight.Handle`, `TrafficLight.Timer`, and the
-# generated `start`/`send`.
+# The machine lifts to its own BEAM module (`Cure.Main.TrafficLight`), exposing
+# the derived `State`/`Event` types and `gen_statem` callbacks.
 
-mod TrafficLightDemo
-  use Std.Fsm
-  use Std.Otp
+use Std.Fsm
 
-  fsm TrafficLight with Int
-    Red    --Timer-->     Green
-    Green  --Timer-->     Yellow
-    Yellow --Timer-->     Red
-    *      --Emergency--> Red
-
-  # `start` is an effect, so the handle is reached by binding the result, not by
-  # matching the `Effect` itself.
-  fn run() -> Effect(Unit) =
-    let started = TrafficLight.start(0)
-    let machine = match started
-      Started(handle) -> Some(handle)
-      _               -> None()
-    match machine
-      Some(handle) -> TrafficLight.send(handle, TrafficLight.Timer())
-      None()       -> unit()
+fsm TrafficLight with Int
+  Red    --Timer-->     Green
+  Green  --Timer-->     Yellow
+  Yellow --Timer-->     Red
+  *      --Emergency--> Red

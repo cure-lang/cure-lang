@@ -4,37 +4,22 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
-    <meta name="project" content="Cure Standard Library v0.38.0">
+    <meta name="generator" content="ExDoc v0.40.5">
+    <meta name="project" content="Cure Standard Library v0.39.0">
 
       <meta name="author" content="Aleksei Matiushkin">
 
 
-    <title>Std.Otp — Cure Standard Library v0.38.0</title>
+    <title>Std.Otp — Cure Standard Library v0.39.0</title>
 
-    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+    <link rel="stylesheet" href="dist/html-QAIJMREP.css" />
 
       <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Otp.html" />
 
-    <script defer src="dist/sidebar_items-9AB34EAD.js"></script>
+    <script defer src="dist/sidebar_items-2501AD16.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-TOTKIH64.js"></script>
 <style>
-  :root {
-    --main: hsl(24, 88%, 50%);
-    --mainDark: hsl(21, 86%, 41%);
-    --mainDarkest: hsl(18, 84%, 32%);
-    --mainLight: hsl(27, 90%, 60%);
-    --mainLightest: hsl(30, 92%, 72%);
-    --searchBarFocusColor: #e86a17;
-    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
-  }
-
-  body.dark {
-    --link-color: hsl(28, 92%, 68%);
-    --link-visited-color: hsl(24, 82%, 58%);
-  }
-
   .cure-kw {
     color: #c2410c;
     font-weight: 700;
@@ -66,7 +51,7 @@
 
   </head>
   <body>
-    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebar-width",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
 </script>
 
 <div class="body-wrapper">
@@ -85,7 +70,7 @@
 Cure Standard Library
         </a>
         <div class="sidebar-projectVersion" translate="no">
-          v0.38.0
+          v0.39.0
         </div>
       </div>
     </div>
@@ -142,14 +127,14 @@ Cure Standard Library
   <div class="heading-with-actions top-heading">
     <h1>
       <span translate="no">Std.<wbr />Otp</span> 
-      <small class="app-vsn" translate="no">(Cure Standard Library v0.38.0)</small>
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.39.0)</small>
 
     </h1>
 
 
 
 
-      <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
@@ -274,6 +259,17 @@ cannot answer them — it would block the caller for 5s and then exit it. The <c
         <div class="summary-synopsis"><p>A process message set. The first algebra floor stores tag and arity
 shapes; typed ADT payload derivation is added by the transparent macro
 phase once callback syntax is available.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:MonitorKind/0" data-no-tooltip="" translate="no">type MonitorKind</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Closed vocabulary accepted by <code class="inline">erlang:monitor/2</code>. More kinds can be added
+here without exposing the raw atom boundary to ordinary callers.</p></div>
 
     </div>
 
@@ -480,7 +476,7 @@ for a reply of type <code class="inline">r</code>.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#actor_call_dep/5" data-no-tooltip="" translate="no">actor_call_dep(m: Type, q: Type, rep: Function(q, Type), server: DepActorServer(m, q, rep), request: q) -&gt; Effect(rep(request))</a>
+        <a href="#actor_call_dep/5" data-no-tooltip="" translate="no">actor_call_dep(m: Type, q: Type, rep: (q) -&gt; Type, server: DepActorServer(m, q, rep), request: q) -&gt; Effect(rep(request))</a>
 
       </div>
 
@@ -511,7 +507,7 @@ wait for a reply typed at <code class="inline">rep(request)</code>.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#as_dep/3" data-no-tooltip="" translate="no">as_dep(q: Type, rep: Function(q, Type), server: GenServer(q, Unit)) -&gt; DepGenServer(q, rep)</a>
+        <a href="#as_dep/3" data-no-tooltip="" translate="no">as_dep(q: Type, rep: (q) -&gt; Type, server: GenServer(q, Unit)) -&gt; DepGenServer(q, rep)</a>
 
       </div>
 
@@ -522,7 +518,7 @@ result type). Zero runtime content beyond the wrapped pid.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#as_dep_actor/4" data-no-tooltip="" translate="no">as_dep_actor(m: Type, q: Type, rep: Function(q, Type), server: ActorServer(m, q, Unit)) -&gt; DepActorServer(m, q, rep)</a>
+        <a href="#as_dep_actor/4" data-no-tooltip="" translate="no">as_dep_actor(m: Type, q: Type, rep: (q) -&gt; Type, server: ActorServer(m, q, Unit)) -&gt; DepActorServer(m, q, rep)</a>
 
       </div>
 
@@ -544,7 +540,7 @@ request AND the reply are checked against the server's type.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#call_dep/4" data-no-tooltip="" translate="no">call_dep(q: Type, rep: Function(q, Type), server: DepGenServer(q, rep), request: q) -&gt; Effect(rep(request))</a>
+        <a href="#call_dep/4" data-no-tooltip="" translate="no">call_dep(q: Type, rep: (q) -&gt; Type, server: DepGenServer(q, rep), request: q) -&gt; Effect(rep(request))</a>
 
       </div>
 
@@ -656,7 +652,7 @@ a monitor the caller believes it already removed.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#dep_actor_cast/5" data-no-tooltip="" translate="no">dep_actor_cast(m: Type, q: Type, rep: Function(q, Type), server: DepActorServer(m, q, rep), message: m) -&gt; Effect(Unit)</a>
+        <a href="#dep_actor_cast/5" data-no-tooltip="" translate="no">dep_actor_cast(m: Type, q: Type, rep: (q) -&gt; Type, server: DepActorServer(m, q, rep), message: m) -&gt; Effect(Unit)</a>
 
       </div>
 
@@ -666,7 +662,7 @@ a monitor the caller believes it already removed.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#dep_actor_raw/4" data-no-tooltip="" translate="no">dep_actor_raw(m: Type, q: Type, rep: Function(q, Type), server: DepActorServer(m, q, rep)) -&gt; RawServerPid(m, q, Unit)</a>
+        <a href="#dep_actor_raw/4" data-no-tooltip="" translate="no">dep_actor_raw(m: Type, q: Type, rep: (q) -&gt; Type, server: DepActorServer(m, q, rep)) -&gt; RawServerPid(m, q, Unit)</a>
 
       </div>
 
@@ -674,7 +670,7 @@ a monitor the caller believes it already removed.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#dep_actor_stop/4" data-no-tooltip="" translate="no">dep_actor_stop(m: Type, q: Type, rep: Function(q, Type), server: DepActorServer(m, q, rep)) -&gt; Effect(Unit)</a>
+        <a href="#dep_actor_stop/4" data-no-tooltip="" translate="no">dep_actor_stop(m: Type, q: Type, rep: (q) -&gt; Type, server: DepActorServer(m, q, rep)) -&gt; Effect(Unit)</a>
 
       </div>
 
@@ -684,7 +680,7 @@ a monitor the caller believes it already removed.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#dep_raw/3" data-no-tooltip="" translate="no">dep_raw(q: Type, rep: Function(q, Type), server: DepGenServer(q, rep)) -&gt; RawPid(q, Unit, Server)</a>
+        <a href="#dep_raw/3" data-no-tooltip="" translate="no">dep_raw(q: Type, rep: (q) -&gt; Type, server: DepGenServer(q, rep)) -&gt; RawPid(q, Unit, Server)</a>
 
       </div>
 
@@ -763,7 +759,7 @@ no failure they report by value (they raise instead). The wrappers discard it.</
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#map_start/4" data-no-tooltip="" translate="no">map_start(a: Type, b: Type, result: StartResult(a), convert: Function(a, b)) -&gt; StartResult(b)</a>
+        <a href="#map_start/4" data-no-tooltip="" translate="no">map_start(a: Type, b: Type, result: StartResult(a), convert: (a) -&gt; b) -&gt; StartResult(b)</a>
 
       </div>
 
@@ -790,6 +786,14 @@ ignore outcomes.</p></div>
 
         <div class="summary-synopsis"><p>Establish a monitor of the given <code class="inline">MonitorKind</code> on <code class="inline">pid</code> and return its
 <code class="inline">MonitorRef</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#monitor_kind_atom/1" data-no-tooltip="" translate="no">monitor_kind_atom(kind: MonitorKind) -&gt; Atom</a>
+
+      </div>
 
     </div>
 
@@ -893,7 +897,7 @@ actor callbacks use this direct operation and return <code class="inline">norepl
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#select_map/5" data-no-tooltip="" translate="no">select_map(p: Type, m: Type, selector: Selector(p), subject: Subject(m), transform: Function(m, p)) -&gt; Selector(p)</a>
+        <a href="#select_map/5" data-no-tooltip="" translate="no">select_map(p: Type, m: Type, selector: Selector(p), subject: Subject(m), transform: (m) -&gt; p) -&gt; Selector(p)</a>
 
       </div>
 
@@ -936,7 +940,7 @@ it speaks. They are tag-polymorphic in <code class="inline">k</code>.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#spawn/2" data-no-tooltip="" translate="no">spawn(m: Type, thunk: Function(Unit)) -&gt; Effect(Pid(m))</a>
+        <a href="#spawn/2" data-no-tooltip="" translate="no">spawn(m: Type, thunk: () -&gt; Unit) -&gt; Effect(Pid(m))</a>
 
       </div>
 
@@ -946,7 +950,7 @@ it speaks. They are tag-polymorphic in <code class="inline">k</code>.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#spawn_link/2" data-no-tooltip="" translate="no">spawn_link(m: Type, thunk: Function(Unit)) -&gt; Effect(Pid(m))</a>
+        <a href="#spawn_link/2" data-no-tooltip="" translate="no">spawn_link(m: Type, thunk: () -&gt; Unit) -&gt; Effect(Pid(m))</a>
 
       </div>
 
@@ -1192,7 +1196,7 @@ to <code class="inline">dest</code>.</p></div>
       <h1 class="signature" translate="no">type ActorServer(m, q, r)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L120" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L120" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1221,7 +1225,7 @@ codes. All three indices are erased; the runtime value is the native pid.</p>
       <h1 class="signature" translate="no">type BarePid</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L49" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L49" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1249,7 +1253,7 @@ codes. All three indices are erased; the runtime value is the native pid.</p>
       <h1 class="signature" translate="no">type BeamTerm</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L503" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L503" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1279,7 +1283,7 @@ used to be two names for one <code class="inline">Ref</code>, which made <code c
       <h1 class="signature" translate="no">type DepActorServer(m, q, rep)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L140" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L140" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1307,7 +1311,7 @@ used to be two names for one <code class="inline">Ref</code>, which made <code c
       <h1 class="signature" translate="no">type DepGenServer(q, rep) indices ()</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L151" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L151" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1340,7 +1344,7 @@ could not. Wraps the raw server pid and shares its bare-pid representation.</p>
       <h1 class="signature" translate="no">type FsmPid(event, state, data)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L124" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L124" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1369,7 +1373,7 @@ phantom observations; <code class="inline">event</code> is the only asynchronous
       <h1 class="signature" translate="no">type GenServer(q, r)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L116" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L116" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1400,7 +1404,7 @@ cannot answer them — it would block the caller for 5s and then exit it. The <c
       <h1 class="signature" translate="no">enum MessageCode</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L227" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L227" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1424,6 +1428,35 @@ shapes; typed ADT payload derivation is added by the transparent macro
 phase once callback syntax is available.</p>
   </section>
 </section>
+<section class="detail" id="t:MonitorKind/0">
+
+  <div class="detail-header">
+    <a href="#t:MonitorKind/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">type MonitorKind</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L608" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">type</span><span class="w"> </span><span class="nc">MonitorKind</span></code></pre>
+
+      </div>
+
+<p>Closed vocabulary accepted by <code class="inline">erlang:monitor/2</code>. More kinds can be added
+here without exposing the raw atom boundary to ordinary callers.</p>
+  </section>
+</section>
 <section class="detail" id="t:MonitorRef/0">
 
   <div class="detail-header">
@@ -1434,7 +1467,7 @@ phase once callback syntax is available.</p>
       <h1 class="signature" translate="no">type MonitorRef</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L51" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L51" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1462,7 +1495,7 @@ phase once callback syntax is available.</p>
       <h1 class="signature" translate="no">type Name(m) indices ()</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L206" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L206" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1496,7 +1529,7 @@ uses <code class="inline">erlang:register</code>/<code class="inline">whereis</c
       <h1 class="signature" translate="no">type NoMessage</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L48" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L48" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1524,7 +1557,7 @@ uses <code class="inline">erlang:register</code>/<code class="inline">whereis</c
       <h1 class="signature" translate="no">type Pid(m)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L110" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L110" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1569,7 +1602,7 @@ raw sends, and nothing else.</p>
       <h1 class="signature" translate="no">type Plain</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L41" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L41" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1597,7 +1630,7 @@ raw sends, and nothing else.</p>
       <h1 class="signature" translate="no">type RawDepServerPid(m, q, rep)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L45" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L45" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1625,7 +1658,7 @@ raw sends, and nothing else.</p>
       <h1 class="signature" translate="no">type RawFsmPid(event, state, data)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L46" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L46" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1653,7 +1686,7 @@ raw sends, and nothing else.</p>
       <h1 class="signature" translate="no">type RawPid(m, r, k)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L43" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L43" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1681,7 +1714,7 @@ raw sends, and nothing else.</p>
       <h1 class="signature" translate="no">type RawServerPid(m, q, r)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L44" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L44" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1709,7 +1742,7 @@ raw sends, and nothing else.</p>
       <h1 class="signature" translate="no">type RawSupervisorPid</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L47" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L47" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1737,7 +1770,7 @@ raw sends, and nothing else.</p>
       <h1 class="signature" translate="no">type RawTerm</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1765,7 +1798,7 @@ raw sends, and nothing else.</p>
       <h1 class="signature" translate="no">type Ref</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L50" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L50" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1793,7 +1826,7 @@ raw sends, and nothing else.</p>
       <h1 class="signature" translate="no">type Reply(r)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L161" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L161" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1822,7 +1855,7 @@ erases to OTP's <code class="inline">{pid, tag}</code> tuple but remains linear 
       <h1 class="signature" translate="no">type Selector(p)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L54" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L54" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1850,7 +1883,7 @@ erases to OTP's <code class="inline">{pid, tag}</code> tuple but remains linear 
       <h1 class="signature" translate="no">type Server</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1878,7 +1911,7 @@ erases to OTP's <code class="inline">{pid, tag}</code> tuple but remains linear 
       <h1 class="signature" translate="no">enum StartResult</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L130" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L130" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1914,7 +1947,7 @@ erases to OTP's <code class="inline">{pid, tag}</code> tuple but remains linear 
       <h1 class="signature" translate="no">type Subject(m)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L168" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L168" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1946,7 +1979,7 @@ This is the addressing layer <code class="inline">Selector</code> (typed selecti
       <h1 class="signature" translate="no">type SupervisorHandle</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L128" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L128" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1975,7 +2008,7 @@ it is not interchangeable with an actor, FSM, or freely sendable process.</p>
       <h1 class="signature" translate="no">type TimerRef</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L52" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L52" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2016,7 +2049,7 @@ it is not interchangeable with an actor, FSM, or freely sendable process.</p>
       <h1 class="signature" translate="no">&lt;-|(m: Type, r: Type, k: Type, dest: RawPid(m, r, k), msg: m) -&gt; Effect(Unit)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L422" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L422" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2046,7 +2079,7 @@ neither restores the retired raw-process send node.</p>
       <h1 class="signature" translate="no">actor_call(m: Type, q: Type, r: Type, server: ActorServer(m, q, r), request: q) -&gt; Effect(r)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L465" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L465" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2072,10 +2105,10 @@ for a reply of type <code class="inline">r</code>.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">actor_call_dep(m: Type, q: Type, rep: Function(q, Type), server: DepActorServer(m, q, rep), request: q) -&gt; Effect(rep(request))</h1>
+      <h1 class="signature" translate="no">actor_call_dep(m: Type, q: Type, rep: (q) -&gt; Type, server: DepActorServer(m, q, rep), request: q) -&gt; Effect(rep(request))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L470" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L470" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2086,7 +2119,7 @@ for a reply of type <code class="inline">r</code>.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_call_dep</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">DepActorServer</span><span class="p" data-group-id="group-3">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">:</span><span class="w"> </span><span class="n">q</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-4">(</span><span class="nf">rep</span><span class="p" data-group-id="group-5">(</span><span class="n">request</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">actor_call_dep</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">DepActorServer</span><span class="p" data-group-id="group-3">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">:</span><span class="w"> </span><span class="n">q</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-4">(</span><span class="nf">rep</span><span class="p" data-group-id="group-5">(</span><span class="n">request</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -2104,7 +2137,7 @@ wait for a reply typed at <code class="inline">rep(request)</code>.</p>
       <h1 class="signature" translate="no">actor_cast(m: Type, q: Type, r: Type, server: ActorServer(m, q, r), message: m) -&gt; Effect(Unit)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L459" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L459" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2132,7 +2165,7 @@ wait for a reply typed at <code class="inline">rep(request)</code>.</p>
       <h1 class="signature" translate="no">actor_stop(m: Type, q: Type, r: Type, server: ActorServer(m, q, r)) -&gt; Effect(Unit)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L484" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L484" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2157,10 +2190,10 @@ wait for a reply typed at <code class="inline">rep(request)</code>.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">as_dep(q: Type, rep: Function(q, Type), server: GenServer(q, Unit)) -&gt; DepGenServer(q, rep)</h1>
+      <h1 class="signature" translate="no">as_dep(q: Type, rep: (q) -&gt; Type, server: GenServer(q, Unit)) -&gt; DepGenServer(q, rep)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L156" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L156" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2171,7 +2204,7 @@ wait for a reply typed at <code class="inline">rep(request)</code>.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">as_dep</span><span class="p" data-group-id="group-1">(</span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">GenServer</span><span class="p" data-group-id="group-3">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Unit</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">DepGenServer</span><span class="p" data-group-id="group-4">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-4">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">as_dep</span><span class="p" data-group-id="group-1">(</span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">GenServer</span><span class="p" data-group-id="group-3">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Unit</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">DepGenServer</span><span class="p" data-group-id="group-4">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -2186,10 +2219,10 @@ result type). Zero runtime content beyond the wrapped pid.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">as_dep_actor(m: Type, q: Type, rep: Function(q, Type), server: ActorServer(m, q, Unit)) -&gt; DepActorServer(m, q, rep)</h1>
+      <h1 class="signature" translate="no">as_dep_actor(m: Type, q: Type, rep: (q) -&gt; Type, server: ActorServer(m, q, Unit)) -&gt; DepActorServer(m, q, rep)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L144" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L144" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2200,7 +2233,7 @@ result type). Zero runtime content beyond the wrapped pid.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">as_dep_actor</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">ActorServer</span><span class="p" data-group-id="group-3">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Unit</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">DepActorServer</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-4">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">as_dep_actor</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">ActorServer</span><span class="p" data-group-id="group-3">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Unit</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">DepActorServer</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -2218,7 +2251,7 @@ request-indexed reply family <code class="inline">rep</code>.</p>
       <h1 class="signature" translate="no">call(q: Type, r: Type, server: GenServer(q, r), request: q) -&gt; Effect(r)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L437" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L437" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2247,10 +2280,10 @@ shim and is deferred (audit §6).</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">call_dep(q: Type, rep: Function(q, Type), server: DepGenServer(q, rep), request: q) -&gt; Effect(rep(request))</h1>
+      <h1 class="signature" translate="no">call_dep(q: Type, rep: (q) -&gt; Type, server: DepGenServer(q, rep), request: q) -&gt; Effect(rep(request))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L452" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L452" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2261,7 +2294,7 @@ shim and is deferred (audit §6).</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">call_dep</span><span class="p" data-group-id="group-1">(</span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">DepGenServer</span><span class="p" data-group-id="group-3">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">:</span><span class="w"> </span><span class="n">q</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-4">(</span><span class="nf">rep</span><span class="p" data-group-id="group-5">(</span><span class="n">request</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">call_dep</span><span class="p" data-group-id="group-1">(</span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">DepGenServer</span><span class="p" data-group-id="group-3">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">:</span><span class="w"> </span><span class="n">q</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-4">(</span><span class="nf">rep</span><span class="p" data-group-id="group-5">(</span><span class="n">request</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -2280,7 +2313,7 @@ reply at the request's own type <code class="inline">rep(request)</code>. Same p
       <h1 class="signature" translate="no">cancel_timer(ref: TimerRef) -&gt; Effect(Option(Int))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L526" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L526" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2314,7 +2347,7 @@ is not. See the audit, §5.</p>
       <h1 class="signature" translate="no">cast(q: Type, r: Type, server: GenServer(q, r), request: q) -&gt; Effect(Unit)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L496" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L496" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2343,7 +2376,7 @@ is not. See the audit, §5.</p>
       <h1 class="signature" translate="no">decode_actor_start(m: Type, q: Type, r: Type, outcome: BeamTerm) -&gt; StartResult(ActorServer(m, q, r))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L287" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L287" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2371,7 +2404,7 @@ is not. See the audit, §5.</p>
       <h1 class="signature" translate="no">decode_actor_start_pair(m: Type, q: Type, r: Type, outcome: BeamTerm) -&gt; StartResult(ActorServer(m, q, r))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L301" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L301" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2399,7 +2432,7 @@ is not. See the audit, §5.</p>
       <h1 class="signature" translate="no">decode_actor_start_tuple(m: Type, q: Type, r: Type, outcome: BeamTerm) -&gt; StartResult(ActorServer(m, q, r))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L294" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L294" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2427,7 +2460,7 @@ is not. See the audit, §5.</p>
       <h1 class="signature" translate="no">decode_fsm_start(event: Type, state: Type, data: Type, outcome: BeamTerm) -&gt; StartResult(FsmPid(event, state, data))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L332" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L332" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2455,7 +2488,7 @@ is not. See the audit, §5.</p>
       <h1 class="signature" translate="no">decode_started_actor(m: Type, q: Type, r: Type, outcome: BeamTerm) -&gt; StartResult(ActorServer(m, q, r))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L314" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L314" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2483,7 +2516,7 @@ is not. See the audit, §5.</p>
       <h1 class="signature" translate="no">decode_started_fsm(event: Type, state: Type, data: Type, outcome: BeamTerm) -&gt; StartResult(FsmPid(event, state, data))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L350" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L350" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2511,7 +2544,7 @@ is not. See the audit, §5.</p>
       <h1 class="signature" translate="no">decode_started_supervisor(outcome: BeamTerm) -&gt; StartResult(SupervisorHandle)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L395" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L395" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2539,7 +2572,7 @@ is not. See the audit, §5.</p>
       <h1 class="signature" translate="no">decode_supervisor_start(outcome: BeamTerm) -&gt; StartResult(SupervisorHandle)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L377" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L377" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2567,7 +2600,7 @@ is not. See the audit, §5.</p>
       <h1 class="signature" translate="no">demonitor(ref: MonitorRef) -&gt; Effect(Unit)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L540" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L540" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2594,10 +2627,10 @@ a monitor the caller believes it already removed.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">dep_actor_cast(m: Type, q: Type, rep: Function(q, Type), server: DepActorServer(m, q, rep), message: m) -&gt; Effect(Unit)</h1>
+      <h1 class="signature" translate="no">dep_actor_cast(m: Type, q: Type, rep: (q) -&gt; Type, server: DepActorServer(m, q, rep), message: m) -&gt; Effect(Unit)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L474" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L474" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2608,7 +2641,7 @@ a monitor the caller believes it already removed.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">dep_actor_cast</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">DepActorServer</span><span class="p" data-group-id="group-3">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">message</span><span class="p">:</span><span class="w"> </span><span class="n">m</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-4">(</span><span class="nc">Unit</span><span class="p" data-group-id="group-4">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">dep_actor_cast</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">DepActorServer</span><span class="p" data-group-id="group-3">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">message</span><span class="p">:</span><span class="w"> </span><span class="n">m</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-4">(</span><span class="nc">Unit</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -2622,10 +2655,10 @@ a monitor the caller believes it already removed.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">dep_actor_raw(m: Type, q: Type, rep: Function(q, Type), server: DepActorServer(m, q, rep)) -&gt; RawServerPid(m, q, Unit)</h1>
+      <h1 class="signature" translate="no">dep_actor_raw(m: Type, q: Type, rep: (q) -&gt; Type, server: DepActorServer(m, q, rep)) -&gt; RawServerPid(m, q, Unit)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L455" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L455" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2636,7 +2669,7 @@ a monitor the caller believes it already removed.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">dep_actor_raw</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">DepActorServer</span><span class="p" data-group-id="group-3">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">RawServerPid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Unit</span><span class="p" data-group-id="group-4">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">dep_actor_raw</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">DepActorServer</span><span class="p" data-group-id="group-3">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">RawServerPid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Unit</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -2650,10 +2683,10 @@ a monitor the caller believes it already removed.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">dep_actor_stop(m: Type, q: Type, rep: Function(q, Type), server: DepActorServer(m, q, rep)) -&gt; Effect(Unit)</h1>
+      <h1 class="signature" translate="no">dep_actor_stop(m: Type, q: Type, rep: (q) -&gt; Type, server: DepActorServer(m, q, rep)) -&gt; Effect(Unit)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L479" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L479" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2664,7 +2697,7 @@ a monitor the caller believes it already removed.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">dep_actor_stop</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">DepActorServer</span><span class="p" data-group-id="group-3">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-4">(</span><span class="nc">Unit</span><span class="p" data-group-id="group-4">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">dep_actor_stop</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">DepActorServer</span><span class="p" data-group-id="group-3">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-4">(</span><span class="nc">Unit</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -2678,10 +2711,10 @@ a monitor the caller believes it already removed.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">dep_raw(q: Type, rep: Function(q, Type), server: DepGenServer(q, rep)) -&gt; RawPid(q, Unit, Server)</h1>
+      <h1 class="signature" translate="no">dep_raw(q: Type, rep: (q) -&gt; Type, server: DepGenServer(q, rep)) -&gt; RawPid(q, Unit, Server)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L445" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L445" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2692,7 +2725,7 @@ a monitor the caller believes it already removed.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">dep_raw</span><span class="p" data-group-id="group-1">(</span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">DepGenServer</span><span class="p" data-group-id="group-3">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">RawPid</span><span class="p" data-group-id="group-4">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="nc">Server</span><span class="p" data-group-id="group-4">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">dep_raw</span><span class="p" data-group-id="group-1">(</span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">:</span><span class="w"> </span><span class="nc">DepGenServer</span><span class="p" data-group-id="group-3">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">RawPid</span><span class="p" data-group-id="group-4">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="nc">Server</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -2713,7 +2746,7 @@ Project the wrapped raw pid (constant, non-Effect motive so the dependent match 
       <h1 class="signature" translate="no">exit(m: Type, r: Type, k: Type, pid: RawPid(m, r, k), reason: ExitReason) -&gt; Effect(Unit)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L575" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L575" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2743,7 +2776,7 @@ cannot see. A polymorphic reason could not even state the distinction.</p>
       <h1 class="signature" translate="no">exit_atom(reason: ExitReason) -&gt; Atom</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L565" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L565" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2773,7 +2806,7 @@ distinction, crossed with the target's trap_exit flag and the signal's link flag
       <h1 class="signature" translate="no">fsm_send(event: Type, state: Type, data: Type, machine: FsmPid(event, state, data), value: event) -&gt; Effect(Unit)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L357" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L357" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2801,7 +2834,7 @@ distinction, crossed with the target's trap_exit flag and the signal's link flag
       <h1 class="signature" translate="no">handles(code: MessageCode, tag: Atom, arity: Int) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L236" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L236" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2829,7 +2862,7 @@ distinction, crossed with the target's trap_exit flag and the signal's link flag
       <h1 class="signature" translate="no">is_alive(m: Type, r: Type, k: Type, pid: RawPid(m, r, k)) -&gt; Effect(Bool)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L581" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L581" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2858,7 +2891,7 @@ node.</p>
       <h1 class="signature" translate="no">link(m: Type, r: Type, k: Type, pid: RawPid(m, r, k)) -&gt; Effect(Unit)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L546" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L546" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2884,10 +2917,10 @@ no failure they report by value (they raise instead). The wrappers discard it.</
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">map_start(a: Type, b: Type, result: StartResult(a), convert: Function(a, b)) -&gt; StartResult(b)</h1>
+      <h1 class="signature" translate="no">map_start(a: Type, b: Type, result: StartResult(a), convert: (a) -&gt; b) -&gt; StartResult(b)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L134" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L134" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2898,7 +2931,7 @@ no failure they report by value (they raise instead). The wrappers discard it.</
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">map_start</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">:</span><span class="w"> </span><span class="nc">StartResult</span><span class="p" data-group-id="group-2">(</span><span class="n">a</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">convert</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">StartResult</span><span class="p" data-group-id="group-4">(</span><span class="n">b</span><span class="p" data-group-id="group-4">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">map_start</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">:</span><span class="w"> </span><span class="nc">StartResult</span><span class="p" data-group-id="group-2">(</span><span class="n">a</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">convert</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">a</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">b</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">StartResult</span><span class="p" data-group-id="group-4">(</span><span class="n">b</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -2916,7 +2949,7 @@ ignore outcomes.</p>
       <h1 class="signature" translate="no">message_code(tag: Atom, arity: Int) -&gt; MessageCode</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L230" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L230" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2944,7 +2977,7 @@ ignore outcomes.</p>
       <h1 class="signature" translate="no">monitor(m: Type, r: Type, k: Type, kind: MonitorKind, pid: RawPid(m, r, k)) -&gt; Effect(MonitorRef)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L534" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L534" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2963,6 +2996,34 @@ ignore outcomes.</p>
 <code class="inline">MonitorRef</code>.</p>
   </section>
 </section>
+<section class="detail" id="monitor_kind_atom/1">
+
+  <div class="detail-header">
+    <a href="#monitor_kind_atom/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">monitor_kind_atom(kind: MonitorKind) -&gt; Atom</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L610" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">monitor_kind_atom</span><span class="p" data-group-id="group-1">(</span><span class="n">kind</span><span class="p">:</span><span class="w"> </span><span class="nc">MonitorKind</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Atom</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
 <section class="detail" id="name/2">
 
   <div class="detail-header">
@@ -2973,7 +3034,7 @@ ignore outcomes.</p>
       <h1 class="signature" translate="no">name(m: Type, registered: Atom) -&gt; Name(m)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L210" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L210" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3001,7 +3062,7 @@ ignore outcomes.</p>
       <h1 class="signature" translate="no">name_atom(m: Type, n: Name(m)) -&gt; Atom</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L212" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L212" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3029,7 +3090,7 @@ ignore outcomes.</p>
       <h1 class="signature" translate="no">new_selector(p: Type) -&gt; Selector(p)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L187" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L187" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3060,7 +3121,7 @@ payload). Building a selector is pure; only the receive is an <code class="inlin
       <h1 class="signature" translate="no">new_subject(m: Type) -&gt; Effect(Subject(m))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L171" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L171" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3088,7 +3149,7 @@ payload). Building a selector is pure; only the receive is an <code class="inlin
       <h1 class="signature" translate="no">register(m: Type, r: Type, k: Type, name: Atom, pid: RawPid(m, r, k)) -&gt; Effect(Unit)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L585" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L585" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3116,7 +3177,7 @@ payload). Building a selector is pure; only the receive is an <code class="inlin
       <h1 class="signature" translate="no">register_name(m: Type, n: Name(m), pid: Pid(m)) -&gt; Effect(Bool)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L216" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L216" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3144,7 +3205,7 @@ payload). Building a selector is pure; only the receive is an <code class="inlin
       <h1 class="signature" translate="no">remove_shape(code: MessageCode, tag: Atom, arity: Int) -&gt; MessageCode</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L250" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L250" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3172,7 +3233,7 @@ payload). Building a selector is pure; only the receive is an <code class="inlin
       <h1 class="signature" translate="no">reply(r: Type, from: Reply(r), value: r) -&gt; Effect(Unit)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L490" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L490" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3201,7 +3262,7 @@ actor callbacks use this direct operation and return <code class="inline">norepl
       <h1 class="signature" translate="no">same_shape(left_tag: Atom, left_arity: Int, right_tag: Atom, right_arity: Int) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L232" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L232" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3229,7 +3290,7 @@ actor callbacks use this direct operation and return <code class="inline">norepl
       <h1 class="signature" translate="no">select(p: Type, selector: Selector(p), subject: Subject(p)) -&gt; Selector(p)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L194" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L194" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3254,10 +3315,10 @@ actor callbacks use this direct operation and return <code class="inline">norepl
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">select_map(p: Type, m: Type, selector: Selector(p), subject: Subject(m), transform: Function(m, p)) -&gt; Selector(p)</h1>
+      <h1 class="signature" translate="no">select_map(p: Type, m: Type, selector: Selector(p), subject: Subject(m), transform: (m) -&gt; p) -&gt; Selector(p)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L190" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L190" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3268,7 +3329,7 @@ actor callbacks use this direct operation and return <code class="inline">norepl
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">select_map</span><span class="p" data-group-id="group-1">(</span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">selector</span><span class="p">:</span><span class="w"> </span><span class="nc">Selector</span><span class="p" data-group-id="group-2">(</span><span class="n">p</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">subject</span><span class="p">:</span><span class="w"> </span><span class="nc">Subject</span><span class="p" data-group-id="group-3">(</span><span class="n">m</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">transform</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Selector</span><span class="p" data-group-id="group-5">(</span><span class="n">p</span><span class="p" data-group-id="group-5">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">select_map</span><span class="p" data-group-id="group-1">(</span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">selector</span><span class="p">:</span><span class="w"> </span><span class="nc">Selector</span><span class="p" data-group-id="group-2">(</span><span class="n">p</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">subject</span><span class="p">:</span><span class="w"> </span><span class="nc">Subject</span><span class="p" data-group-id="group-3">(</span><span class="n">m</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">transform</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p" data-group-id="group-4">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">p</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Selector</span><span class="p" data-group-id="group-5">(</span><span class="n">p</span><span class="p" data-group-id="group-5">)</span></code></pre>
 
       </div>
 
@@ -3285,7 +3346,7 @@ actor callbacks use this direct operation and return <code class="inline">norepl
       <h1 class="signature" translate="no">selector_receive(p: Type, selector: Selector(p), timeout: Int) -&gt; Effect(Option(p))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L198" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L198" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3313,7 +3374,7 @@ actor callbacks use this direct operation and return <code class="inline">norepl
       <h1 class="signature" translate="no">self(m: Type) -&gt; Effect(Pid(m))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L267" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L267" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3342,7 +3403,7 @@ by the enclosing expected result at each use site.</p>
       <h1 class="signature" translate="no">send_after(m: Type, r: Type, k: Type, delay: Int, pid: RawPid(m, r, k), msg: m) -&gt; Effect(TimerRef)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L514" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L514" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3369,10 +3430,10 @@ it speaks. They are tag-polymorphic in <code class="inline">k</code>.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">spawn(m: Type, thunk: Function(Unit)) -&gt; Effect(Pid(m))</h1>
+      <h1 class="signature" translate="no">spawn(m: Type, thunk: () -&gt; Unit) -&gt; Effect(Pid(m))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L270" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L270" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3383,7 +3444,7 @@ it speaks. They are tag-polymorphic in <code class="inline">k</code>.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="k">spawn</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">thunk</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">Pid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="k">spawn</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">thunk</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Unit</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">Pid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
 
       </div>
 
@@ -3397,10 +3458,10 @@ it speaks. They are tag-polymorphic in <code class="inline">k</code>.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">spawn_link(m: Type, thunk: Function(Unit)) -&gt; Effect(Pid(m))</h1>
+      <h1 class="signature" translate="no">spawn_link(m: Type, thunk: () -&gt; Unit) -&gt; Effect(Pid(m))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L273" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L273" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3411,7 +3472,7 @@ it speaks. They are tag-polymorphic in <code class="inline">k</code>.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">spawn_link</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">thunk</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">Pid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">spawn_link</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">thunk</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Unit</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">Pid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
 
       </div>
 
@@ -3428,7 +3489,7 @@ it speaks. They are tag-polymorphic in <code class="inline">k</code>.</p>
       <h1 class="signature" translate="no">start_actor(a: Type, m: Type, q: Type, r: Type, module: Atom, args: a) -&gt; Effect(StartResult(ActorServer(m, q, r)))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L283" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L283" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3458,7 +3519,7 @@ second tuple element has passed the native PID guard.</p>
       <h1 class="signature" translate="no">start_fsm(a: Type, event: Type, state: Type, data: Type, module: Atom, args: a) -&gt; Effect(StartResult(FsmPid(event, state, data)))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L328" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L328" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3487,7 +3548,7 @@ result into <code class="inline">StartResult(FsmPid(event, state, data))</code>.
       <h1 class="signature" translate="no">start_link(a: Type, module: Atom, args: a) -&gt; Effect(Tuple)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L277" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L277" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3516,7 +3577,7 @@ result tuple; transparent behavior macros provide the typed specialization.</p>
       <h1 class="signature" translate="no">start_statem(a: Type, module: Atom, args: a) -&gt; Effect(Tuple)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L323" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L323" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3544,7 +3605,7 @@ result tuple; transparent behavior macros provide the typed specialization.</p>
       <h1 class="signature" translate="no">start_supervisor(module: Atom) -&gt; Effect(Tuple)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L363" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L363" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3573,7 +3634,7 @@ arguments.</p>
       <h1 class="signature" translate="no">start_supervisor_with(a: Type, module: Atom, args: List(a)) -&gt; Effect(Tuple)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L368" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L368" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3602,7 +3663,7 @@ arguments.</p>
       <h1 class="signature" translate="no">start_typed_supervisor(module: Atom) -&gt; Effect(StartResult(SupervisorHandle))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L373" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L373" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3631,7 +3692,7 @@ result into <code class="inline">StartResult(SupervisorHandle)</code>.</p>
       <h1 class="signature" translate="no">stop(q: Type, r: Type, server: GenServer(q, r)) -&gt; Effect(Unit)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L507" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L507" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3660,7 +3721,7 @@ and then exits the caller. The BIF answers the constant atom <code class="inline
       <h1 class="signature" translate="no">stop_supervisor(supervisor: SupervisorHandle, reason: ExitReason) -&gt; Effect(Unit)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L402" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L402" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3688,7 +3749,7 @@ and then exits the caller. The BIF answers the constant atom <code class="inline
       <h1 class="signature" translate="no">subject_receive(m: Type, subject: Subject(m), timeout: Int) -&gt; Effect(Option(m))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L180" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L180" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3717,7 +3778,7 @@ OWNER (the process that created it) may receive.</p>
       <h1 class="signature" translate="no">subject_send(m: Type, subject: Subject(m), message: m) -&gt; Effect(Unit)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L174" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L174" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3745,7 +3806,7 @@ OWNER (the process that created it) may receive.</p>
       <h1 class="signature" translate="no">subset(narrow: MessageCode, wide: MessageCode) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L245" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L245" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3773,7 +3834,7 @@ OWNER (the process that created it) may receive.</p>
       <h1 class="signature" translate="no">tell(m: Type, r: Type, k: Type, dest: RawPid(m, r, k), msg: m) -&gt; Effect(Unit)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L415" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L415" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3807,7 +3868,7 @@ is a choice the typed layer makes explicitly, not a lie the raw type tells.</p>
       <h1 class="signature" translate="no">union(left: MessageCode, right: MessageCode) -&gt; MessageCode</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L260" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L260" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3836,7 +3897,7 @@ tag/arity shapes from the second code.</p>
       <h1 class="signature" translate="no">unlink(m: Type, r: Type, k: Type, pid: RawPid(m, r, k)) -&gt; Effect(Unit)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L551" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L551" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3864,7 +3925,7 @@ tag/arity shapes from the second code.</p>
       <h1 class="signature" translate="no">unregister(name: Atom) -&gt; Effect(Unit)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L590" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L590" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3892,7 +3953,7 @@ tag/arity shapes from the second code.</p>
       <h1 class="signature" translate="no">unregister_name(m: Type, n: Name(m)) -&gt; Effect(Bool)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L222" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L222" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3920,7 +3981,7 @@ tag/arity shapes from the second code.</p>
       <h1 class="signature" translate="no">whereis(name: Atom) -&gt; Effect(Option(BarePid))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L600" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L600" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3951,7 +4012,7 @@ typed handle cannot be recovered from one (audit F-1 / parent spec §13.7).</p>
       <h1 class="signature" translate="no">whereis_name(m: Type, n: Name(m)) -&gt; Effect(Option(Pid(m)))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L219" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L219" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3979,7 +4040,7 @@ typed handle cannot be recovered from one (audit F-1 / parent spec §13.7).</p>
       <h1 class="signature" translate="no">✉(m: Type, r: Type, k: Type, dest: RawPid(m, r, k), msg: m) -&gt; Effect(Unit)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp.cure#L427" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp.cure#L427" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4017,10 +4078,9 @@ to <code class="inline">dest</code>.</p>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
-            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
-
+          <a href="https://cure-lang.org" title="Cure" target="_blank" translate="no">Cure programming language</a>
         </p>
 
 

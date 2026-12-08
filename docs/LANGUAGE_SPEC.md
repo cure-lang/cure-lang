@@ -967,3 +967,52 @@ Unterminated`.
 5 |> double |> add(1)
 # desugars to: add(double(5), 1)
 ```
+
+Pipelines also support:
+- **Pipe into bare qualified names** (`xs |> Std.List.length`, without trailing `()`).
+- **Pipe-into-`match`** (`expr |> match` in block or inline `{ ... }` form),
+  desugaring directly to `match expr ...`.
+- **Container-first standard library** (`Std.Map`, `Std.Set`, `Std.NonEmpty`,
+  `Std.List`, `Std.String`, `Std.Option`, `Std.Result`) so collection chains
+  pipe naturally (`new() |> put(:a, 1) |> update(:a, 0, _ + 1) |> fetch(:a)`).
+
+### Operator placeholder lambdas
+
+Any binary operator with `_` on one or both sides desugars to a lambda:
+
+```text
+filter(lines, _ != "")         # fn(x) -> x != ""
+map(nums, _ * 2)               # fn(x) -> x * 2
+foldl(nums, 0, _ + _)          # fn(a, b) -> a + b
+```
+
+### Ergonomic declarations, blocks, and patterns (v0.39.0)
+
+- **Multi-line list literals**: `[` may be followed by an indented newline block
+  of comma-separated elements closed by a matching dedent and `]`.
+- **Bare `Unit` block statements**: non-final expressions of type `Unit` (such
+  as `Std.Io.println(...)` or consecutive `Std.Test.assert_eq(...)`) may appear
+  directly in a block without `let _: Unit =`. Non-`Unit` bare expressions
+  remain rejected.
+- **Module-level `const` / `local const`**: `const ring_size: Int = 6` declares
+  a 0-arity constant referenced bare (`ring_size`) without `()`.
+- **Inline `proof` declarations**: `proof seven_by_seven : 91 + 105 == 196`
+  desugars to a kernel-checked refinement witness function without requiring a
+  separate `type` alias.
+- **Parameter destructuring**: function parameters may destructure tuples
+  (`fn add(%[a, b]: Tuple(Int, Int)) -> Int = a + b`) and single-constructor
+  ADTs (`fn sum_box(Box(a, b): Box) -> Int = a + b`).
+- **`matches(expr, Pattern)`**: boolean predicate sugar desugaring to
+  `match expr { Pattern -> true; _ -> false }`.
+- **Tuple literal patterns**: tuple match arms support literal elements
+  including negative integers (`%[-1, -1]`) and N-arm trailing `_` fallbacks.
+
+### Compiler Tips (`H001`)
+
+`cure check`, `cure compile`, and `cure-lsp` run a read-only AST pass
+(`Cure.Compiler.Tips`) outside the TCB that emits non-fatal `:hint` diagnostics
+(`H001`, LSP severity 4) when code uses a verbose form that can be rewritten
+with existing Cure sugar (`|>`, `|x|>`, `pickup`, `when` guards, `.1`/`.2`,
+`-x`, multi-clause `fn`, `rec`, `Trusted.File.read/1`, etc.). Pass `--no-tips`
+to silence tips on the CLI, or annotate a module/function with `@allow(:tips)`
+or `@allow(:rule_name)`.

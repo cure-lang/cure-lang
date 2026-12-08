@@ -7,7 +7,19 @@
 }
 ---
 
-## In development: v0.34.0 -- One dependent language
+## Released: v0.39.0 -- Audited Trusted FFI, Ergonomics Sugar & Compiler Tips
+
+v0.35–v0.39 build on the single dependent pipeline with full Agda-style
+universe polymorphism, interactive proof tooling and extensible tactics, the
+audited 7-module `Trusted.*` FFI layer (`cure audit trust --check`, including
+`Trusted.Beam`, `Trusted.File.read_or`/`read_lines`, `Trusted.Time.measure_us`),
+container-first `Std.Map`/`Std.Set`/`Std.NonEmpty`, ergonomics sugar
+(pipe-into-`match`, operator placeholders `_ != ""`, bare `Unit` block
+statements, `const`, inline `proof name : lhs == rhs`, tuple/ADT parameter
+destructuring, `matches(x, Pat)`, tuple literal patterns, multi-line list
+literals), and Compiler Tips (`H001`, `--no-tips`, `@allow(:tips)`, LSP hints).
+
+## Completed: v0.34.0 -- One dependent language
 
 v0.34 removes the classic compiler path. Every program now flows through the
 dependent elaborator, trusted Core kernel, quantitative erasure, and BEAM

@@ -4,37 +4,22 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
-    <meta name="project" content="Cure Standard Library v0.38.0">
+    <meta name="generator" content="ExDoc v0.40.5">
+    <meta name="project" content="Cure Standard Library v0.39.0">
 
       <meta name="author" content="Aleksei Matiushkin">
 
 
-    <title>Std.Regex — Cure Standard Library v0.38.0</title>
+    <title>Std.Regex — Cure Standard Library v0.39.0</title>
 
-    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+    <link rel="stylesheet" href="dist/html-QAIJMREP.css" />
 
       <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Regex.html" />
 
-    <script defer src="dist/sidebar_items-9AB34EAD.js"></script>
+    <script defer src="dist/sidebar_items-2501AD16.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-TOTKIH64.js"></script>
 <style>
-  :root {
-    --main: hsl(24, 88%, 50%);
-    --mainDark: hsl(21, 86%, 41%);
-    --mainDarkest: hsl(18, 84%, 32%);
-    --mainLight: hsl(27, 90%, 60%);
-    --mainLightest: hsl(30, 92%, 72%);
-    --searchBarFocusColor: #e86a17;
-    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
-  }
-
-  body.dark {
-    --link-color: hsl(28, 92%, 68%);
-    --link-visited-color: hsl(24, 82%, 58%);
-  }
-
   .cure-kw {
     color: #c2410c;
     font-weight: 700;
@@ -66,7 +51,7 @@
 
   </head>
   <body>
-    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebar-width",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
 </script>
 
 <div class="body-wrapper">
@@ -85,7 +70,7 @@
 Cure Standard Library
         </a>
         <div class="sidebar-projectVersion" translate="no">
-          v0.38.0
+          v0.39.0
         </div>
       </div>
     </div>
@@ -142,14 +127,14 @@ Cure Standard Library
   <div class="heading-with-actions top-heading">
     <h1>
       <span translate="no">Std.<wbr />Regex</span> 
-      <small class="app-vsn" translate="no">(Cure Standard Library v0.38.0)</small>
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.39.0)</small>
 
     </h1>
 
 
 
 
-      <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
@@ -452,7 +437,7 @@ using bounded lookbehind <code class="inline">history</code>.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#replace/4" data-no-tooltip="" translate="no">replace(result: Type, regex: Regex(result), input: String, replacement: Function(Match(result), String)) -&gt; String</a>
+        <a href="#replace/4" data-no-tooltip="" translate="no">replace(result: Type, regex: Regex(result), input: String, replacement: (Match(result)) -&gt; String) -&gt; String</a>
 
       </div>
 
@@ -474,7 +459,7 @@ returned by <code class="inline">replacement</code>.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#replace_matches/5" data-no-tooltip="" translate="no">replace_matches(result: Type, input: List(Char), cursor: Int, matches: List(Match(result)), replacement: Function(Match(result), String)) -&gt; List(Char)</a>
+        <a href="#replace_matches/5" data-no-tooltip="" translate="no">replace_matches(result: Type, input: List(Char), cursor: Int, matches: List(Match(result)), replacement: (Match(result)) -&gt; String) -&gt; List(Char)</a>
 
       </div>
 
@@ -645,7 +630,7 @@ to <code class="inline">options</code>.</p></div>
       <h1 class="signature" translate="no">character_list_drop(values: List(Char), count: Int) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L243" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L243" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -673,7 +658,7 @@ to <code class="inline">options</code>.</p></div>
       <h1 class="signature" translate="no">character_list_take(values: List(Char), count: Int) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L250" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L250" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -701,7 +686,7 @@ to <code class="inline">options</code>.</p></div>
       <h1 class="signature" translate="no">characters_contain_newline(input: List(Char), policy: NewlinePolicy) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L210" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L210" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -729,7 +714,7 @@ to <code class="inline">options</code>.</p></div>
       <h1 class="signature" translate="no">history_from_reversed_prefix(reversed_prefix: List(Char)) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L173" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L173" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -758,7 +743,7 @@ to <code class="inline">options</code>.</p></div>
       <h1 class="signature" translate="no">history_take_limit(values: List(Char), limit: Nat) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L181" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L181" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -786,7 +771,7 @@ to <code class="inline">options</code>.</p></div>
       <h1 class="signature" translate="no">list_drop_last(values: List(Char), count: Int) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L193" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L193" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -814,7 +799,7 @@ to <code class="inline">options</code>.</p></div>
       <h1 class="signature" translate="no">list_length(values: List(Char)) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L188" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L188" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -842,7 +827,7 @@ to <code class="inline">options</code>.</p></div>
       <h1 class="signature" translate="no">literal_history_limit() -&gt; Nat</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L178" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L178" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -871,7 +856,7 @@ assertions (9).</p>
       <h1 class="signature" translate="no">matches(result: Type, regex: Regex(result), input: String) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L205" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L205" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -899,7 +884,7 @@ assertions (9).</p>
       <h1 class="signature" translate="no">named_capture(name: String, named: NamedMatch(result)) -&gt; Option(String)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L81" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L81" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -927,7 +912,7 @@ assertions (9).</p>
       <h1 class="signature" translate="no">named_capture_lookup(name: String, captures: List(NamedCapture)) -&gt; Option(String)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L85" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L85" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -955,7 +940,7 @@ assertions (9).</p>
       <h1 class="signature" translate="no">options_firstline(options: RegexOptions) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L118" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L118" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -983,7 +968,7 @@ assertions (9).</p>
       <h1 class="signature" translate="no">options_newline_policy(options: RegexOptions) -&gt; NewlinePolicy</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L122" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L122" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1011,7 +996,7 @@ assertions (9).</p>
       <h1 class="signature" translate="no">parse_full(result: Type, regex: Regex(result), input: String) -&gt; Option(result)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L52" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L52" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1040,7 +1025,7 @@ assertions (9).</p>
       <h1 class="signature" translate="no">parse_full_named(result: Type, shape: ShapeCode, named: NamedRegex(result, shape), input: String) -&gt; Option(NamedParse(result))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L58" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L58" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1069,7 +1054,7 @@ typed match result and its extracted named captures.</p>
       <h1 class="signature" translate="no">parse_pattern_full(shape: ShapeCode, pattern: Pattern(shape), input: String) -&gt; Option(Sem(shape))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1098,7 +1083,7 @@ and return its decoded <code class="inline">Sem(shape)</code> value if it matche
       <h1 class="signature" translate="no">parse_prefix(result: Type, regex: Regex(result), input: String) -&gt; Option(Tuple(result, String))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L114" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L114" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1127,7 +1112,7 @@ and remaining suffix.</p>
       <h1 class="signature" translate="no">parse_prefix_at(result: Type, regex: Regex(result), input: String, subject_start: Bool, line_start: Bool, previous_ascii_word: Bool, previous_unicode_word: Bool) -&gt; Option(Tuple(result, String))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L108" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L108" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1156,7 +1141,7 @@ start-of-line, and preceding word-character boundary flags.</p>
       <h1 class="signature" translate="no">parse_prefix_with(result: Type, regex: Regex(result), input: String, greedy: Bool) -&gt; Option(Tuple(result, String))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L102" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L102" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1185,7 +1170,7 @@ returning the matched value and unconsumed suffix.</p>
       <h1 class="signature" translate="no">parse_program_full(result: Type, program: RegexProgram(result), input: String) -&gt; Option(result)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L47" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L47" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1214,7 +1199,7 @@ return its converted result value if it matches.</p>
       <h1 class="signature" translate="no">pattern_prefix_program_at(result: Type, regex: Regex(result), input: List(Char), subject_start: Bool, line_start: Bool, previous_ascii_word: Bool, previous_unicode_word: Bool) -&gt; Option(Tuple(result, List(Char)))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L161" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L161" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1243,7 +1228,7 @@ boundary flags.</p>
       <h1 class="signature" translate="no">pattern_prefix_program_at_position(result: Type, regex: Regex(result), input: List(Char), position: InitialPosition, history: List(Char)) -&gt; Option(Tuple(result, List(Char)))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L167" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L167" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1272,7 +1257,7 @@ using bounded lookbehind <code class="inline">history</code>.</p>
       <h1 class="signature" translate="no">prepend_split_part(chars: List(Char), trimming: SplitTrimming, rest: List(String)) -&gt; List(String)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L268" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L268" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1301,7 +1286,7 @@ using bounded lookbehind <code class="inline">history</code>.</p>
       <h1 class="signature" translate="no">regex_firstline(result: Type, regex: Regex(result)) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L126" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L126" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1329,7 +1314,7 @@ using bounded lookbehind <code class="inline">history</code>.</p>
       <h1 class="signature" translate="no">regex_newline_policy(result: Type, regex: Regex(result)) -&gt; NewlinePolicy</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L132" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L132" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1355,10 +1340,10 @@ using bounded lookbehind <code class="inline">history</code>.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">replace(result: Type, regex: Regex(result), input: String, replacement: Function(Match(result), String)) -&gt; String</h1>
+      <h1 class="signature" translate="no">replace(result: Type, regex: Regex(result), input: String, replacement: (Match(result)) -&gt; String) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L313" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L313" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1369,7 +1354,7 @@ using bounded lookbehind <code class="inline">history</code>.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">replace</span><span class="p" data-group-id="group-1">(</span><span class="n">result</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">regex</span><span class="p">:</span><span class="w"> </span><span class="nc">Regex</span><span class="p" data-group-id="group-2">(</span><span class="n">result</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">replacement</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="nc">Match</span><span class="p" data-group-id="group-4">(</span><span class="n">result</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">replace</span><span class="p" data-group-id="group-1">(</span><span class="n">result</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">regex</span><span class="p">:</span><span class="w"> </span><span class="nc">Regex</span><span class="p" data-group-id="group-2">(</span><span class="n">result</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">replacement</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="nc">Match</span><span class="p" data-group-id="group-4">(</span><span class="n">result</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
 
       </div>
 
@@ -1387,7 +1372,7 @@ returned by <code class="inline">replacement</code>.</p>
       <h1 class="signature" translate="no">replace_literal(result: Type, regex: Regex(result), input: String, replacement: String) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L318" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L318" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1413,10 +1398,10 @@ returned by <code class="inline">replacement</code>.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">replace_matches(result: Type, input: List(Char), cursor: Int, matches: List(Match(result)), replacement: Function(Match(result), String)) -&gt; List(Char)</h1>
+      <h1 class="signature" translate="no">replace_matches(result: Type, input: List(Char), cursor: Int, matches: List(Match(result)), replacement: (Match(result)) -&gt; String) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L302" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L302" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1427,7 +1412,7 @@ returned by <code class="inline">replacement</code>.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">replace_matches</span><span class="p" data-group-id="group-1">(</span><span class="n">result</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">cursor</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">matches</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Match</span><span class="p" data-group-id="group-4">(</span><span class="n">result</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">replacement</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-5">(</span><span class="nc">Match</span><span class="p" data-group-id="group-6">(</span><span class="n">result</span><span class="p" data-group-id="group-6">)</span><span class="p">,</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-7">(</span><span class="nc">Char</span><span class="p" data-group-id="group-7">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">replace_matches</span><span class="p" data-group-id="group-1">(</span><span class="n">result</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">input</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">cursor</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">matches</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Match</span><span class="p" data-group-id="group-4">(</span><span class="n">result</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">replacement</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-5">(</span><span class="nc">Match</span><span class="p" data-group-id="group-6">(</span><span class="n">result</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-7">(</span><span class="nc">Char</span><span class="p" data-group-id="group-7">)</span></code></pre>
 
       </div>
 
@@ -1445,7 +1430,7 @@ match in <code class="inline">matches</code> starting from <code class="inline">
       <h1 class="signature" translate="no">reverse_drop(values: List(Char), count: Int) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L198" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L198" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1474,7 +1459,7 @@ the remaining prefix back to forward order.</p>
       <h1 class="signature" translate="no">same_characters(left: List(Char), right: List(Char)) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L92" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L92" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1502,7 +1487,7 @@ the remaining prefix back to forward order.</p>
       <h1 class="signature" translate="no">scan(result: Type, regex: Regex(result), input: String) -&gt; List(Match(result))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L218" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L218" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1531,7 +1516,7 @@ order.</p>
       <h1 class="signature" translate="no">scan_from(result: Type, regex: Regex(result), candidate: List(Char), reversed_prefix: List(Char), position: InitialPosition, firstline_only: Bool, firstline_open: Bool, policy: NewlinePolicy) -&gt; List(Match(result))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L223" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L223" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1560,7 +1545,7 @@ advancing by one character after zero-length matches to guarantee progress.</p>
       <h1 class="signature" translate="no">search(result: Type, regex: Regex(result), input: String) -&gt; Option(Match(result))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L137" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L137" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1588,7 +1573,7 @@ advancing by one character after zero-length matches to guarantee progress.</p>
       <h1 class="signature" translate="no">search_from(result: Type, regex: Regex(result), candidate: List(Char), reversed_prefix: List(Char), subject_start: Bool, line_start: Bool, previous_ascii_word: Bool, previous_unicode_word: Bool, firstline_only: Bool, policy: NewlinePolicy) -&gt; Option(Match(result))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L142" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L142" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1617,7 +1602,7 @@ booleans and a reversed prefix of already-consumed characters.</p>
       <h1 class="signature" translate="no">search_from_position(result: Type, regex: Regex(result), candidate: List(Char), reversed_prefix: List(Char), position: InitialPosition, firstline_only: Bool, policy: NewlinePolicy) -&gt; Option(Match(result))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L147" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L147" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1646,7 +1631,7 @@ advancing character by character while respecting <code class="inline">firstline
       <h1 class="signature" translate="no">search_named(result: Type, shape: ShapeCode, named: NamedRegex(result, shape), input: String) -&gt; Option(NamedMatch(result))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L67" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L67" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1675,7 +1660,7 @@ advancing character by character while respecting <code class="inline">firstline
       <h1 class="signature" translate="no">split(result: Type, regex: Regex(result), input: String, options: SplitOptions) -&gt; List(String)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L292" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L292" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1703,7 +1688,7 @@ advancing character by character while respecting <code class="inline">firstline
       <h1 class="signature" translate="no">split_can_continue(limit: SplitLimit) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L257" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L257" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1731,7 +1716,7 @@ advancing character by character while respecting <code class="inline">firstline
       <h1 class="signature" translate="no">split_default(result: Type, regex: Regex(result), input: String) -&gt; List(String)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L297" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L297" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1760,7 +1745,7 @@ empty parts, and imposing no part limit.</p>
       <h1 class="signature" translate="no">split_matches(result: Type, input: List(Char), cursor: Int, matches: List(Match(result)), options: SplitOptions) -&gt; List(String)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L276" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L276" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1789,7 +1774,7 @@ to <code class="inline">options</code>.</p>
       <h1 class="signature" translate="no">split_next_limit(limit: SplitLimit) -&gt; SplitLimit</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/regex.cure#L262" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/regex.cure#L262" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1826,10 +1811,9 @@ to <code class="inline">options</code>.</p>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
-            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
-
+          <a href="https://cure-lang.org" title="Cure" target="_blank" translate="no">Cure programming language</a>
         </p>
 
 

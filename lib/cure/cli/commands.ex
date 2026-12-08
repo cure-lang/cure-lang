@@ -21,7 +21,7 @@ defmodule Cure.CLI.Commands do
   @type command :: {name :: String.t(), args :: String.t(), description :: String.t()}
 
   @commands [
-    {"compile", "<file|dir>", "Compile .cure files to BEAM bytecode"},
+    {"compile", "[<file|dir>...]", "Compile .cure files or the current project (Cure.toml) to BEAM bytecode"},
     {"run", "[<file>]", "Compile and execute a .cure file (default: [entry] in Cure.toml)"},
     {"check", "[<file|dir>...]", "Type-check files or the current project without compiling"},
     {"lsp", "", "Start the Language Server Protocol server"},

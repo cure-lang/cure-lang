@@ -1,8 +1,8 @@
 defmodule CureSite.Stdlib do
   @moduledoc """
-  Compile-time bundle of the Cure standard library, read directly from the
-  EEP-48 `Docs` chunks embedded in `priv/ebin/Cure.Std.*.beam` via
-  `Cure.Doc.Chunk.from_beam/1`.
+  Compile-time bundle of the Cure standard and trusted libraries, read directly
+  from the EEP-48 `Docs` chunks embedded in `priv/ebin/Cure.Std.*.beam` and
+  `priv/ebin/Cure.Trusted.*.beam` via `Cure.Doc.Chunk.from_beam/1`.
 
   Reading the compiled `Docs` chunks means:
 
@@ -64,7 +64,7 @@ defmodule CureSite.Stdlib do
             end)
            |> Enum.sort_by(& &1.module)
 
-  @doc "Return every extracted Std.* module, sorted by name."
+  @doc "Return every extracted Std.* and Trusted.* module, sorted by name."
   @spec modules() :: [map()]
   def modules, do: @modules
 

@@ -2,6 +2,7 @@
 Cure.Std.Actor.html
 Cure.Std.ActorBehavior.html
 Cure.Std.App.html
+Cure.Std.Arithmetic.Int.html
 Cure.Std.Arithmetic.html
 Cure.Std.Atom.html
 Cure.Std.Beam.html
@@ -84,6 +85,7 @@ Cure.Std.Time.html
 Cure.Std.Tuple.html
 Cure.Std.Unit.html
 Cure.Std.Vector.html
+Cure.Trusted.Beam.html
 Cure.Trusted.Env.html
 Cure.Trusted.Error.html
 Cure.Trusted.File.html
@@ -91,14 +93,14 @@ Cure.Trusted.Probe.html
 Cure.Trusted.Random.html
 Cure.Trusted.Time.html
 api-reference.html
-dist/html-MI33G4N7.js
-dist/html-elixir-RXHHCTJW.css
+dist/html-QAIJMREP.css
+dist/html-TOTKIH64.js
 dist/lato-latin-400-normal-W7754I4D.woff2
 dist/lato-latin-700-normal-2XVSBPG4.woff2
 dist/lato-latin-ext-400-normal-N27NCBWW.woff2
 dist/lato-latin-ext-700-normal-Q2L5DVMW.woff2
 dist/remixicon-ZWU5GQ4X.woff2
-dist/search_data-A49C2BF5.js
-dist/sidebar_items-9AB34EAD.js
+dist/search_data-3C91613E.js
+dist/sidebar_items-2501AD16.js
 index.html
 search.html

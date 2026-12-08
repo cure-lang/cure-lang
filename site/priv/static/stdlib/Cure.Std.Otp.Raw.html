@@ -4,37 +4,22 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
-    <meta name="project" content="Cure Standard Library v0.38.0">
+    <meta name="generator" content="ExDoc v0.40.5">
+    <meta name="project" content="Cure Standard Library v0.39.0">
 
       <meta name="author" content="Aleksei Matiushkin">
 
 
-    <title>Std.Otp.Raw — Cure Standard Library v0.38.0</title>
+    <title>Std.Otp.Raw — Cure Standard Library v0.39.0</title>
 
-    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+    <link rel="stylesheet" href="dist/html-QAIJMREP.css" />
 
       <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Otp.Raw.html" />
 
-    <script defer src="dist/sidebar_items-9AB34EAD.js"></script>
+    <script defer src="dist/sidebar_items-2501AD16.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-TOTKIH64.js"></script>
 <style>
-  :root {
-    --main: hsl(24, 88%, 50%);
-    --mainDark: hsl(21, 86%, 41%);
-    --mainDarkest: hsl(18, 84%, 32%);
-    --mainLight: hsl(27, 90%, 60%);
-    --mainLightest: hsl(30, 92%, 72%);
-    --searchBarFocusColor: #e86a17;
-    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
-  }
-
-  body.dark {
-    --link-color: hsl(28, 92%, 68%);
-    --link-visited-color: hsl(24, 82%, 58%);
-  }
-
   .cure-kw {
     color: #c2410c;
     font-weight: 700;
@@ -66,7 +51,7 @@
 
   </head>
   <body>
-    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebar-width",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
 </script>
 
 <div class="body-wrapper">
@@ -85,7 +70,7 @@
 Cure Standard Library
         </a>
         <div class="sidebar-projectVersion" translate="no">
-          v0.38.0
+          v0.39.0
         </div>
       </div>
     </div>
@@ -142,14 +127,14 @@ Cure Standard Library
   <div class="heading-with-actions top-heading">
     <h1>
       <span translate="no">Std.<wbr />Otp.<wbr />Raw</span> 
-      <small class="app-vsn" translate="no">(Cure Standard Library v0.38.0)</small>
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.39.0)</small>
 
     </h1>
 
 
 
 
-      <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
@@ -316,7 +301,7 @@ has already been delivered. The option list is a real parameter, not baked in. W
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#raw_dep_actor_base/5" data-no-tooltip="" translate="no">raw_dep_actor_base(m: Type, q: Type, rep: Function(q, Type), index: Int, checked: Tuple(RawDepServerPid(m, q, rep), Atom)) -&gt; RawServerPid(m, q, Unit)</a>
+        <a href="#raw_dep_actor_base/5" data-no-tooltip="" translate="no">raw_dep_actor_base(m: Type, q: Type, rep: (q) -&gt; Type, index: Int, checked: Tuple(RawDepServerPid(m, q, rep), Atom)) -&gt; RawServerPid(m, q, Unit)</a>
 
       </div>
 
@@ -326,7 +311,7 @@ has already been delivered. The option list is a real parameter, not baked in. W
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#raw_dep_actor_server/5" data-no-tooltip="" translate="no">raw_dep_actor_server(m: Type, q: Type, rep: Function(q, Type), index: Int, checked: Tuple(RawServerPid(m, q, Unit), Atom)) -&gt; RawDepServerPid(m, q, rep)</a>
+        <a href="#raw_dep_actor_server/5" data-no-tooltip="" translate="no">raw_dep_actor_server(m: Type, q: Type, rep: (q) -&gt; Type, index: Int, checked: Tuple(RawServerPid(m, q, Unit), Atom)) -&gt; RawDepServerPid(m, q, rep)</a>
 
       </div>
 
@@ -460,7 +445,7 @@ callback-side <code class="inline">from</code> value a linear binder before cons
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#raw_selector_select_map/5" data-no-tooltip="" translate="no">raw_selector_select_map(p: Type, m: Type, selector: Selector(p), subject: Tuple(RawPid(m, m, Plain), Ref), transform: Function(m, p)) -&gt; Selector(p)</a>
+        <a href="#raw_selector_select_map/5" data-no-tooltip="" translate="no">raw_selector_select_map(p: Type, m: Type, selector: Selector(p), subject: Tuple(RawPid(m, m, Plain), Ref), transform: (m) -&gt; p) -&gt; Selector(p)</a>
 
       </div>
 
@@ -543,7 +528,7 @@ Tag-polymorphic: a raw send to a gen_server is legitimate — it lands in
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#raw_spawn/2" data-no-tooltip="" translate="no">raw_spawn(m: Type, thunk: Function(Unit)) -&gt; Effect(RawPid(m, m, Plain))</a>
+        <a href="#raw_spawn/2" data-no-tooltip="" translate="no">raw_spawn(m: Type, thunk: () -&gt; Unit) -&gt; Effect(RawPid(m, m, Plain))</a>
 
       </div>
 
@@ -553,7 +538,7 @@ Tag-polymorphic: a raw send to a gen_server is legitimate — it lands in
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#raw_spawn_link/2" data-no-tooltip="" translate="no">raw_spawn_link(m: Type, thunk: Function(Unit)) -&gt; Effect(RawPid(m, m, Plain))</a>
+        <a href="#raw_spawn_link/2" data-no-tooltip="" translate="no">raw_spawn_link(m: Type, thunk: () -&gt; Unit) -&gt; Effect(RawPid(m, m, Plain))</a>
 
       </div>
 
@@ -943,7 +928,7 @@ turns that into an <code class="inline">Option</code>.</p></div>
       <h1 class="signature" translate="no">type BarePid</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L92" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L92" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -974,7 +959,7 @@ name-to-code association nothing builds yet; that is F-1 (see the audit, §6).</
       <h1 class="signature" translate="no">enum NoMessage</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L86" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L86" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1017,7 +1002,7 @@ no constructor produces one.</p>
       <h1 class="signature" translate="no">raw_actor_server(m: Type, q: Type, r: Type, index: Int, checked: Tuple(BarePid, Atom)) -&gt; RawServerPid(m, q, r)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L187" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L187" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1047,7 +1032,7 @@ not accept an arbitrary BeamTerm.</p>
       <h1 class="signature" translate="no">raw_call(q: Type, r: Type, server: RawPid(q, r, Server), req: q) -&gt; Effect(r)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L294" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L294" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1080,7 +1065,7 @@ deferred (audit §6).</p>
       <h1 class="signature" translate="no">raw_call_dep(q: Type, kr: Type, res: Type, server: RawPid(q, kr, Server), req: q) -&gt; Effect(res)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L308" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L308" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1110,7 +1095,7 @@ DECOUPLED, so the caller may choose <code class="inline">res = ReplyOf(request)<
       <h1 class="signature" translate="no">raw_cancel_timer(ref: TimerRef) -&gt; Effect(Int | Bool)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L338" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L338" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1140,7 +1125,7 @@ never was — the sharpest of the <code class="inline">Effect(Unit)</code> lies.
       <h1 class="signature" translate="no">raw_cast(q: Type, r: Type, server: RawPid(q, r, Server), msg: q) -&gt; Effect(Atom)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L279" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L279" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1169,7 +1154,7 @@ not implement the gen_server protocol. Returns the atom <code class="inline">ok<
       <h1 class="signature" translate="no">raw_demonitor(ref: Ref) -&gt; Effect(Bool)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L343" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L343" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1198,7 +1183,7 @@ accepts any reference — and drives no typed wrapper: the typed <code class="in
       <h1 class="signature" translate="no">raw_demonitor_flush(ref: MonitorRef, opts: List(Atom)) -&gt; Effect(Bool)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L349" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L349" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1225,10 +1210,10 @@ has already been delivered. The option list is a real parameter, not baked in. W
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">raw_dep_actor_base(m: Type, q: Type, rep: Function(q, Type), index: Int, checked: Tuple(RawDepServerPid(m, q, rep), Atom)) -&gt; RawServerPid(m, q, Unit)</h1>
+      <h1 class="signature" translate="no">raw_dep_actor_base(m: Type, q: Type, rep: (q) -&gt; Type, index: Int, checked: Tuple(RawDepServerPid(m, q, rep), Atom)) -&gt; RawServerPid(m, q, Unit)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L203" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L203" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1239,7 +1224,7 @@ has already been delivered. The option list is a real parameter, not baked in. W
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_dep_actor_base</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">checked</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-3">(</span><span class="nc">RawDepServerPid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">RawServerPid</span><span class="p" data-group-id="group-5">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Unit</span><span class="p" data-group-id="group-5">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_dep_actor_base</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">checked</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-3">(</span><span class="nc">RawDepServerPid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">RawServerPid</span><span class="p" data-group-id="group-5">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Unit</span><span class="p" data-group-id="group-5">)</span></code></pre>
 
       </div>
 
@@ -1253,10 +1238,10 @@ has already been delivered. The option list is a real parameter, not baked in. W
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">raw_dep_actor_server(m: Type, q: Type, rep: Function(q, Type), index: Int, checked: Tuple(RawServerPid(m, q, Unit), Atom)) -&gt; RawDepServerPid(m, q, rep)</h1>
+      <h1 class="signature" translate="no">raw_dep_actor_server(m: Type, q: Type, rep: (q) -&gt; Type, index: Int, checked: Tuple(RawServerPid(m, q, Unit), Atom)) -&gt; RawDepServerPid(m, q, rep)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L199" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L199" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1267,7 +1252,7 @@ has already been delivered. The option list is a real parameter, not baked in. W
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_dep_actor_server</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Type</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">checked</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-3">(</span><span class="nc">RawServerPid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Unit</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">RawDepServerPid</span><span class="p" data-group-id="group-5">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-5">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_dep_actor_server</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="n">q</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">checked</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-3">(</span><span class="nc">RawServerPid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="nc">Unit</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Atom</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">RawDepServerPid</span><span class="p" data-group-id="group-5">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">rep</span><span class="p" data-group-id="group-5">)</span></code></pre>
 
       </div>
 
@@ -1284,7 +1269,7 @@ has already been delivered. The option list is a real parameter, not baked in. W
       <h1 class="signature" translate="no">raw_exit(m: Type, r: Type, k: Type, x: Type, pid: RawPid(m, r, k), reason: x) -&gt; Effect(Bool)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L361" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L361" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1312,7 +1297,7 @@ has already been delivered. The option list is a real parameter, not baked in. W
       <h1 class="signature" translate="no">raw_fsm_pid(event: Type, state: Type, data: Type, index: Int, checked: Tuple(BarePid, Atom)) -&gt; RawFsmPid(event, state, data)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L191" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L191" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1340,7 +1325,7 @@ has already been delivered. The option list is a real parameter, not baked in. W
       <h1 class="signature" translate="no">raw_is_alive(m: Type, r: Type, k: Type, pid: RawPid(m, r, k)) -&gt; Effect(Bool)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L365" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L365" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1368,7 +1353,7 @@ has already been delivered. The option list is a real parameter, not baked in. W
       <h1 class="signature" translate="no">raw_link(m: Type, r: Type, k: Type, pid: RawPid(m, r, k)) -&gt; Effect(Bool)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L353" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L353" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1396,7 +1381,7 @@ has already been delivered. The option list is a real parameter, not baked in. W
       <h1 class="signature" translate="no">raw_monitor(m: Type, r: Type, k: Type, kind: Atom, pid: RawPid(m, r, k)) -&gt; Effect(MonitorRef)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L317" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L317" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1424,7 +1409,7 @@ has already been delivered. The option list is a real parameter, not baked in. W
       <h1 class="signature" translate="no">raw_name_register(m: Type, name: Atom, pid: RawPid(m, m, Plain)) -&gt; Effect(Bool)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L434" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L434" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1455,7 +1440,7 @@ needs <code class="inline">erlang:register/whereis</code>; confirm support befor
       <h1 class="signature" translate="no">raw_name_unregister(name: Atom) -&gt; Effect(Bool)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L442" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L442" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1483,7 +1468,7 @@ needs <code class="inline">erlang:register/whereis</code>; confirm support befor
       <h1 class="signature" translate="no">raw_name_whereis(m: Type, name: Atom) -&gt; Effect(Option(RawPid(m, m, Plain)))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L438" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L438" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1511,7 +1496,7 @@ needs <code class="inline">erlang:register/whereis</code>; confirm support befor
       <h1 class="signature" translate="no">raw_register(m: Type, r: Type, k: Type, name: Atom, pid: RawPid(m, r, k)) -&gt; Effect(Bool)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L374" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L374" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1542,7 +1527,7 @@ failure they report by value (they raise instead).</p>
       <h1 class="signature" translate="no">raw_reply(r: Type, from: Tuple(RawPid(NoMessage, NoMessage, Plain), Ref), value: r) -&gt; Effect(Atom)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L313" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L313" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1571,7 +1556,7 @@ callback-side <code class="inline">from</code> value a linear binder before cons
       <h1 class="signature" translate="no">raw_selector_new(p: Type) -&gt; Selector(p)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L416" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L416" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1599,7 +1584,7 @@ callback-side <code class="inline">from</code> value a linear binder before cons
       <h1 class="signature" translate="no">raw_selector_receive(p: Type, selector: Selector(p), timeout: Int) -&gt; Effect(Option(p))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L425" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L425" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1625,10 +1610,10 @@ callback-side <code class="inline">from</code> value a linear binder before cons
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">raw_selector_select_map(p: Type, m: Type, selector: Selector(p), subject: Tuple(RawPid(m, m, Plain), Ref), transform: Function(m, p)) -&gt; Selector(p)</h1>
+      <h1 class="signature" translate="no">raw_selector_select_map(p: Type, m: Type, selector: Selector(p), subject: Tuple(RawPid(m, m, Plain), Ref), transform: (m) -&gt; p) -&gt; Selector(p)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L420" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L420" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1639,7 +1624,7 @@ callback-side <code class="inline">from</code> value a linear binder before cons
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_selector_select_map</span><span class="p" data-group-id="group-1">(</span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">selector</span><span class="p">:</span><span class="w"> </span><span class="nc">Selector</span><span class="p" data-group-id="group-2">(</span><span class="n">p</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">subject</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-3">(</span><span class="nc">RawPid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="nc">Plain</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Ref</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">transform</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-5">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Selector</span><span class="p" data-group-id="group-6">(</span><span class="n">p</span><span class="p" data-group-id="group-6">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_selector_select_map</span><span class="p" data-group-id="group-1">(</span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">selector</span><span class="p">:</span><span class="w"> </span><span class="nc">Selector</span><span class="p" data-group-id="group-2">(</span><span class="n">p</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">subject</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-3">(</span><span class="nc">RawPid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="nc">Plain</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Ref</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">transform</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-5">(</span><span class="n">m</span><span class="p" data-group-id="group-5">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">p</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Selector</span><span class="p" data-group-id="group-6">(</span><span class="n">p</span><span class="p" data-group-id="group-6">)</span></code></pre>
 
       </div>
 
@@ -1656,7 +1641,7 @@ callback-side <code class="inline">from</code> value a linear binder before cons
       <h1 class="signature" translate="no">raw_self(m: Type) -&gt; Effect(RawPid(m, m, Plain))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L208" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L208" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1685,7 +1670,7 @@ gen_server protocol, so the handle is <code class="inline">Plain</code>.</p>
       <h1 class="signature" translate="no">raw_send(m: Type, r: Type, k: Type, dest: RawPid(m, r, k), msg: m) -&gt; Effect(m)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L274" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L274" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1715,7 +1700,7 @@ Tag-polymorphic: a raw send to a gen_server is legitimate — it lands in
       <h1 class="signature" translate="no">raw_send_after(m: Type, r: Type, k: Type, delay: Int, pid: RawPid(m, r, k), msg: m) -&gt; Effect(TimerRef)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L332" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L332" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1743,7 +1728,7 @@ Tag-polymorphic: a raw send to a gen_server is legitimate — it lands in
       <h1 class="signature" translate="no">raw_server_call(m: Type, q: Type, r: Type, server: RawServerPid(m, q, r), req: q) -&gt; Effect(r)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L298" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L298" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1771,7 +1756,7 @@ Tag-polymorphic: a raw send to a gen_server is legitimate — it lands in
       <h1 class="signature" translate="no">raw_server_call_dep(m: Type, q: Type, kr: Type, res: Type, server: RawServerPid(m, q, kr), req: q) -&gt; Effect(res)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L302" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L302" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1799,7 +1784,7 @@ Tag-polymorphic: a raw send to a gen_server is legitimate — it lands in
       <h1 class="signature" translate="no">raw_server_cast(m: Type, q: Type, r: Type, server: RawServerPid(m, q, r), msg: m) -&gt; Effect(Atom)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L283" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L283" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1827,7 +1812,7 @@ Tag-polymorphic: a raw send to a gen_server is legitimate — it lands in
       <h1 class="signature" translate="no">raw_server_stop(m: Type, q: Type, r: Type, pid: RawServerPid(m, q, r)) -&gt; Effect(Atom)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L328" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L328" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1852,10 +1837,10 @@ Tag-polymorphic: a raw send to a gen_server is legitimate — it lands in
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">raw_spawn(m: Type, thunk: Function(Unit)) -&gt; Effect(RawPid(m, m, Plain))</h1>
+      <h1 class="signature" translate="no">raw_spawn(m: Type, thunk: () -&gt; Unit) -&gt; Effect(RawPid(m, m, Plain))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L212" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L212" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1866,7 +1851,7 @@ Tag-polymorphic: a raw send to a gen_server is legitimate — it lands in
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_spawn</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">thunk</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">RawPid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="nc">Plain</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_spawn</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">thunk</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Unit</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">RawPid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="nc">Plain</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
 
       </div>
 
@@ -1880,10 +1865,10 @@ Tag-polymorphic: a raw send to a gen_server is legitimate — it lands in
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">raw_spawn_link(m: Type, thunk: Function(Unit)) -&gt; Effect(RawPid(m, m, Plain))</h1>
+      <h1 class="signature" translate="no">raw_spawn_link(m: Type, thunk: () -&gt; Unit) -&gt; Effect(RawPid(m, m, Plain))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L216" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L216" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1894,7 +1879,7 @@ Tag-polymorphic: a raw send to a gen_server is legitimate — it lands in
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_spawn_link</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">thunk</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">RawPid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="nc">Plain</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_spawn_link</span><span class="p" data-group-id="group-1">(</span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">thunk</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Unit</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Effect</span><span class="p" data-group-id="group-3">(</span><span class="nc">RawPid</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="nc">Plain</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
 
       </div>
 
@@ -1911,7 +1896,7 @@ Tag-polymorphic: a raw send to a gen_server is legitimate — it lands in
       <h1 class="signature" translate="no">raw_start_link(a: Type, name: Tuple(Atom, Atom), module: Atom, args: a, opts: List(Atom)) -&gt; Effect(Tuple)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L228" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L228" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1945,7 +1930,7 @@ F-1, and deferred with it (audit §6). This applies to every op in the family be
       <h1 class="signature" translate="no">raw_start_link_term(a: Type, module: Atom, args: a, opts: List(Atom)) -&gt; Effect(RawTerm)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L237" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L237" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1974,7 +1959,7 @@ every OTP outcome (<code class="inline">{:ok,pid}</code>, <code class="inline">{
       <h1 class="signature" translate="no">raw_start_link_unnamed(a: Type, module: Atom, args: a, opts: List(Atom)) -&gt; Effect(Tuple)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L232" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L232" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2002,7 +1987,7 @@ every OTP outcome (<code class="inline">{:ok,pid}</code>, <code class="inline">{
       <h1 class="signature" translate="no">raw_statem_cast(event: Type, state: Type, data: Type, server: RawFsmPid(event, state, data), value: event) -&gt; Effect(Atom)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L256" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L256" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2030,7 +2015,7 @@ every OTP outcome (<code class="inline">{:ok,pid}</code>, <code class="inline">{
       <h1 class="signature" translate="no">raw_statem_start_link(a: Type, name: Tuple(Atom, Atom), module: Atom, args: a, opts: List(Atom)) -&gt; Effect(Tuple)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L243" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L243" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2060,7 +2045,7 @@ supplies the behavior-specific callback contract.</p>
       <h1 class="signature" translate="no">raw_statem_start_link_term(a: Type, module: Atom, args: a, opts: List(Atom)) -&gt; Effect(RawTerm)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L252" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L252" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2089,7 +2074,7 @@ admitting <code class="inline">{:ok, pid}</code>, <code class="inline">{:error, 
       <h1 class="signature" translate="no">raw_statem_start_link_unnamed(a: Type, module: Atom, args: a, opts: List(Atom)) -&gt; Effect(Tuple)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L247" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L247" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2117,7 +2102,7 @@ admitting <code class="inline">{:ok, pid}</code>, <code class="inline">{:error, 
       <h1 class="signature" translate="no">raw_stop(q: Type, r: Type, pid: RawPid(q, r, Server)) -&gt; Effect(Atom)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L324" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L324" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2148,7 +2133,7 @@ gen_server protocol. Returns the atom <code class="inline">ok</code>.</p>
       <h1 class="signature" translate="no">raw_subject_new(m: Type) -&gt; Effect(Tuple(RawPid(m, m, Plain), Ref))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L396" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L396" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2180,7 +2165,7 @@ receive each independently — the decoupling <code class="inline">Pid(m)</code>
       <h1 class="signature" translate="no">raw_subject_receive(m: Type, subject: Tuple(RawPid(m, m, Plain), Ref), timeout: Int) -&gt; Effect(Option(m))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L404" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L404" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2208,7 +2193,7 @@ receive each independently — the decoupling <code class="inline">Pid(m)</code>
       <h1 class="signature" translate="no">raw_subject_send(m: Type, subject: Tuple(RawPid(m, m, Plain), Ref), message: m) -&gt; Effect(Atom)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L400" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L400" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2236,7 +2221,7 @@ receive each independently — the decoupling <code class="inline">Pid(m)</code>
       <h1 class="signature" translate="no">raw_supervisor_pid(index: Int, checked: Tuple(BarePid, Atom)) -&gt; RawSupervisorPid</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L195" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L195" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2264,7 +2249,7 @@ receive each independently — the decoupling <code class="inline">Pid(m)</code>
       <h1 class="signature" translate="no">raw_supervisor_start_link(a: Type, name: Tuple(Atom, Atom), module: Atom, args: List(a)) -&gt; Effect(Tuple)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L260" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L260" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2292,7 +2277,7 @@ receive each independently — the decoupling <code class="inline">Pid(m)</code>
       <h1 class="signature" translate="no">raw_supervisor_start_link_term(a: Type, name: Tuple(Atom, Atom), module: Atom, args: List(a)) -&gt; Effect(RawTerm)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L264" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L264" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2320,7 +2305,7 @@ receive each independently — the decoupling <code class="inline">Pid(m)</code>
       <h1 class="signature" translate="no">raw_supervisor_stop(pid: RawSupervisorPid, reason: Atom, timeout: Int) -&gt; Effect(Atom)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L268" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L268" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2348,7 +2333,7 @@ receive each independently — the decoupling <code class="inline">Pid(m)</code>
       <h1 class="signature" translate="no">raw_term(a: Type, index: Int, boxed: Tuple(a, Atom)) -&gt; RawTerm</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L117" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L117" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2377,7 +2362,7 @@ tagged box via <code class="inline">:erlang.element/2</code>.</p>
       <h1 class="signature" translate="no">raw_term_atom(index: Int, checked: Tuple(RawTerm, Atom)) -&gt; Atom</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L159" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L159" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2405,7 +2390,7 @@ tagged box via <code class="inline">:erlang.element/2</code>.</p>
       <h1 class="signature" translate="no">raw_term_binary(index: Int, checked: Tuple(RawTerm, Atom)) -&gt; Binary</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L181" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L181" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2435,7 +2420,7 @@ out is a <code class="inline">Binary</code> — not a Cure <code class="inline">
       <h1 class="signature" translate="no">raw_term_boolean(index: Int, checked: Tuple(RawTerm, Atom)) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L175" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L175" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2463,7 +2448,7 @@ out is a <code class="inline">Binary</code> — not a Cure <code class="inline">
       <h1 class="signature" translate="no">raw_term_float(index: Int, checked: Tuple(RawTerm, Atom)) -&gt; Float</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L171" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L171" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2491,7 +2476,7 @@ out is a <code class="inline">Binary</code> — not a Cure <code class="inline">
       <h1 class="signature" translate="no">raw_term_integer(index: Int, checked: Tuple(RawTerm, Atom)) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L167" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L167" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2519,7 +2504,7 @@ out is a <code class="inline">Binary</code> — not a Cure <code class="inline">
       <h1 class="signature" translate="no">raw_term_is_atom(term: RawTerm) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L123" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L123" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2549,7 +2534,7 @@ corresponding predicate succeeds in Std.Beam.</p>
       <h1 class="signature" translate="no">raw_term_is_binary(term: RawTerm) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L147" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L147" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2577,7 +2562,7 @@ corresponding predicate succeeds in Std.Beam.</p>
       <h1 class="signature" translate="no">raw_term_is_boolean(term: RawTerm) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L143" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L143" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2605,7 +2590,7 @@ corresponding predicate succeeds in Std.Beam.</p>
       <h1 class="signature" translate="no">raw_term_is_float(term: RawTerm) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L139" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L139" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2633,7 +2618,7 @@ corresponding predicate succeeds in Std.Beam.</p>
       <h1 class="signature" translate="no">raw_term_is_integer(term: RawTerm) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L135" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L135" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2661,7 +2646,7 @@ corresponding predicate succeeds in Std.Beam.</p>
       <h1 class="signature" translate="no">raw_term_is_pid(term: RawTerm) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L127" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L127" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2689,7 +2674,7 @@ corresponding predicate succeeds in Std.Beam.</p>
       <h1 class="signature" translate="no">raw_term_is_tuple(term: RawTerm) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L131" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L131" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2717,7 +2702,7 @@ corresponding predicate succeeds in Std.Beam.</p>
       <h1 class="signature" translate="no">raw_term_pid(index: Int, checked: Tuple(RawTerm, Atom)) -&gt; BarePid</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L163" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L163" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2745,7 +2730,7 @@ corresponding predicate succeeds in Std.Beam.</p>
       <h1 class="signature" translate="no">raw_term_tuple_element(index: Int, term: RawTerm) -&gt; RawTerm</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L155" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L155" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2773,7 +2758,7 @@ corresponding predicate succeeds in Std.Beam.</p>
       <h1 class="signature" translate="no">raw_term_tuple_size(term: RawTerm) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L151" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L151" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2801,7 +2786,7 @@ corresponding predicate succeeds in Std.Beam.</p>
       <h1 class="signature" translate="no">raw_unlink(m: Type, r: Type, k: Type, pid: RawPid(m, r, k)) -&gt; Effect(Bool)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L357" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L357" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2829,7 +2814,7 @@ corresponding predicate succeeds in Std.Beam.</p>
       <h1 class="signature" translate="no">raw_unregister(name: Atom) -&gt; Effect(Bool)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L378" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L378" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2857,7 +2842,7 @@ corresponding predicate succeeds in Std.Beam.</p>
       <h1 class="signature" translate="no">raw_whereis(name: Atom) -&gt; Effect(BarePid | :undefined)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/otp_raw.cure#L386" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/otp_raw.cure#L386" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2898,10 +2883,9 @@ turns that into an <code class="inline">Option</code>.</p>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
-            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
-
+          <a href="https://cure-lang.org" title="Cure" target="_blank" translate="no">Cure programming language</a>
         </p>
 
 

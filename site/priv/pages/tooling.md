@@ -126,11 +126,22 @@ The full reference lives at
 ### `/stdlib` on the Cure website (v0.29.0)
 
 The Cure website ships the same documentation layout for the
-standard library. `CureSite.Stdlib` walks `cure/lib/std/*.cure` at
-site-compile time; `CureSiteWeb.StdlibController` serves `/stdlib`
+standard and trusted libraries. `CureSite.Stdlib` reads EEP-48 `Docs`
+chunks from compiled `Cure.Std.*.beam` and `Cure.Trusted.*.beam` files
+at site-compile time; `CureSiteWeb.StdlibController` serves `/stdlib`
 (the index) and `/stdlib/:module` (one page per module) with a
 DaisyUI-styled two-pane layout and a GitHub "View source" link.
 The old hand-written `/standard-library` 301-redirects to `/stdlib`.
+
+### Compiler Tips (`H001`, v0.39.0)
+
+`cure check`, `cure compile`, and `cure-lsp` run a read-only AST pass
+(`Cure.Compiler.Tips`) that emits non-fatal `:hint` diagnostics (`H001`,
+LSP severity 4) when code uses a verbose pattern that can be rewritten
+with existing Cure sugar (`|>`, `|x|>`, `pickup`, `when` guards, `.1`/`.2`,
+`-x`, multi-clause `fn`, `rec`, `Trusted.File.read/1`, etc.). Pass
+`--no-tips` on the CLI to silence tips, or annotate a module/function
+with `@allow(:tips)` or `@allow(:rule_name)`.
 
 ### highlight.js language description (v0.29.0)
 

@@ -4,37 +4,22 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
-    <meta name="project" content="Cure Standard Library v0.38.0">
+    <meta name="generator" content="ExDoc v0.40.5">
+    <meta name="project" content="Cure Standard Library v0.39.0">
 
       <meta name="author" content="Aleksei Matiushkin">
 
 
-    <title>Trusted.File — Cure Standard Library v0.38.0</title>
+    <title>Trusted.File — Cure Standard Library v0.39.0</title>
 
-    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+    <link rel="stylesheet" href="dist/html-QAIJMREP.css" />
 
       <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Trusted.File.html" />
 
-    <script defer src="dist/sidebar_items-9AB34EAD.js"></script>
+    <script defer src="dist/sidebar_items-2501AD16.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-TOTKIH64.js"></script>
 <style>
-  :root {
-    --main: hsl(24, 88%, 50%);
-    --mainDark: hsl(21, 86%, 41%);
-    --mainDarkest: hsl(18, 84%, 32%);
-    --mainLight: hsl(27, 90%, 60%);
-    --mainLightest: hsl(30, 92%, 72%);
-    --searchBarFocusColor: #e86a17;
-    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
-  }
-
-  body.dark {
-    --link-color: hsl(28, 92%, 68%);
-    --link-visited-color: hsl(24, 82%, 58%);
-  }
-
   .cure-kw {
     color: #c2410c;
     font-weight: 700;
@@ -66,7 +51,7 @@
 
   </head>
   <body>
-    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebar-width",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
 </script>
 
 <div class="body-wrapper">
@@ -85,7 +70,7 @@
 Cure Standard Library
         </a>
         <div class="sidebar-projectVersion" translate="no">
-          v0.38.0
+          v0.39.0
         </div>
       </div>
     </div>
@@ -142,14 +127,14 @@ Cure Standard Library
   <div class="heading-with-actions top-heading">
     <h1>
       <span translate="no">Trusted.<wbr />File</span> 
-      <small class="app-vsn" translate="no">(Cure Standard Library v0.38.0)</small>
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.39.0)</small>
 
     </h1>
 
 
 
 
-      <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
@@ -824,6 +809,26 @@ across VMs. Collisions are retried with a bounded budget.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#read_lines/1" data-no-tooltip="" translate="no">read_lines(path: String) -&gt; Result(List(String), FileError)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Read a UTF-8 text file split on newline (<code class="inline">'\n'</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#read_or/2" data-no-tooltip="" translate="no">read_or(path: String, default: String) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Read a whole UTF-8 text file, returning <code class="inline">default</code> on any <code class="inline">FileError</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#remove/1" data-no-tooltip="" translate="no">remove(path: String) -&gt; Result(Unit, FileError)</a>
 
       </div>
@@ -948,7 +953,7 @@ an existing file or symlink belongs to someone else, even on the last try.</p></
       <h1 class="signature" translate="no">enum FileType</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L80" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L80" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1000,7 +1005,7 @@ everything.</p>
       <h1 class="signature" translate="no">append(path: String, text: String) -&gt; Result(Unit, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L762" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L799" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1040,7 +1045,7 @@ all-or-nothing uses <a href="#write/2"><code class="inline">write/2</code></a>.<
       <h1 class="signature" translate="no">classify_type(kind: Atom) -&gt; FileType</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L547" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L584" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1069,7 +1074,7 @@ helper used by an earlier function must itself be earlier.</p>
       <h1 class="signature" translate="no">create_parent_then(path: String) -&gt; Result(Unit, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L490" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L527" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1097,7 +1102,7 @@ helper used by an earlier function must itself be earlier.</p>
       <h1 class="signature" translate="no">decode_device(path: String, opened: Tuple) -&gt; Result(Atom, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L777" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L814" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1125,7 +1130,7 @@ helper used by an earlier function must itself be earlier.</p>
       <h1 class="signature" translate="no">decode_dir_listing(path: String, listing: Tuple) -&gt; Result(List(String), FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L690" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L727" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1153,7 +1158,7 @@ helper used by an earlier function must itself be earlier.</p>
       <h1 class="signature" translate="no">decode_entries(payload: List(List(Char))) -&gt; Result(List(String), FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L708" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L745" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1183,7 +1188,7 @@ surrounding 2-tuple shape, so the destructuring here is total.</p>
       <h1 class="signature" translate="no">decode_error_tuple(reply: Atom) -&gt; Result(Unit, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L264" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L264" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1213,7 +1218,7 @@ holds on the failure path; the projection itself is total because every
       <h1 class="signature" translate="no">decode_file_size(path: String, info: Tuple) -&gt; Result(Int, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L644" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L681" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1242,7 +1247,7 @@ comparison, and the <code class="inline">size</code> field is read only in the <
       <h1 class="signature" translate="no">decode_file_type(path: String, info: Tuple) -&gt; Result(FileType, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L567" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L604" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1273,7 +1278,7 @@ is a 2-tuple, and the record is nested inside it.</p>
       <h1 class="signature" translate="no">decode_read(raw: Tuple) -&gt; Result(Binary, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L223" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L223" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1302,7 +1307,7 @@ answers <code class="inline">Error(IoError(:bad_reply))</code> instead of raisin
       <h1 class="signature" translate="no">decode_size(info: Tuple) -&gt; Result(Int, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L667" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L704" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1333,7 +1338,7 @@ itself rather than its size.</p>
       <h1 class="signature" translate="no">decode_text(binary: Binary) -&gt; Result(String, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L238" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L238" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1365,7 +1370,7 @@ pattern <a href="#decode_read/1"><code class="inline">decode_read/1</code></a> u
       <h1 class="signature" translate="no">decode_unit(reply: Atom) -&gt; Result(Unit, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L254" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L254" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1398,7 +1403,7 @@ the elaborator to treat an <code class="inline">Atom</code>-typed value as a <co
       <h1 class="signature" translate="no">directory?(path: String) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L618" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L655" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1429,7 +1434,7 @@ the elaborator to treat an <code class="inline">Atom</code>-typed value as a <co
       <h1 class="signature" translate="no">discard_staging(staging: String, reason: FileError) -&gt; Result(Unit, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L404" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L441" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1457,7 +1462,7 @@ the elaborator to treat an <code class="inline">Atom</code>-typed value as a <co
       <h1 class="signature" translate="no">drop_last(remaining: List(String), acc: List(String)) -&gt; List(String)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L524" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L561" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1485,7 +1490,7 @@ the elaborator to treat an <code class="inline">Atom</code>-typed value as a <co
       <h1 class="signature" translate="no">entries_from_charlists(remaining: List(List(Char)), acc: List(String)) -&gt; List(String)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L717" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L754" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1515,7 +1520,7 @@ reached, so the list destructuring below is total.</p>
       <h1 class="signature" translate="no">exists?(path: String) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L603" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L640" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1547,7 +1552,7 @@ projection, so a missing path answers <code class="inline">false</code> rather t
       <h1 class="signature" translate="no">file_type(path: String) -&gt; Result(FileType, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L558" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L595" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1576,7 +1581,7 @@ answers <code class="inline">Error(NotFound())</code> rather than raising <code 
       <h1 class="signature" translate="no">finish_staged_write(path: String, staging: String, device: Atom, bytes: Binary) -&gt; Result(Unit, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L391" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L428" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1605,7 +1610,7 @@ reached only after both succeeded; every failure cleans up our own sibling.</p>
       <h1 class="signature" translate="no">info_type(record: Tuple) -&gt; Atom</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L587" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L624" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1637,7 +1642,7 @@ and <code class="inline">type</code> is its third field, so the existing binding
       <h1 class="signature" translate="no">insert_string(s: String, sorted: List(String)) -&gt; List(String)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L733" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L770" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1665,7 +1670,7 @@ and <code class="inline">type</code> is its third field, so the existing binding
       <h1 class="signature" translate="no">is_absolute(path: String) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L517" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L554" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1693,7 +1698,7 @@ and <code class="inline">type</code> is its third field, so the existing binding
       <h1 class="signature" translate="no">join_with_slash(segments: List(String), acc: String) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L531" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L568" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1721,7 +1726,7 @@ and <code class="inline">type</code> is its third field, so the existing binding
       <h1 class="signature" translate="no">list(path: String) -&gt; Result(List(String), FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L686" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L723" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1757,7 +1762,7 @@ and <code class="inline">type</code> is its third field, so the existing binding
       <h1 class="signature" translate="no">mkdir_p(path: String) -&gt; Result(Unit, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L450" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L487" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1795,7 +1800,7 @@ cannot make <code class="inline">mkdir_p</code> idempotent.</p><h2 id="mkdir_p/1
       <h1 class="signature" translate="no">mkdir_parent(path: String, reason: FileError) -&gt; Result(Unit, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L469" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L506" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1828,7 +1833,7 @@ would loop forever on a path whose parent is itself.</p>
       <h1 class="signature" translate="no">open_for_append(path: String) -&gt; Result(Atom, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L773" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L810" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1858,7 +1863,7 @@ which arm it is.</p>
       <h1 class="signature" translate="no">parent_of(path: String) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L508" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L545" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1891,7 +1896,7 @@ parents, so they are terminal: <code class="inline">mkdir_p</code> stops there i
       <h1 class="signature" translate="no">publish_staged_write(path: String, staging: String) -&gt; Result(Unit, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L398" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L435" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1920,7 +1925,7 @@ target intact and removes the staging file rather than leaking it.</p>
       <h1 class="signature" translate="no">raw_characters_to_chars(binary: Binary) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L213" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L213" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1951,7 +1956,7 @@ established the shape.</p>
       <h1 class="signature" translate="no">raw_characters_to_list(binary: Binary) -&gt; Any</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L126" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L126" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1983,7 +1988,7 @@ touching the value.</p>
       <h1 class="signature" translate="no">raw_close(device: Atom) -&gt; Atom</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L202" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L202" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2011,7 +2016,7 @@ touching the value.</p>
       <h1 class="signature" translate="no">raw_delete(path: List(Char)) -&gt; Atom</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L148" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L148" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2040,7 +2045,7 @@ answers <code class="inline">{error, :enoent}</code> rather than <code class="in
       <h1 class="signature" translate="no">raw_dir_entries(index: Int, listing: Tuple) -&gt; List(List(Char))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L701" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L738" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2071,7 +2076,7 @@ the <code class="inline">:ok</code> tag, so this arm is only reached for a real 
       <h1 class="signature" translate="no">raw_element(index: Int, tuple: Tuple) -&gt; Binary</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L113" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L113" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2105,7 +2110,7 @@ position, and <code class="inline">Any</code> would make <code class="inline">==
       <h1 class="signature" translate="no">raw_element_tag(index: Int, tuple: Tuple) -&gt; Atom</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L118" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L118" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2134,7 +2139,7 @@ the atom <code class="inline">:ok</code> or <code class="inline">:error</code>.<
       <h1 class="signature" translate="no">raw_error_reason(index: Int, reply: Tuple) -&gt; Atom</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L167" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L167" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2165,7 +2170,7 @@ has already established the 2-tuple shape, so the index is in range.</p>
       <h1 class="signature" translate="no">raw_error_reason_at(index: Int, reply: Atom) -&gt; Atom</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L274" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L274" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2196,7 +2201,7 @@ range: every <code class="inline">:file</code> failure arm is a 2-tuple.</p>
       <h1 class="signature" translate="no">raw_info_record(index: Int, info: Tuple) -&gt; Tuple</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L578" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L615" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2227,7 +2232,7 @@ the reply's 2-tuple shape and its <code class="inline">:ok</code> tag, so index 
       <h1 class="signature" translate="no">raw_is_integer(term: Atom) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L206" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L206" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2255,7 +2260,7 @@ the reply's 2-tuple shape and its <code class="inline">:ok</code> tag, so index 
       <h1 class="signature" translate="no">raw_is_list(term: Any) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L130" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L130" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2283,7 +2288,7 @@ the reply's 2-tuple shape and its <code class="inline">:ok</code> tag, so index 
       <h1 class="signature" translate="no">raw_is_tuple(term: Atom) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L160" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L160" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2313,7 +2318,7 @@ atom before projecting the reason.</p>
       <h1 class="signature" translate="no">raw_list_dir(path: List(Char)) -&gt; Tuple</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L173" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L173" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2343,7 +2348,7 @@ the 2-tuple shape and on the payload being a list.</p>
       <h1 class="signature" translate="no">raw_make_dir(path: List(Char)) -&gt; Atom</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L154" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L154" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2373,7 +2378,7 @@ reported rather than swallowed, which is what lets <a href="#mkdir_p/1"><code cl
       <h1 class="signature" translate="no">raw_open(path: List(Char), modes: List(Atom)) -&gt; Tuple</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L194" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L194" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2406,7 +2411,7 @@ Declared at <code class="inline">Tuple</code>: both arms are 2-tuples.</p>
       <h1 class="signature" translate="no">raw_read_file(path: List(Char)) -&gt; Tuple</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L96" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L96" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2437,7 +2442,7 @@ OTP <code class="inline">kernel</code> reference, <code class="inline">file</cod
       <h1 class="signature" translate="no">raw_read_file_info(path: List(Char)) -&gt; Tuple</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L185" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L185" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2471,7 +2476,7 @@ index 1 is what distinguishes them.</p>
       <h1 class="signature" translate="no">raw_rename(from: List(Char), to: List(Char)) -&gt; Atom</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L143" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L143" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2501,7 +2506,7 @@ directory is atomic on every POSIX filesystem, which is what makes
       <h1 class="signature" translate="no">raw_size_field(index: Int, record: Tuple) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L659" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L696" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2534,7 +2539,7 @@ and an integer value.</p>
       <h1 class="signature" translate="no">raw_tuple_size(tuple: Tuple) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L101" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L101" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2563,7 +2568,7 @@ called on a value <code class="inline">:file.read_file/1</code> produced, which 
       <h1 class="signature" translate="no">raw_unique_integer(options: List(Atom)) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L137" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L137" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2594,7 +2599,7 @@ across VMs. Collisions are retried with a bounded budget.</p>
       <h1 class="signature" translate="no">raw_write(device: Atom, bytes: Binary) -&gt; Atom</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L198" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L198" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2622,7 +2627,7 @@ across VMs. Collisions are retried with a bounded budget.</p>
       <h1 class="signature" translate="no">read(path: String) -&gt; Result(String, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L299" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L299" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2660,7 +2665,7 @@ across VMs. Collisions are retried with a bounded budget.</p>
       <h1 class="signature" translate="no">read_binary(path: String) -&gt; Result(Binary, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L322" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L359" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2687,6 +2692,73 @@ UTF-8. Pair it with <a href="Cure.Std.Binary.html"><code class="inline">Std.Bina
       </span><span class="nc">Error</span><span class="p" data-group-id="group-5">(</span><span class="n">_</span><span class="p" data-group-id="group-5">)</span><span class="w">  </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">0</span></code></pre>
   </section>
 </section>
+<section class="detail" id="read_lines/1">
+
+  <div class="detail-header">
+    <a href="#read_lines/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">read_lines(path: String) -&gt; Result(List(String), FileError)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L336" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">read_lines</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">String</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">FileError</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Read a UTF-8 text file split on newline (<code class="inline">'\n'</code>).</p><p>Preserves failure in <code class="inline">Result(List(String), FileError)</code> just like <a href="#read/1"><code class="inline">read/1</code></a>.</p><h2 id="read_lines/1-examples" class="section-heading"><a href="#read_lines/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">ReadLinesDocExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Result</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.File</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">line_count</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span><span class="w"> </span><span class="o">=</span><span class="w">
+    </span><span class="k">match</span><span class="w"> </span><span class="nf">read_lines</span><span class="p" data-group-id="group-2">(</span><span class="n">path</span><span class="p" data-group-id="group-2">)</span><span class="w">
+      </span><span class="nc">Ok</span><span class="p" data-group-id="group-3">(</span><span class="n">lines</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Std.List</span><span class="p">.</span><span class="nf">length</span><span class="p" data-group-id="group-4">(</span><span class="n">lines</span><span class="p" data-group-id="group-4">)</span><span class="w">
+      </span><span class="nc">Error</span><span class="p" data-group-id="group-5">(</span><span class="n">_</span><span class="p" data-group-id="group-5">)</span><span class="w">  </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">0</span></code></pre>
+  </section>
+</section>
+<section class="detail" id="read_or/2">
+
+  <div class="detail-header">
+    <a href="#read_or/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">read_or(path: String, default: String) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L317" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">read_or</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">default</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Read a whole UTF-8 text file, returning <code class="inline">default</code> on any <code class="inline">FileError</code>.</p><p>A total convenience wrapper over <a href="#read/1"><code class="inline">read/1</code></a> for scripts and tools that want
+a fallback value instead of matching on <code class="inline">Result</code>.</p><h2 id="read_or/2-examples" class="section-heading"><a href="#read_or/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">mod</span><span class="w"> </span><span class="nc">ReadOrDocExample</span><span class="w">
+  </span><span class="kd">use</span><span class="w"> </span><span class="nc">Trusted.File</span><span class="w">
+
+  </span><span class="kd">fn</span><span class="w"> </span><span class="nf">load</span><span class="p" data-group-id="group-1">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">read_or</span><span class="p" data-group-id="group-2">(</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;&quot;</span><span class="p" data-group-id="group-2">)</span></code></pre>
+  </section>
+</section>
 <section class="detail" id="remove/1">
 
   <div class="detail-header">
@@ -2697,7 +2769,7 @@ UTF-8. Pair it with <a href="Cure.Std.Binary.html"><code class="inline">Std.Bina
       <h1 class="signature" translate="no">remove(path: String) -&gt; Result(Unit, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L428" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L465" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2736,7 +2808,7 @@ cleanup routine that never ran look like one that did.</p><h2 id="remove/1-examp
       <h1 class="signature" translate="no">reverse_strings(remaining: List(String), acc: List(String)) -&gt; List(String)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L538" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L575" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2764,7 +2836,7 @@ cleanup routine that never ran look like one that did.</p><h2 id="remove/1-examp
       <h1 class="signature" translate="no">size(path: String) -&gt; Result(Int, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L637" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L674" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2799,7 +2871,7 @@ cleanup routine that never ran look like one that did.</p><h2 id="remove/1-examp
       <h1 class="signature" translate="no">sort_strings(remaining: List(String), acc: List(String)) -&gt; List(String)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L727" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L764" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2829,7 +2901,7 @@ directory listings, so the quadratic term is immaterial.</p>
       <h1 class="signature" translate="no">stage_write(path: String, bytes: Binary, attempts: Int) -&gt; Result(Unit, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L374" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L411" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2858,7 +2930,7 @@ confer ownership, so its path must never be cleaned up.</p>
       <h1 class="signature" translate="no">terminal_path(path: String) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L482" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L519" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2888,7 +2960,7 @@ above them to create.</p>
       <h1 class="signature" translate="no">try_staging(path: String, staging: String, bytes: Binary, attempts: Int) -&gt; Result(Unit, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L383" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L420" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2917,7 +2989,7 @@ an existing file or symlink belongs to someone else, even on the last try.</p>
       <h1 class="signature" translate="no">write(path: String, text: String) -&gt; Result(Unit, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L349" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L386" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2960,7 +3032,7 @@ The containing directory must not be modified by an adversarial process.</p><h2 
       <h1 class="signature" translate="no">write_and_close(device: Atom, bytes: Binary) -&gt; Result(Unit, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L789" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L826" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2991,7 +3063,7 @@ error is the more informative one).</p>
       <h1 class="signature" translate="no">write_binary(path: String, bytes: Binary) -&gt; Result(Unit, FileError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/trusted_file.cure#L369" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/trusted_file.cure#L406" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3036,10 +3108,9 @@ error is the more informative one).</p>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
-            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
-
+          <a href="https://cure-lang.org" title="Cure" target="_blank" translate="no">Cure programming language</a>
         </p>
 
 

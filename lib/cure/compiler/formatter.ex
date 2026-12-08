@@ -166,19 +166,34 @@ defmodule Cure.Compiler.Formatter do
 
   # Comment-aware equivalence: the algebra formatter may re-flow
   # comments and reorder metadata keys, but must not change the AST's
-  # structural content. We strip comments and source-position metadata
-  # (including spans inside macro rule maps and 2-tuple nodes like
-  # `{:unit_value, meta}`) and sort keyword-list metadata before comparing.
+  # structural content OR fuse/drop/alter doc comments (`##` / `###`).
+  # We lex both inputs with `preserve_comments: true` so `#` comment
+  # banners cannot mask doc-comment fusion, then compare normalized ASTs
+  # (preserving `:doc`, `:doc_style`, and standalone `:doc_comment` nodes)
+  # AND verify the doc-comment token stream is preserved verbatim.
   defp verify_algebra(original, formatted) do
-    with {:ok, a} <- parse(original),
-         {:ok, b} <- parse(formatted) do
-      if normalize_for_verify(a) == normalize_for_verify(b) do
-        :ok
-      else
-        {:error, {:verification_failed, :ast_mismatch}}
+    with {:ok, orig_tokens} <- lex_algebra(original),
+         {:ok, fmt_tokens} <- lex_algebra(formatted),
+         {:ok, a} <- parse_algebra(orig_tokens),
+         {:ok, b} <- parse_algebra(fmt_tokens) do
+      cond do
+        normalize_for_verify(a) != normalize_for_verify(b) ->
+          {:error, {:verification_failed, :ast_mismatch}}
+
+        doc_comment_signature(orig_tokens) != doc_comment_signature(fmt_tokens) ->
+          {:error, {:verification_failed, :doc_comment_mismatch}}
+
+        true ->
+          :ok
       end
     else
       {:error, reason} -> {:error, {:verification_failed, reason}}
+    end
+  end
+
+  defp doc_comment_signature(tokens) do
+    for %Cure.Compiler.Token{type: :doc_comment, value: text, lexeme: lexeme} <- tokens do
+      {text, lexeme == "###"}
     end
   end
 

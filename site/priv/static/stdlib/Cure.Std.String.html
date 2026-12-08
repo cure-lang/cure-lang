@@ -4,37 +4,22 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
-    <meta name="project" content="Cure Standard Library v0.38.0">
+    <meta name="generator" content="ExDoc v0.40.5">
+    <meta name="project" content="Cure Standard Library v0.39.0">
 
       <meta name="author" content="Aleksei Matiushkin">
 
 
-    <title>Std.String — Cure Standard Library v0.38.0</title>
+    <title>Std.String — Cure Standard Library v0.39.0</title>
 
-    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+    <link rel="stylesheet" href="dist/html-QAIJMREP.css" />
 
       <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.String.html" />
 
-    <script defer src="dist/sidebar_items-9AB34EAD.js"></script>
+    <script defer src="dist/sidebar_items-2501AD16.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-TOTKIH64.js"></script>
 <style>
-  :root {
-    --main: hsl(24, 88%, 50%);
-    --mainDark: hsl(21, 86%, 41%);
-    --mainDarkest: hsl(18, 84%, 32%);
-    --mainLight: hsl(27, 90%, 60%);
-    --mainLightest: hsl(30, 92%, 72%);
-    --searchBarFocusColor: #e86a17;
-    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
-  }
-
-  body.dark {
-    --link-color: hsl(28, 92%, 68%);
-    --link-visited-color: hsl(24, 82%, 58%);
-  }
-
   .cure-kw {
     color: #c2410c;
     font-weight: 700;
@@ -66,7 +51,7 @@
 
   </head>
   <body>
-    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebar-width",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
 </script>
 
 <div class="body-wrapper">
@@ -85,7 +70,7 @@
 Cure Standard Library
         </a>
         <div class="sidebar-projectVersion" translate="no">
-          v0.38.0
+          v0.39.0
         </div>
       </div>
     </div>
@@ -142,14 +127,14 @@ Cure Standard Library
   <div class="heading-with-actions top-heading">
     <h1>
       <span translate="no">Std.<wbr />String</span> 
-      <small class="app-vsn" translate="no">(Cure Standard Library v0.38.0)</small>
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.39.0)</small>
 
     </h1>
 
 
 
 
-      <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
@@ -426,6 +411,16 @@ grows the VM atom table, but raises when the atom is not already interned.</p></
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#from_int_base/2" data-no-tooltip="" translate="no">from_int_base(n: Int, base: Int) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Render <code class="inline">n</code> in radix <code class="inline">base</code> (2..36). Delegates to <code class="inline">:erlang.integer_to_list/2</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#has_prefix/2" data-no-tooltip="" translate="no">has_prefix(s: String, prefix: String) -&gt; Bool</a>
 
       </div>
@@ -454,6 +449,14 @@ grows the VM atom table, but raises when the atom is not already interned.</p></
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#int_to_base_cl/2" data-no-tooltip="" translate="no">int_to_base_cl(n: Int, base: Int) -&gt; List(Char)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#int_to_cl/1" data-no-tooltip="" translate="no">int_to_cl(n: Int) -&gt; List(Char)</a>
 
       </div>
@@ -472,6 +475,16 @@ grows the VM atom table, but raises when the atom is not already interned.</p></
 directly (not <code class="inline">==</code>): <a href="Cure.Std.String.html"><code class="inline">Std.String</code></a> is inside the <code class="inline">@prelude</code> bootstrap closure,
 so it elaborates with no ambient <code class="inline">Equatable</code> and cannot <code class="inline">use Std.Equatable</code>
 (that would cycle, since <a href="Cure.Std.Equatable.html"><code class="inline">Std.Equatable</code></a> uses <a href="Cure.Std.String.html"><code class="inline">Std.String</code></a>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#join/2" data-no-tooltip="" translate="no">join(parts: List(String), sep: String) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Join <code class="inline">parts</code> into a single <code class="inline">String</code> with <code class="inline">sep</code> between adjacent elements.</p></div>
 
     </div>
 
@@ -501,6 +514,16 @@ so it elaborates with no ambient <code class="inline">Equatable</code> and canno
 
         <div class="summary-synopsis"><p>Number of code points in <code class="inline">s</code>. Unlike a byte-length, this counts
 characters: a multi-byte code point is one.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#lines/1" data-no-tooltip="" translate="no">lines(s: String) -&gt; List(String)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Split <code class="inline">s</code> into non-empty lines on <code class="inline">'\n'</code>.</p></div>
 
     </div>
 
@@ -551,6 +574,16 @@ map to several, so the result is a <code class="inline">String</code> rather tha
         <a href="#omit_empty/1" data-no-tooltip="" translate="no">omit_empty(parts: List(String)) -&gt; List(String)</a>
 
       </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#pad_trailing/3" data-no-tooltip="" translate="no">pad_trailing(s: String, width: Int, pad: String) -&gt; String</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Pad <code class="inline">s</code> on the right with <code class="inline">pad</code> until its length is at least <code class="inline">width</code>.</p></div>
 
     </div>
 
@@ -640,6 +673,17 @@ not a duplicate declaration.</p></div>
 
         <div class="summary-synopsis"><p>Split on every occurrence of one character, following Swift's default of
 omitting empty subsequences.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#split_once/2" data-no-tooltip="" translate="no">split_once(s: String, sep: String) -&gt; Option(Tuple(String, String))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Split <code class="inline">s</code> on the first occurrence of <code class="inline">sep</code>, returning <code class="inline">Some(%[left, right])</code>
+when <code class="inline">sep</code> is present or <code class="inline">None()</code> when absent.</p></div>
 
     </div>
 
@@ -836,7 +880,7 @@ map to several (for example, <code class="inline">'ß'</code> yields <code class
       <h1 class="signature" translate="no">struct String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L44" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L44" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -880,7 +924,7 @@ this module; ordinary code should use literals and the conversion functions.</p>
       <h1 class="signature" translate="no">append_cl(a: List(Char), b: List(Char)) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L108" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L108" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -908,7 +952,7 @@ this module; ordinary code should use literals and the conversion functions.</p>
       <h1 class="signature" translate="no">as_charlist(s: String) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L59" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L59" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -936,7 +980,7 @@ this module; ordinary code should use literals and the conversion functions.</p>
       <h1 class="signature" translate="no">atom_to_cl(a: Atom) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L265" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L265" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -964,7 +1008,7 @@ this module; ordinary code should use literals and the conversion functions.</p>
       <h1 class="signature" translate="no">characters(value: String) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -992,7 +1036,7 @@ this module; ordinary code should use literals and the conversion functions.</p>
       <h1 class="signature" translate="no">cl_to_atom(s: List(Char)) -&gt; Atom</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L297" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L297" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1021,7 +1065,7 @@ raw escape hatch for callers that really intend to intern a new atom.</p>
       <h1 class="signature" translate="no">cl_to_existing_atom(s: List(Char)) -&gt; Atom</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L287" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L287" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1050,7 +1094,7 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
       <h1 class="signature" translate="no">cl_to_float(s: List(Char)) -&gt; Float</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L279" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L279" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1078,7 +1122,7 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
       <h1 class="signature" translate="no">cl_to_int(s: List(Char)) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L272" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L272" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1106,7 +1150,7 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
       <h1 class="signature" translate="no">concat(a: String, b: String) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L111" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L111" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1134,7 +1178,7 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
       <h1 class="signature" translate="no">contains(s: String, wanted: Char) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L169" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L169" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1162,7 +1206,7 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
       <h1 class="signature" translate="no">contains_char(s: List(Char), wanted: Char) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L171" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L171" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1190,7 +1234,7 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
       <h1 class="signature" translate="no">copies_cl(s: List(Char), n: Int) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L344" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L351" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1218,7 +1262,7 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
       <h1 class="signature" translate="no">downcase(s: String) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L122" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L122" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1246,7 +1290,7 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
       <h1 class="signature" translate="no">drop_chars(s: List(Char), count: Int) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L210" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L210" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1274,7 +1318,7 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
       <h1 class="signature" translate="no">drop_first(s: String, count: Int) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L208" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L208" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1303,7 +1347,7 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
       <h1 class="signature" translate="no">drop_last(s: String, count: Int) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L225" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L225" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1332,7 +1376,7 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
       <h1 class="signature" translate="no">first(s: String) -&gt; Option(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L180" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L180" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1360,7 +1404,7 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
       <h1 class="signature" translate="no">float_to_cl(f: Float) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L258" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L258" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1388,7 +1432,7 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
       <h1 class="signature" translate="no">from_atom(a: Atom) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L268" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L268" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1416,7 +1460,7 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
       <h1 class="signature" translate="no">from_characters(value: List(Char)) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L49" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L49" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1444,7 +1488,7 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
       <h1 class="signature" translate="no">from_float(f: Float) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L261" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L261" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1472,7 +1516,7 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
       <h1 class="signature" translate="no">from_int(n: Int) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L254" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L254" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1490,6 +1534,34 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
 <p>Render an <code class="inline">Int</code> as its decimal <code class="inline">String</code> representation.</p>
   </section>
 </section>
+<section class="detail" id="from_int_base/2">
+
+  <div class="detail-header">
+    <a href="#from_int_base/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">from_int_base(n: Int, base: Int) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L367" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">from_int_base</span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">base</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Render <code class="inline">n</code> in radix <code class="inline">base</code> (2..36). Delegates to <code class="inline">:erlang.integer_to_list/2</code>.</p>
+  </section>
+</section>
 <section class="detail" id="has_prefix/2">
 
   <div class="detail-header">
@@ -1500,7 +1572,7 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
       <h1 class="signature" translate="no">has_prefix(s: String, prefix: String) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L151" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L151" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1528,7 +1600,7 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
       <h1 class="signature" translate="no">has_prefix_chars(s: List(Char), prefix: List(Char)) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L153" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L153" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1556,7 +1628,7 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
       <h1 class="signature" translate="no">has_suffix(s: String, suffix: String) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L165" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L165" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1574,6 +1646,34 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
 <p>Return <code class="inline">true</code> when <code class="inline">s</code> ends with <code class="inline">suffix</code>.</p>
   </section>
 </section>
+<section class="detail" id="int_to_base_cl/2">
+
+  <div class="detail-header">
+    <a href="#int_to_base_cl/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">int_to_base_cl(n: Int, base: Int) -&gt; List(Char)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L364" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">int_to_base_cl</span><span class="p" data-group-id="group-1">(</span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">base</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">Char</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
 <section class="detail" id="int_to_cl/1">
 
   <div class="detail-header">
@@ -1584,7 +1684,7 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
       <h1 class="signature" translate="no">int_to_cl(n: Int) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L251" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L251" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1612,7 +1712,7 @@ grows the VM atom table, but raises when the atom is not already interned.</p>
       <h1 class="signature" translate="no">is_empty(s: String) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L104" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L104" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1633,6 +1733,34 @@ so it elaborates with no ambient <code class="inline">Equatable</code> and canno
 (that would cycle, since <a href="Cure.Std.Equatable.html"><code class="inline">Std.Equatable</code></a> uses <a href="Cure.Std.String.html"><code class="inline">Std.String</code></a>).</p>
   </section>
 </section>
+<section class="detail" id="join/2">
+
+  <div class="detail-header">
+    <a href="#join/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">join(parts: List(String), sep: String) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L373" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">join</span><span class="p" data-group-id="group-1">(</span><span class="n">parts</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">String</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">sep</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Join <code class="inline">parts</code> into a single <code class="inline">String</code> with <code class="inline">sep</code> between adjacent elements.</p>
+  </section>
+</section>
 <section class="detail" id="last/1">
 
   <div class="detail-header">
@@ -1643,7 +1771,7 @@ so it elaborates with no ambient <code class="inline">Equatable</code> and canno
       <h1 class="signature" translate="no">last(s: String) -&gt; Option(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L186" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L186" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1671,7 +1799,7 @@ so it elaborates with no ambient <code class="inline">Equatable</code> and canno
       <h1 class="signature" translate="no">last_char(s: List(Char)) -&gt; Option(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L188" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L188" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1699,7 +1827,7 @@ so it elaborates with no ambient <code class="inline">Equatable</code> and canno
       <h1 class="signature" translate="no">length(s: String) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L98" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L98" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1718,6 +1846,34 @@ so it elaborates with no ambient <code class="inline">Equatable</code> and canno
 characters: a multi-byte code point is one.</p>
   </section>
 </section>
+<section class="detail" id="lines/1">
+
+  <div class="detail-header">
+    <a href="#lines/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">lines(s: String) -&gt; List(String)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L370" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">lines</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="nc">String</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Split <code class="inline">s</code> into non-empty lines on <code class="inline">'\n'</code>.</p>
+  </section>
+</section>
 <section class="detail" id="list_length/1">
 
   <div class="detail-header">
@@ -1728,7 +1884,7 @@ characters: a multi-byte code point is one.</p>
       <h1 class="signature" translate="no">list_length(s: List(Char)) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L94" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L94" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1756,7 +1912,7 @@ characters: a multi-byte code point is one.</p>
       <h1 class="signature" translate="no">lowercase_cl(s: List(Char)) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L119" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L119" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1785,7 +1941,7 @@ Representation-preserving: a charlist maps to a charlist.</p>
       <h1 class="signature" translate="no">lowercased(s: String) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L132" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L132" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1813,7 +1969,7 @@ Representation-preserving: a charlist maps to a charlist.</p>
       <h1 class="signature" translate="no">lowercased_character(c: Char) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L139" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L139" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1842,7 +1998,7 @@ map to several, so the result is a <code class="inline">String</code> rather tha
       <h1 class="signature" translate="no">omit_empty(parts: List(String)) -&gt; List(String)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L334" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L341" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1860,6 +2016,34 @@ map to several, so the result is a <code class="inline">String</code> rather tha
 
   </section>
 </section>
+<section class="detail" id="pad_trailing/3">
+
+  <div class="detail-header">
+    <a href="#pad_trailing/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">pad_trailing(s: String, width: Int, pad: String) -&gt; String</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L380" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">pad_trailing</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">pad</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">String</span></code></pre>
+
+      </div>
+
+<p>Pad <code class="inline">s</code> on the right with <code class="inline">pad</code> until its length is at least <code class="inline">width</code>.</p>
+  </section>
+</section>
 <section class="detail" id="prefix/2">
 
   <div class="detail-header">
@@ -1870,7 +2054,7 @@ map to several, so the result is a <code class="inline">String</code> rather tha
       <h1 class="signature" translate="no">prefix(s: String, count: Int) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L196" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L196" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1899,7 +2083,7 @@ empty if <code class="inline">count &lt;= 0</code>).</p>
       <h1 class="signature" translate="no">repeat(s: String, n: Int) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L347" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L354" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1927,7 +2111,7 @@ empty if <code class="inline">count &lt;= 0</code>).</p>
       <h1 class="signature" translate="no">reverse(s: String) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L354" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L361" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1955,7 +2139,7 @@ empty if <code class="inline">count &lt;= 0</code>).</p>
       <h1 class="signature" translate="no">reverse_cl(s: List(Char)) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L351" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L358" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1983,7 +2167,7 @@ empty if <code class="inline">count &lt;= 0</code>).</p>
       <h1 class="signature" translate="no">split(s: String, sep: String) -&gt; List(String)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L315" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L315" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2011,7 +2195,7 @@ empty if <code class="inline">count &lt;= 0</code>).</p>
       <h1 class="signature" translate="no">split_all_cl(s: List(Char), sep: List(Char), where: Atom) -&gt; List(List(Char))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L327" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L334" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2041,7 +2225,7 @@ A second wrapper over the same Erlang target as <code class="inline">split_first
       <h1 class="signature" translate="no">split_first_cl(s: List(Char), sep: List(Char), where: Atom) -&gt; List(List(Char))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L312" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L312" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2074,7 +2258,7 @@ not a duplicate declaration.</p>
       <h1 class="signature" translate="no">split_on(s: String, separator: Char) -&gt; List(String)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L320" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L327" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2093,6 +2277,35 @@ not a duplicate declaration.</p>
 omitting empty subsequences.</p>
   </section>
 </section>
+<section class="detail" id="split_once/2">
+
+  <div class="detail-header">
+    <a href="#split_once/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">split_once(s: String, sep: String) -&gt; Option(Tuple(String, String))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L320" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">split_once</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="n">sep</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="nc">Tuple</span><span class="p" data-group-id="group-3">(</span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="nc">String</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+<p>Split <code class="inline">s</code> on the first occurrence of <code class="inline">sep</code>, returning <code class="inline">Some(%[left, right])</code>
+when <code class="inline">sep</code> is present or <code class="inline">None()</code> when absent.</p>
+  </section>
+</section>
 <section class="detail" id="string_lt_chars/2">
 
   <div class="detail-header">
@@ -2103,7 +2316,7 @@ omitting empty subsequences.</p>
       <h1 class="signature" translate="no">string_lt_chars(a: List(Char), b: List(Char)) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L61" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L61" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2131,7 +2344,7 @@ omitting empty subsequences.</p>
       <h1 class="signature" translate="no">strings_from_charlists(values: List(List(Char))) -&gt; List(String)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L329" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L336" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2159,7 +2372,7 @@ omitting empty subsequences.</p>
       <h1 class="signature" translate="no">suffix(s: String, count: Int) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L220" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L220" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2188,7 +2401,7 @@ empty if <code class="inline">count &lt;= 0</code>).</p>
       <h1 class="signature" translate="no">take_chars(s: List(Char), count: Int) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L198" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L198" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2216,7 +2429,7 @@ empty if <code class="inline">count &lt;= 0</code>).</p>
       <h1 class="signature" translate="no">to_existing_atom(s: String) -&gt; Atom</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L292" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L292" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2246,7 +2459,7 @@ the permanent atom table.</p>
       <h1 class="signature" translate="no">to_float(s: String) -&gt; Float</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L282" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L282" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2274,7 +2487,7 @@ the permanent atom table.</p>
       <h1 class="signature" translate="no">to_int(s: String) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L275" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L275" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2302,7 +2515,7 @@ the permanent atom table.</p>
       <h1 class="signature" translate="no">trim(s: String) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L239" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L239" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2330,7 +2543,7 @@ the permanent atom table.</p>
       <h1 class="signature" translate="no">trim_cl(s: List(Char), direction: Atom) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L233" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L233" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2359,7 +2572,7 @@ Representation-preserving.</p>
       <h1 class="signature" translate="no">trim_dir(s: String, direction: Atom) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L235" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L235" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2387,7 +2600,7 @@ Representation-preserving.</p>
       <h1 class="signature" translate="no">trim_leading(s: String) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L242" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L242" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2415,7 +2628,7 @@ Representation-preserving.</p>
       <h1 class="signature" translate="no">trim_trailing(s: String) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L245" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L245" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2443,7 +2656,7 @@ Representation-preserving.</p>
       <h1 class="signature" translate="no">unsafe_to_atom(s: String) -&gt; Atom</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L301" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L301" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2472,7 +2685,7 @@ or otherwise unbounded input; atoms are not garbage-collected.</p>
       <h1 class="signature" translate="no">upcase(s: String) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L129" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L129" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2500,7 +2713,7 @@ or otherwise unbounded input; atoms are not garbage-collected.</p>
       <h1 class="signature" translate="no">uppercase_cl(s: List(Char)) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L126" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L126" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2528,7 +2741,7 @@ or otherwise unbounded input; atoms are not garbage-collected.</p>
       <h1 class="signature" translate="no">uppercased(s: String) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L135" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L135" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2556,7 +2769,7 @@ or otherwise unbounded input; atoms are not garbage-collected.</p>
       <h1 class="signature" translate="no">uppercased_character(c: Char) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/string.cure#L145" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/string.cure#L145" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2595,10 +2808,9 @@ map to several (for example, <code class="inline">'ß'</code> yields <code class
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
-            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
-
+          <a href="https://cure-lang.org" title="Cure" target="_blank" translate="no">Cure programming language</a>
         </p>
 
 

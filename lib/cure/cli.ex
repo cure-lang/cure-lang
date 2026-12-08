@@ -64,6 +64,7 @@ defmodule Cure.CLI do
           token: :string,
           cover: :boolean,
           strict: :boolean,
+          hints: :boolean,
           tips: :boolean,
           proofs: :boolean,
           edition: :string,
@@ -487,7 +488,25 @@ defmodule Cure.CLI do
 
   # -- compile -----------------------------------------------------------------
 
-  defp cmd_compile([], _opts), do: usage_error("Usage: cure compile <file|directory>")
+  defp cmd_compile([], opts) do
+    case Cure.Project.load(".") do
+      {:ok, %Cure.Project{} = project} ->
+        case Cure.Project.source_files(project) do
+          [] ->
+            usage_error("No .cure files found in project source directories.")
+
+          files ->
+            cmd_compile(files, opts)
+        end
+
+      {:error, :no_project_file} ->
+        usage_error("Usage: cure compile [<file|directory>...] (or run inside a directory with Cure.toml)")
+
+      {:error, reason} ->
+        error_diagnostic(Cure.Diagnostic.Operational.file_read("Cure.toml", reason))
+        exit({:shutdown, 1})
+    end
+  end
 
   defp cmd_compile(paths, opts) do
     output_dir = Keyword.get(opts, :output_dir, "_build/cure/project/ebin")
@@ -574,7 +593,7 @@ defmodule Cure.CLI do
           info("  -> Cure.#{module}#{suffix}")
         end)
 
-        if Keyword.get(opts, :tips, true) do
+        if hints_enabled?(opts, false) do
           Enum.each(ordered, fn file ->
             case File.read(file) do
               {:ok, source} -> emit_compiler_tips(file, source)
@@ -630,7 +649,7 @@ defmodule Cure.CLI do
   end
 
   @dialyzer {:nowarn_function, cmd_run: 2}
-  defp cmd_run(path, _opts) do
+  defp cmd_run(path, opts) do
     project =
       case Cure.Project.load() do
         {:ok, p} -> p
@@ -669,6 +688,10 @@ defmodule Cure.CLI do
            source_roots: source_roots
          ) do
       {:ok, module} ->
+        if hints_enabled?(opts, false) do
+          emit_compiler_tips(path, source)
+        end
+
         if function_exported?(module, :main, 0) do
           result = module.main()
           if result != :ok and result != nil, do: IO.puts(inspect(result))
@@ -892,7 +915,7 @@ defmodule Cure.CLI do
         # next step. Surface the hole goals here so `check` and `compile` agree.
         # The warning is non-fatal by default (a hole is a development state, not
         # an error); `--strict` promotes it to a failure for CI. See §4.2.
-        if Keyword.get(opts, :tips, true) do
+        if hints_enabled?(opts, true) do
           emit_compiler_tips(path, source)
         end
 
@@ -915,6 +938,14 @@ defmodule Cure.CLI do
         # through the shared structured sink.
         emit_host_diagnostic(reason, path, source)
         exit({:shutdown, 1})
+    end
+  end
+
+  defp hints_enabled?(opts, default) do
+    cond do
+      Keyword.has_key?(opts, :hints) -> Keyword.get(opts, :hints)
+      Keyword.has_key?(opts, :tips) -> Keyword.get(opts, :tips)
+      true -> default
     end
   end
 
@@ -2883,6 +2914,7 @@ defmodule Cure.CLI do
       --safe | --aggressive  `cure fmt` mode (--algebra default, --ast)
       --print                Print migrated source without writing
       --strict               Strict mode (`check`, `migrate`, `verify`, `audit trust`)
+      --hints                Print compiler tips/hints (`compile`, `run`, `check`; `--no-hints` to silence)
       --edition YYYY         Target language edition for `migrate`
       --title / --main       `cure doc` HTML title and landing page (--extras PATH)
       --raw | --theme NAME   `cure repl` terminal mode, theme, --mode emacs|vi, --history PATH, --no-history

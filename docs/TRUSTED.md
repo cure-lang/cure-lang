@@ -156,11 +156,12 @@ changes the reviewed snapshot even when the extern's signature is unchanged.
 
 ```
 lib/trusted/
+  beam.cure         Trusted.Beam    — BEAM VM memory queries (`MemoryKind`, `memory`, `memory_total`)
   error.cure        Trusted.Error   — the shared FileError type
-  file.cure         Trusted.File    — read, write, list, remove, mkdir_p
+  file.cure         Trusted.File    — read, read_or, read_lines, write, list, remove, mkdir_p
   env.cure          Trusted.Env     — environment variables
   random.cure       Trusted.Random  — OS entropy
-  time.cure         Trusted.Time    — monotonic clock and sleep
+  time.cure         Trusted.Time    — monotonic clock, sleep, and `measure_us`/`measure_ms`
   probe.cure        Trusted.Probe   — namespace wiring probe
 ```
 
@@ -194,6 +195,8 @@ monotonic reading nor `sleep`). `Trusted.Process` would have filled nothing.
 | Function | Signature |
 |---|---|
 | `read` | `(String) -> Result(String, FileError)` |
+| `read_or` | `(String, String) -> String` — fallback on any `FileError` |
+| `read_lines` | `(String) -> Result(List(String), FileError)` |
 | `read_binary` | `(String) -> Result(Binary, FileError)` |
 | `write` | `(String, String) -> Result(Unit, FileError)` — atomic |
 | `write_binary` | `(String, Binary) -> Result(Unit, FileError)` — atomic |
@@ -204,6 +207,8 @@ monotonic reading nor `sleep`). `Trusted.Process` would have filled nothing.
 | `directory?` | `(String) -> Bool` |
 | `size` | `(String) -> Result(Int, FileError)` |
 | `list` | `(String) -> Result(List(String), FileError)` |
+
+`Trusted.Beam` exposes `:erlang.memory/1` through a closed ADT (`type MemoryKind = Total | Processes | ProcessesUsed | System | Atom | Binary | Ets`) with `memory(kind: MemoryKind) -> Int` and `memory_total() -> Int`, so callers cannot pass an arbitrary atom and trigger `badarg`. `Trusted.Time` additionally exports `rec Timed(a) { elapsed: Int, value: a }` with `measure_us(Unit -> a) -> Timed(a)` and `measure_ms(Unit -> a) -> Timed(a)`.
 
 `read` decodes strictly: a file that is not valid UTF-8 answers
 `Error(InvalidUtf8())` rather than silently substituting replacement

@@ -51,10 +51,12 @@ defmodule CureSiteWeb.PlaygroundLive do
   defp default_source do
     """
     mod Demo
-      fn add(a: Int, b: Int) -> Int = a + b
+      const bonus: Int = 1
+
+      fn add(a: Int, b: Int) -> Int = a + b + bonus
 
       fn doubled(xs: List(Int)) -> List(Int) =
-        xs |> Std.List.map(fn (x) -> x * 2)
+        xs |> Std.List.map(_ * 2)
 
       fn main() -> Int = add(1, 2)
     """

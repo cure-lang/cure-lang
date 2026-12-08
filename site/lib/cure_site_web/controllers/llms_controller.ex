@@ -118,7 +118,7 @@ defmodule CureSiteWeb.LlmsController do
       end)
 
     "## Standard Library\n" <>
-      "Auto-generated API reference for every module under `lib/std/*.cure`. Every entry is also linked from `/stdlib`.\n\n" <>
+      "Auto-generated API reference for every module under `lib/std/*.cure` and `lib/trusted/*.cure`. Every entry is also linked from `/stdlib`.\n\n" <>
       items
   end
 

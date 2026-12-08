@@ -4,37 +4,22 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
-    <meta name="project" content="Cure Standard Library v0.38.0">
+    <meta name="generator" content="ExDoc v0.40.5">
+    <meta name="project" content="Cure Standard Library v0.39.0">
 
       <meta name="author" content="Aleksei Matiushkin">
 
 
-    <title>Std.CodeGen — Cure Standard Library v0.38.0</title>
+    <title>Std.CodeGen — Cure Standard Library v0.39.0</title>
 
-    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+    <link rel="stylesheet" href="dist/html-QAIJMREP.css" />
 
       <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.CodeGen.html" />
 
-    <script defer src="dist/sidebar_items-9AB34EAD.js"></script>
+    <script defer src="dist/sidebar_items-2501AD16.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-TOTKIH64.js"></script>
 <style>
-  :root {
-    --main: hsl(24, 88%, 50%);
-    --mainDark: hsl(21, 86%, 41%);
-    --mainDarkest: hsl(18, 84%, 32%);
-    --mainLight: hsl(27, 90%, 60%);
-    --mainLightest: hsl(30, 92%, 72%);
-    --searchBarFocusColor: #e86a17;
-    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
-  }
-
-  body.dark {
-    --link-color: hsl(28, 92%, 68%);
-    --link-visited-color: hsl(24, 82%, 58%);
-  }
-
   .cure-kw {
     color: #c2410c;
     font-weight: 700;
@@ -66,7 +51,7 @@
 
   </head>
   <body>
-    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebar-width",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
 </script>
 
 <div class="body-wrapper">
@@ -85,7 +70,7 @@
 Cure Standard Library
         </a>
         <div class="sidebar-projectVersion" translate="no">
-          v0.38.0
+          v0.39.0
         </div>
       </div>
     </div>
@@ -142,14 +127,14 @@ Cure Standard Library
   <div class="heading-with-actions top-heading">
     <h1>
       <span translate="no">Std.<wbr />CodeGen</span> 
-      <small class="app-vsn" translate="no">(Cure Standard Library v0.38.0)</small>
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.39.0)</small>
 
     </h1>
 
 
 
 
-      <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
@@ -1037,7 +1022,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#list_to_syntax/2" data-no-tooltip="" translate="no">list_to_syntax(items: List(t), elem_fn: Function(t, Syntax)) -&gt; Syntax</a>
+        <a href="#list_to_syntax/2" data-no-tooltip="" translate="no">list_to_syntax(items: List(t), elem_fn: (t) -&gt; Syntax) -&gt; Syntax</a>
 
       </div>
 
@@ -1055,7 +1040,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#map_to_syntax/2" data-no-tooltip="" translate="no">map_to_syntax(items: List(t), f: Function(t, Syntax)) -&gt; List(Syntax)</a>
+        <a href="#map_to_syntax/2" data-no-tooltip="" translate="no">map_to_syntax(items: List(t), f: (t) -&gt; Syntax) -&gt; List(Syntax)</a>
 
       </div>
 
@@ -1071,7 +1056,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#option_to_syntax/2" data-no-tooltip="" translate="no">option_to_syntax(opt: Option(t), elem_fn: Function(t, Syntax)) -&gt; Syntax</a>
+        <a href="#option_to_syntax/2" data-no-tooltip="" translate="no">option_to_syntax(opt: Option(t), elem_fn: (t) -&gt; Syntax) -&gt; Syntax</a>
 
       </div>
 
@@ -1203,7 +1188,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#result_to_syntax/3" data-no-tooltip="" translate="no">result_to_syntax(res: Result(t, e), ok_fn: Function(t, Syntax), err_fn: Function(e, Syntax)) -&gt; Syntax</a>
+        <a href="#result_to_syntax/3" data-no-tooltip="" translate="no">result_to_syntax(res: Result(t, e), ok_fn: (t) -&gt; Syntax, err_fn: (e) -&gt; Syntax) -&gt; Syntax</a>
 
       </div>
 
@@ -1375,7 +1360,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">enum CodeGenError</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L31" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L31" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1409,7 +1394,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">struct FieldSpec</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L37" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L37" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1441,7 +1426,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">struct GeneratedFile</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1473,7 +1458,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">struct RenderedFile</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L47" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L47" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1518,7 +1503,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">interface ToSyntax(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L530" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L530" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1559,7 +1544,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">add_decl(container: Syntax, decl: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L495" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L495" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1587,7 +1572,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">add_decls(container: Syntax, decls: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L500" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L500" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1615,7 +1600,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">add_use(container: Syntax, module_name: String) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L505" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L505" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1643,7 +1628,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">append_list_attr(values: List(Attr), key: Atom, item: SynLit) -&gt; List(Attr)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L448" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L448" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1671,7 +1656,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">append_node_list_attr(node: Syntax, key: Atom, item: SynLit) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L461" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L461" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1699,7 +1684,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">append_synlit_list(existing: SynLit, item: SynLit) -&gt; SynLit</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L444" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L444" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1727,7 +1712,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">as_local(fn_node: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L491" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L491" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1755,7 +1740,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">char_or(cp: Int, fallback: Char) -&gt; Char</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L609" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L609" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1783,7 +1768,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">field_nodes(fields: List(FieldSpec)) -&gt; List(Syntax)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L71" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L71" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1811,7 +1796,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_arm(pattern: Syntax, body: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L367" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L367" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1839,7 +1824,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_atom(value: Atom) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L314" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L314" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1867,7 +1852,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_banner(generator_name: String) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L289" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L289" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1895,7 +1880,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_binop(op: String, left: Syntax, right: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L397" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L397" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1923,7 +1908,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_block(exprs: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L355" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L355" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1951,7 +1936,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_bool(value: Bool) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L305" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L305" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1979,7 +1964,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_call(name: String, args: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L389" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L389" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2007,7 +1992,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_char(value: Char) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L311" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L311" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2035,7 +2020,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_comment(text: String) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L272" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L272" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2063,7 +2048,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_cons(head: Syntax, tail: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L326" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L326" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2091,7 +2076,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_decorator(name: String, args: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L293" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L293" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2119,7 +2104,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_doc(text: String) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L276" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L276" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2147,7 +2132,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_extern(mod_name: Atom, fun_name: Atom, arity: Int, sig: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L260" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L260" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2175,7 +2160,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_field(name: String, kind: Syntax) -&gt; FieldSpec</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L153" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L153" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2203,7 +2188,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_field_access(target: Syntax, field: String) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L409" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L409" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2231,7 +2216,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_float(value: Float) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L302" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L302" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2259,7 +2244,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_fn(name: String, params: List(Syntax), ret: Syntax, body: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L218" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L218" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2287,7 +2272,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_fn_clause(patterns: List(Syntax), body: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L243" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L243" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2315,7 +2300,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_fn_clauses(name: String, params: List(Syntax), ret: Syntax, clauses: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L251" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L251" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2343,7 +2328,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_fn_sig(name: String, params: List(Syntax), ret: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L235" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L235" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2371,7 +2356,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_fn_type(domains: List(Syntax), ret: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L427" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L427" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2399,7 +2384,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_guarded_arm(pattern: Syntax, guard: Syntax, body: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L371" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L371" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2427,7 +2412,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_guarded_fn_clause(patterns: List(Syntax), guard: Syntax, body: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L247" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L247" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2455,7 +2440,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_if(cond: Syntax, then_br: Syntax, else_br: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L359" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L359" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2483,7 +2468,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_impl(interface_name: String, target_type: Syntax, fns: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L204" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L204" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2511,7 +2496,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_int(value: Int) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L299" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L299" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2539,7 +2524,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_interface(name: String, type_params: List(String), sigs: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L196" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L196" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2567,7 +2552,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_lambda(param_names: List(String), body: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L413" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L413" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2595,7 +2580,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_let(name: String, value: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L347" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L347" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2623,7 +2608,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_list(items: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L323" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L323" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2651,7 +2636,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_local_fn(name: String, params: List(Syntax), ret: Syntax, body: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L226" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L226" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2679,7 +2664,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_map(pairs: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L337" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L337" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2707,7 +2692,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_match(scrutinee: Syntax, arms: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L363" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L363" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2735,7 +2720,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_mod(name: String, decls: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L125" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L125" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2763,7 +2748,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_pair(key: Syntax, value: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L333" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L333" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2791,7 +2776,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_param(name: String, kind: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L214" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L214" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2819,7 +2804,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_pickup(clauses: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L375" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L375" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2847,7 +2832,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_pickup_clause(guard: Syntax, body: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L379" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L379" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2875,7 +2860,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_pickup_else(body: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L383" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L383" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2903,7 +2888,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_pipe(initial: Syntax, steps: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L509" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L509" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2931,7 +2916,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_pipe_step(lhs: Syntax, fn_name: String, extra_args: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L405" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L405" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2959,7 +2944,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_program(items: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L121" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L121" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2987,7 +2972,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_proof(name: String, decls: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L129" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L129" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3015,7 +3000,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_qual_call(mod_name: String, fn_name: String, args: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L393" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L393" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3043,7 +3028,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_rec(name: String, fields: List(FieldSpec)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L157" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L157" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3071,7 +3056,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_rec_generic(name: String, type_params: List(String), fields: List(FieldSpec)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L164" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L164" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3099,7 +3084,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_record_lit(name: String, field_pairs: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L341" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L341" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3127,7 +3112,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_section(title: String) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L280" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L280" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3155,7 +3140,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_string(value: String) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L308" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L308" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3183,7 +3168,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_tuple(items: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L330" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L330" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3211,7 +3196,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_tuple_type(items: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L431" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L431" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3239,7 +3224,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_type(name: String, variants: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L172" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L172" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3267,7 +3252,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_type_app(name: String, args: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L423" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L423" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3295,7 +3280,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_type_generic(name: String, type_params: List(String), variants: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L176" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L176" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3323,7 +3308,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_type_ref(name: String) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L419" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L419" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3351,7 +3336,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_typealias(name: String, rhs: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L192" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L192" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3379,7 +3364,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_typed_let(name: String, kind: Syntax, value: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L351" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L351" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3407,7 +3392,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_unit() -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L317" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L317" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3435,7 +3420,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_unop(op: String, operand: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L401" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L401" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3463,7 +3448,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_use(module_name: String) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L133" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L133" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3491,7 +3476,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_use_as(module_name: String, alias_name: String) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L145" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L145" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3519,7 +3504,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_use_items(module_name: String, items: List(String)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L137" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L137" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3547,7 +3532,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_var(name: String) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L320" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L320" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3575,7 +3560,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_variant(name: String) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L184" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L184" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3603,7 +3588,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">gen_variant_payload(name: String, payload_types: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L188" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L188" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3631,7 +3616,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">generated_file(path: String, content: Syntax) -&gt; GeneratedFile</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L672" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L672" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3659,7 +3644,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">is_ascii_digit(cp: Int) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L595" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L595" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3687,7 +3672,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">is_ascii_lower(cp: Int) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L594" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L594" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3715,7 +3700,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">is_ascii_upper(cp: Int) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L593" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L593" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3743,7 +3728,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">is_ident_char(cp: Int) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L596" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L596" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3771,7 +3756,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">is_reserved_word(name: String) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L591" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L591" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3799,7 +3784,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">lambda_params(names: List(String)) -&gt; SynLit</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L65" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L65" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3824,10 +3809,10 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">list_to_syntax(items: List(t), elem_fn: Function(t, Syntax)) -&gt; Syntax</h1>
+      <h1 class="signature" translate="no">list_to_syntax(items: List(t), elem_fn: (t) -&gt; Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L574" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L574" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3838,7 +3823,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">list_to_syntax</span><span class="p" data-group-id="group-1">(</span><span class="n">items</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">elem_fn</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">list_to_syntax</span><span class="p" data-group-id="group-1">(</span><span class="n">items</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">elem_fn</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
 
       </div>
 
@@ -3855,7 +3840,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">lower_cp(cp: Int) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L599" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L599" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3880,10 +3865,10 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">map_to_syntax(items: List(t), f: Function(t, Syntax)) -&gt; List(Syntax)</h1>
+      <h1 class="signature" translate="no">map_to_syntax(items: List(t), f: (t) -&gt; Syntax) -&gt; List(Syntax)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L569" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L569" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3894,7 +3879,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">map_to_syntax</span><span class="p" data-group-id="group-1">(</span><span class="n">items</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-4">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">map_to_syntax</span><span class="p" data-group-id="group-1">(</span><span class="n">items</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">Syntax</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -3911,7 +3896,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">nil_binders(items: List(Syntax)) -&gt; SynLit</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L59" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L59" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3936,10 +3921,10 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">option_to_syntax(opt: Option(t), elem_fn: Function(t, Syntax)) -&gt; Syntax</h1>
+      <h1 class="signature" translate="no">option_to_syntax(opt: Option(t), elem_fn: (t) -&gt; Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L578" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L578" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3950,7 +3935,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">option_to_syntax</span><span class="p" data-group-id="group-1">(</span><span class="n">opt</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">elem_fn</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">option_to_syntax</span><span class="p" data-group-id="group-1">(</span><span class="n">opt</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">elem_fn</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
 
       </div>
 
@@ -3967,7 +3952,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">parse_expr(source: String) -&gt; Result(Syntax, CodeGenError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L116" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L116" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3995,7 +3980,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">parse_source(source: String) -&gt; Result(Syntax, CodeGenError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L112" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L112" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4023,7 +4008,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">pascal_chars(chars: List(Char), cap_next: Bool) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L656" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L656" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4051,7 +4036,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">put_attr(values: List(Attr), key: Atom, value: SynLit) -&gt; List(Attr)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L436" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L436" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4079,7 +4064,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">qualified_name(mod_name: String, fn_name: String) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L81" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L81" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4107,7 +4092,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">render(syntax: Syntax) -&gt; Result(String, CodeGenError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L91" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L91" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4135,7 +4120,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">render_all(files: List(GeneratedFile)) -&gt; Result(List(RenderedFile), CodeGenError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L676" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L676" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4163,7 +4148,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">render_formatted(syntax: Syntax) -&gt; Result(String, CodeGenError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L99" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L99" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4191,7 +4176,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">render_formatted_with(syntax: Syntax, use_algebra: Bool) -&gt; Result(String, CodeGenError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L96" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L96" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4219,7 +4204,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">render_verified(syntax: Syntax) -&gt; Result(String, CodeGenError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L107" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L107" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4247,7 +4232,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">render_verified_with(syntax: Syntax, format: Bool) -&gt; Result(String, CodeGenError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L104" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L104" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4275,7 +4260,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">render_with_indent(syntax: Syntax, indent_spaces: Int) -&gt; Result(String, CodeGenError)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L88" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L88" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4303,7 +4288,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">repeat_dash(n: Int) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L76" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L76" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4328,10 +4313,10 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">result_to_syntax(res: Result(t, e), ok_fn: Function(t, Syntax), err_fn: Function(e, Syntax)) -&gt; Syntax</h1>
+      <h1 class="signature" translate="no">result_to_syntax(res: Result(t, e), ok_fn: (t) -&gt; Syntax, err_fn: (e) -&gt; Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L583" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L583" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4342,7 +4327,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">result_to_syntax</span><span class="p" data-group-id="group-1">(</span><span class="n">res</span><span class="p">:</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">ok_fn</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">err_fn</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-4">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">result_to_syntax</span><span class="p" data-group-id="group-1">(</span><span class="n">res</span><span class="p">:</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">ok_fn</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span><span class="p">,</span><span class="w"> </span><span class="n">err_fn</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-4">(</span><span class="n">e</span><span class="p" data-group-id="group-4">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Syntax</span></code></pre>
 
       </div>
 
@@ -4359,7 +4344,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">safe_ident(name: String) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L623" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L623" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4387,7 +4372,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">sanitize_chars(chars: List(Char)) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L613" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L613" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4415,7 +4400,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">set_node_attr(node: Syntax, key: Atom, value: SynLit) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L456" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L456" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4443,7 +4428,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">snake_chars(chars: List(Char), prev_sep: Bool) -&gt; List(Char)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L636" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L636" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4471,7 +4456,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">string_list(items: List(String)) -&gt; SynLit</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4499,7 +4484,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">to_pascal_case(name: String) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L666" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L666" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4527,7 +4512,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">to_snake_case(name: String) -&gt; String</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L653" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L653" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4555,7 +4540,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">to_syntax(value: t) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L532" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L532" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4583,7 +4568,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">upper_cp(cp: Int) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L604" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L604" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4611,7 +4596,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">with_blank_before(node: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L479" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L479" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4639,7 +4624,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">with_comment(node: Syntax, text: String) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L471" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L471" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4667,7 +4652,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">with_decorator(node: Syntax, name: String, args: List(Syntax)) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L483" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L483" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4695,7 +4680,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">with_doc(node: Syntax, text: String) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L467" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L467" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4723,7 +4708,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">with_guard(fn_node: Syntax, guard: Syntax) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L487" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L487" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4751,7 +4736,7 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
       <h1 class="signature" translate="no">with_trailing_comment(node: Syntax, text: String) -&gt; Syntax</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/codegen.cure#L475" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/codegen.cure#L475" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -4788,10 +4773,9 @@ directly into compile-time macros.</p><h2 id="module-examples" class="section-he
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
-            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
-
+          <a href="https://cure-lang.org" title="Cure" target="_blank" translate="no">Cure programming language</a>
         </p>
 
 

@@ -4,37 +4,22 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
-    <meta name="project" content="Cure Standard Library v0.38.0">
+    <meta name="generator" content="ExDoc v0.40.5">
+    <meta name="project" content="Cure Standard Library v0.39.0">
 
       <meta name="author" content="Aleksei Matiushkin">
 
 
-    <title>Std.Map — Cure Standard Library v0.38.0</title>
+    <title>Std.Map — Cure Standard Library v0.39.0</title>
 
-    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+    <link rel="stylesheet" href="dist/html-QAIJMREP.css" />
 
       <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Map.html" />
 
-    <script defer src="dist/sidebar_items-9AB34EAD.js"></script>
+    <script defer src="dist/sidebar_items-2501AD16.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-TOTKIH64.js"></script>
 <style>
-  :root {
-    --main: hsl(24, 88%, 50%);
-    --mainDark: hsl(21, 86%, 41%);
-    --mainDarkest: hsl(18, 84%, 32%);
-    --mainLight: hsl(27, 90%, 60%);
-    --mainLightest: hsl(30, 92%, 72%);
-    --searchBarFocusColor: #e86a17;
-    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
-  }
-
-  body.dark {
-    --link-color: hsl(28, 92%, 68%);
-    --link-visited-color: hsl(24, 82%, 58%);
-  }
-
   .cure-kw {
     color: #c2410c;
     font-weight: 700;
@@ -66,7 +51,7 @@
 
   </head>
   <body>
-    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebar-width",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
 </script>
 
 <div class="body-wrapper">
@@ -85,7 +70,7 @@
 Cure Standard Library
         </a>
         <div class="sidebar-projectVersion" translate="no">
-          v0.38.0
+          v0.39.0
         </div>
       </div>
     </div>
@@ -142,14 +127,14 @@ Cure Standard Library
   <div class="heading-with-actions top-heading">
     <h1>
       <span translate="no">Std.<wbr />Map</span> 
-      <small class="app-vsn" translate="no">(Cure Standard Library v0.38.0)</small>
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.39.0)</small>
 
     </h1>
 
 
 
 
-      <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/map.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
@@ -162,10 +147,10 @@ Cure Standard Library
 default-aware getter (<a href="#get_or/3"><code class="inline">get_or/3</code></a>) and trivial helpers
 (<a href="#is_empty/1"><code class="inline">is_empty/1</code></a>, <a href="#count/1"><code class="inline">count/1</code></a>).</p><h2 id="module-examples" class="section-heading"><a href="#module-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Map</span><span class="w">
 
-</span><span class="kd">let</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">put</span><span class="p" data-group-id="group-1">(</span><span class="ss">:age</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">,</span><span class="w"> </span><span class="nf">put</span><span class="p" data-group-id="group-2">(</span><span class="ss">:name</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Ada&quot;</span><span class="p">,</span><span class="w"> </span><span class="nf">new</span><span class="p" data-group-id="group-3">(</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w">
+</span><span class="kd">let</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">new</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">|&gt;</span><span class="w"> </span><span class="nf">put</span><span class="p" data-group-id="group-2">(</span><span class="ss">:name</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Ada&quot;</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">|&gt;</span><span class="w"> </span><span class="nf">put</span><span class="p" data-group-id="group-3">(</span><span class="ss">:age</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p" data-group-id="group-3">)</span><span class="w">
 </span><span class="nf">size</span><span class="p" data-group-id="group-4">(</span><span class="n">m</span><span class="p" data-group-id="group-4">)</span><span class="w">                                  </span><span class="c1"># =&gt; 2</span><span class="w">
-</span><span class="nf">get</span><span class="p" data-group-id="group-5">(</span><span class="ss">:name</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p" data-group-id="group-5">)</span><span class="w">                            </span><span class="c1"># =&gt; &quot;Ada&quot;</span><span class="w">
-</span><span class="nf">get_or</span><span class="p" data-group-id="group-6">(</span><span class="ss">:height</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p" data-group-id="group-6">)</span><span class="w">                    </span><span class="c1"># =&gt; 0</span></code></pre><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Map</span><span class="w">
+</span><span class="nf">get</span><span class="p" data-group-id="group-5">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="ss">:name</span><span class="p" data-group-id="group-5">)</span><span class="w">                            </span><span class="c1"># =&gt; &quot;Ada&quot;</span><span class="w">
+</span><span class="nf">get_or</span><span class="p" data-group-id="group-6">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="ss">:height</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p" data-group-id="group-6">)</span><span class="w">                    </span><span class="c1"># =&gt; 0</span></code></pre><pre><code class="makeup cure" translate="no"><span class="kd">use</span><span class="w"> </span><span class="nc">Std.Map</span><span class="w">
 
 </span><span class="c1"># Right-biased merge: values in the second map win.</span><span class="w">
 </span><span class="kd">let</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">from_list</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-2">[</span><span class="p" data-group-id="group-3">%[</span><span class="ss">:x</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p" data-group-id="group-3">]</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="group-4">%[</span><span class="ss">:y</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p" data-group-id="group-4">]</span><span class="p" data-group-id="group-2">]</span><span class="p" data-group-id="group-1">)</span><span class="w">
@@ -200,6 +185,53 @@ default-aware getter (<a href="#get_or/3"><code class="inline">get_or/3</code></
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#entries/1" data-no-tooltip="" translate="no">entries(map: Map(k, v)) -&gt; List(Tuple(k, v))</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Typed list of <code class="inline">%[key, value]</code> entries (unlike <a href="#to_list/1"><code class="inline">to_list/1</code></a>, which returns
+Erlang's untyped <code class="inline">Tuple</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#entries_for/2" data-no-tooltip="" translate="no">entries_for(ks: List(k), map: Map(k, v)) -&gt; List(Tuple(k, v))</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#fetch/2" data-no-tooltip="" translate="no">fetch(map: Map(k, v), key: k) -&gt; Option(v)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Total lookup returning <code class="inline">Some(value)</code> when <code class="inline">key</code> is present or <code class="inline">None()</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#frequencies/1" data-no-tooltip="" translate="no">frequencies(list: List(k)) -&gt; Map(k, Int)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Count occurrences of each element in <code class="inline">list</code>, returning a frequency map.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#frequencies_acc/2" data-no-tooltip="" translate="no">frequencies_acc(list: List(k), acc: Map(k, Int)) -&gt; Map(k, Int)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#from_list/1" data-no-tooltip="" translate="no">from_list(list: List(Tuple)) -&gt; Map(k, v)</a>
 
       </div>
@@ -210,18 +242,18 @@ default-aware getter (<a href="#get_or/3"><code class="inline">get_or/3</code></
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#get/2" data-no-tooltip="" translate="no">get(key: k, map: Map(k, v)) -&gt; v</a>
+        <a href="#get/2" data-no-tooltip="" translate="no">get(map: Map(k, v), key: k) -&gt; v</a>
 
       </div>
 
-        <div class="summary-synopsis"><p>Look up <code class="inline">key</code>. Raises <code class="inline">:badkey</code> if missing; use <a href="#get_or/3"><code class="inline">get_or/3</code></a> for a
-total variant.</p></div>
+        <div class="summary-synopsis"><p>Look up <code class="inline">key</code>. Raises <code class="inline">:badkey</code> if missing; use <a href="#fetch/2"><code class="inline">fetch/2</code></a> or <a href="#get_or/3"><code class="inline">get_or/3</code></a>
+for a total variant.</p></div>
 
     </div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#get_or/3" data-no-tooltip="" translate="no">get_or(key: k, map: Map(k, v), default: v) -&gt; v</a>
+        <a href="#get_or/3" data-no-tooltip="" translate="no">get_or(map: Map(k, v), key: k, default: v) -&gt; v</a>
 
       </div>
 
@@ -231,7 +263,7 @@ total variant.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#has_key/2" data-no-tooltip="" translate="no">has_key(key: k, map: Map(k, v)) -&gt; Bool</a>
+        <a href="#has_key/2" data-no-tooltip="" translate="no">has_key(map: Map(k, v), key: k) -&gt; Bool</a>
 
       </div>
 
@@ -281,7 +313,7 @@ total variant.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#put/3" data-no-tooltip="" translate="no">put(key: k, value: v, map: Map(k, v)) -&gt; Map(k, v)</a>
+        <a href="#put/3" data-no-tooltip="" translate="no">put(map: Map(k, v), key: k, value: v) -&gt; Map(k, v)</a>
 
       </div>
 
@@ -292,7 +324,49 @@ existing entry).</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#remove/2" data-no-tooltip="" translate="no">remove(key: k, map: Map(k, v)) -&gt; Map(k, v)</a>
+        <a href="#put_new/3" data-no-tooltip="" translate="no">put_new(map: Map(k, v), key: k, value: v) -&gt; Map(k, v)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Insert <code class="inline">key</code> -&gt; <code class="inline">value</code> only if <code class="inline">key</code> is not already present in <code class="inline">map</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_get/2" data-no-tooltip="" translate="no">raw_get(key: k, map: Map(k, v)) -&gt; v</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_has_key/2" data-no-tooltip="" translate="no">raw_has_key(key: k, map: Map(k, v)) -&gt; Bool</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_put/3" data-no-tooltip="" translate="no">raw_put(key: k, value: v, map: Map(k, v)) -&gt; Map(k, v)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raw_remove/2" data-no-tooltip="" translate="no">raw_remove(key: k, map: Map(k, v)) -&gt; Map(k, v)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#remove/2" data-no-tooltip="" translate="no">remove(map: Map(k, v), key: k) -&gt; Map(k, v)</a>
 
       </div>
 
@@ -317,6 +391,16 @@ existing entry).</p></div>
       </div>
 
         <div class="summary-synopsis"><p>List of <code class="inline">%[key, value]</code> tuples.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#update/4" data-no-tooltip="" translate="no">update(map: Map(k, v), key: k, default: v, f: (v) -&gt; v) -&gt; Map(k, v)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Update the entry at <code class="inline">key</code> with <code class="inline">f</code>, or insert <code class="inline">default</code> when absent.</p></div>
 
     </div>
 
@@ -354,7 +438,7 @@ existing entry).</p></div>
       <h1 class="signature" translate="no">count(map: Map(k, v)) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/map.cure#L96" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L124" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -372,6 +456,147 @@ existing entry).</p></div>
 <p>Alias for <a href="#size/1"><code class="inline">size/1</code></a>; reads better in some contexts.</p>
   </section>
 </section>
+<section class="detail" id="entries/1">
+
+  <div class="detail-header">
+    <a href="#entries/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">entries(map: Map(k, v)) -&gt; List(Tuple(k, v))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L128" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">entries</span><span class="p" data-group-id="group-1">(</span><span class="n">map</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-2">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="nc">Tuple</span><span class="p" data-group-id="group-4">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Typed list of <code class="inline">%[key, value]</code> entries (unlike <a href="#to_list/1"><code class="inline">to_list/1</code></a>, which returns
+Erlang's untyped <code class="inline">Tuple</code>).</p>
+  </section>
+</section>
+<section class="detail" id="entries_for/2">
+
+  <div class="detail-header">
+    <a href="#entries_for/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">entries_for(ks: List(k), map: Map(k, v)) -&gt; List(Tuple(k, v))</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L130" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">entries_for</span><span class="p" data-group-id="group-1">(</span><span class="n">ks</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">k</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">map</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-3">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="nc">Tuple</span><span class="p" data-group-id="group-5">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="fetch/2">
+
+  <div class="detail-header">
+    <a href="#fetch/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">fetch(map: Map(k, v), key: k) -&gt; Option(v)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L79" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">fetch</span><span class="p" data-group-id="group-1">(</span><span class="n">map</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-2">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="n">k</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="n">v</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Total lookup returning <code class="inline">Some(value)</code> when <code class="inline">key</code> is present or <code class="inline">None()</code>.</p>
+  </section>
+</section>
+<section class="detail" id="frequencies/1">
+
+  <div class="detail-header">
+    <a href="#frequencies/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">frequencies(list: List(k)) -&gt; Map(k, Int)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L136" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">frequencies</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">k</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-3">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Count occurrences of each element in <code class="inline">list</code>, returning a frequency map.</p>
+  </section>
+</section>
+<section class="detail" id="frequencies_acc/2">
+
+  <div class="detail-header">
+    <a href="#frequencies_acc/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">frequencies_acc(list: List(k), acc: Map(k, Int)) -&gt; Map(k, Int)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L138" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">frequencies_acc</span><span class="p" data-group-id="group-1">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">k</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">acc</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-3">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-4">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
 <section class="detail" id="from_list/1">
 
   <div class="detail-header">
@@ -382,7 +607,7 @@ existing entry).</p></div>
       <h1 class="signature" translate="no">from_list(list: List(Tuple)) -&gt; Map(k, v)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/map.cure#L86" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L114" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -407,10 +632,10 @@ existing entry).</p></div>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">get(key: k, map: Map(k, v)) -&gt; v</h1>
+      <h1 class="signature" translate="no">get(map: Map(k, v), key: k) -&gt; v</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/map.cure#L52" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L76" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -421,12 +646,12 @@ existing entry).</p></div>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">get</span><span class="p" data-group-id="group-1">(</span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">map</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-2">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">v</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">get</span><span class="p" data-group-id="group-1">(</span><span class="n">map</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-2">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="n">k</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">v</span></code></pre>
 
       </div>
 
-<p>Look up <code class="inline">key</code>. Raises <code class="inline">:badkey</code> if missing; use <a href="#get_or/3"><code class="inline">get_or/3</code></a> for a
-total variant.</p>
+<p>Look up <code class="inline">key</code>. Raises <code class="inline">:badkey</code> if missing; use <a href="#fetch/2"><code class="inline">fetch/2</code></a> or <a href="#get_or/3"><code class="inline">get_or/3</code></a>
+for a total variant.</p>
   </section>
 </section>
 <section class="detail" id="get_or/3">
@@ -436,10 +661,10 @@ total variant.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">get_or(key: k, map: Map(k, v), default: v) -&gt; v</h1>
+      <h1 class="signature" translate="no">get_or(map: Map(k, v), key: k, default: v) -&gt; v</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/map.cure#L55" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L85" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -450,7 +675,7 @@ total variant.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">get_or</span><span class="p" data-group-id="group-1">(</span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">map</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-2">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">default</span><span class="p">:</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">v</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">get_or</span><span class="p" data-group-id="group-1">(</span><span class="n">map</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-2">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">default</span><span class="p">:</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">v</span></code></pre>
 
       </div>
 
@@ -464,10 +689,10 @@ total variant.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">has_key(key: k, map: Map(k, v)) -&gt; Bool</h1>
+      <h1 class="signature" translate="no">has_key(map: Map(k, v), key: k) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/map.cure#L66" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L94" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -478,7 +703,7 @@ total variant.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">has_key</span><span class="p" data-group-id="group-1">(</span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">map</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-2">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">has_key</span><span class="p" data-group-id="group-1">(</span><span class="n">map</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-2">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="n">k</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
 
       </div>
 
@@ -495,7 +720,7 @@ total variant.</p>
       <h1 class="signature" translate="no">is_empty(map: Map(k, v)) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/map.cure#L93" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L121" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -523,7 +748,7 @@ total variant.</p>
       <h1 class="signature" translate="no">keys(map: Map(k, v)) -&gt; List(k)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/map.cure#L74" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L102" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -551,7 +776,7 @@ total variant.</p>
       <h1 class="signature" translate="no">merge(map1: Map(k, v), map2: Map(k, v)) -&gt; Map(k, v)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/map.cure#L90" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L118" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -579,7 +804,7 @@ total variant.</p>
       <h1 class="signature" translate="no">new() -&gt; Map(k, v)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/map.cure#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L56" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -604,10 +829,10 @@ total variant.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">put(key: k, value: v, map: Map(k, v)) -&gt; Map(k, v)</h1>
+      <h1 class="signature" translate="no">put(map: Map(k, v), key: k, value: v) -&gt; Map(k, v)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/map.cure#L47" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L60" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -618,12 +843,152 @@ total variant.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">put</span><span class="p" data-group-id="group-1">(</span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">map</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-2">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-3">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-3">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">put</span><span class="p" data-group-id="group-1">(</span><span class="n">map</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-2">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-3">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-3">)</span></code></pre>
 
       </div>
 
 <p>Return a new map with <code class="inline">key</code> set to <code class="inline">value</code> (replaces any
 existing entry).</p>
+  </section>
+</section>
+<section class="detail" id="put_new/3">
+
+  <div class="detail-header">
+    <a href="#put_new/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">put_new(map: Map(k, v), key: k, value: v) -&gt; Map(k, v)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L63" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">put_new</span><span class="p" data-group-id="group-1">(</span><span class="n">map</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-2">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-3">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+<p>Insert <code class="inline">key</code> -&gt; <code class="inline">value</code> only if <code class="inline">key</code> is not already present in <code class="inline">map</code>.</p>
+  </section>
+</section>
+<section class="detail" id="raw_get/2">
+
+  <div class="detail-header">
+    <a href="#raw_get/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_get(key: k, map: Map(k, v)) -&gt; v</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L46" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_get</span><span class="p" data-group-id="group-1">(</span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">map</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-2">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">v</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="raw_has_key/2">
+
+  <div class="detail-header">
+    <a href="#raw_has_key/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_has_key(key: k, map: Map(k, v)) -&gt; Bool</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L52" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_has_key</span><span class="p" data-group-id="group-1">(</span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">map</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-2">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="raw_put/3">
+
+  <div class="detail-header">
+    <a href="#raw_put/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_put(key: k, value: v, map: Map(k, v)) -&gt; Map(k, v)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L43" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_put</span><span class="p" data-group-id="group-1">(</span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">map</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-2">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-3">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="raw_remove/2">
+
+  <div class="detail-header">
+    <a href="#raw_remove/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raw_remove(key: k, map: Map(k, v)) -&gt; Map(k, v)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L49" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raw_remove</span><span class="p" data-group-id="group-1">(</span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">map</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-2">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-3">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-3">)</span></code></pre>
+
+      </div>
+
+
   </section>
 </section>
 <section class="detail" id="remove/2">
@@ -633,10 +998,10 @@ existing entry).</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">remove(key: k, map: Map(k, v)) -&gt; Map(k, v)</h1>
+      <h1 class="signature" translate="no">remove(map: Map(k, v), key: k) -&gt; Map(k, v)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/map.cure#L62" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L91" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -647,7 +1012,7 @@ existing entry).</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">remove</span><span class="p" data-group-id="group-1">(</span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">map</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-2">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-3">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-3">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">remove</span><span class="p" data-group-id="group-1">(</span><span class="n">map</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-2">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="n">k</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-3">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-3">)</span></code></pre>
 
       </div>
 
@@ -664,7 +1029,7 @@ existing entry).</p>
       <h1 class="signature" translate="no">size(map: Map(k, v)) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/map.cure#L70" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L98" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -692,7 +1057,7 @@ existing entry).</p>
       <h1 class="signature" translate="no">to_list(map: Map(k, v)) -&gt; List(Tuple)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/map.cure#L82" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L110" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -710,6 +1075,34 @@ existing entry).</p>
 <p>List of <code class="inline">%[key, value]</code> tuples.</p>
   </section>
 </section>
+<section class="detail" id="update/4">
+
+  <div class="detail-header">
+    <a href="#update/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">update(map: Map(k, v), key: k, default: v, f: (v) -&gt; v) -&gt; Map(k, v)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L69" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">update</span><span class="p" data-group-id="group-1">(</span><span class="n">map</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-2">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">default</span><span class="p">:</span><span class="w"> </span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">v</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Map</span><span class="p" data-group-id="group-4">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Update the entry at <code class="inline">key</code> with <code class="inline">f</code>, or insert <code class="inline">default</code> when absent.</p>
+  </section>
+</section>
 <section class="detail" id="values/1">
 
   <div class="detail-header">
@@ -720,7 +1113,7 @@ existing entry).</p>
       <h1 class="signature" translate="no">values(map: Map(k, v)) -&gt; List(v)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/map.cure#L78" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/map.cure#L106" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -757,10 +1150,9 @@ existing entry).</p>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
-            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
-
+          <a href="https://cure-lang.org" title="Cure" target="_blank" translate="no">Cure programming language</a>
         </p>
 
 

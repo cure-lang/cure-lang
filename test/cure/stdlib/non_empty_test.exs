@@ -32,7 +32,7 @@ defmodule Cure.Stdlib.NonEmptyTest do
 
   test "push prepends a new head" do
     {:some, ne} = @ne.from_list([1, 2, 3])
-    pushed = @ne.push(0, ne)
+    pushed = @ne.push(ne, 0)
     assert @ne.head(pushed) == 0
     assert @ne.to_list(pushed) == [0, 1, 2, 3]
   end

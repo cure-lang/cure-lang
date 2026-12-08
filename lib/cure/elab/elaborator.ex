@@ -953,9 +953,10 @@ defmodule Cure.Elab.Elaborator do
     cond do
       # `matches(expr, Pattern)` predicate sugar: desugars to
       # `match expr { Pattern -> true; _ -> false }` unless shadowed by a local
-      # or module-defined `matches` function.
+      # variable or any in-scope `matches` function (such as `Std.Regex.matches`).
       Keyword.get(meta, :name) == "matches" and length(args) == 2 and
-          not Enum.member?(names, "matches") and not Map.has_key?(env.defs, :"#{env.module_owner}#matches") ->
+        not Enum.member?(names, "matches") and
+          not Map.has_key?(env.defs, Env.resolve_key(env, env.defs, :matches)) ->
         [scrut, pat] = args
         line = Keyword.get(meta, :line, 0)
 
@@ -964,7 +965,8 @@ defmodule Cure.Elab.Elaborator do
            [
              scrut,
              {:match_arm, [pattern: pat], [{:literal, [subtype: :boolean, line: line], true}]},
-             {:match_arm, [pattern: {:variable, [line: line], "_"}], [{:literal, [subtype: :boolean, line: line], false}]}
+             {:match_arm, [pattern: {:variable, [line: line], "_"}],
+              [{:literal, [subtype: :boolean, line: line], false}]}
            ]}
 
         bool_ty = bool_type_term(Context.signature(ctx))

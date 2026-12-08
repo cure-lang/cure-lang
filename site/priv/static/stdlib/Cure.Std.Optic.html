@@ -4,37 +4,22 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
-    <meta name="project" content="Cure Standard Library v0.38.0">
+    <meta name="generator" content="ExDoc v0.40.5">
+    <meta name="project" content="Cure Standard Library v0.39.0">
 
       <meta name="author" content="Aleksei Matiushkin">
 
 
-    <title>Std.Optic — Cure Standard Library v0.38.0</title>
+    <title>Std.Optic — Cure Standard Library v0.39.0</title>
 
-    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+    <link rel="stylesheet" href="dist/html-QAIJMREP.css" />
 
       <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Optic.html" />
 
-    <script defer src="dist/sidebar_items-9AB34EAD.js"></script>
+    <script defer src="dist/sidebar_items-2501AD16.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-TOTKIH64.js"></script>
 <style>
-  :root {
-    --main: hsl(24, 88%, 50%);
-    --mainDark: hsl(21, 86%, 41%);
-    --mainDarkest: hsl(18, 84%, 32%);
-    --mainLight: hsl(27, 90%, 60%);
-    --mainLightest: hsl(30, 92%, 72%);
-    --searchBarFocusColor: #e86a17;
-    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
-  }
-
-  body.dark {
-    --link-color: hsl(28, 92%, 68%);
-    --link-visited-color: hsl(24, 82%, 58%);
-  }
-
   .cure-kw {
     color: #c2410c;
     font-weight: 700;
@@ -66,7 +51,7 @@
 
   </head>
   <body>
-    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebar-width",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
 </script>
 
 <div class="body-wrapper">
@@ -85,7 +70,7 @@
 Cure Standard Library
         </a>
         <div class="sidebar-projectVersion" translate="no">
-          v0.38.0
+          v0.39.0
         </div>
       </div>
     </div>
@@ -142,14 +127,14 @@ Cure Standard Library
   <div class="heading-with-actions top-heading">
     <h1>
       <span translate="no">Std.<wbr />Optic</span> 
-      <small class="app-vsn" translate="no">(Cure Standard Library v0.38.0)</small>
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.39.0)</small>
 
     </h1>
 
 
 
 
-      <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
@@ -297,7 +282,7 @@ applied to a vector of the same length it produced.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#affine/4" data-no-tooltip="" translate="no">affine(s: Type, a: Type, pre: Function(s, Option(a)), put: Function(a, Function(s, s))) -&gt; Optic(s, a, AffineKind)</a>
+        <a href="#affine/4" data-no-tooltip="" translate="no">affine(s: Type, a: Type, pre: (s) -&gt; Option(a), put: (a) -&gt; (s) -&gt; s) -&gt; Optic(s, a, AffineKind)</a>
 
       </div>
 
@@ -310,7 +295,7 @@ kinded replacement for an <code class="inline">Access</code>-style &quot;maybe t
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#affine_ext/5" data-no-tooltip="" translate="no">affine_ext(s: Type, a: Type, pre: Function(s, Option(a)), put: Function(a, Function(s, s)), x: s) -&gt; AffineRep(a, s)</a>
+        <a href="#affine_ext/5" data-no-tooltip="" translate="no">affine_ext(s: Type, a: Type, pre: (s) -&gt; Option(a), put: (a) -&gt; (s) -&gt; s, x: s) -&gt; AffineRep(a, s)</a>
 
       </div>
 
@@ -444,7 +429,7 @@ chains the two rebuilders: <code class="inline">rebuild_s</code> after the gathe
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#compose_trav_gather/5" data-no-tooltip="" translate="no">compose_trav_gather(a: Type, b: Type, n: Nat, o2: Optic(a, b, TraversalKind), va: Vector(a, n)) -&gt; Sigma(t: Nat, Sigma(vv: Vector(b, t), Function(Vector(b, t), Vector(a, n))))</a>
+        <a href="#compose_trav_gather/5" data-no-tooltip="" translate="no">compose_trav_gather(a: Type, b: Type, n: Nat, o2: Optic(a, b, TraversalKind), va: Vector(a, n)) -&gt; Sigma(t: Nat, Sigma(vv: Vector(b, t), (Vector(b, t)) -&gt; Vector(a, n)))</a>
 
       </div>
 
@@ -629,7 +614,7 @@ only surface sugar; these are ordinary typed Std.Optic functions.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#first_put_int/1" data-no-tooltip="" translate="no">first_put_int(y: Int) -&gt; Function(Tuple(Int, Int), Tuple(Int, Int))</a>
+        <a href="#first_put_int/1" data-no-tooltip="" translate="no">first_put_int(y: Int) -&gt; (Tuple(Int, Int)) -&gt; Tuple(Int, Int)</a>
 
       </div>
 
@@ -678,7 +663,7 @@ anything touching an affine (but no traversal) becomes an affine.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#lens/4" data-no-tooltip="" translate="no">lens(s: Type, a: Type, get: Function(s, a), put: Function(a, Function(s, s))) -&gt; Optic(s, a, LensKind)</a>
+        <a href="#lens/4" data-no-tooltip="" translate="no">lens(s: Type, a: Type, get: (s) -&gt; a, put: (a) -&gt; (s) -&gt; s) -&gt; Optic(s, a, LensKind)</a>
 
       </div>
 
@@ -711,7 +696,7 @@ writes <code class="inline">y</code> as the new focus of <code class="inline">x<
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#over/6" data-no-tooltip="" translate="no">over(s: Type, a: Type, k: OpticKind, o: Optic(s, a, k), g: Function(a, a), x: s) -&gt; s</a>
+        <a href="#over/6" data-no-tooltip="" translate="no">over(s: Type, a: Type, k: OpticKind, o: Optic(s, a, k), g: (a) -&gt; a, x: s) -&gt; s</a>
 
       </div>
 
@@ -751,7 +736,7 @@ writes <code class="inline">y</code> as the new focus of <code class="inline">x<
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#second_put_int/1" data-no-tooltip="" translate="no">second_put_int(y: Int) -&gt; Function(Tuple(Int, Int), Tuple(Int, Int))</a>
+        <a href="#second_put_int/1" data-no-tooltip="" translate="no">second_put_int(y: Int) -&gt; (Tuple(Int, Int)) -&gt; Tuple(Int, Int)</a>
 
       </div>
 
@@ -829,7 +814,7 @@ the concrete win over an <code class="inline">Access</code>-style getter that re
       <h1 class="signature" translate="no">enum AffineExt</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L83" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L83" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -859,7 +844,7 @@ the concrete win over an <code class="inline">Access</code>-style getter that re
       <h1 class="signature" translate="no">enum AffineRep</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L64" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L64" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -890,7 +875,7 @@ the concrete win over an <code class="inline">Access</code>-style getter that re
       <h1 class="signature" translate="no">enum LensExt</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L82" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L82" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -922,7 +907,7 @@ GADT <code class="inline">indices</code>-form one); <code class="inline">MkLensE
       <h1 class="signature" translate="no">enum LensRep</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L60" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L60" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -953,7 +938,7 @@ puts a (possibly new) focus back into the original structure.</p>
       <h1 class="signature" translate="no">type Optic(s, a) indices (k: OpticKind)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L92" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L92" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -990,7 +975,7 @@ eliminators dispatch on the kind while staying precisely typed at each one.</p>
       <h1 class="signature" translate="no">enum OpticKind</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L43" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L43" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1025,7 +1010,7 @@ value; <code class="inline">AffineKind</code> focuses zero-or-one; <code class="
       <h1 class="signature" translate="no">enum TravExt</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L84" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L84" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1055,7 +1040,7 @@ value; <code class="inline">AffineKind</code> focuses zero-or-one; <code class="
       <h1 class="signature" translate="no">enum TravRep</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L74" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L74" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1101,7 +1086,7 @@ applied to a vector of the same length it produced.</p>
       <h1 class="signature" translate="no">Affine(s: Type, a: Type) -&gt; Type</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L101" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L101" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1126,10 +1111,10 @@ applied to a vector of the same length it produced.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">affine(s: Type, a: Type, pre: Function(s, Option(a)), put: Function(a, Function(s, s))) -&gt; Optic(s, a, AffineKind)</h1>
+      <h1 class="signature" translate="no">affine(s: Type, a: Type, pre: (s) -&gt; Option(a), put: (a) -&gt; (s) -&gt; s) -&gt; Optic(s, a, AffineKind)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L183" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L183" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1140,7 +1125,7 @@ applied to a vector of the same length it produced.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">affine</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">pre</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="n">a</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">put</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-4">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-5">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Optic</span><span class="p" data-group-id="group-6">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">AffineKind</span><span class="p" data-group-id="group-6">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">affine</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">pre</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="n">s</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="n">a</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">put</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-4">(</span><span class="n">a</span><span class="p" data-group-id="group-4">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p" data-group-id="group-5">(</span><span class="n">s</span><span class="p" data-group-id="group-5">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">s</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Optic</span><span class="p" data-group-id="group-6">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">AffineKind</span><span class="p" data-group-id="group-6">)</span></code></pre>
 
       </div>
 
@@ -1157,10 +1142,10 @@ kinded replacement for an <code class="inline">Access</code>-style &quot;maybe t
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">affine_ext(s: Type, a: Type, pre: Function(s, Option(a)), put: Function(a, Function(s, s)), x: s) -&gt; AffineRep(a, s)</h1>
+      <h1 class="signature" translate="no">affine_ext(s: Type, a: Type, pre: (s) -&gt; Option(a), put: (a) -&gt; (s) -&gt; s, x: s) -&gt; AffineRep(a, s)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L174" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L174" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1171,7 +1156,7 @@ kinded replacement for an <code class="inline">Access</code>-style &quot;maybe t
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">affine_ext</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">pre</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="n">a</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">put</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-4">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-5">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="n">s</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">AffineRep</span><span class="p" data-group-id="group-6">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p" data-group-id="group-6">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">affine_ext</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">pre</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="n">s</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-3">(</span><span class="n">a</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">put</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-4">(</span><span class="n">a</span><span class="p" data-group-id="group-4">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p" data-group-id="group-5">(</span><span class="n">s</span><span class="p" data-group-id="group-5">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="n">s</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">AffineRep</span><span class="p" data-group-id="group-6">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p" data-group-id="group-6">)</span></code></pre>
 
       </div>
 
@@ -1192,7 +1177,7 @@ closes over its structure.</p>
       <h1 class="signature" translate="no">affine_to_trav(s: Type, a: Type, o: Optic(s, a, AffineKind)) -&gt; Optic(s, a, TraversalKind)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L332" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L332" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1221,7 +1206,7 @@ put an affine where a traversal step is expected (<code class="inline">join(Affi
       <h1 class="signature" translate="no">affine_to_trav_ext(s: Type, a: Type, ar: AffineRep(a, s), x: s) -&gt; TravRep(a, s)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L321" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L321" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1252,7 +1237,7 @@ becomes the empty traversal (<code class="inline">Vector(a, Z)</code>, rebuildin
       <h1 class="signature" translate="no">compose(s: Type, a: Type, b: Type, k1: OpticKind, k2: OpticKind, o1: Optic(s, a, k1), o2: Optic(a, b, k2)) -&gt; Optic(s, b, join(k1, k2))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L350" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L350" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1286,7 +1271,7 @@ the one entry point a caller needs — <code class="inline">compose_lens</code>/
       <h1 class="signature" translate="no">compose_affine(s: Type, a: Type, b: Type, o1: Optic(s, a, AffineKind), o2: Optic(a, b, AffineKind)) -&gt; Optic(s, b, AffineKind)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L255" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L255" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1317,7 +1302,7 @@ untouched under <code class="inline">set</code>). The zero-or-one analogue of <c
       <h1 class="signature" translate="no">compose_affine_ext(s: Type, a: Type, b: Type, o1: Optic(s, a, AffineKind), o2: Optic(a, b, AffineKind), x: s) -&gt; AffineRep(b, s)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L236" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L236" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1348,7 +1333,7 @@ any <code class="inline">None</code> short-circuits to <code class="inline">None
       <h1 class="signature" translate="no">compose_lens(s: Type, a: Type, b: Type, o1: Optic(s, a, LensKind), o2: Optic(a, b, LensKind)) -&gt; Optic(s, b, LensKind)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L229" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L229" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1379,7 +1364,7 @@ result is again total — the composability that makes optics worth the GADT.</p
       <h1 class="signature" translate="no">compose_lens_ext(s: Type, a: Type, b: Type, o1: Optic(s, a, LensKind), o2: Optic(a, b, LensKind), x: s) -&gt; LensRep(b, s)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L216" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L216" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1411,7 +1396,7 @@ the composed rebuilder threads a new <code class="inline">b</code> back through 
       <h1 class="signature" translate="no">compose_trav(s: Type, a: Type, b: Type, o1: Optic(s, a, TraversalKind), o2: Optic(a, b, TraversalKind)) -&gt; Optic(s, b, TraversalKind)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L304" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L304" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1442,7 +1427,7 @@ is again a traversal; <code class="inline">to_list_of</code> on it flattens the 
       <h1 class="signature" translate="no">compose_trav_ext(s: Type, a: Type, b: Type, o1: Optic(s, a, TraversalKind), o2: Optic(a, b, TraversalKind), x: s) -&gt; TravRep(b, s)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L288" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L288" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1471,10 +1456,10 @@ chains the two rebuilders: <code class="inline">rebuild_s</code> after the gathe
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">compose_trav_gather(a: Type, b: Type, n: Nat, o2: Optic(a, b, TraversalKind), va: Vector(a, n)) -&gt; Sigma(t: Nat, Sigma(vv: Vector(b, t), Function(Vector(b, t), Vector(a, n))))</h1>
+      <h1 class="signature" translate="no">compose_trav_gather(a: Type, b: Type, n: Nat, o2: Optic(a, b, TraversalKind), va: Vector(a, n)) -&gt; Sigma(t: Nat, Sigma(vv: Vector(b, t), (Vector(b, t)) -&gt; Vector(a, n)))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L267" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L267" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1485,7 +1470,7 @@ chains the two rebuilders: <code class="inline">rebuild_s</code> after the gathe
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">compose_trav_gather</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">o2</span><span class="p">:</span><span class="w"> </span><span class="nc">Optic</span><span class="p" data-group-id="group-2">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="nc">TraversalKind</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">va</span><span class="p">:</span><span class="w"> </span><span class="nc">Vector</span><span class="p" data-group-id="group-3">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-5">(</span><span class="n">vv</span><span class="p">:</span><span class="w"> </span><span class="nc">Vector</span><span class="p" data-group-id="group-6">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-6">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-7">(</span><span class="nc">Vector</span><span class="p" data-group-id="group-8">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-8">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Vector</span><span class="p" data-group-id="group-9">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p" data-group-id="group-9">)</span><span class="p" data-group-id="group-7">)</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">compose_trav_gather</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">o2</span><span class="p">:</span><span class="w"> </span><span class="nc">Optic</span><span class="p" data-group-id="group-2">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="nc">TraversalKind</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">va</span><span class="p">:</span><span class="w"> </span><span class="nc">Vector</span><span class="p" data-group-id="group-3">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="nc">Sigma</span><span class="p" data-group-id="group-5">(</span><span class="n">vv</span><span class="p">:</span><span class="w"> </span><span class="nc">Vector</span><span class="p" data-group-id="group-6">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-6">)</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="group-7">(</span><span class="nc">Vector</span><span class="p" data-group-id="group-8">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-8">)</span><span class="p" data-group-id="group-7">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Vector</span><span class="p" data-group-id="group-9">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p" data-group-id="group-9">)</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -1510,7 +1495,7 @@ both total precisely because the length index is tracked through the <code class
       <h1 class="signature" translate="no">dyn_atom() -&gt; Optic(Dynamic, Atom, AffineKind)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L400" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L400" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1538,7 +1523,7 @@ both total precisely because the length index is tracked through the <code class
       <h1 class="signature" translate="no">dyn_atom_pre(d: Dynamic) -&gt; Option(Atom)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L395" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L395" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1574,7 +1559,7 @@ body of the lambda <code class="inline">affine</code> stores; the setters are co
       <h1 class="signature" translate="no">dyn_float() -&gt; Optic(Dynamic, Float, AffineKind)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L418" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L418" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1602,7 +1587,7 @@ body of the lambda <code class="inline">affine</code> stores; the setters are co
       <h1 class="signature" translate="no">dyn_float_pre(d: Dynamic) -&gt; Option(Float)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L413" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L413" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1630,7 +1615,7 @@ body of the lambda <code class="inline">affine</code> stores; the setters are co
       <h1 class="signature" translate="no">dyn_int() -&gt; Optic(Dynamic, Int, AffineKind)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L409" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L409" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1658,7 +1643,7 @@ body of the lambda <code class="inline">affine</code> stores; the setters are co
       <h1 class="signature" translate="no">dyn_int_pre(d: Dynamic) -&gt; Option(Int)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L404" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L404" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1686,7 +1671,7 @@ body of the lambda <code class="inline">affine</code> stores; the setters are co
       <h1 class="signature" translate="no">dyn_list() -&gt; Optic(Dynamic, List(Dynamic), AffineKind)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L436" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L436" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1714,7 +1699,7 @@ body of the lambda <code class="inline">affine</code> stores; the setters are co
       <h1 class="signature" translate="no">dyn_list_pre(d: Dynamic) -&gt; Option(List(Dynamic))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L431" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L431" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1742,7 +1727,7 @@ body of the lambda <code class="inline">affine</code> stores; the setters are co
       <h1 class="signature" translate="no">dyn_map() -&gt; Optic(Dynamic, List(DynamicEntry), AffineKind)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L454" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L454" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1770,7 +1755,7 @@ body of the lambda <code class="inline">affine</code> stores; the setters are co
       <h1 class="signature" translate="no">dyn_map_pre(d: Dynamic) -&gt; Option(List(DynamicEntry))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L449" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L449" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1798,7 +1783,7 @@ body of the lambda <code class="inline">affine</code> stores; the setters are co
       <h1 class="signature" translate="no">dyn_str() -&gt; Optic(Dynamic, String, AffineKind)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L427" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L427" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1826,7 +1811,7 @@ body of the lambda <code class="inline">affine</code> stores; the setters are co
       <h1 class="signature" translate="no">dyn_str_pre(d: Dynamic) -&gt; Option(String)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L422" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L422" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1854,7 +1839,7 @@ body of the lambda <code class="inline">affine</code> stores; the setters are co
       <h1 class="signature" translate="no">dyn_tuple() -&gt; Optic(Dynamic, List(Dynamic), AffineKind)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L445" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L445" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1882,7 +1867,7 @@ body of the lambda <code class="inline">affine</code> stores; the setters are co
       <h1 class="signature" translate="no">dyn_tuple_pre(d: Dynamic) -&gt; Option(List(Dynamic))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L440" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L440" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1910,7 +1895,7 @@ body of the lambda <code class="inline">affine</code> stores; the setters are co
       <h1 class="signature" translate="no">first_get_int(x: Tuple(Int, Int)) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L461" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L461" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1939,7 +1924,7 @@ only surface sugar; these are ordinary typed Std.Optic functions.</p><p>Read the
       <h1 class="signature" translate="no">first_lens() -&gt; Optic(Tuple(Int, Int), Int, LensKind)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L473" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L473" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1964,10 +1949,10 @@ only surface sugar; these are ordinary typed Std.Optic functions.</p><p>Read the
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">first_put_int(y: Int) -&gt; Function(Tuple(Int, Int), Tuple(Int, Int))</h1>
+      <h1 class="signature" translate="no">first_put_int(y: Int) -&gt; (Tuple(Int, Int)) -&gt; Tuple(Int, Int)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L464" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L464" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1978,7 +1963,7 @@ only surface sugar; these are ordinary typed Std.Optic functions.</p><p>Read the
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">first_put_int</span><span class="p" data-group-id="group-1">(</span><span class="n">y</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="nc">Tuple</span><span class="p" data-group-id="group-3">(</span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-4">(</span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">first_put_int</span><span class="p" data-group-id="group-1">(</span><span class="n">y</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="nc">Tuple</span><span class="p" data-group-id="group-3">(</span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-4">(</span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -1995,7 +1980,7 @@ only surface sugar; these are ordinary typed Std.Optic functions.</p><p>Read the
       <h1 class="signature" translate="no">ix(a: Type, i: Int) -&gt; Optic(List(a), a, AffineKind)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L377" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L377" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2030,7 +2015,7 @@ calls (not a <code class="inline">match</code>), so they inline as the affine's 
       <h1 class="signature" translate="no">join(k1: OpticKind, k2: OpticKind) -&gt; OpticKind</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L49" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L49" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2061,7 +2046,7 @@ anything touching an affine (but no traversal) becomes an affine.</p>
       <h1 class="signature" translate="no">Lens(s: Type, a: Type) -&gt; Type</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L98" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L98" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2086,10 +2071,10 @@ anything touching an affine (but no traversal) becomes an affine.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">lens(s: Type, a: Type, get: Function(s, a), put: Function(a, Function(s, s))) -&gt; Optic(s, a, LensKind)</h1>
+      <h1 class="signature" translate="no">lens(s: Type, a: Type, get: (s) -&gt; a, put: (a) -&gt; (s) -&gt; s) -&gt; Optic(s, a, LensKind)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L110" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L110" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2100,7 +2085,7 @@ anything touching an affine (but no traversal) becomes an affine.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">lens</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">get</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">put</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-4">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Optic</span><span class="p" data-group-id="group-5">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">LensKind</span><span class="p" data-group-id="group-5">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">lens</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">get</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="n">s</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">put</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">a</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p" data-group-id="group-4">(</span><span class="n">s</span><span class="p" data-group-id="group-4">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">s</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Optic</span><span class="p" data-group-id="group-5">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="nc">LensKind</span><span class="p" data-group-id="group-5">)</span></code></pre>
 
       </div>
 
@@ -2118,7 +2103,7 @@ writes <code class="inline">y</code> as the new focus of <code class="inline">x<
       <h1 class="signature" translate="no">lens_to_affine(s: Type, a: Type, o: Optic(s, a, LensKind)) -&gt; Optic(s, a, AffineKind)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L312" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L312" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2148,7 +2133,7 @@ writes <code class="inline">y</code> as the new focus of <code class="inline">x<
       <h1 class="signature" translate="no">lens_to_trav(s: Type, a: Type, o: Optic(s, a, LensKind)) -&gt; Optic(s, a, TraversalKind)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L338" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L338" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2173,10 +2158,10 @@ writes <code class="inline">y</code> as the new focus of <code class="inline">x<
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">over(s: Type, a: Type, k: OpticKind, o: Optic(s, a, k), g: Function(a, a), x: s) -&gt; s</h1>
+      <h1 class="signature" translate="no">over(s: Type, a: Type, k: OpticKind, o: Optic(s, a, k), g: (a) -&gt; a, x: s) -&gt; s</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L144" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L144" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2187,7 +2172,7 @@ writes <code class="inline">y</code> as the new focus of <code class="inline">x<
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">over</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">:</span><span class="w"> </span><span class="nc">OpticKind</span><span class="p">,</span><span class="w"> </span><span class="n">o</span><span class="p">:</span><span class="w"> </span><span class="nc">Optic</span><span class="p" data-group-id="group-2">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-3">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="n">s</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">s</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">over</span><span class="p" data-group-id="group-1">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Type</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">:</span><span class="w"> </span><span class="nc">OpticKind</span><span class="p">,</span><span class="w"> </span><span class="n">o</span><span class="p">:</span><span class="w"> </span><span class="nc">Optic</span><span class="p" data-group-id="group-2">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">g</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">a</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="n">s</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">s</span></code></pre>
 
       </div>
 
@@ -2204,7 +2189,7 @@ writes <code class="inline">y</code> as the new focus of <code class="inline">x<
       <h1 class="signature" translate="no">preview(s: Type, a: Type, k: OpticKind, o: Optic(s, a, k), x: s) -&gt; Option(a)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L124" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L124" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2232,7 +2217,7 @@ writes <code class="inline">y</code> as the new focus of <code class="inline">x<
       <h1 class="signature" translate="no">second_get_int(x: Tuple(Int, Int)) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L467" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L467" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2260,7 +2245,7 @@ writes <code class="inline">y</code> as the new focus of <code class="inline">x<
       <h1 class="signature" translate="no">second_lens() -&gt; Optic(Tuple(Int, Int), Int, LensKind)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L477" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L477" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2285,10 +2270,10 @@ writes <code class="inline">y</code> as the new focus of <code class="inline">x<
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">second_put_int(y: Int) -&gt; Function(Tuple(Int, Int), Tuple(Int, Int))</h1>
+      <h1 class="signature" translate="no">second_put_int(y: Int) -&gt; (Tuple(Int, Int)) -&gt; Tuple(Int, Int)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L470" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L470" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2299,7 +2284,7 @@ writes <code class="inline">y</code> as the new focus of <code class="inline">x<
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">second_put_int</span><span class="p" data-group-id="group-1">(</span><span class="n">y</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="nc">Tuple</span><span class="p" data-group-id="group-3">(</span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-4">(</span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-2">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">second_put_int</span><span class="p" data-group-id="group-1">(</span><span class="n">y</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="nc">Tuple</span><span class="p" data-group-id="group-3">(</span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-4">(</span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -2316,7 +2301,7 @@ writes <code class="inline">y</code> as the new focus of <code class="inline">x<
       <h1 class="signature" translate="no">set(s: Type, a: Type, k: OpticKind, o: Optic(s, a, k), new: a, x: s) -&gt; s</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L164" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L164" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2346,7 +2331,7 @@ is fixed by the later <code class="inline">x</code> argument, so it elaborates i
       <h1 class="signature" translate="no">Traversal(s: Type, a: Type) -&gt; Type</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L104" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L104" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2374,7 +2359,7 @@ is fixed by the later <code class="inline">x</code> argument, so it elaborates i
       <h1 class="signature" translate="no">to_list_of(s: Type, a: Type, k: OpticKind, o: Optic(s, a, k), x: s) -&gt; List(a)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L192" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L192" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2405,7 +2390,7 @@ a lens yields a one-element list, an affine zero-or-one, a traversal the whole
       <h1 class="signature" translate="no">view(s: Type, a: Type, o: Optic(s, a, LensKind), x: s) -&gt; a</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/optic.cure#L117" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/optic.cure#L117" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2443,10 +2428,9 @@ the concrete win over an <code class="inline">Access</code>-style getter that re
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
-            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
-
+          <a href="https://cure-lang.org" title="Cure" target="_blank" translate="no">Cure programming language</a>
         </p>
 
 

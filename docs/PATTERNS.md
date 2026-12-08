@@ -27,7 +27,9 @@ shape for compiler-output and Elixir-side tooling.
   Strings elaborate as `List(Char)` patterns; byte literals lower through
   `Std.Binary`.
 - `{:tuple, _, elems}` recurses into every child as a pattern and
-  lowers to `{:tuple, L, forms}`.
+  lowers to `{:tuple, L, forms}`. Literal elements (including negative
+  integer literals like `%[-1, -1]`) and N-arm tuple matches ending in
+  `_` lower to equality guards over tuple projections.
 - `{:list, [cons: true], [head, tail]}` lowers to
   `{:cons, L, head_form, tail_form}`.
 - `{:list, _, elems}` (without `cons`) lowers to the Erlang cons
@@ -58,6 +60,14 @@ available to:
 
 In multi-clause functions each clause starts from a fresh empty
 scope, so names can be reused freely across clauses.
+
+Function parameters also support inline destructuring for tuples
+(`fn add_pair(%[a, b]: Tuple(Int, Int)) -> Int = a + b`) and
+single-constructor ADTs (`fn sum_box(Box(a, b): Box) -> Int = a + b`),
+which desugar to a fresh parameter plus a leading `let` binding.
+
+For a quick boolean pattern test without writing a full `match`, use
+`matches(expr, Pattern)` (desugars to `match expr { Pattern -> true; _ -> false }`).
 
 ## Map keys in pattern position
 

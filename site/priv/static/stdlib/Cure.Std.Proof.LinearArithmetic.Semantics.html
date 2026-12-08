@@ -4,37 +4,22 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
-    <meta name="project" content="Cure Standard Library v0.38.0">
+    <meta name="generator" content="ExDoc v0.40.5">
+    <meta name="project" content="Cure Standard Library v0.39.0">
 
       <meta name="author" content="Aleksei Matiushkin">
 
 
-    <title>Std.Proof.LinearArithmetic.Semantics — Cure Standard Library v0.38.0</title>
+    <title>Std.Proof.LinearArithmetic.Semantics — Cure Standard Library v0.39.0</title>
 
-    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+    <link rel="stylesheet" href="dist/html-QAIJMREP.css" />
 
       <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Proof.LinearArithmetic.Semantics.html" />
 
-    <script defer src="dist/sidebar_items-9AB34EAD.js"></script>
+    <script defer src="dist/sidebar_items-2501AD16.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-TOTKIH64.js"></script>
 <style>
-  :root {
-    --main: hsl(24, 88%, 50%);
-    --mainDark: hsl(21, 86%, 41%);
-    --mainDarkest: hsl(18, 84%, 32%);
-    --mainLight: hsl(27, 90%, 60%);
-    --mainLightest: hsl(30, 92%, 72%);
-    --searchBarFocusColor: #e86a17;
-    --searchBarBorderColor: rgba(232, 106, 23, 0.28);
-  }
-
-  body.dark {
-    --link-color: hsl(28, 92%, 68%);
-    --link-visited-color: hsl(24, 82%, 58%);
-  }
-
   .cure-kw {
     color: #c2410c;
     font-weight: 700;
@@ -66,7 +51,7 @@
 
   </head>
   <body>
-    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebar-width",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
 </script>
 
 <div class="body-wrapper">
@@ -85,7 +70,7 @@
 Cure Standard Library
         </a>
         <div class="sidebar-projectVersion" translate="no">
-          v0.38.0
+          v0.39.0
         </div>
       </div>
     </div>
@@ -142,14 +127,14 @@ Cure Standard Library
   <div class="heading-with-actions top-heading">
     <h1>
       <span translate="no">Std.<wbr />Proof.<wbr />LinearArithmetic.<wbr />Semantics</span> 
-      <small class="app-vsn" translate="no">(Cure Standard Library v0.38.0)</small>
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.39.0)</small>
 
     </h1>
 
 
 
 
-      <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
@@ -303,7 +288,7 @@ strictly negative right-hand constant, the system is contradictory.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#farkas_refute_to_eq/4" data-no-tooltip="" translate="no">farkas_refute_to_eq(left: Int, right: Int, refute_gt: Function(IsLessThan(right, left), Empty), refute_lt: Function(IsLessThan(left, right), Empty)) -&gt; Equivalent(Int, left, right)</a>
+        <a href="#farkas_refute_to_eq/4" data-no-tooltip="" translate="no">farkas_refute_to_eq(left: Int, right: Int, refute_gt: (IsLessThan(right, left)) -&gt; Empty, refute_lt: (IsLessThan(left, right)) -&gt; Empty) -&gt; Equivalent(Int, left, right)</a>
 
       </div>
 
@@ -314,7 +299,7 @@ and <code class="inline">left &lt; right</code> yields <code class="inline">Equi
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#farkas_refute_to_le/3" data-no-tooltip="" translate="no">farkas_refute_to_le(left: Int, right: Int, refuter: Function(IsLessThan(right, left), Empty)) -&gt; IsLessThanOrEqual(left, right)</a>
+        <a href="#farkas_refute_to_le/3" data-no-tooltip="" translate="no">farkas_refute_to_le(left: Int, right: Int, refuter: (IsLessThan(right, left)) -&gt; Empty) -&gt; IsLessThanOrEqual(left, right)</a>
 
       </div>
 
@@ -325,7 +310,7 @@ and <code class="inline">left &lt; right</code> yields <code class="inline">Equi
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#farkas_refute_to_lt/3" data-no-tooltip="" translate="no">farkas_refute_to_lt(left: Int, right: Int, refuter: Function(IsLessThanOrEqual(right, left), Empty)) -&gt; IsLessThan(left, right)</a>
+        <a href="#farkas_refute_to_lt/3" data-no-tooltip="" translate="no">farkas_refute_to_lt(left: Int, right: Int, refuter: (IsLessThanOrEqual(right, left)) -&gt; Empty) -&gt; IsLessThan(left, right)</a>
 
       </div>
 
@@ -377,7 +362,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#le_nat_false_implies_lt_nat_swap/3" data-no-tooltip="" translate="no">le_nat_false_implies_lt_nat_swap(a: Nat, b: Nat, not_le: Function(IsTrue(le_nat(a, b)), Empty)) -&gt; IsTrue(lt_nat(b, a))</a>
+        <a href="#le_nat_false_implies_lt_nat_swap/3" data-no-tooltip="" translate="no">le_nat_false_implies_lt_nat_swap(a: Nat, b: Nat, not_le: (IsTrue(le_nat(a, b))) -&gt; Empty) -&gt; IsTrue(lt_nat(b, a))</a>
 
       </div>
 
@@ -387,7 +372,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#lt_nat_false_implies_le_nat_swap/3" data-no-tooltip="" translate="no">lt_nat_false_implies_le_nat_swap(a: Nat, b: Nat, not_lt: Function(IsTrue(lt_nat(a, b)), Empty)) -&gt; IsTrue(le_nat(b, a))</a>
+        <a href="#lt_nat_false_implies_le_nat_swap/3" data-no-tooltip="" translate="no">lt_nat_false_implies_le_nat_swap(a: Nat, b: Nat, not_lt: (IsTrue(lt_nat(a, b))) -&gt; Empty) -&gt; IsTrue(le_nat(b, a))</a>
 
       </div>
 
@@ -407,7 +392,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#not_le_int_implies_gt/3" data-no-tooltip="" translate="no">not_le_int_implies_gt(left: Int, right: Int, not_le: Function(IsLessThanOrEqual(left, right), Empty)) -&gt; IsLessThan(right, left)</a>
+        <a href="#not_le_int_implies_gt/3" data-no-tooltip="" translate="no">not_le_int_implies_gt(left: Int, right: Int, not_le: (IsLessThanOrEqual(left, right)) -&gt; Empty) -&gt; IsLessThan(right, left)</a>
 
       </div>
 
@@ -417,7 +402,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#not_lt_int_implies_ge/3" data-no-tooltip="" translate="no">not_lt_int_implies_ge(left: Int, right: Int, not_lt: Function(IsLessThan(left, right), Empty)) -&gt; IsLessThanOrEqual(right, left)</a>
+        <a href="#not_lt_int_implies_ge/3" data-no-tooltip="" translate="no">not_lt_int_implies_ge(left: Int, right: Int, not_lt: (IsLessThan(left, right)) -&gt; Empty) -&gt; IsLessThanOrEqual(right, left)</a>
 
       </div>
 
@@ -449,7 +434,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
       <h1 class="signature" translate="no">type AddedCoefficientsAt indices (left: List(Int), right: List(Int), result: List(Int), valuation: List(Int))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L34" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L34" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -481,7 +466,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
       <h1 class="signature" translate="no">type AlignedCoefficients indices (coefficients: List(Int), valuation: List(Int))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L30" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L30" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -513,7 +498,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
       <h1 class="signature" translate="no">type AllAffineFormsHold indices (coefficient_sets: List(List(Int)), constants: List(Int), valuation: List(Int))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L46" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L46" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -545,7 +530,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
       <h1 class="signature" translate="no">type ScaledCoefficientsAt indices (scalar: Nat, source: List(Int), result: List(Int), valuation: List(Int))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -577,7 +562,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
       <h1 class="signature" translate="no">type WeightedAffineFold indices (coefficient_sets: List(List(Int)), constants: List(Int), witness: List(Nat), result_coefficients: List(Int), result_constant: Int, valuation: List(Int))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L50" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L50" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -609,7 +594,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
       <h1 class="signature" translate="no">type ZeroCoefficientsAt indices (coefficients: List(Int), valuation: List(Int))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L38" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L38" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -654,7 +639,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
       <h1 class="signature" translate="no">adding_holding_affine_forms_preserves_holding(left_coefficients: List(Int), right_coefficients: List(Int), result_coefficients: List(Int), valuation: List(Int), left_constant: Int, right_constant: Int, alignment: AddedCoefficientsAt(left_coefficients, right_coefficients, result_coefficients, valuation), left_holds: IsLessThanOrEqual(dot(left_coefficients, valuation), left_constant), right_holds: IsLessThanOrEqual(dot(right_coefficients, valuation), right_constant)) -&gt; IsLessThanOrEqual(dot(result_coefficients, valuation), add_int(left_constant, right_constant))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L207" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L207" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -682,7 +667,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
       <h1 class="signature" translate="no">dot_added_coefficients(left: List(Int), right: List(Int), result: List(Int), valuation: List(Int), alignment: AddedCoefficientsAt(left, right, result, valuation)) -&gt; Equivalent(Int, dot(result, valuation), add_int(dot(left, valuation), dot(right, valuation)))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L78" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L78" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -710,7 +695,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
       <h1 class="signature" translate="no">dot_scaled_coefficients(scalar: Nat, source: List(Int), result: List(Int), valuation: List(Int), alignment: ScaledCoefficientsAt(scalar, source, result, valuation)) -&gt; Equivalent(Int, dot(result, valuation), scale_nat_int(scalar, dot(source, valuation)))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L133" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L133" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -738,7 +723,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
       <h1 class="signature" translate="no">dot_zero_coefficients(coefficients: List(Int), valuation: Valuation, alignment: ZeroCoefficientsAt(coefficients, valuation)) -&gt; Equivalent(Int, dot(coefficients, valuation), int_zero())</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L58" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L58" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -766,7 +751,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
       <h1 class="signature" translate="no">farkas_contradiction_is_empty(constant: Int, zero_le: IsLessThanOrEqual(int_zero(), constant), neg: IsLessThan(constant, int_zero())) -&gt; Empty</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L297" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L297" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -794,7 +779,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
       <h1 class="signature" translate="no">farkas_fold_unsat(coefficient_sets: List(List(Int)), constants: List(Int), witness: List(Nat), result_coefficients: List(Int), result_constant: Int, valuation: List(Int), fold: WeightedAffineFold(coefficient_sets, constants, witness, result_coefficients, result_constant, valuation), holds: AllAffineFormsHold(coefficient_sets, constants, valuation), result_zero: ZeroCoefficientsAt(result_coefficients, valuation), negative_constant: IsLessThan(result_constant, int_zero())) -&gt; Empty</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L313" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L313" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -822,10 +807,10 @@ strictly negative right-hand constant, the system is contradictory.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">farkas_refute_to_eq(left: Int, right: Int, refute_gt: Function(IsLessThan(right, left), Empty), refute_lt: Function(IsLessThan(left, right), Empty)) -&gt; Equivalent(Int, left, right)</h1>
+      <h1 class="signature" translate="no">farkas_refute_to_eq(left: Int, right: Int, refute_gt: (IsLessThan(right, left)) -&gt; Empty, refute_lt: (IsLessThan(left, right)) -&gt; Empty) -&gt; Equivalent(Int, left, right)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L476" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L476" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -836,7 +821,7 @@ strictly negative right-hand constant, the system is contradictory.</p>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">farkas_refute_to_eq</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">refute_gt</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-3">(</span><span class="n">right</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Empty</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">refute_lt</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-4">(</span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-5">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-5">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Empty</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Equivalent</span><span class="p" data-group-id="group-6">(</span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-6">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">farkas_refute_to_eq</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">refute_gt</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-3">(</span><span class="n">right</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Empty</span><span class="p">,</span><span class="w"> </span><span class="n">refute_lt</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-4">(</span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-5">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-5">)</span><span class="p" data-group-id="group-4">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Empty</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Equivalent</span><span class="p" data-group-id="group-6">(</span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-6">)</span></code></pre>
 
       </div>
 
@@ -851,10 +836,10 @@ and <code class="inline">left &lt; right</code> yields <code class="inline">Equi
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">farkas_refute_to_le(left: Int, right: Int, refuter: Function(IsLessThan(right, left), Empty)) -&gt; IsLessThanOrEqual(left, right)</h1>
+      <h1 class="signature" translate="no">farkas_refute_to_le(left: Int, right: Int, refuter: (IsLessThan(right, left)) -&gt; Empty) -&gt; IsLessThanOrEqual(left, right)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L392" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L392" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -865,7 +850,7 @@ and <code class="inline">left &lt; right</code> yields <code class="inline">Equi
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">farkas_refute_to_le</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">refuter</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-3">(</span><span class="n">right</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Empty</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">farkas_refute_to_le</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">refuter</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-3">(</span><span class="n">right</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Empty</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -880,10 +865,10 @@ and <code class="inline">left &lt; right</code> yields <code class="inline">Equi
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">farkas_refute_to_lt(left: Int, right: Int, refuter: Function(IsLessThanOrEqual(right, left), Empty)) -&gt; IsLessThan(left, right)</h1>
+      <h1 class="signature" translate="no">farkas_refute_to_lt(left: Int, right: Int, refuter: (IsLessThanOrEqual(right, left)) -&gt; Empty) -&gt; IsLessThan(left, right)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L403" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L403" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -894,7 +879,7 @@ and <code class="inline">left &lt; right</code> yields <code class="inline">Equi
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">farkas_refute_to_lt</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">refuter</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-3">(</span><span class="n">right</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Empty</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">farkas_refute_to_lt</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">refuter</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-3">(</span><span class="n">right</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Empty</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-4">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -912,7 +897,7 @@ then <code class="inline">left &lt; right</code> holds.</p>
       <h1 class="signature" translate="no">folding_aligned_holding_affine_forms_preserves_holding(coefficient_sets: List(List(Int)), constants: List(Int), witness: List(Nat), result_coefficients: List(Int), result_constant: Int, valuation: List(Int), fold: WeightedAffineFold(coefficient_sets, constants, witness, result_coefficients, result_constant, valuation), holds: AllAffineFormsHold(coefficient_sets, constants, valuation)) -&gt; IsLessThanOrEqual(dot(result_coefficients, valuation), result_constant)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L236" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L236" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -941,7 +926,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
       <h1 class="signature" translate="no">is_less_than_to_le_pred(left: Int, right: Int, proof: IsLessThan(left, right)) -&gt; IsLessThanOrEqual(left, pred_int(right))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L413" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L413" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -969,7 +954,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
       <h1 class="signature" translate="no">le_int_antisymmetric(left: Int, right: Int, lr: IsLessThanOrEqual(left, right), rl: IsLessThanOrEqual(right, left)) -&gt; Equivalent(Int, left, right)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L446" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L446" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -997,7 +982,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
       <h1 class="signature" translate="no">le_nat_antisymmetric(left: Nat, right: Nat, lr: IsTrue(le_nat(left, right)), rl: IsTrue(le_nat(right, left))) -&gt; Equivalent(Nat, left, right)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L425" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L425" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1022,10 +1007,10 @@ produces a combined affine inequality that also holds at <code class="inline">va
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">le_nat_false_implies_lt_nat_swap(a: Nat, b: Nat, not_le: Function(IsTrue(le_nat(a, b)), Empty)) -&gt; IsTrue(lt_nat(b, a))</h1>
+      <h1 class="signature" translate="no">le_nat_false_implies_lt_nat_swap(a: Nat, b: Nat, not_le: (IsTrue(le_nat(a, b))) -&gt; Empty) -&gt; IsTrue(lt_nat(b, a))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L337" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L337" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1036,7 +1021,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">le_nat_false_implies_lt_nat_swap</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">not_le</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="nc">IsTrue</span><span class="p" data-group-id="group-3">(</span><span class="nf">le_nat</span><span class="p" data-group-id="group-4">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Empty</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsTrue</span><span class="p" data-group-id="group-5">(</span><span class="nf">lt_nat</span><span class="p" data-group-id="group-6">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">le_nat_false_implies_lt_nat_swap</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">not_le</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="nc">IsTrue</span><span class="p" data-group-id="group-3">(</span><span class="nf">le_nat</span><span class="p" data-group-id="group-4">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Empty</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsTrue</span><span class="p" data-group-id="group-5">(</span><span class="nf">lt_nat</span><span class="p" data-group-id="group-6">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span></code></pre>
 
       </div>
 
@@ -1050,10 +1035,10 @@ produces a combined affine inequality that also holds at <code class="inline">va
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">lt_nat_false_implies_le_nat_swap(a: Nat, b: Nat, not_lt: Function(IsTrue(lt_nat(a, b)), Empty)) -&gt; IsTrue(le_nat(b, a))</h1>
+      <h1 class="signature" translate="no">lt_nat_false_implies_le_nat_swap(a: Nat, b: Nat, not_lt: (IsTrue(lt_nat(a, b))) -&gt; Empty) -&gt; IsTrue(le_nat(b, a))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L348" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L348" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1064,7 +1049,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">lt_nat_false_implies_le_nat_swap</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">not_lt</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="nc">IsTrue</span><span class="p" data-group-id="group-3">(</span><span class="nf">lt_nat</span><span class="p" data-group-id="group-4">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Empty</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsTrue</span><span class="p" data-group-id="group-5">(</span><span class="nf">le_nat</span><span class="p" data-group-id="group-6">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">lt_nat_false_implies_le_nat_swap</span><span class="p" data-group-id="group-1">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">not_lt</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="nc">IsTrue</span><span class="p" data-group-id="group-3">(</span><span class="nf">lt_nat</span><span class="p" data-group-id="group-4">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p" data-group-id="group-4">)</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Empty</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsTrue</span><span class="p" data-group-id="group-5">(</span><span class="nf">le_nat</span><span class="p" data-group-id="group-6">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p" data-group-id="group-6">)</span><span class="p" data-group-id="group-5">)</span></code></pre>
 
       </div>
 
@@ -1081,7 +1066,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
       <h1 class="signature" translate="no">normalize_atom_preserves_evaluation(coefficients: List(Int), constant: Int, relation: Relation, valuation: Valuation) -&gt; Equivalent(Bool, evaluate_atom(normalize_atom(linear_atom(coefficients, constant, relation)), valuation), evaluate_atom(linear_atom(coefficients, constant, relation), valuation))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L188" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L188" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1106,10 +1091,10 @@ produces a combined affine inequality that also holds at <code class="inline">va
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">not_le_int_implies_gt(left: Int, right: Int, not_le: Function(IsLessThanOrEqual(left, right), Empty)) -&gt; IsLessThan(right, left)</h1>
+      <h1 class="signature" translate="no">not_le_int_implies_gt(left: Int, right: Int, not_le: (IsLessThanOrEqual(left, right)) -&gt; Empty) -&gt; IsLessThan(right, left)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L359" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L359" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1120,7 +1105,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">not_le_int_implies_gt</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">not_le</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-3">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Empty</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-4">(</span><span class="n">right</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p" data-group-id="group-4">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">not_le_int_implies_gt</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">not_le</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-3">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Empty</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-4">(</span><span class="n">right</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -1134,10 +1119,10 @@ produces a combined affine inequality that also holds at <code class="inline">va
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">not_lt_int_implies_ge(left: Int, right: Int, not_lt: Function(IsLessThan(left, right), Empty)) -&gt; IsLessThanOrEqual(right, left)</h1>
+      <h1 class="signature" translate="no">not_lt_int_implies_ge(left: Int, right: Int, not_lt: (IsLessThan(left, right)) -&gt; Empty) -&gt; IsLessThanOrEqual(right, left)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.38.0/lib/std/proof_linear_arithmetic_semantics.cure#L375" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/proof_linear_arithmetic_semantics.cure#L375" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1148,7 +1133,7 @@ produces a combined affine inequality that also holds at <code class="inline">va
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">not_lt_int_implies_ge</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">not_lt</span><span class="p">:</span><span class="w"> </span><span class="nc">Function</span><span class="p" data-group-id="group-2">(</span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-3">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="nc">Empty</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-4">(</span><span class="n">right</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p" data-group-id="group-4">)</span></code></pre>
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">not_lt_int_implies_ge</span><span class="p" data-group-id="group-1">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">not_lt</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="nc">IsLessThan</span><span class="p" data-group-id="group-3">(</span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p" data-group-id="group-3">)</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Empty</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">IsLessThanOrEqual</span><span class="p" data-group-id="group-4">(</span><span class="n">right</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p" data-group-id="group-4">)</span></code></pre>
 
       </div>
 
@@ -1174,10 +1159,9 @@ produces a combined affine inequality that also holds at <code class="inline">va
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
-            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
-
+          <a href="https://cure-lang.org" title="Cure" target="_blank" translate="no">Cure programming language</a>
         </p>
 
 
