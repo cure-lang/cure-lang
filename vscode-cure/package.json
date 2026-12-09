@@ -2,7 +2,7 @@
   "name": "vscode-cure",
   "displayName": "Cure Language Support",
   "description": "Rich language support, LSP diagnostics, MCP AI tooling, and interactive REPL for Cure",
-  "version": "0.39.0",
+  "version": "0.40.0",
   "publisher": "cure-lang",
   "icon": "images/icon.png",
   "repository": {

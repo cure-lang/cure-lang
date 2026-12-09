@@ -396,16 +396,19 @@ All four run in CI (Dialyzer on Linux, where the PLT is built and cached).
 
 The classic checker/code-generator has been removed. Every source file now
 passes through the dependent elaborator, trusted Core validator, erasure, and
-BEAM emitter. **v0.39.0** builds on full Agda-style universe polymorphism,
+BEAM emitter. **v0.40.0** builds on full Agda-style universe polymorphism,
 interactive proof tooling and extensible tactics, the `Trusted.*` FFI trust
 boundary (`cure audit trust --check`), first-class `proofs/` source roots,
-a 238-module Agda soundness development in [`proof/`](proof/), and broad
-editor/LSP/MCP/formatter tooling. See [`CHANGELOG.md`](CHANGELOG.md) for the
-full inventory and [`blog/2026-12-07-cure-v0.39.0.md`](blog/2026-12-07-cure-v0.39.0.md)
+type-level custom infix operators, full `^x` pin patterns, 19 distinct Compiler
+Tips (`H001`–`H019`), a minimal 11-field `Cure.Core.Env` TCB split with 100%
+Quote/Eval replay coverage, a 238-module Agda soundness development in
+[`proof/`](proof/), and broad editor/LSP/MCP/formatter tooling. See
+[`CHANGELOG.md`](CHANGELOG.md) for the full inventory and
+[`blog/2026-12-09-cure-v0.40.0.md`](blog/2026-12-09-cure-v0.40.0.md)
 for the latest release narrative.
 
 ### Release history
-- **v0.37.0 – v0.39.0 -- Trusted FFI Boundary, Kernel-Checked Refinements, Ergonomics Sugar & Compiler Tips**:
+- **v0.37.0 – v0.40.0 -- Trusted FFI Boundary, Kernel-Checked Refinements, Ergonomics Sugar, Type-Level Infix Operators & Compiler Tips**:
   introduced the audited `Trusted.*` FFI layer (7 modules including `Trusted.Beam`,
   `Trusted.File.read_or`/`read_lines`, `Trusted.Time.measure_us`/`measure_ms`) with
   SHA-256 `.trust` snapshots (`cure audit trust --check`), `Std.Refine`,

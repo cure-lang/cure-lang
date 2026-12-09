@@ -4,6 +4,150 @@ All notable changes to Cure are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.40.0] -- Type-Level Infix Operators, Expanded `^x` Pin Patterns, First-Class `proofs/`, Ergonomics Sugar, 19 Distinct Compiler Tips (`H001`–`H019`), TCB Env Split & Audit Hardening -- 2026-12-09
+
+### Added
+
+#### Type-Level Custom & Built-In Infix Operators (#89)
+
+- **Fixity-driven type-argument parsing (`Cure.Compiler.Parser`)**:
+  `parse_type_or_proposition/2` now consults the module's active `FixityTable`
+  (`infix_token?/2` and `prefix_token?/2`, excluding `.` and `=`) instead of
+  checking only the hardcoded comparison/arithmetic token list, and admits `[`
+  list-literal openers in type-argument positions. Declared custom infix
+  operators (such as `++` or operators in custom `precedencegroup`s),
+  built-in `<>` and `|>`, parenthesized chains `(xs ++ ys) ++ zs`, and list
+  literals (`[] ++ xs`, `[1, 2] ++ [3]`) now parse directly inside
+  `Equivalent(...)`, indexed ADT constructor results, and `typealias`
+  definitions without falling back to prefix calls like `Std.List.append/2`
+  (closes #89).
+- **Index expression lowering (`Cure.Elab.Declarations`)**: routes
+  `:overloaded` binary operators, `<>`, and `{:list, ...}` literals in
+  `idx_to_core/5` through `lower_index_expression/4` when a typing context is
+  present, with a fallback to `lower_applied_type/6` for `:overloaded`
+  operators in context-free positions such as `typealias` RHS.
+
+#### Expanded `^x` Pin Patterns
+
+- **Uniform pin pattern lowering (`Cure.Elab.Elaborator`)**: lowers all
+  `{:pin, _, [inner]}` patterns — both top-level and nested inside tuples,
+  lists, records, and ADT constructors — to a fresh binder plus an equality
+  guard conjoined ahead of any user `when` guard, supporting primitives,
+  `String`, and all `Equatable` types uniformly.
+- **Guard threading & substitution**: threads `:guard` through as-pattern,
+  tuple-arg, tuple-column, and `try_tuple_match` lowering, supports
+  interleaving top-level pin/guarded variable arms with literal and
+  constructor arms in any order, and updates `pattern_binders/1` and
+  `subst_surface_var`/`subst_surface_meta` so pinned references participate in
+  outer `let`/destructuring substitution without binding or capturing inner
+  names.
+
+#### Compiler Tips (`H001`–`H019`) & LSP / CLI Integration
+
+- **Read-only Compiler Tips pass (`Cure.Compiler.Tips`)**: non-fatal `:hint`
+  diagnostics (LSP severity 4) suggesting idiomatic Cure sugar and
+  `Std.*`/`Trusted.*` helpers, with distinct registered and `cure explain`-able
+  codes **`H001` through `H019`** in `Cure.Diagnostic.Registry`:
+  - `H001` (`nested_match_to_bind_pipe`), `H002` (`nested_calls_to_pipe`),
+    `H003` (`bool_match_to_pickup`), `H004` (`bool_pickup_to_logical_op`),
+    `H005` (`nested_pickup_to_flat`), `H006` (`pickup_to_match`),
+    `H007` (`tuple_unpack_to_projection`), `H008` (`option_match_to_helper`),
+    `H009` (`match_arm_pickup_to_guard`), `H010` (`body_match_to_multi_clause`),
+    `H011` (`single_ctor_type_to_record`), `H012` (`zero_minus_to_negation`),
+    `H013` (`nested_cons_to_multi_head`), `H014` (`raw_file_extern_to_trusted`),
+    `H015` (`stdlib_idiom`), `H016` (`list_pipeline_to_comprehension`),
+    `H017` (`nested_lambda_to_multi_param`), `H018` (`eta_wrapper_to_bare_fn`),
+    and `H019` (`consecutive_uses_to_group`).
+- **Suppression & CLI/LSP UX**: supports `@allow(:tips)`, `@allow(:rule_name)`,
+  and `@allow(:H0xx)` decorators, `--hints` / `--tips` on `cure compile` and
+  `cure run`, `--no-tips` / `--no-hints` on `cure check`, and dark-blue/aqua
+  single-pointer terminal rendering.
+- **Battle-tested rule hardening**: hardened `H004` (`bool_pickup_to_logical_op`)
+  never to drop nested `pickup` branches or emit invalid `and`/`or` over
+  multi-statement `let` blocks; hardened `H006` (`pickup_to_match`) to require
+  3+ clauses for general subject dispatch and mark non-literal /
+  negative-literal equalities as requiring `when` guards; hardened `H009`
+  (`match_arm_pickup_to_guard`) to skip literal arms (which cannot carry
+  `when` guards under `E093`); and hardened `H002` (`nested_calls_to_pipe`) to
+  require contiguous single-use `let` chains pointing at the first `let`.
+
+#### Cure Ergonomics Sugar & Container-First Standard Library
+
+- **Ergonomics sugar**: added operator placeholder lambdas (`_ != ""`,
+  `_ + 1`, `_ * _`), ADT parameter & tuple literal patterns, pipe-into-`match`,
+  pipe into bare qualified names, bare `Unit` statements in blocks,
+  `const`/`local const`, inline `proof name : lhs == rhs`, `matches(x, Pat)`
+  (guarded with `Env.resolve_key` so `Std.Regex.matches/2` takes precedence),
+  and grouped `use Std.{Io, String, List, Map}` expansion in `DepGraph`.
+- **Container-first collections & `Trusted.*` helpers**: standardized
+  `Std.Map`, `Std.Set`, and `Std.NonEmpty` on container-first argument order,
+  added `Std.*` and `Trusted.*` helpers (now 93 canonical modules: 86 `Std.*`
+  + 7 `Trusted.*`), and proved `Std.List.replicate/2` total via structural
+  recursion on `Nat`.
+
+#### First-Class `proofs/` Source-Root Tier
+
+- **Project-level `proofs/` directory (`Cure.Project`, `Cure.Project.Proof`)**:
+  introduced `[project] proof_paths` (default `["proofs"]`) independent of
+  `source_paths`, with `proof_roots/1`, `compile_roots/1`, `source_files/1`,
+  `source_files_at/1`, `legacy_proof_files/1`, `migrate_proofs/2`, and
+  `cure migrate --proofs` (plus `--dry-run`).
+- **End-to-end consumer wiring**: updated `Publisher`, `Audit.Source`,
+  `LSP.Server`, `CLI`, `Fix`, `ExportTypes`, `Doctor`, and `Story.Outline` to
+  discover `proofs/` alongside `lib/` and fixed `Cure.Project.Proof.collect/1`
+  to respect custom `source_paths`.
+
+### Changed
+
+#### Minimal `Cure.Core.Env` TCB Split & 100% Quote/Eval Replay Coverage
+
+- **TCB environment split (`Cure.Core.Env` vs `Cure.Elab.Env`)**: split the
+  monolithic environment struct into a minimal 11-field TCB signature
+  (`Cure.Core.Env`, zero `Cure.Elab.*` dependencies) and a 14-field elaborator
+  environment (`Cure.Elab.Env`) with O(1) `to_core/1`, `from_core/1`, and
+  `merge_core/2` conversions.
+- **100% Antigen `KernelProbe` replay coverage**: extended banked
+  `KernelProbe` checks in `lib/antigen/assays/kernel_probe.ex` to cover
+  `Cure.Core.Quote` (41/41, 100%) and `Cure.Core.Eval` (118/118, 100%).
+
+#### CLI, Formatter & Round-Trip Hardening
+
+- **Project-wide `cure compile` & CLI UX**: `cure compile` with no arguments
+  now compiles the entire `Cure.toml` project; added `--version`/`-V`,
+  per-command help, multi-file `cure check`, path-validated `cure test`, and
+  auto-detected terminal width & color in diagnostics.
+- **Formatter round-trip safety (`Printer`, `AlgebraFormatter`, `Formatter`)**:
+  fixed multi-statement lambda block indentation after `->`, preserved fenced
+  `### ... ###` doc comments without fusing into `##` docstrings, grouped
+  consecutive `use` imports tightly, and hardened `verify_algebra/2` with
+  doc-comment token-stream equivalence (`:doc_comment_mismatch`).
+
+### Fixed
+
+#### v0.39.0 Security, Soundness, Runtime & Tooling Audit Remediation
+
+- **Security & soundness**: moved disk interface/macro caches out of shared
+  `/tmp` into user-private XDG/home cache with SHA-256 framing; passed
+  `[:safe]` to `Journal` `binary_to_term`; fixed `Normalise.reduce_unfolded`
+  constructor matching; fixed `Temporal.Checker` universal `AF`/`AU` and
+  `bound_exceeded` semantics; tightened `Project.Proof.Verifier`; implemented
+  `Protocol.Verifier` deadlock checking; and guarded
+  `MacroValidate.check_expansion_proofs/2` outside `:test`.
+- **Runtime, SMT, LSP, MCP & REPL**: hardened `SMT.Process` (deadlines, port
+  restart, `noeol` reassembly); supervised ETS table ownership in
+  `Cure.Application`; fixed `Journal` key collisions and `Replay` FSM leaks;
+  eliminated `Doctor` E014 false positives; preloaded stdlib in `cure lsp`/
+  `cure mcp`; fixed LSP `didClose` cache wipe and `codeLens` capability;
+  brought the MCP server into JSON-RPC 2.0 compliance (documented in
+  `docs/MCP.md`); and fixed REPL history dedup/multiline escaping and
+  completer sync.
+- **Packaging, CI & Dialyzer**: pruned stale `.cure_generations` and dangling
+  staged symlinks before `escript.build`; restored 45 Credo checks via
+  disabled-list config; fixed Dialyzer warnings in `SourceRegistry.register/4`;
+  added `examples/cure_pool` to `cure.check.projects`; updated
+  `examples/traffic_light.cure`; and synced editor extensions (`vscode-cure`,
+  `zed-cure`) and website stdlib docs (93 modules).
+
 ## [0.39.0] -- Kernel-Replayable Proofs, Arithmetic Propositions, 92/92 Formatter Round-Trip, `setup-cure` & Upstream ExDoc -- 2026-12-07
 
 ### Added

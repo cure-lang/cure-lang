@@ -1,6 +1,6 @@
 id = "cure"
 name = "Cure"
-version = "0.39.0"
+version = "0.40.0"
 schema_version = 1
 description = "Official language support, LSP diagnostics, and MCP context server integration for Cure in Zed"
 repository = "https://github.com/cure-lang/cure-lang"
