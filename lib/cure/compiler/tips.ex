@@ -1,10 +1,11 @@
 defmodule Cure.Compiler.Tips do
   @moduledoc """
-  Read-only AST pass that emits compiler tips (`H001`, severity `:hint`) when
-  source code uses a verbose construct for which Cure already provides
+  Read-only AST pass that emits compiler tips (`H001`–`H019`, severity `:hint`)
+  when source code uses a verbose construct for which Cure already provides
   idiomatic syntactic sugar or a `Trusted.*` / `Std.*` helper.
 
-  Every tip follows the diagnostic format:
+  Every tip rule carries its own distinct diagnostic code (`H001` through
+  `H019`) registered in `Cure.Diagnostic.Registry`, and follows the format:
 
       You have ‹this›, which can be rewritten as ‹that›.
 
@@ -37,6 +38,36 @@ defmodule Cure.Compiler.Tips do
           | :nested_lambda_to_multi_param
           | :eta_wrapper_to_bare_fn
           | :consecutive_uses_to_group
+
+  @rule_codes %{
+    nested_match_to_bind_pipe: "H001",
+    nested_calls_to_pipe: "H002",
+    bool_match_to_pickup: "H003",
+    bool_pickup_to_logical_op: "H004",
+    nested_pickup_to_flat: "H005",
+    pickup_to_match: "H006",
+    tuple_unpack_to_projection: "H007",
+    option_match_to_helper: "H008",
+    match_arm_pickup_to_guard: "H009",
+    body_match_to_multi_clause: "H010",
+    single_ctor_type_to_record: "H011",
+    zero_minus_to_negation: "H012",
+    nested_cons_to_multi_head: "H013",
+    raw_file_extern_to_trusted: "H014",
+    stdlib_idiom: "H015",
+    list_pipeline_to_comprehension: "H016",
+    nested_lambda_to_multi_param: "H017",
+    eta_wrapper_to_bare_fn: "H018",
+    consecutive_uses_to_group: "H019"
+  }
+
+  @doc "Return the distinct `H0xx` diagnostic code for a compiler tip rule."
+  @spec code_for_rule(tip_rule()) :: String.t()
+  def code_for_rule(rule), do: Map.fetch!(@rule_codes, rule)
+
+  @doc "Return the full mapping of compiler tip rules to their `H0xx` codes."
+  @spec rule_codes() :: %{tip_rule() => String.t()}
+  def rule_codes, do: @rule_codes
 
   @polymorphic_stdlib_fns MapSet.new([
                             "action_to_beam",
@@ -132,18 +163,19 @@ defmodule Cure.Compiler.Tips do
     end)
   end
 
-  @doc "Diagnostic converter registered for code `H001`."
+  @doc "Diagnostic converter registered for compiler tip codes `H001`–`H019`."
   @spec from_error({:compiler_tip, map()}, keyword()) :: Diagnostic.t()
   def from_error({:compiler_tip, info}, opts \\ []) when is_map(info) do
     rule = Map.fetch!(info, :rule)
+    code = code_for_rule(rule)
     have = Map.fetch!(info, :have)
     rewrite = Map.fetch!(info, :rewrite)
     span = Map.get(info, :span) || fallback_span(Keyword.get(opts, :file, "nofile"))
     message = "You have #{have}, which can be rewritten as #{rewrite}."
 
     Diagnostic.new(
-      code: "H001",
-      key: :compiler_tip,
+      code: code,
+      key: rule,
       severity: :hint,
       title: "Compiler Tip (#{rule})",
       body: Doc.paragraph(message),
@@ -459,7 +491,10 @@ defmodule Cure.Compiler.Tips do
          ctx,
          acc
        ) do
+    pattern = Keyword.get(arm_meta, :pattern)
+
     if is_nil(Keyword.get(arm_meta, :guard)) and
+         not match?({:literal, _, _}, pattern) and
          not literal_bool?(else_expr, false) and
          not literal_bool?(then_expr, true) and
          not pickup_node?(else_expr) do
@@ -481,19 +516,20 @@ defmodule Cure.Compiler.Tips do
 
   defp check_match_arm(_arm, _ctx, acc), do: {:none, acc}
 
-  # bool_pickup_to_logical_op: `pickup a -> b; else -> false` -> `a and b`, `pickup a -> true; else -> b` -> `a or b`
-  # Collapses nested chains (`pickup a -> pickup b -> c; else -> false; else -> false` -> `a and b and c`)
-  # into a single tip so one nested expression never emits overlapping or truncated hints.
+  # H004/bool_pickup_to_logical_op: `pickup a -> b; else -> false` -> `a and b`,
+  # `pickup a -> true; else -> b` -> `a or b`, `pickup a -> true; else -> false` -> `a`,
+  # `pickup a -> false; else -> true` -> `not a`.
+  # Collapses pure nested chains (`pickup a -> pickup b -> c; else -> false; else -> false`
+  # -> `a and b and c`) into a single tip. Skips branches containing multi-statement
+  # `let` blocks (which cannot sit on the RHS of `and`/`or`) and skips non-boolean
+  # nested `pickup` chains so `nested_pickup_to_flat` handles them instead.
   defp check_pickup(
-         {:pickup, _meta, [{:pickup_clause, _, [_cond_expr, then_expr]}, {:pickup_else, _, [else_expr]}]} = node,
+         {:pickup, _meta, [{:pickup_clause, _, [cond_expr, then_expr]}, {:pickup_else, _, [else_expr]}]} = node,
          ctx,
          acc
        ) do
     cond do
-      literal_bool?(else_expr, false) ->
-        terms = flatten_and_pickup(node)
-        rewrite = Enum.map_join(terms, " and ", &short_expr/1)
-
+      literal_bool?(then_expr, true) and literal_bool?(else_expr, false) ->
         acc =
           emit(
             acc,
@@ -501,26 +537,65 @@ defmodule Cure.Compiler.Tips do
             :bool_pickup_to_logical_op,
             node,
             "`#{short_expr(node)}`",
-            "`#{rewrite}`"
+            "`#{short_expr(cond_expr)}`"
           )
 
-        {:matched, acc, terms}
+        {:matched, acc, [cond_expr]}
+
+      literal_bool?(then_expr, false) and literal_bool?(else_expr, true) ->
+        acc =
+          emit(
+            acc,
+            ctx,
+            :bool_pickup_to_logical_op,
+            node,
+            "`#{short_expr(node)}`",
+            "`not #{short_expr(cond_expr)}`"
+          )
+
+        {:matched, acc, [cond_expr]}
+
+      literal_bool?(else_expr, false) ->
+        case flatten_and_pickup(node) do
+          {:ok, terms} ->
+            rewrite = Enum.map_join(terms, " and ", &short_expr/1)
+
+            acc =
+              emit(
+                acc,
+                ctx,
+                :bool_pickup_to_logical_op,
+                node,
+                "`#{short_expr(node)}`",
+                "`#{rewrite}`"
+              )
+
+            {:matched, acc, terms}
+
+          :error ->
+            check_nested_pickup(node, ctx, acc)
+        end
 
       literal_bool?(then_expr, true) ->
-        terms = flatten_or_pickup(node)
-        rewrite = Enum.map_join(terms, " or ", &short_expr/1)
+        case flatten_or_pickup(node) do
+          {:ok, terms} ->
+            rewrite = Enum.map_join(terms, " or ", &short_expr/1)
 
-        acc =
-          emit(
-            acc,
-            ctx,
-            :bool_pickup_to_logical_op,
-            node,
-            "`#{short_expr(node)}`",
-            "`#{rewrite}`"
-          )
+            acc =
+              emit(
+                acc,
+                ctx,
+                :bool_pickup_to_logical_op,
+                node,
+                "`#{short_expr(node)}`",
+                "`#{rewrite}`"
+              )
 
-        {:matched, acc, terms}
+            {:matched, acc, terms}
+
+          :error ->
+            check_nested_pickup(node, ctx, acc)
+        end
 
       true ->
         check_nested_pickup(node, ctx, acc)
@@ -583,7 +658,18 @@ defmodule Cure.Compiler.Tips do
     {init, [last]} = Enum.split(clauses, -1)
 
     if else_clause_body(last) != :none and init != [] do
-      case common_pickup_subject(init) do
+      # A 2-clause `pickup` (1 guard + `else`) is Cure's idiomatic `if/else`:
+      # only suggest `match` for a single guard when it is a constructor-check
+      # predicate (`is_empty`, `is_some`, `matches`, ...). Multi-clause
+      # `pickup`s (2+ guards + `else`) sharing a common subject always suggest
+      # `match <subject>`.
+      eligible? =
+        case init do
+          [{:pickup_clause, _, [guard, _body]}] -> constructor_predicate_guard?(guard)
+          [_ | _] -> true
+        end
+
+      case if(eligible?, do: common_pickup_subject(init), else: :none) do
         {:ok, subj, needs_guards?} ->
           rewrite =
             if needs_guards? do
@@ -620,6 +706,17 @@ defmodule Cure.Compiler.Tips do
   end
 
   defp check_pickup_to_match(_node, _ctx, acc), do: {:none, acc}
+
+  defp constructor_predicate_guard?({:function_call, meta, [arg]}) when is_list(meta) do
+    name = base_name(Keyword.get(meta, :name, ""))
+    MapSet.member?(@pickup_subject_predicates, name) and not literal_or_neg_literal?(arg)
+  end
+
+  defp constructor_predicate_guard?({:function_call, meta, [arg, _pat]}) when is_list(meta) do
+    base_name(Keyword.get(meta, :name, "")) == "matches" and not literal_or_neg_literal?(arg)
+  end
+
+  defp constructor_predicate_guard?(_), do: false
 
   defp common_pickup_subject(guard_clauses) do
     extracted =
@@ -660,8 +757,16 @@ defmodule Cure.Compiler.Tips do
 
     cond do
       op == :== ->
-        cands = Enum.reject([left, right], &literal_or_neg_literal?/1)
-        {cands, false}
+        l_lit? = literal_or_neg_literal?(left)
+        r_lit? = literal_or_neg_literal?(right)
+        pattern_lit? = plain_literal?(left) or plain_literal?(right)
+
+        cond do
+          l_lit? and r_lit? -> {[], true}
+          l_lit? -> {[right], not pattern_lit?}
+          r_lit? -> {[left], not pattern_lit?}
+          true -> {[left, right], true}
+        end
 
       op in [:!=, :<, :<=, :>, :>=] ->
         cands = Enum.reject([left, right], &literal_or_neg_literal?/1)
@@ -698,6 +803,9 @@ defmodule Cure.Compiler.Tips do
   end
 
   defp pickup_guard_subjects(_other), do: {[], true}
+
+  defp plain_literal?({:literal, _, _}), do: true
+  defp plain_literal?(_), do: false
 
   defp literal_or_neg_literal?({:literal, _, _}), do: true
 
@@ -760,25 +868,39 @@ defmodule Cure.Compiler.Tips do
          {:pickup, _meta, [{:pickup_clause, _, [cond_expr, then_expr]}, {:pickup_else, _, [else_expr]}]}
        ) do
     if literal_bool?(else_expr, false) do
-      [cond_expr | flatten_and_pickup(then_expr)]
+      with {:ok, rest} <- flatten_and_pickup_tail(then_expr) do
+        {:ok, [cond_expr | rest]}
+      end
     else
-      [cond_expr]
+      :error
     end
   end
 
-  defp flatten_and_pickup(expr), do: [expr]
+  defp flatten_and_pickup(_), do: :error
+
+  defp flatten_and_pickup_tail({:pickup, _, _} = inner), do: flatten_and_pickup(inner)
+  defp flatten_and_pickup_tail({:block, _, [single]}), do: flatten_and_pickup_tail(single)
+  defp flatten_and_pickup_tail({:block, _, _}), do: :error
+  defp flatten_and_pickup_tail(expr), do: {:ok, [expr]}
 
   defp flatten_or_pickup(
          {:pickup, _meta, [{:pickup_clause, _, [cond_expr, then_expr]}, {:pickup_else, _, [else_expr]}]}
        ) do
     if literal_bool?(then_expr, true) do
-      [cond_expr | flatten_or_pickup(else_expr)]
+      with {:ok, rest} <- flatten_or_pickup_tail(else_expr) do
+        {:ok, [cond_expr | rest]}
+      end
     else
-      [cond_expr]
+      :error
     end
   end
 
-  defp flatten_or_pickup(expr), do: [expr]
+  defp flatten_or_pickup(_), do: :error
+
+  defp flatten_or_pickup_tail({:pickup, _, _} = inner), do: flatten_or_pickup(inner)
+  defp flatten_or_pickup_tail({:block, _, [single]}), do: flatten_or_pickup_tail(single)
+  defp flatten_or_pickup_tail({:block, _, _}), do: :error
+  defp flatten_or_pickup_tail(expr), do: {:ok, [expr]}
 
   # tuple_unpack_to_projection + linear let-chain -> pipe
   defp check_block({:block, _meta, exprs} = node, ctx, acc) do
@@ -811,17 +933,19 @@ defmodule Cure.Compiler.Tips do
           acc
       end
 
-    if linear_let_pipe_chain?(exprs) do
-      emit(
-        acc,
-        ctx,
-        :nested_calls_to_pipe,
-        node,
-        "a linear chain of single-use `let` bindings",
-        "a `|>` pipeline"
-      )
-    else
-      acc
+    case linear_let_pipe_chain_start(exprs) do
+      {:ok, first_let} ->
+        emit(
+          acc,
+          ctx,
+          :nested_calls_to_pipe,
+          first_let,
+          "a linear chain of single-use `let` bindings",
+          "a `|>` pipeline"
+        )
+
+      :none ->
+        acc
     end
   end
 
@@ -1224,40 +1348,76 @@ defmodule Cure.Compiler.Tips do
     end
   end
 
-  defp linear_let_pipe_chain?(exprs) when length(exprs) >= 4 do
-    {lets, [final]} = Enum.split(exprs, -1)
+  # Detect a contiguous run of >= 3 single-use `let` bindings where each step
+  # feeds directly into the first argument of the next call (and is not
+  # referenced anywhere else in the block). Returns `{:ok, first_let_node}` so
+  # the tip points at the start of the chain.
+  defp linear_let_pipe_chain_start(exprs) when length(exprs) >= 4 do
+    indexed = Enum.with_index(exprs)
 
-    bindings =
-      Enum.map(lets, fn
-        {:assignment, meta, [{:variable, _, name}, rhs]} ->
+    steps =
+      Enum.map(indexed, fn
+        {{:assignment, meta, [{:variable, _, name}, {:function_call, _, _} = rhs]} = stmt, idx} ->
           if Keyword.get(meta, :let, false) and not String.starts_with?(name, "_"),
-            do: {name, rhs},
-            else: nil
+            do: {:let_call, idx, stmt, name, rhs},
+            else: {:other, idx, stmt}
 
-        _ ->
-          nil
+        {{:function_call, _, _} = stmt, idx} ->
+          {:final_call, idx, stmt}
+
+        {stmt, idx} ->
+          {:other, idx, stmt}
       end)
 
-    if Enum.any?(bindings, &is_nil/1) do
-      false
+    find_contiguous_pipe_run(steps, exprs, 0, nil)
+  end
+
+  defp linear_let_pipe_chain_start(_), do: :none
+
+  defp find_contiguous_pipe_run([{:let_call, idx, stmt, name, _rhs} | [next | _] = rest], exprs, run_len, run_start) do
+    next_call =
+      case next do
+        {:let_call, _nidx, _nstmt, _nname, nrhs} -> nrhs
+        {:final_call, _nidx, ncall} -> ncall
+        _ -> nil
+      end
+
+    feeds_next? =
+      case next_call do
+        {:function_call, _, [{:variable, _, ^name} | other_args]} ->
+          later_exprs = Enum.drop(exprs, idx + 2)
+          not ast_uses_var?(other_args, name) and not ast_uses_var?(later_exprs, name)
+
+        _ ->
+          false
+      end
+
+    if feeds_next? do
+      new_len = run_len + 1
+      new_start = run_start || stmt
+
+      if new_len >= 3 do
+        {:ok, new_start}
+      else
+        find_contiguous_pipe_run(rest, exprs, new_len, new_start)
+      end
     else
-      # Count consecutive steps where binding[i] is passed as arg 1 of call[i+1]
-      pairs = Enum.zip(bindings, tl(bindings) ++ [{nil, final}])
-
-      chain_len =
-        Enum.count(pairs, fn
-          {{prev_name, {:function_call, _, _}}, {_next_name, {:function_call, _, [{:variable, _, arg1} | _]}}} ->
-            prev_name == arg1
-
-          _ ->
-            false
-        end)
-
-      chain_len >= 3
+      find_contiguous_pipe_run(rest, exprs, 0, nil)
     end
   end
 
-  defp linear_let_pipe_chain?(_), do: false
+  defp find_contiguous_pipe_run([_ | rest], exprs, _run_len, _run_start),
+    do: find_contiguous_pipe_run(rest, exprs, 0, nil)
+
+  defp find_contiguous_pipe_run([], _exprs, _run_len, _run_start), do: :none
+
+  defp ast_uses_var?({:variable, _, name}, target), do: name == target
+
+  defp ast_uses_var?({_, _, children}, target) when is_list(children),
+    do: Enum.any?(children, &ast_uses_var?(&1, target))
+
+  defp ast_uses_var?(list, target) when is_list(list), do: Enum.any?(list, &ast_uses_var?(&1, target))
+  defp ast_uses_var?(_, _target), do: false
 
   defp nested_call_depth({:function_call, meta, [first_arg | _]}) do
     if Keyword.get(meta, :pipe, false) do
@@ -1329,7 +1489,11 @@ defmodule Cure.Compiler.Tips do
   end
 
   defp emit(acc, ctx, rule, node, have, rewrite) do
-    if MapSet.member?(ctx.disabled, :tips) or MapSet.member?(ctx.disabled, rule) do
+    code_atom = rule |> code_for_rule() |> String.to_atom()
+
+    if MapSet.member?(ctx.disabled, :tips) or
+         MapSet.member?(ctx.disabled, rule) or
+         MapSet.member?(ctx.disabled, code_atom) do
       acc
     else
       diag =

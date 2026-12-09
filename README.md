@@ -414,7 +414,7 @@ for the latest release narrative.
   ergonomics sugar (pipe-into-`match`, pipe into bare qualified names, operator
   placeholder lambdas `_ != ""`, bare `Unit` statements in blocks, `const`/`local const`,
   inline `proof name : lhs == rhs`, tuple/ADT parameter destructuring, `matches(x, Pat)`,
-  tuple literal patterns, multi-line list literals), and Compiler Tips (`H001`,
+  tuple literal patterns, multi-line list literals), and Compiler Tips (`H001`–`H019`,
   `--no-tips`, `@allow(:tips)`, LSP severity 4 hints). See [`CHANGELOG.md`](CHANGELOG.md)
   for details.
 - **v0.36.0 -- Universe Polymorphism, Interactive Tactics & Mechanised Verification**:

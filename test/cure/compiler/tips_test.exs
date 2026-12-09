@@ -6,13 +6,20 @@ defmodule Cure.Compiler.TipsTest do
 
   defp tip_rules(src), do: src |> Tips.analyze_source() |> Enum.map(& &1.payload.rule)
 
-  test "H001 is registered and explainable in Diagnostic.Registry" do
-    assert {:ok, entry} = Registry.fetch("H001")
-    assert entry.severity == :hint
-    assert entry.producers == [:tips]
-    assert entry.converter == Cure.Compiler.Tips
-    assert {:ok, explanation} = Registry.explain("H001")
-    assert explanation =~ "Compiler Tip"
+  test "every compiler tip rule has a distinct registered and explainable H-code" do
+    codes = Tips.rule_codes()
+    assert map_size(codes) == 19
+    assert codes |> Map.values() |> Enum.uniq() |> length() == 19
+
+    for {rule, code} <- codes do
+      assert {:ok, entry} = Registry.fetch(code)
+      assert entry.severity == :hint
+      assert entry.key == rule
+      assert entry.producers == [:tips]
+      assert entry.converter == Cure.Compiler.Tips
+      assert {:ok, explanation} = Registry.explain(code)
+      assert explanation =~ "Compiler Tip"
+    end
   end
 
   test "nested match on Option suggests binder pipe |x|>" do
@@ -291,11 +298,14 @@ defmodule Cure.Compiler.TipsTest do
     assert :list_pipeline_to_comprehension in rules
   end
 
-  test "@allow(:rule) and @allow(:tips) suppress compiler tips" do
+  test "@allow(:rule), @allow(:H0xx), and @allow(:tips) suppress compiler tips" do
     src = """
     mod M
       @allow(:zero_minus_to_negation)
       fn keep_zero_minus(x: Int) -> Int = 0 - x
+
+      @allow(:H012)
+      fn keep_zero_minus_by_code(x: Int) -> Int = 0 - x
 
       @allow(:tips)
       fn quiet(b: Bool) -> Int =
@@ -307,14 +317,14 @@ defmodule Cure.Compiler.TipsTest do
     assert Tips.analyze_source(src) == []
   end
 
-  test "Cure.LSP.Server publishes compiler tips as severity 4 hints" do
+  test "Cure.LSP.Server publishes compiler tips as severity 4 hints with distinct codes" do
     src = """
     mod LspTipsDemo
       fn neg(x: Int) -> Int = 0 - x
     """
 
     diags = Cure.LSP.Server.compute_diagnostics("file:///tmp/lsp_tips_demo.cure", src)
-    assert Enum.any?(diags, &(&1["code"] == "H001" and &1["severity"] == 4))
+    assert Enum.any?(diags, &(&1["code"] == "H012" and &1["severity"] == 4))
   end
 
   test "consecutive use Std.* imports suggest grouped use Std.{...}" do
@@ -516,5 +526,74 @@ defmodule Cure.Compiler.TipsTest do
     rules = tip_rules(src)
     assert :match_arm_pickup_to_guard in rules
     refute :pickup_to_match in rules
+  end
+
+  test "bool_pickup_to_logical_op skips multi-statement block branches and non-boolean nested pickups" do
+    src = """
+    mod M
+      fn block_and(ok: Bool, x: Int) -> Bool =
+        pickup
+          ok ->
+            let y = x + 1
+            y > 0
+          else -> false
+
+      fn nested_else_pickup(i: Int, n: Int, a: Bool, b: Bool) -> Bool =
+        pickup
+          i >= n -> true
+          else -> pickup
+            a -> pickup
+              b -> true
+              else -> false
+            else -> false
+    """
+
+    tips = Tips.analyze_source(src)
+    refute Enum.any?(tips, &(&1.payload.rule == :bool_pickup_to_logical_op and &1.primary.span.start_line == 3))
+    refute Enum.any?(tips, &(&1.payload.rule == :bool_pickup_to_logical_op and &1.primary.span.start_line == 10))
+    assert Enum.any?(tips, &(&1.payload.rule == :nested_pickup_to_flat and &1.primary.span.start_line == 10))
+  end
+
+  test "pickup_to_match skips simple two-branch comparison/equality pickups" do
+    src = """
+    mod M
+      fn min_int(a: Int, b: Int) -> Int = pickup
+        a < b -> a
+        else  -> b
+
+      fn zero_or(v: Int, d: Int) -> Int = pickup
+        v == 0 -> d
+        else   -> v * 10 + d
+    """
+
+    refute :pickup_to_match in tip_rules(src)
+  end
+
+  test "match_arm_pickup_to_guard skips literal patterns because literal arms cannot carry when guards" do
+    src = """
+    mod M
+      fn f(a: Int, b: Int) -> Int =
+        match a
+          1 ->
+            pickup
+              b == 0 -> 1
+              else   -> -1
+          _ -> 0
+    """
+
+    refute :match_arm_pickup_to_guard in tip_rules(src)
+  end
+
+  test "linear let chain tip requires contiguous single-use bindings" do
+    src = """
+    mod M
+      fn reused(x: Int) -> Int =
+        let a = f(x)
+        let b = g(a)
+        let c = h(b)
+        k(c, a)
+    """
+
+    refute :nested_calls_to_pipe in tip_rules(src)
   end
 end

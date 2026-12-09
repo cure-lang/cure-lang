@@ -185,7 +185,25 @@ defmodule Cure.Diagnostic.Registry do
     "E121" => :bind_pipe_monad_mismatch,
     "E122" => :bind_pipe_no_monad,
     "E123" => :module_identity_missing,
-    "H001" => :compiler_tip,
+    "H001" => :nested_match_to_bind_pipe,
+    "H002" => :nested_calls_to_pipe,
+    "H003" => :bool_match_to_pickup,
+    "H004" => :bool_pickup_to_logical_op,
+    "H005" => :nested_pickup_to_flat,
+    "H006" => :pickup_to_match,
+    "H007" => :tuple_unpack_to_projection,
+    "H008" => :option_match_to_helper,
+    "H009" => :match_arm_pickup_to_guard,
+    "H010" => :body_match_to_multi_clause,
+    "H011" => :single_ctor_type_to_record,
+    "H012" => :zero_minus_to_negation,
+    "H013" => :nested_cons_to_multi_head,
+    "H014" => :raw_file_extern_to_trusted,
+    "H015" => :stdlib_idiom,
+    "H016" => :list_pipeline_to_comprehension,
+    "H017" => :nested_lambda_to_multi_param,
+    "H018" => :eta_wrapper_to_bare_fn,
+    "H019" => :consecutive_uses_to_group,
     "W000" => :compiler_warning,
     "W001" => :migration_warning,
     "W002" => :configuration_warning,
@@ -778,16 +796,181 @@ defmodule Cure.Diagnostic.Registry do
     branch, demote the redundant constant-true guard above it.
     """,
     "H001" => """
-    H001: Compiler Tip
+    H001: Compiler Tip -- Nested Match to Binder Pipe (`nested_match_to_bind_pipe`)
 
-    The compiler detected a verbose pattern for which Cure already provides
-    concise syntactic sugar or a `Trusted.*` / `Std.*` helper (for example
-    `|>` pipelines, `|x|>` binder pipes, `pickup`, `match` `when` guards,
-    tuple projections `t.1`, unary `-x`, multi-clause `fn`, `rec`, or
-    `Trusted.File.read/1`).
+    Nested `match` expressions that thread `Option` or `Result` values by
+    passing `None()`/`Error(_)` straight through can be written concisely
+    using a binder pipe (`expr |x|> next(x)`).
 
-    Tips are non-fatal hints. Pass `--no-tips` to silence them during
-    `cure check` or `cure compile`.
+    Tips are non-fatal hints. Suppress with `@allow(:H001)`,
+    `@allow(:nested_match_to_bind_pipe)`, `@allow(:tips)`, or `--no-tips`.
+    """,
+    "H002" => """
+    H002: Compiler Tip -- Nested Calls or Linear Let Chain to Pipe (`nested_calls_to_pipe`)
+
+    Deeply nested function calls `f(g(h(x)))` or a contiguous chain of
+    single-use `let` bindings feeding each result into the first argument
+    of the next call can be rewritten as a `|>` pipeline.
+
+    Tips are non-fatal hints. Suppress with `@allow(:H002)`,
+    `@allow(:nested_calls_to_pipe)`, `@allow(:tips)`, or `--no-tips`.
+    """,
+    "H003" => """
+    H003: Compiler Tip -- Boolean Match to `pickup` (`bool_match_to_pickup`)
+
+    A `match` on `true`/`false` can be written more concisely with `pickup`.
+
+    Tips are non-fatal hints. Suppress with `@allow(:H003)`,
+    `@allow(:bool_match_to_pickup)`, `@allow(:tips)`, or `--no-tips`.
+    """,
+    "H004" => """
+    H004: Compiler Tip -- Boolean `pickup` to Logical Operator (`bool_pickup_to_logical_op`)
+
+    A `pickup` whose branches reduce to a boolean connective (`pickup a -> b;
+    else -> false` or `pickup a -> true; else -> b`) can be rewritten directly
+    with `and`, `or`, or `not`.
+
+    Tips are non-fatal hints. Suppress with `@allow(:H004)`,
+    `@allow(:bool_pickup_to_logical_op)`, `@allow(:tips)`, or `--no-tips`.
+    """,
+    "H005" => """
+    H005: Compiler Tip -- Nested `pickup` in `else` to Flat `pickup` (`nested_pickup_to_flat`)
+
+    A `pickup` whose `else` branch is itself another `pickup` can be flattened
+    into a single multi-clause `pickup` block.
+
+    Tips are non-fatal hints. Suppress with `@allow(:H005)`,
+    `@allow(:nested_pickup_to_flat)`, `@allow(:tips)`, or `--no-tips`.
+    """,
+    "H006" => """
+    H006: Compiler Tip -- Subject-Dispatching `pickup` to `match` (`pickup_to_match`)
+
+    A multi-clause `pickup` whose guards all test the same subject (or a
+    `pickup` testing a constructor predicate such as `is_some`/`is_empty`)
+    can be rewritten as `match <subject>` with pattern arms or `when` guards.
+
+    Tips are non-fatal hints. Suppress with `@allow(:H006)`,
+    `@allow(:pickup_to_match)`, `@allow(:tips)`, or `--no-tips`.
+    """,
+    "H007" => """
+    H007: Compiler Tip -- Single-Field Tuple Unpack to Projection (`tuple_unpack_to_projection`)
+
+    Destructuring a tuple only to return one field (`let %[x, _] = t; x`)
+    can be replaced with a direct tuple projection (`t.1`).
+
+    Tips are non-fatal hints. Suppress with `@allow(:H007)`,
+    `@allow(:tuple_unpack_to_projection)`, `@allow(:tips)`, or `--no-tips`.
+    """,
+    "H008" => """
+    H008: Compiler Tip -- `Option` Match to `Std.Option` Helper (`option_match_to_helper`)
+
+    A `match` on `Some`/`None` that only checks presence or unwraps with a
+    default value can use `Std.Option.is_some/1` or `Std.Option.unwrap/2`.
+
+    Tips are non-fatal hints. Suppress with `@allow(:H008)`,
+    `@allow(:option_match_to_helper)`, `@allow(:tips)`, or `--no-tips`.
+    """,
+    "H009" => """
+    H009: Compiler Tip -- `pickup` Inside `match` Arm to `when` Guard (`match_arm_pickup_to_guard`)
+
+    A two-branch `pickup` as the entire body of an unguarded `match` arm can
+    be lifted into a `when` guard on the `match` arm.
+
+    Tips are non-fatal hints. Suppress with `@allow(:H009)`,
+    `@allow(:match_arm_pickup_to_guard)`, `@allow(:tips)`, or `--no-tips`.
+    """,
+    "H010" => """
+    H010: Compiler Tip -- Whole-Body `match` to Multi-Clause `fn` (`body_match_to_multi_clause`)
+
+    A single-parameter function whose entire body is `match param` can be
+    written as a multi-clause `fn` with `| pattern -> body` clauses.
+
+    Tips are non-fatal hints. Suppress with `@allow(:H010)`,
+    `@allow(:body_match_to_multi_clause)`, `@allow(:tips)`, or `--no-tips`.
+    """,
+    "H011" => """
+    H011: Compiler Tip -- Single-Constructor `type` to Record (`single_ctor_type_to_record`)
+
+    A single-constructor multi-field `type Foo = Foo(A, B, ...)` can be
+    declared as a record `rec Foo` to get `.field` access and record update
+    syntax `Foo{r | field: val}`.
+
+    Tips are non-fatal hints. Suppress with `@allow(:H011)`,
+    `@allow(:single_ctor_type_to_record)`, `@allow(:tips)`, or `--no-tips`.
+    """,
+    "H012" => """
+    H012: Compiler Tip -- `0 - x` to Unary Negation (`zero_minus_to_negation`)
+
+    `0 - x` can be written directly using unary negation `-x`.
+
+    Tips are non-fatal hints. Suppress with `@allow(:H012)`,
+    `@allow(:zero_minus_to_negation)`, `@allow(:tips)`, or `--no-tips`.
+    """,
+    "H013" => """
+    H013: Compiler Tip -- Nested Cons to Multi-Head List Syntax (`nested_cons_to_multi_head`)
+
+    Nested cons cells `[a | [b | rest]]` can be written with Cure's
+    multi-head cons syntax `[a, b | rest]`.
+
+    Tips are non-fatal hints. Suppress with `@allow(:H013)`,
+    `@allow(:nested_cons_to_multi_head)`, `@allow(:tips)`, or `--no-tips`.
+    """,
+    "H014" => """
+    H014: Compiler Tip -- Raw `@extern(:file, :read_file, 1)` to `Trusted.File` (`raw_file_extern_to_trusted`)
+
+    Raw Erlang `:file.read_file/1` FFI declarations can be replaced with the
+    audited `Trusted.File.read/1`, `Trusted.File.read_or/2`, or
+    `Trusted.File.read_lines/1` helpers.
+
+    Tips are non-fatal hints. Suppress with `@allow(:H014)`,
+    `@allow(:raw_file_extern_to_trusted)`, `@allow(:tips)`, or `--no-tips`.
+    """,
+    "H015" => """
+    H015: Compiler Tip -- Verbose Stdlib Idiom (`stdlib_idiom`)
+
+    A verbose combination of stdlib calls has a direct helper such as
+    `Std.List.count/2`, `Std.String.reverse/1`, `Std.Test.assert/1`, or
+    `Std.Test.assert_ne/2`.
+
+    Tips are non-fatal hints. Suppress with `@allow(:H015)`,
+    `@allow(:stdlib_idiom)`, `@allow(:tips)`, or `--no-tips`.
+    """,
+    "H016" => """
+    H016: Compiler Tip -- `map(filter(...))` to List Comprehension or Pipe (`list_pipeline_to_comprehension`)
+
+    `map(filter(xs, pred), f)` can be rewritten as a list comprehension
+    `[expr for x <- xs, cond]` or a `|>` pipeline.
+
+    Tips are non-fatal hints. Suppress with `@allow(:H016)`,
+    `@allow(:list_pipeline_to_comprehension)`, `@allow(:tips)`, or `--no-tips`.
+    """,
+    "H017" => """
+    H017: Compiler Tip -- Nested Lambda to Multi-Parameter Lambda (`nested_lambda_to_multi_param`)
+
+    Nested lambdas `fn(a) -> fn(b) -> body` can be written as a single
+    multi-parameter lambda `fn(a, b) -> body` (multi-parameter lambdas are
+    curried in Cure).
+
+    Tips are non-fatal hints. Suppress with `@allow(:H017)`,
+    `@allow(:nested_lambda_to_multi_param)`, `@allow(:tips)`, or `--no-tips`.
+    """,
+    "H018" => """
+    H018: Compiler Tip -- Eta Wrapper to Bare Function Reference (`eta_wrapper_to_bare_fn`)
+
+    A trivial wrapper `fn(x) -> f(x)` around a monomorphic unqualified
+    function can be passed directly as `f`.
+
+    Tips are non-fatal hints. Suppress with `@allow(:H018)`,
+    `@allow(:eta_wrapper_to_bare_fn)`, `@allow(:tips)`, or `--no-tips`.
+    """,
+    "H019" => """
+    H019: Compiler Tip -- Consecutive `use` Imports to Grouped `use` (`consecutive_uses_to_group`)
+
+    Consecutive `use Prefix.A` / `use Prefix.B` imports sharing a namespace
+    prefix can be grouped into a single `use Prefix.{A, B}` declaration.
+
+    Tips are non-fatal hints. Suppress with `@allow(:H019)`,
+    `@allow(:consecutive_uses_to_group)`, `@allow(:tips)`, or `--no-tips`.
     """,
     "H083" => """
     H083: pickup `true ->` Normalised to `else ->` (H-PICKUP-PREFER-ELSE)
@@ -1881,7 +2064,9 @@ defmodule Cure.Diagnostic.Registry do
   defp stable_key("E121", _title), do: :bind_pipe_monad_mismatch
   defp stable_key("E122", _title), do: :bind_pipe_no_monad
   defp stable_key("E123", _title), do: :module_identity_missing
-  defp stable_key("H001", _title), do: :compiler_tip
+  @tip_codes ~w(H001 H002 H003 H004 H005 H006 H007 H008 H009 H010 H011 H012 H013 H014 H015 H016 H017 H018 H019)
+
+  defp stable_key(code, _title) when code in @tip_codes, do: Map.fetch!(@catalog_cases, code)
 
   defp stable_key(_code, title) do
     title
@@ -1891,7 +2076,7 @@ defmodule Cure.Diagnostic.Registry do
     |> String.to_atom()
   end
 
-  defp converter("H001"), do: Cure.Compiler.Tips
+  defp converter(code) when code in @tip_codes, do: Cure.Compiler.Tips
   defp converter(code) when code in @operational, do: Cure.Diagnostic.Adapter.Operational
   defp converter("E091"), do: Cure.Diagnostic.Adapter.Name
   defp converter("E013"), do: Cure.Diagnostic.Adapter.StaticAnalysis
@@ -1904,7 +2089,7 @@ defmodule Cure.Diagnostic.Registry do
   defp converter(code) when code in @structured, do: Cure.Diagnostic.Adapter
   defp converter(_code), do: Cure.Compiler.Errors
 
-  defp converter_function("H001"), do: :from_error
+  defp converter_function(code) when code in @tip_codes, do: :from_error
   defp converter_function(code) when code in @operational, do: :from_error
   defp converter_function(code) when code in @structured, do: :from_error
   defp converter_function(_code), do: :format_error
@@ -2013,7 +2198,7 @@ defmodule Cure.Diagnostic.Registry do
   defp producers("E121"), do: [:elaboration]
   defp producers("E122"), do: [:elaboration]
   defp producers("E008"), do: [:operational]
-  defp producers("H001"), do: [:tips]
+  defp producers(code) when code in @tip_codes, do: [:tips]
   defp producers("W086"), do: [:dependency_graph]
   defp producers("W088"), do: [:name_resolution]
   defp producers(_code), do: [:compiler_errors]
