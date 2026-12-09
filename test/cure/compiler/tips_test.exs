@@ -365,4 +365,156 @@ defmodule Cure.Compiler.TipsTest do
     pointer_lines = plain |> String.split("\n") |> Enum.filter(&String.contains?(&1, "^"))
     assert length(pointer_lines) == 1
   end
+
+  test "nested pickup in else branch suggests flattening into a single multi-clause pickup" do
+    src = """
+    mod M
+      fn initial_mask(ch: Char) -> Int = pickup
+        ch == '#' -> 0
+        else -> pickup
+          is_trace(ch) -> tile_mask(ch)
+          else         -> 15
+    """
+
+    tips = Tips.analyze_source(src) |> Enum.filter(&(&1.payload.rule == :nested_pickup_to_flat))
+    assert length(tips) == 1
+    msg = Cure.Diagnostic.message(hd(tips))
+    assert msg =~ "nested `pickup` in the `else` branch"
+    assert msg =~ "single flat `pickup` with 3 clauses"
+    assert msg =~ "ch == '#'"
+    assert msg =~ "is_trace(ch)"
+    assert msg =~ "else -> ..."
+  end
+
+  test "deeply nested else -> pickup chains collapse into a single nested_pickup_to_flat tip" do
+    src = """
+    mod M
+      fn classify(n: Int) -> Atom =
+        pickup
+          n < 0 -> :neg
+          else -> pickup
+            n == 0 -> :zero
+            else -> pickup
+              n < 10 -> :small
+              else   -> :large
+    """
+
+    tips = Tips.analyze_source(src) |> Enum.filter(&(&1.payload.rule == :nested_pickup_to_flat))
+    assert length(tips) == 1
+    assert Cure.Diagnostic.message(hd(tips)) =~ "single flat `pickup` with 4 clauses"
+  end
+
+  test "already-flat multi-clause pickup does not emit nested_pickup_to_flat" do
+    src = """
+    mod M
+      fn initial_mask(ch: Char) -> Int = pickup
+        ch == '#'    -> 0
+        is_trace(ch) -> tile_mask(ch)
+        else         -> 15
+    """
+
+    refute :nested_pickup_to_flat in tip_rules(src)
+  end
+
+  test "nested pickup inside match arm emits nested_pickup_to_flat without duplicate match_arm_pickup_to_guard" do
+    src = """
+    mod M
+      fn f(x: Option(Int)) -> Int =
+        match x
+          None() -> 0
+          Some(n) ->
+            pickup
+              n < 0 -> -1
+              else -> pickup
+                n == 0 -> 0
+                else   -> 1
+    """
+
+    rules = tip_rules(src)
+    assert :nested_pickup_to_flat in rules
+    refute :match_arm_pickup_to_guard in rules
+  end
+
+  test "pickup dispatching on equality suggests match with pattern arms" do
+    src = """
+    mod M
+      fn score(ch: Char) -> Int = pickup
+        ch == '#' -> 0
+        ch == '.' -> 1
+        else      -> 2
+    """
+
+    tips = Tips.analyze_source(src) |> Enum.filter(&(&1.payload.rule == :pickup_to_match))
+    assert length(tips) == 1
+    msg = Cure.Diagnostic.message(hd(tips))
+    assert msg =~ "`pickup` dispatching on `ch`"
+    assert msg =~ "`match ch` with pattern arms"
+  end
+
+  test "pickup dispatching on comparisons or compound guards suggests match with when guards" do
+    src = """
+    mod M
+      fn classify(n: Int) -> Atom = pickup
+        n < 0             -> :neg
+        n >= 0 and n < 10 -> :small
+        else              -> :large
+    """
+
+    tips = Tips.analyze_source(src) |> Enum.filter(&(&1.payload.rule == :pickup_to_match))
+    assert length(tips) == 1
+    msg = Cure.Diagnostic.message(hd(tips))
+    assert msg =~ "`pickup` dispatching on `n`"
+    assert msg =~ "`match n` (with `when` guards)"
+  end
+
+  test "pickup dispatching on is_some / is_empty suggests match" do
+    src = """
+    mod M
+      fn f(xs: List(Int)) -> Int = pickup
+        is_empty(xs) -> 0
+        else         -> 1
+
+      fn g(o: Option(Int)) -> Int = pickup
+        is_some(o) -> 1
+        else       -> 0
+    """
+
+    tips = Tips.analyze_source(src) |> Enum.filter(&(&1.payload.rule == :pickup_to_match))
+    assert length(tips) == 2
+    assert Enum.any?(tips, &(Cure.Diagnostic.message(&1) =~ "`match xs` with pattern arms"))
+    assert Enum.any?(tips, &(Cure.Diagnostic.message(&1) =~ "`match o` with pattern arms"))
+  end
+
+  test "bare Bool pickup and unrelated-predicate pickup do not emit pickup_to_match" do
+    src = """
+    mod M
+      fn bare(flag: Bool) -> Int = pickup
+        flag -> 1
+        else -> 0
+
+      fn unrelated(a: Int, b: Int) -> Int = pickup
+        a == 0 -> 1
+        b == 0 -> 2
+        else   -> 3
+    """
+
+    refute :pickup_to_match in tip_rules(src)
+  end
+
+  test "pickup inside match arm emits match_arm_pickup_to_guard without duplicate pickup_to_match" do
+    src = """
+    mod M
+      fn nth_char(cs: List(Char), n: Int) -> Char =
+        match cs
+          [] -> '?'
+          [c | rest] ->
+            pickup
+              n <= 1 -> c
+              else   -> nth_char(rest, n - 1)
+    """
+
+    rules = tip_rules(src)
+    assert :match_arm_pickup_to_guard in rules
+    refute :pickup_to_match in rules
+  end
 end

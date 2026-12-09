@@ -22,6 +22,8 @@ defmodule Cure.Compiler.Tips do
           | :nested_calls_to_pipe
           | :bool_match_to_pickup
           | :bool_pickup_to_logical_op
+          | :nested_pickup_to_flat
+          | :pickup_to_match
           | :tuple_unpack_to_projection
           | :option_match_to_helper
           | :match_arm_pickup_to_guard
@@ -190,10 +192,13 @@ defmodule Cure.Compiler.Tips do
 
     Enum.reduce(arms, acc, fn
       {:match_arm, arm_meta, arm_body} = arm, a when is_list(arm_meta) ->
-        a = check_match_arm(arm, ctx, a)
         a = walk_pattern(Keyword.get(arm_meta, :pattern), ctx, a)
         a = if guard = Keyword.get(arm_meta, :guard), do: walk(guard, ctx, a), else: a
-        Enum.reduce(arm_body, a, &walk(&1, ctx, &2))
+
+        case check_match_arm(arm, ctx, a) do
+          {:matched, a, sub_nodes} -> Enum.reduce(sub_nodes, a, &walk(&1, ctx, &2))
+          {:none, a} -> Enum.reduce(arm_body, a, &walk(&1, ctx, &2))
+        end
 
       other, a ->
         walk(other, ctx, a)
@@ -456,21 +461,25 @@ defmodule Cure.Compiler.Tips do
        ) do
     if is_nil(Keyword.get(arm_meta, :guard)) and
          not literal_bool?(else_expr, false) and
-         not literal_bool?(then_expr, true) do
-      emit(
-        acc,
-        ctx,
-        :match_arm_pickup_to_guard,
-        arm,
-        "a `pickup` inside a `match` arm",
-        "a `when #{short_expr(cond_expr)}` guard on the `match` arm"
-      )
+         not literal_bool?(then_expr, true) and
+         not pickup_node?(else_expr) do
+      acc =
+        emit(
+          acc,
+          ctx,
+          :match_arm_pickup_to_guard,
+          arm,
+          "a `pickup` inside a `match` arm",
+          "a `when #{short_expr(cond_expr)}` guard on the `match` arm"
+        )
+
+      {:matched, acc, [cond_expr, then_expr, else_expr]}
     else
-      acc
+      {:none, acc}
     end
   end
 
-  defp check_match_arm(_arm, _ctx, acc), do: acc
+  defp check_match_arm(_arm, _ctx, acc), do: {:none, acc}
 
   # bool_pickup_to_logical_op: `pickup a -> b; else -> false` -> `a and b`, `pickup a -> true; else -> b` -> `a or b`
   # Collapses nested chains (`pickup a -> pickup b -> c; else -> false; else -> false` -> `a and b and c`)
@@ -514,11 +523,238 @@ defmodule Cure.Compiler.Tips do
         {:matched, acc, terms}
 
       true ->
-        {:none, acc}
+        check_nested_pickup(node, ctx, acc)
     end
   end
 
-  defp check_pickup(_node, _ctx, acc), do: {:none, acc}
+  defp check_pickup({:pickup, _meta, _clauses} = node, ctx, acc),
+    do: check_nested_pickup(node, ctx, acc)
+
+  # nested_pickup_to_flat: `pickup c1 -> b1; else -> pickup c2 -> b2; else -> b3`
+  # -> single flat `pickup` with multiple clauses. Collapses arbitrarily deep
+  # `else -> pickup` chains into one tip while still walking guards and bodies.
+  defp check_nested_pickup({:pickup, _meta, clauses} = node, ctx, acc) when length(clauses) >= 2 do
+    case flatten_else_pickup(clauses) do
+      {:flattened, flat_clauses} ->
+        preview = format_flat_pickup_preview(flat_clauses)
+
+        acc =
+          emit(
+            acc,
+            ctx,
+            :nested_pickup_to_flat,
+            node,
+            "a nested `pickup` in the `else` branch",
+            "a single flat `pickup` with #{length(flat_clauses)} clauses (`pickup #{preview}`)"
+          )
+
+        sub_nodes =
+          Enum.flat_map(flat_clauses, fn
+            {:pickup_clause, _, [guard, body]} -> [guard, body]
+            {:pickup_else, _, [body]} -> [body]
+            other -> [other]
+          end)
+
+        {:matched, acc, sub_nodes}
+
+      :none ->
+        check_pickup_to_match(node, ctx, acc)
+    end
+  end
+
+  defp check_nested_pickup(node, ctx, acc), do: check_pickup_to_match(node, ctx, acc)
+
+  # pickup_to_match: `pickup` whose guard clauses all test a common subject
+  # (equality, comparison, or constructor-check predicates like `is_some` /
+  # `is_empty`) can be written more idiomatically as `match <subject>` (with
+  # pattern arms or `when` guards).
+  @pickup_subject_predicates MapSet.new([
+                               "is_some",
+                               "is_none",
+                               "is_ok",
+                               "is_error",
+                               "is_err",
+                               "is_empty",
+                               "non_empty",
+                               "is_nil"
+                             ])
+
+  defp check_pickup_to_match({:pickup, _meta, clauses} = node, ctx, acc) when length(clauses) >= 2 do
+    {init, [last]} = Enum.split(clauses, -1)
+
+    if else_clause_body(last) != :none and init != [] do
+      case common_pickup_subject(init) do
+        {:ok, subj, needs_guards?} ->
+          rewrite =
+            if needs_guards? do
+              "`match #{short_expr(subj)}` (with `when` guards)"
+            else
+              "`match #{short_expr(subj)}` with pattern arms"
+            end
+
+          acc =
+            emit(
+              acc,
+              ctx,
+              :pickup_to_match,
+              node,
+              "a `pickup` dispatching on `#{short_expr(subj)}`",
+              rewrite
+            )
+
+          sub_nodes =
+            Enum.flat_map(clauses, fn
+              {:pickup_clause, _, [guard, body]} -> [guard, body]
+              {:pickup_else, _, [body]} -> [body]
+              other -> [other]
+            end)
+
+          {:matched, acc, sub_nodes}
+
+        :none ->
+          {:none, acc}
+      end
+    else
+      {:none, acc}
+    end
+  end
+
+  defp check_pickup_to_match(_node, _ctx, acc), do: {:none, acc}
+
+  defp common_pickup_subject(guard_clauses) do
+    extracted =
+      Enum.map(guard_clauses, fn
+        {:pickup_clause, _meta, [guard, _body]} -> pickup_guard_subjects(guard)
+        _ -> {[], true}
+      end)
+
+    case extracted do
+      [] ->
+        :none
+
+      [{first_cands, _} | _] ->
+        key_sets =
+          Enum.map(extracted, fn {cands, _} ->
+            MapSet.new(cands, &short_expr/1)
+          end)
+
+        common_keys = Enum.reduce(key_sets, &MapSet.intersection/2)
+
+        if MapSet.size(common_keys) == 0 do
+          :none
+        else
+          # Prefer a bare variable in the intersection over a compound expression.
+          matching = Enum.filter(first_cands, &MapSet.member?(common_keys, short_expr(&1)))
+
+          subj =
+            Enum.find(matching, &match?({:variable, _, _}, &1)) || hd(matching)
+
+          needs_guards? = Enum.any?(extracted, fn {_cands, guarded?} -> guarded? end)
+          {:ok, subj, needs_guards?}
+        end
+    end
+  end
+
+  defp pickup_guard_subjects({:binary_op, meta, [left, right]}) when is_list(meta) do
+    op = Keyword.get(meta, :operator)
+
+    cond do
+      op == :== ->
+        cands = Enum.reject([left, right], &literal_or_neg_literal?/1)
+        {cands, false}
+
+      op in [:!=, :<, :<=, :>, :>=] ->
+        cands = Enum.reject([left, right], &literal_or_neg_literal?/1)
+        {cands, true}
+
+      op in [:and, :or] ->
+        {lc, _} = pickup_guard_subjects(left)
+        {rc, _} = pickup_guard_subjects(right)
+        rkeys = MapSet.new(rc, &short_expr/1)
+        common = Enum.filter(lc, &MapSet.member?(rkeys, short_expr(&1)))
+        {common, true}
+
+      true ->
+        {[], true}
+    end
+  end
+
+  defp pickup_guard_subjects({:function_call, meta, [arg]}) when is_list(meta) do
+    name = base_name(Keyword.get(meta, :name, ""))
+
+    if MapSet.member?(@pickup_subject_predicates, name) and not literal_or_neg_literal?(arg) do
+      {[arg], false}
+    else
+      {[], true}
+    end
+  end
+
+  defp pickup_guard_subjects({:function_call, meta, [arg, _pat]}) when is_list(meta) do
+    if base_name(Keyword.get(meta, :name, "")) == "matches" and not literal_or_neg_literal?(arg) do
+      {[arg], false}
+    else
+      {[], true}
+    end
+  end
+
+  defp pickup_guard_subjects(_other), do: {[], true}
+
+  defp literal_or_neg_literal?({:literal, _, _}), do: true
+
+  defp literal_or_neg_literal?({:unary_op, meta, [{:literal, _, _}]}) when is_list(meta),
+    do: Keyword.get(meta, :operator) == :-
+
+  defp literal_or_neg_literal?(_), do: false
+
+  defp flatten_else_pickup(clauses) do
+    {init, [last]} = Enum.split(clauses, -1)
+
+    case else_clause_body(last) do
+      {:ok, body} ->
+        case unwrap_single_pickup(body) do
+          {:ok, inner_clauses} ->
+            case flatten_else_pickup(inner_clauses) do
+              {:flattened, flat_inner} -> {:flattened, init ++ flat_inner}
+              :none -> {:flattened, init ++ inner_clauses}
+            end
+
+          :none ->
+            :none
+        end
+
+      :none ->
+        :none
+    end
+  end
+
+  defp else_clause_body({:pickup_else, _meta, [body]}), do: {:ok, body}
+
+  defp else_clause_body({:pickup_clause, _meta, [guard, body]}) do
+    if literal_bool?(guard, true), do: {:ok, body}, else: :none
+  end
+
+  defp else_clause_body(_), do: :none
+
+  defp unwrap_single_pickup({:pickup, _meta, clauses}) when is_list(clauses), do: {:ok, clauses}
+  defp unwrap_single_pickup({:block, _meta, [{:pickup, _pmeta, clauses}]}) when is_list(clauses), do: {:ok, clauses}
+  defp unwrap_single_pickup(_), do: :none
+
+  defp pickup_node?(expr), do: unwrap_single_pickup(expr) != :none
+
+  defp format_flat_pickup_preview(clauses) do
+    formatted =
+      Enum.map(clauses, fn
+        {:pickup_clause, _, [guard, _body]} -> "#{short_expr(guard)} -> ..."
+        {:pickup_else, _, [_body]} -> "else -> ..."
+      end)
+
+    if length(formatted) > 4 do
+      head = formatted |> Enum.take(3) |> Enum.join("; ")
+      "#{head}; ...; #{List.last(formatted)}"
+    else
+      Enum.join(formatted, "; ")
+    end
+  end
 
   defp flatten_and_pickup(
          {:pickup, _meta, [{:pickup_clause, _, [cond_expr, then_expr]}, {:pickup_else, _, [else_expr]}]}
