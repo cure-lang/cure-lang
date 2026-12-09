@@ -6364,12 +6364,15 @@ defmodule Cure.Compiler.Parser do
 
   # Build nested cons cells right-associatively:
   #   [a, b, c | rest]  ->  [a | [b | [c | rest]]]
+  # Tag each desugared cell with `multi_head: true` so read-only passes like
+  # `Cure.Compiler.Tips` can distinguish already-written `[a, b | rest]` from
+  # explicitly nested `[a | [b | rest]]`.
   defp build_multi_head_cons([head], tail, token),
-    do: {:list, [cons: true, line: token.line, col: token.col], [head, tail]}
+    do: {:list, [cons: true, multi_head: true, line: token.line, col: token.col], [head, tail]}
 
   defp build_multi_head_cons([head | rest], tail, token) do
     nested = build_multi_head_cons(rest, tail, token)
-    {:list, [cons: true, line: token.line, col: token.col], [head, nested]}
+    {:list, [cons: true, multi_head: true, line: token.line, col: token.col], [head, nested]}
   end
 
   # Tuple: %[a, b, c]

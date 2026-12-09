@@ -194,6 +194,48 @@ defmodule Cure.Compiler.TriviaTest do
     assert reprint(out) == out, "= / inline-body comment reprint is not idempotent: #{inspect(out)}"
   end
 
+  test "trailing standalone ## doc comment at module end is neither duplicated nor stolen by an earlier container" do
+    src = """
+    mod M
+      type Flag = On | Off
+
+      fn to_int(f: Flag) -> Int = match f
+        On() -> 1
+        Off() -> 0
+
+      ## Trailing module note.
+    """
+
+    out = reprint(src)
+
+    assert length(Regex.scan(~r/Trailing module note\./, out)) == 1,
+           "trailing doc comment duplicated or dropped: #{inspect(out)}"
+
+    assert reparses?(out), "reprint no longer parses: #{inspect(out)}"
+    assert reprint(out) == out, "trailing doc comment reprint is not idempotent: #{inspect(out)}"
+  end
+
+  test "standalone ### doc block before a # banner does not duplicate on trivia reprint" do
+    src = """
+    mod M
+      ###
+      Standalone note.
+      ###
+
+      # Section banner
+      ## Function doc.
+      fn f() -> Int = 1
+    """
+
+    out = reprint(src)
+
+    assert length(Regex.scan(~r/Standalone note\./, out)) == 1,
+           "standalone doc block duplicated or dropped: #{inspect(out)}"
+
+    assert reparses?(out), "reprint no longer parses: #{inspect(out)}"
+    assert reprint(out) == out, "standalone doc block reprint is not idempotent: #{inspect(out)}"
+  end
+
   defp reparses?(src) do
     with {:ok, toks} <- Lexer.tokenize(src, file: "r.cure", emit_events: false),
          {:ok, _ast} <- Parser.parse(toks, file: "r.cure", emit_events: false) do

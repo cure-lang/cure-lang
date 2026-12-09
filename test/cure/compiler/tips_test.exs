@@ -87,6 +87,43 @@ defmodule Cure.Compiler.TipsTest do
     assert Enum.any?(tips, &(Cure.Diagnostic.message(&1) =~ "a or b"))
   end
 
+  test "nested boolean pickup chain collapses into a single a and b and c tip" do
+    src = """
+    mod M
+      fn all_four(a: Bool, b: Bool, c: Bool, d: Bool) -> Bool =
+        pickup
+          a ->
+            pickup
+              b ->
+                pickup
+                  c -> d
+                  else -> false
+              else -> false
+          else -> false
+    """
+
+    tips = Tips.analyze_source(src) |> Enum.filter(&(&1.payload.rule == :bool_pickup_to_logical_op))
+    assert length(tips) == 1
+    assert hd(tips).payload.rewrite == "`a and b and c and d`"
+  end
+
+  test "boolean pickup inside match arm emits bool_pickup_to_logical_op without duplicate match_arm_pickup_to_guard" do
+    src = """
+    mod M
+      fn has_char(xs: List(Char), c: Char) -> Bool =
+        match xs
+          [] -> false
+          [h | t] ->
+            pickup
+              h == c -> true
+              else -> has_char(t, c)
+    """
+
+    rules = tip_rules(src)
+    assert :bool_pickup_to_logical_op in rules
+    refute :match_arm_pickup_to_guard in rules
+  end
+
   test "single-field tuple unpack suggests .1 / .2 projection" do
     src = """
     mod M
@@ -180,6 +217,54 @@ defmodule Cure.Compiler.TipsTest do
     """
 
     assert :nested_cons_to_multi_head in tip_rules(src)
+  end
+
+  test "already-written multi-head cons [a, b | rest] and [a, b, c, d | rest] do not re-trigger nested_cons_to_multi_head" do
+    src = """
+    mod M
+      fn head_sum(xs: List(Int)) -> Int =
+        match xs
+          [a, b, c, d | _rest] -> a + b + c + d
+          [a, b | _rest] -> a + b
+          _ -> 0
+
+      fn prepend_two(a: Int, b: Int, rest: List(Int)) -> List(Int) =
+        [a, b | rest]
+    """
+
+    refute :nested_cons_to_multi_head in tip_rules(src)
+  end
+
+  test "deeply nested cons [a | [b | [c | rest]]] emits a single tip for the full chain" do
+    src = """
+    mod M
+      fn three(xs: List(Int)) -> Int =
+        match xs
+          [a | [b | [c | _rest]]] -> a + b + c
+          _ -> 0
+    """
+
+    tips = Tips.analyze_source(src) |> Enum.filter(&(&1.payload.rule == :nested_cons_to_multi_head))
+    assert length(tips) == 1
+    assert hd(tips).payload.rewrite == "`[a, b, c | _rest]`"
+  end
+
+  test "eta_wrapper_to_bare_fn skips qualified and polymorphic callees that cannot be passed bare" do
+    src = """
+    mod M
+      use Std.List
+      fn my_id({T: Type}, x: T) -> T = x
+      fn inc(x: Int) -> Int = x + 1
+
+      fn widths(grid: List(List(Int))) -> List(Int) = map(grid, fn(row) -> Std.List.length(row))
+      fn mirror(grid: List(List(Int))) -> List(List(Int)) = map(grid, fn(row) -> reverse(row))
+      fn same(xs: List(Int)) -> List(Int) = map(xs, fn(x) -> my_id(x))
+      fn bumped(xs: List(Int)) -> List(Int) = map(xs, fn(x) -> inc(x))
+    """
+
+    eta_tips = Tips.analyze_source(src) |> Enum.filter(&(&1.payload.rule == :eta_wrapper_to_bare_fn))
+    assert length(eta_tips) == 1
+    assert hd(eta_tips).payload.rewrite == "`inc`"
   end
 
   test "raw @extern(:file, :read_file, 1) suggests Trusted.File.read/1" do

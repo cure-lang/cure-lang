@@ -60,6 +60,13 @@ defmodule Cure.Compiler.Trivia do
   def attach(ast, []), do: ast
 
   def attach(ast, trivia) do
+    ast =
+      if Enum.any?(trivia, &match?({:doc_comment, _, _, _}, &1)) do
+        strip_standalone_doc_comments(ast)
+      else
+        ast
+      end
+
     index = build_index(ast)
 
     placements =
@@ -249,7 +256,11 @@ defmodule Cure.Compiler.Trivia do
   end
 
   # The innermost container that starts at/before `line` and has no direct child
-  # starting after `line` (the item is past its last child). Deepest wins.
+  # starting after `line` (the item is past its last child). Prefer the
+  # container whose span ends closest to `line` (`el`), breaking ties by
+  # deepest (`id`), so an earlier closed sibling container (e.g. a `type` enum
+  # or an earlier function's block) never steals a trailer that belongs to the
+  # enclosing container.
   defp trailer_target(index, line) do
     index
     |> Enum.filter(fn r ->
@@ -258,7 +269,7 @@ defmodule Cure.Compiler.Trivia do
     end)
     |> case do
       [] -> nil
-      cands -> {:trailer, pick(cands, & &1.id, :max).id}
+      cands -> {:trailer, pick(cands, &{&1.el, &1.id}, :max).id}
     end
   end
 
@@ -320,6 +331,38 @@ defmodule Cure.Compiler.Trivia do
       end
     end)
   end
+
+  # ── Standalone doc-comment deduplication ─────────────────────────────────
+  #
+  # When `Lexer.tokenize(..., trivia: true)` runs, every `##`/`###` doc comment
+  # is recorded in `trivia` with its exact source position. The parser also
+  # emits standalone `{:doc_comment, [fenced: ...], text}` AST nodes (with no
+  # source position) for unattached doc blocks (trailing docs at EOF/DEDENT,
+  # blocks before `#` banners, or separated fenced blocks). Leaving those
+  # standalone nodes in the AST after attaching `trivia` causes the Printer to
+  # emit them twice — once from attached trivia and once from the AST node —
+  # breaking reprint idempotence.
+  defp strip_standalone_doc_comments({k, meta, ch}) when is_list(meta) and is_list(ch) do
+    new_ch =
+      ch
+      |> Enum.reject(&match?({:doc_comment, _, _}, &1))
+      |> Enum.map(&strip_standalone_doc_comments/1)
+
+    {k, meta, new_ch}
+  end
+
+  defp strip_standalone_doc_comments({k, meta, name, inner})
+       when is_list(meta) and is_binary(name) do
+    {k, meta, name, strip_standalone_doc_comments(inner)}
+  end
+
+  defp strip_standalone_doc_comments(l) when is_list(l) do
+    l
+    |> Enum.reject(&match?({:doc_comment, _, _}, &1))
+    |> Enum.map(&strip_standalone_doc_comments/1)
+  end
+
+  defp strip_standalone_doc_comments(other), do: other
 
   # ── Node meta accessors (3- and 4-tuple node shapes) ──────────────────────
 

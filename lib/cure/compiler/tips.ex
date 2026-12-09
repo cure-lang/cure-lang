@@ -36,6 +36,72 @@ defmodule Cure.Compiler.Tips do
           | :eta_wrapper_to_bare_fn
           | :consecutive_uses_to_group
 
+  @polymorphic_stdlib_fns MapSet.new([
+                            "action_to_beam",
+                            "concat",
+                            "constant",
+                            "count",
+                            "cycle",
+                            "decode_as",
+                            "entries",
+                            "error",
+                            "extract",
+                            "first",
+                            "first_two",
+                            "flatten",
+                            "forget",
+                            "frequencies",
+                            "from_list",
+                            "fst",
+                            "head",
+                            "init",
+                            "is_alive",
+                            "is_empty",
+                            "is_error",
+                            "is_no",
+                            "is_none",
+                            "is_ok",
+                            "is_some",
+                            "is_yes",
+                            "keep",
+                            "keys",
+                            "last",
+                            "lazy",
+                            "length",
+                            "link",
+                            "lww_empty",
+                            "lww_value",
+                            "mv_values",
+                            "ok",
+                            "option_present",
+                            "or_value",
+                            "plus_zero_right",
+                            "product",
+                            "raw_arg",
+                            "raw_args",
+                            "remainder",
+                            "repeat",
+                            "reverse",
+                            "second",
+                            "show_line",
+                            "singleton",
+                            "size",
+                            "snd",
+                            "step",
+                            "sum",
+                            "swap",
+                            "sym",
+                            "tail",
+                            "third",
+                            "to_json",
+                            "to_list",
+                            "uncons",
+                            "unlink",
+                            "unpack_pair",
+                            "values",
+                            "with_index"
+                          ])
+
   @doc "Parse `source` and collect all compiler tips as `Cure.Diagnostic` hints."
   @spec analyze_source(String.t(), keyword()) :: [Diagnostic.t()]
   def analyze_source(source, opts \\ []) when is_binary(source) do
@@ -54,7 +120,7 @@ defmodule Cure.Compiler.Tips do
   def analyze(ast, opts \\ []) do
     file = Keyword.get(opts, :file, "nofile")
     disabled = opts |> Keyword.get(:disabled, []) |> MapSet.new()
-    ctx = %{file: file, module: module_name(ast), disabled: disabled}
+    ctx = %{file: file, module: module_name(ast), disabled: disabled, local_fns: %{}}
 
     ast
     |> walk(ctx, [])
@@ -98,7 +164,11 @@ defmodule Cure.Compiler.Tips do
 
     ctx =
       if Keyword.get(meta, :container_type) == :module do
-        %{ctx | module: Keyword.get(meta, :name, ctx.module)}
+        %{
+          ctx
+          | module: Keyword.get(meta, :name, ctx.module),
+            local_fns: collect_local_fns(children)
+        }
       else
         ctx
       end
@@ -131,8 +201,10 @@ defmodule Cure.Compiler.Tips do
   end
 
   defp walk({:pickup, _meta, clauses} = node, ctx, acc) when is_list(clauses) do
-    acc = check_pickup(node, ctx, acc)
-    Enum.reduce(clauses, acc, &walk(&1, ctx, &2))
+    case check_pickup(node, ctx, acc) do
+      {:matched, acc, sub_nodes} -> Enum.reduce(sub_nodes, acc, &walk(&1, ctx, &2))
+      {:none, acc} -> Enum.reduce(clauses, acc, &walk(&1, ctx, &2))
+    end
   end
 
   defp walk({:block, _meta, exprs} = node, ctx, acc) when is_list(exprs) do
@@ -159,13 +231,17 @@ defmodule Cure.Compiler.Tips do
   end
 
   defp walk({:list, _meta, elems} = node, ctx, acc) when is_list(elems) do
-    acc = check_nested_cons(node, ctx, acc)
-    Enum.reduce(elems, acc, &walk(&1, ctx, &2))
+    case check_nested_cons(node, ctx, acc) do
+      {:matched, acc, sub_nodes} -> Enum.reduce(sub_nodes, acc, &walk(&1, ctx, &2))
+      {:none, acc} -> Enum.reduce(elems, acc, &walk(&1, ctx, &2))
+    end
   end
 
   defp walk({:lambda, meta, [body]} = node, ctx, acc) when is_list(meta) do
-    acc = check_nested_lambda(node, ctx, acc)
-    walk(body, ctx, acc)
+    case check_nested_lambda(node, ctx, acc) do
+      {:matched, acc, inner_body} -> walk(inner_body, ctx, acc)
+      {:none, acc} -> walk(body, ctx, acc)
+    end
   end
 
   defp walk({_tag, _meta, children}, ctx, acc) when is_list(children) do
@@ -179,8 +255,10 @@ defmodule Cure.Compiler.Tips do
   defp walk(_leaf, _ctx, acc), do: acc
 
   defp walk_pattern({:list, _meta, elems} = pat, ctx, acc) when is_list(elems) do
-    acc = check_nested_cons(pat, ctx, acc)
-    Enum.reduce(elems, acc, &walk_pattern(&1, ctx, &2))
+    case check_nested_cons(pat, ctx, acc) do
+      {:matched, acc, sub_nodes} -> Enum.reduce(sub_nodes, acc, &walk_pattern(&1, ctx, &2))
+      {:none, acc} -> Enum.reduce(elems, acc, &walk_pattern(&1, ctx, &2))
+    end
   end
 
   defp walk_pattern({_tag, _meta, children}, ctx, acc) when is_list(children) do
@@ -367,13 +445,18 @@ defmodule Cure.Compiler.Tips do
   end
 
   # match_arm_pickup_to_guard: `pat -> pickup cond -> a; else -> b`
+  # Skip boolean `pickup`s (`... -> true; else -> b` or `... -> b; else -> false`)
+  # because `bool_pickup_to_logical_op` already suggests the cleaner `a or b` / `a and b`.
   defp check_match_arm(
-         {:match_arm, arm_meta, [{:pickup, _, [{:pickup_clause, _, [cond_expr, _]}, {:pickup_else, _, [_]}]}]} =
+         {:match_arm, arm_meta,
+          [{:pickup, _, [{:pickup_clause, _, [cond_expr, then_expr]}, {:pickup_else, _, [else_expr]}]}]} =
            arm,
          ctx,
          acc
        ) do
-    if is_nil(Keyword.get(arm_meta, :guard)) do
+    if is_nil(Keyword.get(arm_meta, :guard)) and
+         not literal_bool?(else_expr, false) and
+         not literal_bool?(then_expr, true) do
       emit(
         acc,
         ctx,
@@ -390,38 +473,76 @@ defmodule Cure.Compiler.Tips do
   defp check_match_arm(_arm, _ctx, acc), do: acc
 
   # bool_pickup_to_logical_op: `pickup a -> b; else -> false` -> `a and b`, `pickup a -> true; else -> b` -> `a or b`
+  # Collapses nested chains (`pickup a -> pickup b -> c; else -> false; else -> false` -> `a and b and c`)
+  # into a single tip so one nested expression never emits overlapping or truncated hints.
   defp check_pickup(
-         {:pickup, _meta, [{:pickup_clause, _, [cond_expr, then_expr]}, {:pickup_else, _, [else_expr]}]} = node,
+         {:pickup, _meta, [{:pickup_clause, _, [_cond_expr, then_expr]}, {:pickup_else, _, [else_expr]}]} = node,
          ctx,
          acc
        ) do
     cond do
       literal_bool?(else_expr, false) ->
-        emit(
-          acc,
-          ctx,
-          :bool_pickup_to_logical_op,
-          node,
-          "`pickup #{short_expr(cond_expr)} -> #{short_expr(then_expr)}; else -> false`",
-          "`#{short_expr(cond_expr)} and #{short_expr(then_expr)}`"
-        )
+        terms = flatten_and_pickup(node)
+        rewrite = Enum.map_join(terms, " and ", &short_expr/1)
+
+        acc =
+          emit(
+            acc,
+            ctx,
+            :bool_pickup_to_logical_op,
+            node,
+            "`#{short_expr(node)}`",
+            "`#{rewrite}`"
+          )
+
+        {:matched, acc, terms}
 
       literal_bool?(then_expr, true) ->
-        emit(
-          acc,
-          ctx,
-          :bool_pickup_to_logical_op,
-          node,
-          "`pickup #{short_expr(cond_expr)} -> true; else -> #{short_expr(else_expr)}`",
-          "`#{short_expr(cond_expr)} or #{short_expr(else_expr)}`"
-        )
+        terms = flatten_or_pickup(node)
+        rewrite = Enum.map_join(terms, " or ", &short_expr/1)
+
+        acc =
+          emit(
+            acc,
+            ctx,
+            :bool_pickup_to_logical_op,
+            node,
+            "`#{short_expr(node)}`",
+            "`#{rewrite}`"
+          )
+
+        {:matched, acc, terms}
 
       true ->
-        acc
+        {:none, acc}
     end
   end
 
-  defp check_pickup(_node, _ctx, acc), do: acc
+  defp check_pickup(_node, _ctx, acc), do: {:none, acc}
+
+  defp flatten_and_pickup(
+         {:pickup, _meta, [{:pickup_clause, _, [cond_expr, then_expr]}, {:pickup_else, _, [else_expr]}]}
+       ) do
+    if literal_bool?(else_expr, false) do
+      [cond_expr | flatten_and_pickup(then_expr)]
+    else
+      [cond_expr]
+    end
+  end
+
+  defp flatten_and_pickup(expr), do: [expr]
+
+  defp flatten_or_pickup(
+         {:pickup, _meta, [{:pickup_clause, _, [cond_expr, then_expr]}, {:pickup_else, _, [else_expr]}]}
+       ) do
+    if literal_bool?(then_expr, true) do
+      [cond_expr | flatten_or_pickup(else_expr)]
+    else
+      [cond_expr]
+    end
+  end
+
+  defp flatten_or_pickup(expr), do: [expr]
 
   # tuple_unpack_to_projection + linear let-chain -> pipe
   defp check_block({:block, _meta, exprs} = node, ctx, acc) do
@@ -590,50 +711,77 @@ defmodule Cure.Compiler.Tips do
   end
 
   # nested_cons_to_multi_head: `[a | [b | rest]]` -> `[a, b | rest]`
+  # Skip nodes already written in multi-head cons surface syntax (`multi_head: true`),
+  # and collapse a full nested chain `[a | [b | [c | rest]]]` into a single tip
+  # so one construct never produces multiple overlapping hints.
   defp check_nested_cons(
-         {:list, meta, [a, {:list, inner_meta, [b, rest]}]} = node,
+         {:list, meta, [_a, {:list, inner_meta, [_b, _rest]}]} = node,
          ctx,
          acc
        ) do
-    if Keyword.get(meta, :cons) == true and Keyword.get(inner_meta, :cons) == true do
-      emit(
-        acc,
-        ctx,
-        :nested_cons_to_multi_head,
-        node,
-        "`[#{short_expr(a)} | [#{short_expr(b)} | #{short_expr(rest)}]]`",
-        "`[#{short_expr(a)}, #{short_expr(b)} | #{short_expr(rest)}]`"
-      )
+    if Keyword.get(meta, :cons) == true and
+         Keyword.get(inner_meta, :cons) == true and
+         not Keyword.get(meta, :multi_head, false) do
+      {heads, final_tail} = flatten_cons_chain(node)
+      heads_str = Enum.map_join(heads, ", ", &short_expr/1)
+
+      acc =
+        emit(
+          acc,
+          ctx,
+          :nested_cons_to_multi_head,
+          node,
+          "`#{short_expr(node)}`",
+          "`[#{heads_str} | #{short_expr(final_tail)}]`"
+        )
+
+      {:matched, acc, heads ++ [final_tail]}
     else
-      acc
+      {:none, acc}
     end
   end
 
-  defp check_nested_cons(_node, _ctx, acc), do: acc
+  defp check_nested_cons(_node, _ctx, acc), do: {:none, acc}
+
+  defp flatten_cons_chain({:list, meta, [head, tail]}) do
+    if Keyword.get(meta, :cons) == true do
+      {more_heads, final_tail} = flatten_cons_chain(tail)
+      {[head | more_heads], final_tail}
+    else
+      {[], {:list, meta, [head, tail]}}
+    end
+  end
+
+  defp flatten_cons_chain(other), do: {[], other}
 
   # nested_lambda_to_multi_param: `fn(x) -> fn(acc) -> body` -> `fn(x, acc) -> body`
+  # In Cure, multi-parameter lambdas are curried (`a -> b -> c`), so collapsing
+  # nested lambdas preserves callback arity (e.g. for `foldl`).
   defp check_nested_lambda(
-         {:lambda, outer_meta, [{:lambda, inner_meta, _}]} = node,
+         {:lambda, _outer_meta, [{:lambda, _inner_meta, _}]} = node,
          ctx,
          acc
        ) do
-    outer_names = Enum.map(Keyword.get(outer_meta, :params, []), fn {:param, _, n} -> n end)
-    inner_names = Enum.map(Keyword.get(inner_meta, :params, []), fn {:param, _, n} -> n end)
+    {param_groups, inner_body} = flatten_lambda_chain(node)
 
-    if outer_names != [] and inner_names != [] do
-      have = "fn(#{Enum.join(outer_names, ", ")}) -> fn(#{Enum.join(inner_names, ", ")}) -> ..."
-      rewrite = "fn(#{Enum.join(outer_names ++ inner_names, ", ")}) -> ..."
+    if length(param_groups) >= 2 and Enum.all?(param_groups, &(&1 != [])) do
+      have = Enum.map_join(param_groups, " -> ", &"fn(#{Enum.join(&1, ", ")})") <> " -> ..."
+      all_params = List.flatten(param_groups)
+      rewrite = "fn(#{Enum.join(all_params, ", ")}) -> ..."
 
-      emit(
-        acc,
-        ctx,
-        :nested_lambda_to_multi_param,
-        node,
-        "`#{have}`",
-        "`#{rewrite}`"
-      )
+      acc =
+        emit(
+          acc,
+          ctx,
+          :nested_lambda_to_multi_param,
+          node,
+          "`#{have}`",
+          "`#{rewrite}` (multi-parameter lambdas are curried in Cure)"
+        )
+
+      {:matched, acc, inner_body}
     else
-      acc
+      {:none, acc}
     end
   end
 
@@ -646,25 +794,101 @@ defmodule Cure.Compiler.Tips do
       [{:param, _, param_name}] when param_name == arg_name ->
         callee = Keyword.get(cmeta, :name, "")
 
-        if callee != "" and not constructor_name?(base_name(callee)) do
-          emit(
-            acc,
-            ctx,
-            :eta_wrapper_to_bare_fn,
-            node,
-            "`fn(#{param_name}) -> #{callee}(#{param_name})`",
-            "`#{callee}`"
-          )
+        # Only suggest dropping the eta wrapper when `callee` can actually be
+        # passed as a bare function value in Cure:
+        #   - unqualified (Cure does not support bare `Mod.fun` references),
+        #   - not a constructor,
+        #   - monomorphic (bare references do not instantiate implicit `{T: Type}` params).
+        if eta_reducible_callee?(callee, ctx) do
+          acc =
+            emit(
+              acc,
+              ctx,
+              :eta_wrapper_to_bare_fn,
+              node,
+              "`fn(#{param_name}) -> #{callee}(#{param_name})`",
+              "`#{callee}`"
+            )
+
+          {:none, acc}
         else
-          acc
+          {:none, acc}
         end
 
       _ ->
-        acc
+        {:none, acc}
     end
   end
 
-  defp check_nested_lambda(_node, _ctx, acc), do: acc
+  defp check_nested_lambda(_node, _ctx, acc), do: {:none, acc}
+
+  defp flatten_lambda_chain({:lambda, meta, [body]}) when is_list(meta) do
+    names = Enum.map(Keyword.get(meta, :params, []), fn {:param, _, n} -> n end)
+    {more_groups, inner_body} = flatten_lambda_chain(body)
+    {[names | more_groups], inner_body}
+  end
+
+  defp flatten_lambda_chain(other), do: {[], other}
+
+  defp eta_reducible_callee?("", _ctx), do: false
+
+  defp eta_reducible_callee?(callee, ctx) when is_binary(callee) do
+    cond do
+      String.contains?(callee, ".") ->
+        false
+
+      constructor_name?(base_name(callee)) ->
+        false
+
+      Map.has_key?(ctx.local_fns, callee) ->
+        not Map.fetch!(ctx.local_fns, callee)
+
+      MapSet.member?(@polymorphic_stdlib_fns, callee) ->
+        false
+
+      true ->
+        true
+    end
+  end
+
+  defp eta_reducible_callee?(_, _ctx), do: false
+
+  defp collect_local_fns(children) do
+    Enum.reduce(children, %{}, fn
+      {:function_def, fmeta, _}, acc when is_list(fmeta) ->
+        case Keyword.get(fmeta, :name) do
+          name when is_binary(name) ->
+            Map.update(acc, name, polymorphic_fn?(fmeta), &(&1 or polymorphic_fn?(fmeta)))
+
+          _ ->
+            acc
+        end
+
+      _, acc ->
+        acc
+    end)
+  end
+
+  defp polymorphic_fn?(fmeta) do
+    params = Keyword.get(fmeta, :params, [])
+    type_params = Keyword.get(fmeta, :type_params, [])
+    ret = Keyword.get(fmeta, :return_type)
+
+    type_params != [] or
+      Enum.any?(params, fn
+        {:param, pm, _} when is_list(pm) ->
+          Keyword.get(pm, :implicit, false) or has_type_var?(Keyword.get(pm, :type))
+
+        _ ->
+          false
+      end) or
+      has_type_var?(ret)
+  end
+
+  defp has_type_var?({:variable, _, <<c, _::binary>>}) when c in ?a..?z, do: true
+  defp has_type_var?({_, _, ch}) when is_list(ch), do: Enum.any?(ch, &has_type_var?/1)
+  defp has_type_var?(l) when is_list(l), do: Enum.any?(l, &has_type_var?/1)
+  defp has_type_var?(_), do: false
 
   # -- Pattern / Shape Helpers -------------------------------------------------
 
