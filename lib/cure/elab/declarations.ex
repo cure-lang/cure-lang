@@ -3648,15 +3648,25 @@ defmodule Cure.Elab.Declarations do
   # nested connectives compose.
   defp idx_to_core({:binary_op, meta, [l_ast, r_ast]} = node, scope, fam, env, ctx) do
     op = Keyword.fetch!(meta, :operator)
+    overloaded? = Keyword.get(meta, :category) == :overloaded
 
-    if ctx != nil and op in [:+, :-, :*, :/, :rem, :band, :bor, :bxor, :bsl, :bsr] do
-      lower_index_expression(node, scope, env, ctx)
-    else
-      lower_index_binop(node, op, l_ast, r_ast, scope, fam, env, ctx)
+    cond do
+      ctx != nil and
+          (overloaded? or op == :<> or op in [:+, :-, :*, :/, :rem, :band, :bor, :bxor, :bsl, :bsr]) ->
+        lower_index_expression(node, scope, env, ctx)
+
+      overloaded? ->
+        lower_applied_type([name: Atom.to_string(op)], [l_ast, r_ast], scope, fam, env, ctx)
+
+      true ->
+        lower_index_binop(node, op, l_ast, r_ast, scope, fam, env, ctx)
     end
   end
 
   defp idx_to_core({:unary_op, _meta, _args} = node, scope, _fam, env, ctx) when not is_nil(ctx),
+    do: lower_index_expression(node, scope, env, ctx)
+
+  defp idx_to_core({:list, _meta, _elems} = node, scope, _fam, env, ctx) when not is_nil(ctx),
     do: lower_index_expression(node, scope, env, ctx)
 
   # An expression-parsed numeric literal reaching an index position — only produced by

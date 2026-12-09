@@ -3174,6 +3174,9 @@ defmodule Cure.Compiler.Parser do
   defp infix_token?(table, token),
     do: FixityTable.infix_bp(table, lexeme_of(token)) != :not_infix
 
+  defp prefix_token?(table, token),
+    do: FixityTable.prefix_bp(table, lexeme_of(token)) != :not_prefix
+
   # Step over the `:indent` opening an infix continuation, recording its level
   # so `close_continuations/1` can drop the matching `:dedent`.
   #
@@ -11696,20 +11699,49 @@ defmodule Cure.Compiler.Parser do
     :lparen
   ]
   defp parse_type_or_proposition(state, parse_fun) do
-    case peek(state) do
-      %Token{type: t} when t in [:minus, :not_op, :bnot_op] -> parse_expr(state, 0)
-      _ -> parse_type_or_proposition_tail(state, parse_fun)
+    token = peek(state)
+
+    if type_prop_opener?(state, token) do
+      parse_expr(state, 0)
+    else
+      parse_type_or_proposition_tail(state, parse_fun)
     end
   end
 
   defp parse_type_or_proposition_tail(state, parse_fun) do
     {parsed, after_state} = parse_fun.(state)
 
-    case peek(after_state) do
-      %Token{type: t} when t in @type_prop_ops -> parse_expr(state, 0)
-      _ -> {parsed, after_state}
+    if type_prop_continuation?(state, peek(after_state)) do
+      parse_expr(state, 0)
+    else
+      {parsed, after_state}
     end
   end
+
+  # Tokens that unambiguously open a term-level expression in a type-argument
+  # position: built-in or user-declared prefix operators, and `[` (list literals;
+  # tuple types use `%[`, never `[`).
+  defp type_prop_opener?(_state, %Token{type: t}) when t in [:minus, :not_op, :bnot_op, :lbracket],
+    do: true
+
+  defp type_prop_opener?(state, %Token{} = token),
+    do: prefix_token?(fixity_table(state), token)
+
+  defp type_prop_opener?(_state, _), do: false
+
+  # Tokens that, immediately following a parsed type atom/expression in a
+  # type-argument position, signal a term-level expression rather than a type:
+  # the built-in comparison/boolean/arithmetic ops and term application `(`,
+  # plus any infix operator active in the module's fixity table (e.g. `<>`,
+  # `|>`, or user-declared operators like `++`). `.` (type projection/qualified
+  # names) and `=` (assignment) are excluded.
+  defp type_prop_continuation?(_state, %Token{type: t}) when t in @type_prop_ops, do: true
+  defp type_prop_continuation?(_state, %Token{type: t}) when t in [:dot, :assign], do: false
+
+  defp type_prop_continuation?(state, %Token{} = token),
+    do: infix_token?(fixity_table(state), token)
+
+  defp type_prop_continuation?(_state, _), do: false
 
   # A parsed type-body variant that is genuinely a constructor (has fields, so it
   # carries `variant: true`) rather than a type-alias RHS.
