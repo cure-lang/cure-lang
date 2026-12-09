@@ -795,9 +795,22 @@ let target = get_tag()
 match event.tag
   ^target -> :hit
   _       -> :miss
+
+match pair
+  %[^target, b] when b > 0 -> b
+  _                        -> 0
+
+match opt
+  Some(^target) -> :hit
+  _             -> :miss
 ```
-`^x` compares against a previously-bound value rather than binding
-fresh. Lowered by the compiler to a guard `V_fresh =:= V_x`.
+`^x` compares against a previously-bound value rather than introducing a
+fresh binding. It works at the top level and nested inside tuples, lists,
+records, and ADT constructors, for any type supporting `==` (primitives,
+`String`, and `Equatable` types), and can be combined with `when` guards.
+Each `^x` is lowered to a fresh binder plus an equality guard `x == $pin`
+conjoined ahead of any user `when` guard; because a pin is refutable, an
+exhaustive match still requires a fallback arm.
 ### Repeated variables
 ```text
 match pair

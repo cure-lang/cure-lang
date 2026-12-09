@@ -249,7 +249,7 @@ The number of arguments in the pattern MUST match the constructor's declared ari
 
 ### 5.13 The Pin Operator
 
-The pin pattern `^x` matches a value `v` iff `v` is structurally equal to the value already bound to `x` in the enclosing scope at the time the `match` expression is evaluated. It does *not* introduce a new binding; the name `x` MUST be in scope when the clause is elaborated, otherwise the ordinary unknown-name diagnostic `E091` is emitted (the historical dedicated `E024` code is retired).
+The pin pattern `^x` matches a value `v` iff `v` is equal (`==`) to the value already bound to `x` in the enclosing scope at the time the `match` expression is evaluated. It does *not* introduce a new binding; the name `x` MUST be in scope when the clause is elaborated, otherwise the ordinary unknown-name diagnostic `E091` is emitted (the historical dedicated `E024` code is retired).
 
 ```text
 let target = get_tag()
@@ -259,7 +259,9 @@ match event.tag
   _       -> :miss
 ```
 
-The pin is lowered by the compiler to a fresh variable binding plus an equality guard (`V_fresh =:= V_x`). When `^x` references an unbound name, the compiler falls back to a plain binding for `x` to recover from the error and continue analysis; the program is still rejected at the source level.
+`^x` is supported anywhere a pattern may appear — at the top level or nested inside tuples (`%[^a, b]`, `%[^a, ^b]`), lists (`[^head | rest]`, `[^a, ^b]`), records (`Point{x: ^px, y: _}`), and ADT constructors (`Some(^expected)`, `Some(Some(^expected))`). It works for every type that supports `==`: primitives (`Int`, `Float`, `Bool`, `Atom`, `Char`), `String`, and any `Equatable` type (`Option`, `List`, or user types deriving `Equatable`). Pins may also be combined with `when` guards (`^target when target > 0 -> ...`, `Some(^expected) when enabled -> ...`) and interleaved with literal or constructor arms in any order.
+
+The elaborator lowers each `^x` occurrence to a fresh binder `$pin<n>$` plus an equality guard (`x == $pin<n>$`), conjoined ahead of any user-written `when` guard via `and`. Because a pin test is refutable, a match containing pinned arms still requires a fallback or catch-all arm for exhaustiveness.
 
 ### 5.14 Binary Patterns
 

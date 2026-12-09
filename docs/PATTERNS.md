@@ -18,10 +18,12 @@ shape for compiler-output and Elixir-side tooling.
   `{:var, L, :V_name}` and adds `name` to the scope. On a repeat it
   lowers to a fresh variable and emits an equality guard against the
   original binding.
-- `{:pin, _, [{:variable, _, name}]}` lowers to a fresh variable plus
-  an equality guard against the pre-existing binding for `name`. If
-  `name` is unbound at that point, elaboration fails with the structured
-  unbound-pin diagnostic.
+- `{:pin, _, [{:variable, _, name}]}` lowers to a fresh binder `$pin<n>$`
+  plus an equality guard (`name == $pin<n>$`) conjoined ahead of any
+  user-written `when` guard. Works at top level and nested inside
+  tuples, lists, records, and ADT constructors for any type supporting
+  `==` (primitives, `String`, and `Equatable` types). If `name` is
+  unbound at that point, elaboration fails with `E091`.
 - `{:literal, [subtype: :integer], n}` lowers to `{:integer, L, n}`.
   Similarly for `:float`, `:symbol`, `:boolean`, `:null`, and `:char`.
   Strings elaborate as `List(Char)` patterns; byte literals lower through

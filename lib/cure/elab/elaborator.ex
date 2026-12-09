@@ -5393,6 +5393,7 @@ defmodule Cure.Elab.Elaborator do
       |> desugar_negative_patterns()
       |> desugar_record_patterns(env)
       |> desugar_list_patterns()
+      |> desugar_pin_patterns()
       |> desugar_typed_constructor_args()
 
     {scrut_expr, arms0} = desugar_single_refutable_tuple_column(scrut_expr, arms0)
@@ -5487,6 +5488,69 @@ defmodule Cure.Elab.Elaborator do
 
   defp desugar_record_pattern(pattern, _env), do: pattern
 
+  # Pin patterns (`^x`, at top level or nested inside tuples, lists, records,
+  # or constructors) compare the matched value against an already-bound value
+  # rather than introducing a fresh binding. Lower each `{:pin, meta, [inner]}`
+  # to a fresh `$pin<n>$` binder and conjoin `$pin<n>$ == inner` onto the arm's
+  # `:guard` (before any existing `when` guard). Downstream guard/matrix/tuple
+  # lowering then handles every type that supports `==` (primitives, `String`,
+  # `Equatable` ADTs/records/lists/tuples) uniformly.
+  defp desugar_pin_patterns(arms) do
+    Enum.map(arms, fn
+      {:match_arm, meta, body} = arm ->
+        pattern = Keyword.fetch!(meta, :pattern)
+        {clean_pattern, pin_checks} = rewrite_pin_pattern(pattern)
+
+        if pin_checks == [] do
+          arm
+        else
+          eq_exprs =
+            Enum.map(pin_checks, fn {pin_var, inner, pmeta} ->
+              {:binary_op, [category: :comparison, operator: :==] ++ Keyword.take(pmeta, [:line, :col]),
+               [inner, pin_var]}
+            end)
+
+          combined_guard = conjoin_pin_guards(eq_exprs, Keyword.get(meta, :guard))
+
+          meta2 =
+            meta
+            |> Keyword.put(:pattern, clean_pattern)
+            |> Keyword.put(:guard, combined_guard)
+
+          {:match_arm, meta2, body}
+        end
+
+      arm ->
+        arm
+    end)
+  end
+
+  defp rewrite_pin_pattern({:pin, pmeta, [inner]}) do
+    pin_var = {:variable, pmeta, "$pin" <> fresh_tag()}
+    {pin_var, [{pin_var, inner, pmeta}]}
+  end
+
+  defp rewrite_pin_pattern({tag, meta, children}) when is_list(children) do
+    {clean_children, checks} =
+      Enum.map_reduce(children, [], fn child, acc ->
+        {clean_child, child_checks} = rewrite_pin_pattern(child)
+        {clean_child, acc ++ child_checks}
+      end)
+
+    {{tag, meta, clean_children}, checks}
+  end
+
+  defp rewrite_pin_pattern(other), do: {other, []}
+
+  defp conjoin_pin_guards(eq_exprs, nil), do: conjoin_bool_exprs(eq_exprs)
+  defp conjoin_pin_guards(eq_exprs, existing_guard), do: conjoin_bool_exprs(eq_exprs ++ [existing_guard])
+
+  defp conjoin_bool_exprs([single]), do: single
+
+  defp conjoin_bool_exprs([first | rest]) do
+    {:binary_op, [category: :boolean, operator: :and], [first, conjoin_bool_exprs(rest)]}
+  end
+
   defp validate_positional_forced_patterns(arms) do
     Enum.reduce_while(arms, :ok, fn
       {:match_arm, meta, _body}, :ok ->
@@ -5555,15 +5619,30 @@ defmodule Cure.Elab.Elaborator do
   # variable, so the common cases are untouched.
   defp hoist_named_default?(scrut_expr, arms) do
     not match?({:variable, _m, _n}, scrut_expr) and
-      Enum.any?(arms, &named_default_arm?/1) and
-      Enum.any?(arms, &(arm_has_nested?(&1) or guarded_arm?(&1)))
+      ((Enum.any?(arms, &named_default_arm?/1) and
+          Enum.any?(arms, &(arm_has_nested?(&1) or guarded_arm?(&1)))) or
+         has_mixed_guarded_var_arms?(arms))
+  end
+
+  defp guarded_var_arm?({:match_arm, meta, _body}) do
+    Keyword.has_key?(meta, :guard) and match?({:variable, _m, _v}, Keyword.get(meta, :pattern))
+  end
+
+  defp guarded_var_arm?(_), do: false
+
+  defp has_mixed_guarded_var_arms?(arms) do
+    case Enum.split_while(arms, &(not guarded_var_arm?(&1))) do
+      {[_ | _], [_ | _]} -> true
+      _ -> false
+    end
   end
 
   defp named_default_arm?({:match_arm, meta, _body}) do
-    case Keyword.fetch!(meta, :pattern) do
-      {:variable, _m, name} -> name != "_"
-      _ -> false
-    end
+    not Keyword.has_key?(meta, :guard) and
+      case Keyword.fetch!(meta, :pattern) do
+        {:variable, _m, name} -> name != "_"
+        _ -> false
+      end
   end
 
   defp hoist_named_default_scrutinee(scrut_expr, arms, result_type_term, names, ctx, env) do
@@ -5577,19 +5656,7 @@ defmodule Cure.Elab.Elaborator do
   defp elaborate_match_dispatch(scrut_expr, arms0, result_type_term, names, ctx, env) do
     with {:ok, arms1} <- desugar_as_patterns(arms0),
          {:ok, arms1b} <- desugar_tuple_args(arms1),
-         # A guard on a *nested* constructor pattern is threaded through the
-         # pattern-matrix compiler here: rows carry their guard, and each matrix
-         # leaf folds the reached rows into a `:case`-on-Bool `if`-chain whose tail is
-         # the next row (the Wadler/Augustsson `match … default` continuation,
-         # à la Idris' `CaseBuilder` errorCase — but over surface names, so no
-         # de-Bruijn weakening is needed).
-         {:ok, arms1c} <- desugar_nested_arms(arms1b, scrut_expr),
-         # A guard on a *single-level* constructor pattern (which never reaches the
-         # matrix) is folded into a guardless arm whose body is a `:case`-on-Bool
-         # `if`-chain over the constructor group's rows (same-constructor
-         # fall-through), so it flows through the ordinary `:vdata` path below. A
-         # guard on a *variable/catch-all* pattern is left for `try_guard_match`.
-         {:ok, arms} <- desugar_ctor_guards(arms1c, scrut_expr),
+         {:ok, arms} <- desugar_ctor_and_nested_arms(arms1b, scrut_expr),
          # A `when` guard is orthogonal to the pattern's shape, so it is resolved
          # before the shape-dispatching paths (each of which would silently drop
          # the guard). Claims EVERY guarded match: handles the tractable subset,
@@ -10277,7 +10344,12 @@ defmodule Cure.Elab.Elaborator do
               subst_surface_var(b, name, recon)
             end)
 
-          {:cont, {:ok, acc ++ [{:match_arm, Keyword.put(meta, :pattern, clean), b2}]}}
+          meta2 =
+            meta
+            |> Keyword.put(:pattern, clean)
+            |> subst_guard_meta(subs)
+
+          {:cont, {:ok, acc ++ [{:match_arm, meta2, b2}]}}
       end
     end)
   end
@@ -10363,7 +10435,8 @@ defmodule Cure.Elab.Elaborator do
 
             nil ->
               b2 = Enum.reduce(subs, b, fn {n, r}, acc_b -> subst_surface_var(acc_b, n, r) end)
-              {:cont, {:ok, acc ++ [{:match_arm, Keyword.put(meta, :pattern, clean), b2}]}}
+              meta2 = meta |> Keyword.put(:pattern, clean) |> subst_guard_meta(subs)
+              {:cont, {:ok, acc ++ [{:match_arm, meta2, b2}]}}
           end
 
         {:error, :refutable_tuple_element} ->
@@ -10678,7 +10751,7 @@ defmodule Cure.Elab.Elaborator do
         else
           b2 = Enum.reduce(subs, b, fn {name, replacement}, expr -> subst_surface_var(expr, name, replacement) end)
           selected_pat = Enum.at(pats, selected)
-          meta2 = Keyword.put(meta, :pattern, selected_pat)
+          meta2 = meta |> Keyword.put(:pattern, selected_pat) |> subst_guard_meta(subs)
           {:cont, {:ok, acc ++ [{:match_arm, meta2, [b2]}]}}
         end
       end
@@ -10824,7 +10897,8 @@ defmodule Cure.Elab.Elaborator do
         # simultaneous-match surface used by algorithms that advance multiple
         # lists in lockstep (`match %[xs, ys]`). Non-variable tuple expressions
         # retain the existing path so an effectful expression is never copied.
-        if Enum.all?(scrut_elements, &match?({:variable, _meta, _name}, &1)) do
+        if Enum.all?(scrut_elements, &match?({:variable, _meta, _name}, &1)) and
+             not Keyword.has_key?(fallback_meta, :guard) do
           fallback =
             if fallback_name == "_",
               do: single_body(fallback_body),
@@ -10832,6 +10906,18 @@ defmodule Cure.Elab.Elaborator do
 
           {success, structural, equalities} =
             compile_tuple_row(elements, scrut_elements, single_body(tuple_body))
+
+          success =
+            case Keyword.fetch(tuple_meta, :guard) do
+              {:ok, guard} ->
+                {bound_guard, _guard_structural, _guard_equalities} =
+                  compile_tuple_row(elements, scrut_elements, guard)
+
+                {:conditional, [], [bound_guard, success, fallback]}
+
+              :error ->
+                success
+            end
 
           success =
             Enum.reduce(Enum.reverse(equalities), success, fn {left, right}, body ->
@@ -10877,14 +10963,29 @@ defmodule Cure.Elab.Elaborator do
   defp try_tuple_match({:tuple, _scrut_meta, scrut_elements}, arms, expected, names, ctx, env)
        when length(scrut_elements) >= 2 and length(arms) >= 2 do
     patterns = Enum.map(arms, fn {:match_arm, meta, _body} -> Keyword.fetch!(meta, :pattern) end)
+    {leading_pats, [last_pat]} = Enum.split(patterns, -1)
+    last_arm = List.last(arms)
 
-    if Enum.all?(scrut_elements, &match?({:variable, _meta, _name}, &1)) and
-         Enum.all?(patterns, &match?({:tuple, _meta, _elements}, &1)) do
-      with :ok <- validate_tuple_pattern_arities(patterns, length(scrut_elements)) do
-        lower_ordered_tuple_rows(scrut_elements, arms, expected, names, ctx, env)
-      end
-    else
-      :not_applicable
+    cond do
+      not Enum.all?(scrut_elements, &match?({:variable, _meta, _name}, &1)) ->
+        :not_applicable
+
+      Enum.all?(patterns, &match?({:tuple, _meta, _elements}, &1)) ->
+        with :ok <- validate_tuple_pattern_arities(patterns, length(scrut_elements)) do
+          lower_ordered_tuple_rows(scrut_elements, arms, expected, names, ctx, env)
+        end
+
+      Enum.all?(leading_pats, &match?({:tuple, _meta, _elements}, &1)) and
+        match?({:variable, _vm, "_"}, last_pat) and not guarded_arm?(last_arm) ->
+        with :ok <- validate_tuple_pattern_arities(leading_pats, length(scrut_elements)) do
+          {leading_arms, [{:match_arm, last_meta, last_body}]} = Enum.split(arms, -1)
+          wild_tuple = {:tuple, [], List.duplicate({:variable, [], "_"}, length(scrut_elements))}
+          expanded_arms = leading_arms ++ [{:match_arm, Keyword.put(last_meta, :pattern, wild_tuple), last_body}]
+          lower_ordered_tuple_rows(scrut_elements, expanded_arms, expected, names, ctx, env)
+        end
+
+      true ->
+        :not_applicable
     end
   end
 
@@ -10904,32 +11005,48 @@ defmodule Cure.Elab.Elaborator do
 
     case {pattern, fallback_pattern} do
       {{:tuple, _tm, elements}, {:variable, _fm, fallback_name}} ->
-        with {:ok, tuple_arity} <- tuple_pattern_arity(scrut, names, ctx, env),
-             :ok <- validate_tuple_pattern_arity(pattern, tuple_arity, length(elements)) do
-          fallback =
-            if fallback_name == "_",
-              do: single_body(fallback_body),
-              else: subst_surface_var(single_body(fallback_body), fallback_name, scrut)
+        if Keyword.has_key?(fallback_meta, :guard) do
+          :not_applicable
+        else
+          with {:ok, tuple_arity} <- tuple_pattern_arity(scrut, names, ctx, env),
+               :ok <- validate_tuple_pattern_arity(pattern, tuple_arity, length(elements)) do
+            fallback =
+              if fallback_name == "_",
+                do: single_body(fallback_body),
+                else: subst_surface_var(single_body(fallback_body), fallback_name, scrut)
 
-          projections = Enum.map(1..tuple_arity, &tuple_proj(scrut, Integer.to_string(&1)))
+            projections = Enum.map(1..tuple_arity, &tuple_proj(scrut, Integer.to_string(&1)))
 
-          {success, structural, equalities} =
-            compile_tuple_row(elements, projections, single_body(tuple_body))
+            {success, structural, equalities} =
+              compile_tuple_row(elements, projections, single_body(tuple_body))
 
-          success =
-            Enum.reduce(Enum.reverse(equalities), success, fn {left, right}, body ->
-              condition =
-                {:binary_op, [category: :comparison, operator: :==], [left, right]}
+            success =
+              case Keyword.fetch(tuple_meta, :guard) do
+                {:ok, guard} ->
+                  {bound_guard, _guard_structural, _guard_equalities} =
+                    compile_tuple_row(elements, projections, guard)
 
-              {:conditional, [], [condition, body, fallback]}
-            end)
+                  {:conditional, [], [bound_guard, success, fallback]}
 
-          decision =
-            Enum.reduce(Enum.reverse(structural), success, fn {projection, nested_pattern}, body ->
-              nested_pattern_decision(projection, nested_pattern, body, fallback)
-            end)
+                :error ->
+                  success
+              end
 
-          elaborate_expr_checked(decision, expected, names, ctx, env)
+            success =
+              Enum.reduce(Enum.reverse(equalities), success, fn {left, right}, body ->
+                condition =
+                  {:binary_op, [category: :comparison, operator: :==], [left, right]}
+
+                {:conditional, [], [condition, body, fallback]}
+              end)
+
+            decision =
+              Enum.reduce(Enum.reverse(structural), success, fn {projection, nested_pattern}, body ->
+                nested_pattern_decision(projection, nested_pattern, body, fallback)
+              end)
+
+            elaborate_expr_checked(decision, expected, names, ctx, env)
+          end
         end
 
       {{:tuple, _tm, _elements}, {:tuple, _fm, _fallback_elements}} ->
@@ -10957,31 +11074,35 @@ defmodule Cure.Elab.Elaborator do
   defp try_tuple_match({:variable, _sm, _sn} = scrut, [{:match_arm, meta, body}], expected, names, ctx, env) do
     case Keyword.fetch!(meta, :pattern) do
       {:tuple, _tm, elems} = pattern when is_list(elems) ->
-        with {:ok, tuple_arity} <- tuple_pattern_arity(scrut, names, ctx, env),
-             :ok <- validate_tuple_pattern_arity(pattern, tuple_arity, length(elems)) do
-          case tuple_subs(elems, scrut) do
-            {:ok, subs} ->
-              b = single_body(body)
+        if Keyword.has_key?(meta, :guard) do
+          :not_applicable
+        else
+          with {:ok, tuple_arity} <- tuple_pattern_arity(scrut, names, ctx, env),
+               :ok <- validate_tuple_pattern_arity(pattern, tuple_arity, length(elems)) do
+            case tuple_subs(elems, scrut) do
+              {:ok, subs} ->
+                b = single_body(body)
 
-              case Enum.find(subs, fn {name, _projection} -> binds_any?(b, [name]) end) do
-                {name, _projection} ->
-                  {:error,
-                   {:unsupported_pattern,
-                    %{
-                      reason: :shadowed_tuple,
-                      name: name,
-                      span: pattern_binder_span(pattern, name),
-                      type_span: surface_expression_span(pattern),
-                      shadow_span: first_binding_span(body, name)
-                    }}}
+                case Enum.find(subs, fn {name, _projection} -> binds_any?(b, [name]) end) do
+                  {name, _projection} ->
+                    {:error,
+                     {:unsupported_pattern,
+                      %{
+                        reason: :shadowed_tuple,
+                        name: name,
+                        span: pattern_binder_span(pattern, name),
+                        type_span: surface_expression_span(pattern),
+                        shadow_span: first_binding_span(body, name)
+                      }}}
 
-                nil ->
-                  b2 = Enum.reduce(subs, b, fn {n, r}, acc -> subst_surface_var(acc, n, r) end)
-                  elaborate_expr_checked(b2, expected, names, ctx, env)
-              end
+                  nil ->
+                    b2 = Enum.reduce(subs, b, fn {n, r}, acc -> subst_surface_var(acc, n, r) end)
+                    elaborate_expr_checked(b2, expected, names, ctx, env)
+                end
 
-            {:error, :refutable_tuple_element} ->
-              lower_refutable_tuple_match(scrut, [{:match_arm, meta, body}], tuple_arity, expected, names, ctx, env)
+              {:error, :refutable_tuple_element} ->
+                lower_refutable_tuple_match(scrut, [{:match_arm, meta, body}], tuple_arity, expected, names, ctx, env)
+            end
           end
         end
 
@@ -10994,6 +11115,7 @@ defmodule Cure.Elab.Elaborator do
        when length(arms) >= 2 do
     patterns = Enum.map(arms, fn {:match_arm, meta, _body} -> Keyword.fetch!(meta, :pattern) end)
     {leading_pats, [last_pat]} = Enum.split(patterns, -1)
+    last_arm = List.last(arms)
 
     cond do
       Enum.all?(patterns, &match?({:tuple, _meta, _elements}, &1)) ->
@@ -11003,7 +11125,7 @@ defmodule Cure.Elab.Elaborator do
         end
 
       Enum.all?(leading_pats, &match?({:tuple, _meta, _elements}, &1)) and
-          match?({:variable, _vm, "_"}, last_pat) ->
+        match?({:variable, _vm, "_"}, last_pat) and not guarded_arm?(last_arm) ->
         with {:ok, tuple_arity} <- tuple_pattern_arity(scrut, names, ctx, env),
              :ok <- validate_tuple_pattern_arities(leading_pats, tuple_arity) do
           {leading_arms, [{:match_arm, last_meta, last_body}]} = Enum.split(arms, -1)
@@ -11453,17 +11575,27 @@ defmodule Cure.Elab.Elaborator do
   # against `expected` exactly. The fresh name is depth-unique (`$gscrut<n>`) so a
   # nested non-variable guarded match binds a distinct name.
   defp bind_once_guard(scrut_expr, arms, expected, names, ctx, env) do
-    with {:ok, scrut_core, scrut_type} <- elaborate_expr_typed(scrut_expr, names, ctx, env) do
-      fresh = "$gscrut" <> Integer.to_string(Context.length(ctx))
-      dom = Quote.reify(scrut_type, Context.length(ctx), Context.signature(ctx))
-      ctx1 = Context.extend(ctx, scrut_type)
-      names1 = [fresh | names]
-      expected1 = Subst.shift(expected, 1, 0)
+    case elaborate_expr_typed(scrut_expr, names, ctx, env) do
+      {:ok, scrut_core, scrut_type} ->
+        fresh = "$gscrut" <> Integer.to_string(Context.length(ctx))
+        dom = Quote.reify(scrut_type, Context.length(ctx), Context.signature(ctx))
+        ctx1 = Context.extend(ctx, scrut_type)
+        names1 = [fresh | names]
+        expected1 = Subst.shift(expected, 1, 0)
 
-      with {:ok, chain} <-
-             guard_chain({:variable, [], fresh}, arms, expected1, names1, ctx1, env, []) do
-        {:ok, {:app, {:lam, Cure.Core.Grade.unrestricted(), dom, chain}, scrut_core}}
-      end
+        with {:ok, chain} <-
+               guard_chain({:variable, [], fresh}, arms, expected1, names1, ctx1, env, []) do
+          {:ok, {:app, {:lam, Cure.Core.Grade.unrestricted(), dom, chain}, scrut_core}}
+        end
+
+      {:error, {:unsolved_metavariables, _}} ->
+        # A polymorphic nullary constructor scrutinee (e.g. `None()` substituted
+        # by an outer branch) cannot be inferred standalone, but a pin/equality
+        # guard in the chain provides the expected type bidirectionally.
+        guard_chain(scrut_expr, arms, expected, names, ctx, env, [])
+
+      {:error, _} = error ->
+        error
     end
   end
 
@@ -11517,28 +11649,39 @@ defmodule Cure.Elab.Elaborator do
 
   # A guarded arm becomes a `:case` on the inductive Bool (`bool_case/5`); an
   # unguarded catch-all before the end shadows every later arm and closes the
-  # chain early.
-  defp guard_chain(scrut_expr, [{:match_arm, meta, body} | rest], expected, names, ctx, env, acc) do
+  # chain early. If a remaining unguarded arm is refutable (literal/constructor/
+  # tuple) or a remaining guarded arm is a constructor pattern (e.g. `Some(^a)`
+  # after a leading `^expected`), hand the remaining arms back to
+  # `elaborate_match` so the full match pipeline handles them.
+  defp guard_chain(scrut_expr, [{:match_arm, meta, body} | rest] = remaining, expected, names, ctx, env, acc) do
     pat = Keyword.fetch!(meta, :pattern)
 
     case Keyword.get(meta, :guard) do
       nil ->
-        bind_catchall_body(scrut_expr, pat, single_body(body), expected, names, ctx, env)
+        if catchall_pat?(pat) or acc == [] do
+          bind_catchall_body(scrut_expr, pat, single_body(body), expected, names, ctx, env)
+        else
+          elaborate_match(scrut_expr, remaining, expected, names, ctx, env)
+        end
 
       guard ->
-        with {:ok, guard_expr} <- guard_bind(scrut_expr, pat, guard),
-             {:ok, body_expr} <- guard_bind(scrut_expr, pat, single_body(body)),
-             {:ok, test} <-
-               elaborate_expr_checked(guard_expr, bool_type_term(Context.signature(ctx)), names, ctx, env),
-             {:ok, tt} <- elaborate_expr_checked(body_expr, expected, names, ctx, env),
-             # Warn for THIS arm before recursing into the later ones. The check needs only
-             # `test` and `acc`, both bound here; running it after the recursion meant every
-             # later arm had already recorded its own warning, so `GuardLint.warnings/0` —
-             # which restores insertion order by reversing a prepended list — handed back a
-             # chain's shadow warnings in descending arm index.
-             :ok <- maybe_warn_shadowed(test, acc, ctx),
-             {:ok, ff} <- guard_chain(scrut_expr, rest, expected, names, ctx, env, acc ++ [test]) do
-          {:ok, bool_case(test, expected, tt, ff, ctx)}
+        if acc != [] and match?({:function_call, _m, _args}, pat) do
+          elaborate_match(scrut_expr, remaining, expected, names, ctx, env)
+        else
+          with {:ok, guard_expr} <- guard_bind(scrut_expr, pat, guard),
+               {:ok, body_expr} <- guard_bind(scrut_expr, pat, single_body(body)),
+               {:ok, test} <-
+                 elaborate_expr_checked(guard_expr, bool_type_term(Context.signature(ctx)), names, ctx, env),
+               {:ok, tt} <- elaborate_expr_checked(body_expr, expected, names, ctx, env),
+               # Warn for THIS arm before recursing into the later ones. The check needs only
+               # `test` and `acc`, both bound here; running it after the recursion meant every
+               # later arm had already recorded its own warning, so `GuardLint.warnings/0` —
+               # which restores insertion order by reversing a prepended list — handed back a
+               # chain's shadow warnings in descending arm index.
+               :ok <- maybe_warn_shadowed(test, acc, ctx),
+               {:ok, ff} <- guard_chain(scrut_expr, rest, expected, names, ctx, env, acc ++ [test]) do
+            {:ok, bool_case(test, expected, tt, ff, ctx)}
+          end
         end
     end
   end
@@ -11563,7 +11706,7 @@ defmodule Cure.Elab.Elaborator do
 
   defp bind_catchall_body(scrut_expr, {:variable, _m, name} = pattern, body, expected, names, ctx, env) do
     cond do
-      not match?({:variable, _sm, _sn}, scrut_expr) -> complex_guard_scrutinee_error(scrut_expr)
+      not guard_substitutable_scrutinee?(scrut_expr) -> complex_guard_scrutinee_error(scrut_expr)
       binds_any?(body, [name]) -> shadowed_guard_error(pattern, name, body, :body)
       true -> elaborate_expr_checked(subst_surface_var(body, name, scrut_expr), expected, names, ctx, env)
     end
@@ -11584,7 +11727,7 @@ defmodule Cure.Elab.Elaborator do
 
   defp guard_bind(scrut_expr, {:variable, _m, name} = pattern, expr) do
     cond do
-      not match?({:variable, _sm, _sn}, scrut_expr) -> complex_guard_scrutinee_error(scrut_expr)
+      not guard_substitutable_scrutinee?(scrut_expr) -> complex_guard_scrutinee_error(scrut_expr)
       binds_any?(expr, [name]) -> shadowed_guard_error(pattern, name, expr, :guard_or_body)
       true -> {:ok, subst_surface_var(expr, name, scrut_expr)}
     end
@@ -11594,6 +11737,10 @@ defmodule Cure.Elab.Elaborator do
     do: tuple_guard_bind(scrut_expr, pats, expr, pattern)
 
   defp guard_bind(_scrut, pattern, _expr), do: guarded_pattern_shape_error(pattern)
+
+  defp guard_substitutable_scrutinee?({:variable, _m, _n}), do: true
+  defp guard_substitutable_scrutinee?({:function_call, _m, []}), do: true
+  defp guard_substitutable_scrutinee?(_), do: false
 
   # Multi-parameter function clauses desugar to a match over a flat tuple of
   # formal arguments. Such a tuple pattern is irrefutable when every leaf is a
@@ -11963,6 +12110,32 @@ defmodule Cure.Elab.Elaborator do
   # `:case` on the inductive Bool (through the general `:conditional` clause). No
   # matrix-compiler or kernel change.
 
+  # Run nested-pattern matrix compilation and single-level constructor guard
+  # folding, respecting any interleaved guarded variable arms (such as top-level
+  # pin patterns `^x`). A leading guarded variable arm is left for
+  # `try_guard_match` to peel off first; a guarded variable arm that appears
+  # AFTER constructor/literal/tuple arms becomes a `_ -> match scrut | tail`
+  # continuation so earlier arms fall through to it in source order.
+  defp desugar_ctor_and_nested_arms(arms, scrut_expr) do
+    case Enum.split_while(arms, &(not guarded_var_arm?(&1))) do
+      {[], _all} ->
+        {:ok, arms}
+
+      {prefix, [_ | _] = tail} ->
+        continuation =
+          {:match_arm, [pattern: {:variable, [], "_"}], [{:pattern_match, [], [scrut_expr | tail]}]}
+
+        with {:ok, nested} <- desugar_nested_arms(prefix ++ [continuation], scrut_expr) do
+          desugar_ctor_guards(nested, scrut_expr)
+        end
+
+      {_all, []} ->
+        with {:ok, nested} <- desugar_nested_arms(arms, scrut_expr) do
+          desugar_ctor_guards(nested, scrut_expr)
+        end
+    end
+  end
+
   defp ctor_guarded_arm?({:match_arm, meta, _body}) do
     Keyword.has_key?(meta, :guard) and
       match?({:function_call, _m, _args}, Keyword.get(meta, :pattern))
@@ -12232,7 +12405,7 @@ defmodule Cure.Elab.Elaborator do
   defp arm_pattern({:match_arm, meta, _body}), do: Keyword.fetch!(meta, :pattern)
 
   defp default_arm?({:match_arm, meta, _body}),
-    do: match?({:variable, _m, _v}, Keyword.fetch!(meta, :pattern))
+    do: not Keyword.has_key?(meta, :guard) and match?({:variable, _m, _v}, Keyword.fetch!(meta, :pattern))
 
   defp arm_has_nested?({:match_arm, meta, _body}) do
     case Keyword.fetch!(meta, :pattern) do
@@ -14991,6 +15164,24 @@ defmodule Cure.Elab.Elaborator do
     if Keyword.get(meta, :name) == name, do: replacement, else: call
   end
 
+  defp subst_surface_var({:match_arm, meta, children}, name, replacement) when is_list(children) do
+    pattern = Keyword.get(meta, :pattern)
+
+    meta =
+      if pattern do
+        Keyword.put(meta, :pattern, subst_surface_pin_pattern(pattern, name, replacement))
+      else
+        meta
+      end
+
+    if name in pattern_binders(pattern) do
+      {:match_arm, meta, children}
+    else
+      {:match_arm, subst_surface_meta(meta, name, replacement),
+       Enum.map(children, &subst_surface_var(&1, name, replacement))}
+    end
+  end
+
   defp subst_surface_var({tag, meta, children}, name, replacement) when is_list(children),
     do:
       {tag, subst_surface_meta(meta, name, replacement), Enum.map(children, &subst_surface_var(&1, name, replacement))}
@@ -15004,9 +15195,52 @@ defmodule Cure.Elab.Elaborator do
   # that renames `x` leaves the `x` inside `f(x)` untouched, and it reaches the
   # kernel as an undefined `{:global, :x}`.
   defp subst_surface_meta(meta, name, replacement) when is_list(meta) do
-    case Keyword.fetch(meta, :callee) do
-      {:ok, callee} ->
-        Keyword.put(meta, :callee, subst_surface_var(callee, name, replacement))
+    meta =
+      case Keyword.fetch(meta, :callee) do
+        {:ok, callee} ->
+          Keyword.put(meta, :callee, subst_surface_var(callee, name, replacement))
+
+        :error ->
+          meta
+      end
+
+    meta =
+      case Keyword.fetch(meta, :guard) do
+        {:ok, guard} ->
+          Keyword.put(meta, :guard, subst_surface_var(guard, name, replacement))
+
+        :error ->
+          meta
+      end
+
+    case Keyword.fetch(meta, :pattern) do
+      {:ok, pattern} ->
+        Keyword.put(meta, :pattern, subst_surface_pin_pattern(pattern, name, replacement))
+
+      :error ->
+        meta
+    end
+  end
+
+  # Inside a pattern, only `{:pin, _, [inner]}` references outer-scope variables;
+  # ordinary `{:variable, _, _}` nodes are binders and must not be substituted.
+  defp subst_surface_pin_pattern({:pin, pmeta, [inner]}, name, replacement),
+    do: {:pin, pmeta, [subst_surface_var(inner, name, replacement)]}
+
+  defp subst_surface_pin_pattern({tag, pmeta, children}, name, replacement) when is_list(children),
+    do: {tag, pmeta, Enum.map(children, &subst_surface_pin_pattern(&1, name, replacement))}
+
+  defp subst_surface_pin_pattern(other, _name, _replacement), do: other
+
+  defp subst_guard_meta(meta, subs) do
+    case Keyword.fetch(meta, :guard) do
+      {:ok, guard} ->
+        guard2 =
+          Enum.reduce(subs, guard, fn {n, r}, acc ->
+            subst_surface_var(acc, n, r)
+          end)
+
+        Keyword.put(meta, :guard, guard2)
 
       :error ->
         meta
@@ -15056,6 +15290,7 @@ defmodule Cure.Elab.Elaborator do
   # patterns. Constructor NAMES live in meta (`name:`), never as children, so this
   # never mistakes a constructor for a binder.
   defp pattern_binders({:variable, _meta, v}), do: [v]
+  defp pattern_binders({:pin, _meta, _children}), do: []
 
   # `n: Int` (a UNION type member) or `rest: Bool | Atom` (a sub-union) — the bound
   # name is a bare STRING in the child list (`parser.ex` `maybe_wrap_as/2`'s `:colon`
