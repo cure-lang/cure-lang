@@ -203,6 +203,17 @@
           }
         },
         {
+          "match": "^\\s*(?:(local)\\s+)?(const)\\s+(?=[a-z_])",
+          "captures": {
+            "1": {
+              "name": "keyword.control.cure"
+            },
+            "2": {
+              "name": "keyword.control.cure"
+            }
+          }
+        },
+        {
           "match": "\\b(requires)\\s+(?=[A-Z])",
           "captures": {
             "1": {
@@ -227,6 +238,17 @@
           }
         },
         {
+          "match": "^\\s*(proof)\\s+([a-z_][a-zA-Z0-9_$]*\\??)(?=\\s*:)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.cure"
+            },
+            "2": {
+              "name": "entity.name.function.cure"
+            }
+          }
+        },
+        {
           "match": "\\b(proof)\\s+(chain)\\b",
           "captures": {
             "1": {
@@ -242,6 +264,25 @@
           "captures": {
             "1": {
               "name": "keyword.control.cure"
+            }
+          }
+        },
+        {
+          "match": "^\\s*(induction|case|rewrite|simplify|simp\\?|conv|obtain|assert_type)(?![a-zA-Z0-9_$?])",
+          "captures": {
+            "1": {
+              "name": "keyword.control.cure"
+            }
+          }
+        },
+        {
+          "match": "\\b(by)\\s+(search|positivity|decide|omega|assumption|ring|ext)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.control.cure"
+            },
+            "2": {
+              "name": "support.function.builtin.cure"
             }
           }
         },
@@ -269,7 +310,7 @@
           }
         },
         {
-          "match": "^\\s*(syntax|example|literal)\\s+((?!\\b(?:mod|fn|let|type|typealias|opaque|primitive|indexed|indices|rec|proto|impl|local|use|as|interface|implementation|deriving|match|pickup|if|elif|else|then|for|do|end|in|try|catch|finally|throw|return|yield|spawn|send|receive|after|when|where|and|or|not|band|bor|bxor|bsl|bsr|bnot|extern|quote|unsafe|actor|app|behavior|fsm|sup|proof|macro)\\b)[a-z_][a-zA-Z0-9_$]*\\??)",
+          "match": "^\\s*(syntax|tactic|example|literal)\\s+((?!\\b(?:mod|fn|let|type|typealias|opaque|primitive|indexed|indices|rec|proto|impl|local|use|as|interface|implementation|deriving|match|pickup|if|elif|else|then|for|do|end|in|try|catch|finally|throw|return|yield|spawn|send|receive|after|when|where|and|or|not|band|bor|bxor|bsl|bsr|bnot|extern|quote|unsafe|actor|app|behavior|fsm|sup|proof|macro)\\b)[a-z_][a-zA-Z0-9_$]*\\??)",
           "captures": {
             "1": {
               "name": "keyword.control.cure"
@@ -468,7 +509,7 @@
         },
         {
           "name": "keyword.operator.range.cure",
-          "match": "\\.\\.=?"
+          "match": "\\.\\.\\.|\\.\\.=?"
         },
         {
           "name": "keyword.operator.cure",

@@ -2328,13 +2328,14 @@ defmodule Cure.LSP.Server do
   @semantic_containers ~w(actor app behavior fsm sup proof)
   @semantic_heads ~w(requires precedencegroup)
   @semantic_fixities ~w(infix prefix postfix)
-  @semantic_proof_words ~w(have because rewrite simplify induction case)
+  @semantic_proof_words ~w(have because rewrite simplify simp? induction case conv obtain assert_type)
+  @semantic_solvers ~w(search positivity decide omega assumption ring ext)
 
   @doc false
   def semantic_vocabulary do
     %{
       containers: @semantic_containers,
-      words: @semantic_containers ++ @semantic_heads ++ @semantic_fixities ++ @semantic_proof_words
+      words: @semantic_containers ++ @semantic_heads ++ @semantic_fixities ++ @semantic_proof_words ++ ~w(const by)
     }
   end
 
@@ -2365,20 +2366,44 @@ defmodule Cure.LSP.Server do
   defp semantic_keyword?(%Token{type: :keyword}, _prev, _next, _text), do: true
 
   # `actor Counter`, `requires Ord`, `precedencegroup Additive`,
-  # `infix `<+>``, `proof chain`, and proof steps such as `have fact = ...`
-  # unless the word stands as a name: `fn proof(x: Int)`, `let case = 1`.
+  # `infix `<+>``, `proof chain`, `proof name : ...`, `const name = ...`,
+  # `by omega`, and proof steps such as `have fact = ...` unless the word
+  # stands as a name: `fn proof(x: Int)`, `let case = 1`.
   defp semantic_keyword?(%Token{type: :identifier, value: word} = token, prev, next, text) do
     cond do
-      word == "proof" and word?(next, "chain") and same_line?(token, next) -> true
-      word == "chain" -> word?(prev, "proof") and same_line?(prev, token)
-      word in @semantic_containers or word in @semantic_heads -> same_line_type_name?(token, next, text)
-      word in @semantic_fixities -> same_line?(token, next) and quoted_identifier?(next, text)
-      word in @semantic_proof_words -> not name_position?(prev, next)
-      true -> false
+      word == "proof" and word?(next, "chain") and same_line?(token, next) ->
+        true
+
+      word == "proof" and line_start?(prev, token) and same_line_lower_name?(token, next, text) ->
+        true
+
+      word == "chain" ->
+        word?(prev, "proof") and same_line?(prev, token)
+
+      word == "const" and (line_start?(prev, token) or match?(%Token{type: :keyword, value: :local}, prev)) ->
+        same_line_lower_name?(token, next, text)
+
+      word == "by" ->
+        same_line?(token, next) and match?(%Token{type: :identifier, value: s} when s in @semantic_solvers, next)
+
+      word in @semantic_containers or word in @semantic_heads ->
+        same_line_type_name?(token, next, text)
+
+      word in @semantic_fixities ->
+        same_line?(token, next) and quoted_identifier?(next, text)
+
+      word in @semantic_proof_words ->
+        not name_position?(prev, next)
+
+      true ->
+        false
     end
   end
 
   defp semantic_keyword?(_token, _prev, _next, _text), do: false
+
+  defp line_start?(nil, _token), do: true
+  defp line_start?(prev, token), do: not same_line?(prev, token)
 
   defp same_line?(%Token{span: a}, %Token{span: b}), do: a.end_line == b.start_line
   defp same_line?(_a, _b), do: false
@@ -2390,6 +2415,12 @@ defmodule Cure.LSP.Server do
     do: same_line?(token, next) and not quoted_identifier?(next, text)
 
   defp same_line_type_name?(_token, _next, _text), do: false
+
+  defp same_line_lower_name?(token, %Token{type: :identifier, value: <<c, _::binary>>} = next, text)
+       when c in ?a..?z or c == ?_,
+       do: same_line?(token, next) and not quoted_identifier?(next, text)
+
+  defp same_line_lower_name?(_token, _next, _text), do: false
 
   defp quoted_identifier?(%Token{type: :identifier, span: span}, text),
     do: binary_part(text, span.start_byte, 1) == "`"

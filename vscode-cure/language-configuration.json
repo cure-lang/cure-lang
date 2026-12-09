@@ -56,7 +56,7 @@
     ]
   ],
   "indentationRules": {
-    "increaseIndentPattern": "^\\s*(mod|type|typealias|rec|interface|implementation|proto|impl|actor|sup|app|fsm|macro|match|pickup|if|elif|else|try|catch|finally|receive|after|on_[a-z_]+)\\b|^\\s*fn\\b[^=]*$|(=>|\\bdo)\\s*$",
+    "increaseIndentPattern": "^\\s*(mod|type|typealias|rec|interface|implementation|proto|impl|actor|behavior|sup|app|fsm|proof|macro|precedencegroup|match|pickup|if|elif|else|try|catch|finally|receive|after|induction|case|because|on_[a-z_]+)\\b|^\\s*fn\\b[^=]*$|(=>|\\bdo)\\s*$",
     "decreaseIndentPattern": "^\\s*(elif|else|catch|finally|after)\\b",
     "indentNextLinePattern": "(^|[^=!<>])=\\s*$|->\\s*$",
     "unIndentedLinePattern": "^\\s*let\\b(?!.*(=|->)\\s*$)"

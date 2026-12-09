@@ -1,6 +1,6 @@
 {
   "name": "tree-sitter-cure",
-  "version": "0.1.0",
+  "version": "0.40.0",
   "description": "Lexical tree-sitter grammar for the Cure programming language",
   "license": "MIT",
   "tree-sitter": [

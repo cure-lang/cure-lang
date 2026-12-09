@@ -42,10 +42,11 @@ export default function(hljs) {
 
   const LITERALS = ['true', 'false', 'nil'];
 
-  // Identifiers are `\w+` optionally followed by a single `?` or `!`.
-  // Using `$pattern` with the suffix means `if?` and `mod!` lex as a
-  // single word and never match the bare keywords.
-  const IDENT_PATTERN = /[A-Za-z_][A-Za-z0-9_]*[?!]?/;
+  // Identifiers may end with a single `?` predicate suffix (`even?`).
+  // `!` is never part of an identifier, so `a!=b` lexes as `a`, `!=`, `b`.
+  // Using `$pattern` with `\??` means `if?` lexes as a single word and never
+  // matches the bare keyword `if`.
+  const IDENT_PATTERN = /[A-Za-z_][A-Za-z0-9_$]*\??/;
 
   const KEYWORDS = {
     $pattern: IDENT_PATTERN,
@@ -117,10 +118,10 @@ export default function(hljs) {
   const NUMBER = {
     scope: 'number',
     variants: [
-      { match: /\b0b[01][01_]*\b/ },                                // binary
-      { match: /\b0x[0-9a-fA-F][0-9a-fA-F_]*\b/ },                  // hex
-      { match: /\b\d[\d_]*\.\d[\d_]*(?:[eE][+-]?\d[\d_]*)?\b/ },    // float
-      { match: /\b\d[\d_]*\b/ }                                     // int
+      { match: /\b0[bB][01][01_]*\b/ },                                      // binary
+      { match: /\b0[oO][0-7][0-7_]*\b/ },                                    // octal
+      { match: /\b0[xX][0-9a-fA-F][0-9a-fA-F_]*\b/ },                        // hex
+      { match: /\b\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d[\d_]*)?\b/ }         // decimal / float
     ],
     relevance: 0
   };
@@ -231,7 +232,7 @@ export default function(hljs) {
     contains: [
       {
         scope: 'title.function',
-        match: /[a-z_][A-Za-z0-9_]*[?!]?/
+        match: /`[^`\n]*`|[a-z_][A-Za-z0-9_$]*\??/
       }
     ]
   };
@@ -256,15 +257,21 @@ export default function(hljs) {
     scope: 'keyword',
     variants: [
       { match: new RegExp(LINE_START + 'have(?=\\s+[a-z_])') },
+      { match: new RegExp(LINE_START + '(?:local\\s+)?const(?=\\s+[a-z_])') },
       { match: /\brequires(?=\s+[A-Z])/ },
       { match: new RegExp(LINE_START + 'precedencegroup(?=\\s+[A-Z])') },
       { match: new RegExp(LINE_START + '(?:infix|prefix|postfix)(?=\\s+`)') },
+      { match: new RegExp(LINE_START + 'proof(?=\\s+[a-z_][a-zA-Z0-9_$]*\\??\\s*:)') },
       { match: /\bproof\s+chain\b/ },
       { match: new RegExp(LINE_START + 'because\\b') },
+      {
+        match: new RegExp(LINE_START + '(?:induction|case|rewrite|simplify|simp\\?|conv|obtain|assert_type)(?![a-zA-Z0-9_$?])')
+      },
+      { match: /\bby(?=\s+(?:search|positivity|decide|omega|assumption|ring|ext)\b)/ },
       // Macro entries
       { match: /\b(?:syntax\s+family|expands\s+with|computed(?:\s+directly)?\s+by)\b/ },
       {
-        match: new RegExp(LINE_START + '(?:syntax|accepts|expands|literal|example|explain|fail|' +
+        match: new RegExp(LINE_START + '(?:syntax|tactic|accepts|expands|literal|example|explain|fail|' +
           'open|includes|optional|repeated|one_or_more|keyword)\\b')
       },
       { match: /\b(?:becomes|contextual)\b/ },
@@ -304,8 +311,8 @@ export default function(hljs) {
   // lookup never fires on it.
   // --------------------------------------------------------------------------
 
-  const PREDICATE_OR_EFFECT_IDENT = {
-    match: /[a-z_][A-Za-z0-9_]*[?!]/
+  const PREDICATE_IDENT = {
+    match: /[a-z_][A-Za-z0-9_$]*\?/
   };
 
   // --------------------------------------------------------------------------
@@ -322,8 +329,8 @@ export default function(hljs) {
     variants: [
       { match: /<-\|/, relevance: 10 },
       { match: /\u2709/, relevance: 10 },                           // ✉
-      { match: /-->|<-|<>|\|>|->|=>|\.\.=|\.\.|==|!=|<=|>=|\+\+|--|\*\*|::|\+=|-=|\*=|\/=/ },
-      { match: /[+\-*/%=<>|^!&]/ }
+      { match: /-->|<-|<>|\|>|->|=>|\.\.\.|\.\.=|\.\.|==|!=|<=|>=|\+\+|--|\*\*|::|\+=|-=|\*=|\/=/ },
+      { match: /[+\-*/%=<>|^!&~\\]/ }
     ],
     relevance: 0
   };
@@ -351,14 +358,14 @@ export default function(hljs) {
       CALLBACK,
       FUNCTION_DECL,
       // Must come before MODULE_OR_TYPE (harmless, since predicates are
-      // lowercase-led) and before OPERATOR (so `!`/`?` don't split off).
-      PREDICATE_OR_EFFECT_IDENT,
+      // lowercase-led) and before OPERATOR (so `?` doesn't split off).
+      PREDICATE_IDENT,
       MODULE_OR_TYPE,
       NUMBER,
       OPERATOR,
-      // Tuple / map opener punctuation -- purely cosmetic so the `%`
-      // doesn't get picked up as a lone modulo operator.
-      { match: /%\[|%\{/, scope: 'punctuation' }
+      // Tuple / map / quasiquote-splice opener punctuation -- purely cosmetic
+      // so the `%`/`$` doesn't get picked up as a lone operator.
+      { match: /%\[|%\{|\$\(/, scope: 'punctuation' }
     ]
   };
 }

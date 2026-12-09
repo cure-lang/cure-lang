@@ -21,7 +21,7 @@ brackets = [
 #   - opens a `match` / `pickup`, at line start or after `=` / `->`;
 #   - is a `syntax family` head.
 # FSM transitions are left alone: some have an indented `update`, most do not.
-increase_indent_pattern = '(=|->)\s*(#.*)?$|^\s*(mod|type|typealias|rec|interface|implementation|proto|impl|actor|sup|app|fsm|proof|macro|try|catch|finally|receive|after|explain)\b[^=]*$|(^\s*|=\s*|->\s*)(match|pickup)\b.*$|^\s*syntax\s+family\b'
+increase_indent_pattern = '(=|->)\s*(#.*)?$|^\s*(mod|type|typealias|rec|interface|implementation|proto|impl|actor|behavior|sup|app|fsm|proof|macro|precedencegroup|try|catch|finally|receive|after|induction|case|because|explain)\b[^=]*$|(^\s*|=\s*|->\s*)(match|pickup)\b.*$|^\s*syntax\s+family\b'
 
 # `else` is deliberately absent: in Cure it is usually a `pickup` arm, which
 # sits at the same level as the arms before it.

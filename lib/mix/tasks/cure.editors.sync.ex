@@ -46,7 +46,7 @@ defmodule Mix.Tasks.Cure.Editors.Sync do
   # Words that open or link macro entries. The parser matches them as
   # identifiers, so the lexer has no list of them.
   @macro_vocabulary ~w(
-    syntax family accepts expands with computed directly by literal example explain
+    syntax tactic family accepts expands with computed directly by literal example explain
     fail open includes optional repeated one_or_more keyword becomes
     contextual is because
   )

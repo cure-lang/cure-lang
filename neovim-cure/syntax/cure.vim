@@ -26,14 +26,18 @@ syn match cureContainer "\<\(actor\|app\|behavior\|fsm\|sup\|proof\)\ze\s\+\u"
 
 " Contextual keywords: identifiers except in these positions.
 syn match cureKeyword "^\s*\zs\(have\)\ze\s\+\l"
+syn match cureKeyword "^\s*\(local\s\+\)\=\zs\(const\)\ze\s\+\l"
 syn match cureKeyword "\<requires\ze\s\+\u"
 syn match cureKeyword "^\s*\zs\(precedencegroup\)\ze\s\+\u"
 syn match cureKeyword "^\s*\zs\(infix\|prefix\|postfix\)\ze\s\+`"
+syn match cureKeyword "^\s*\zs\(proof\)\ze\s\+[a-z_][a-zA-Z0-9_$]*?\?\s*:"
 syn match cureKeyword "\<proof\s\+chain\>"
 syn match cureKeyword "^\s*\zs\(because\)\>"
+syn match cureKeyword "^\s*\zs\(induction\|case\|rewrite\|simplify\|simp?\|conv\|obtain\|assert_type\)\([a-zA-Z0-9_$?]\)\@!"
+syn match cureKeyword "\<by\ze\s\+\(search\|positivity\|decide\|omega\|assumption\|ring\|ext\)\>"
 
 " Macro entries: these words only mean something at the start of a line.
-syn match cureKeyword "^\s*\zs\(syntax\|accepts\|expands\|literal\|example\|explain\|fail\|open\|includes\|optional\|repeated\|one_or_more\|keyword\)\>"
+syn match cureKeyword "^\s*\zs\(syntax\|tactic\|accepts\|expands\|literal\|example\|explain\|fail\|open\|includes\|optional\|repeated\|one_or_more\|keyword\)\>"
 syn match cureKeyword "\<\(syntax\s\+family\|expands\s\+with\|computed\s\+\(directly\s\+\)\=by\)\>"
 syn match cureKeyword "\<\(becomes\|contextual\)\>"
 syn match cureKeyword ">\s*\zs\(is\)\>"
@@ -75,6 +79,7 @@ syn match cureNumber "\<0[oO][0-7_]\+\>"
 syn match cureNumber "\<[0-9][0-9_]*\(\.[0-9][0-9_]*\)\?\([eE][+-]\?[0-9]\+\)\?\>"
 
 " Operators & Special Punctuation
+syn match cureOperator "\.\.\.\|\.\.=\?"
 syn match cureOperator "[=|&\-+*/%<>!^~\\]\+"
 syn match cureArrow "->"
 syn match cureFatArrow "=>"

@@ -35,10 +35,10 @@ const CONTAINERS = [
 // Words that open or link macro entries (`syntax family`, `accepts`,
 // `expands with`, ...). Identifiers lexically.
 const MACRO_VOCABULARY = [
-  'syntax', 'family', 'accepts', 'expands', 'with', 'computed', 'directly',
-  'by', 'literal', 'example', 'explain', 'fail', 'open', 'includes',
-  'optional', 'repeated', 'one_or_more', 'keyword', 'becomes', 'contextual',
-  'is', 'because',
+  'syntax', 'tactic', 'family', 'accepts', 'expands', 'with', 'computed',
+  'directly', 'by', 'literal', 'example', 'explain', 'fail', 'open',
+  'includes', 'optional', 'repeated', 'one_or_more', 'keyword', 'becomes',
+  'contextual', 'is', 'because',
 ];
 
 module.exports = {

@@ -17,6 +17,13 @@
     ],
     "description": "Function definition"
   },
+  "Constant": {
+    "prefix": "const",
+    "body": [
+      "const ${1:name}: ${2:Int} = ${3:0}"
+    ],
+    "description": "Module-level constant definition"
+  },
   "Type Definition": {
     "prefix": "type",
     "body": [
@@ -27,35 +34,73 @@
   "Record Definition": {
     "prefix": "rec",
     "body": [
-      "rec ${1:Point} = {",
-      "  ${2:x}: ${3:Int},",
-      "  ${4:y}: ${5:Int}",
-      "}"
+      "rec ${1:Point}",
+      "  ${2:x}: ${3:Int}",
+      "  ${4:y}: ${5:Int}"
     ],
     "description": "Record type definition"
+  },
+  "Match Expression": {
+    "prefix": "match",
+    "body": [
+      "match ${1:value}",
+      "  ${2:Pattern} -> $0"
+    ],
+    "description": "Pattern match expression"
+  },
+  "Pickup Expression": {
+    "prefix": "pickup",
+    "body": [
+      "pickup",
+      "  ${1:condition} -> ${2:expr}",
+      "  else -> $0"
+    ],
+    "description": "Multi-branch conditional expression"
   },
   "Actor Definition": {
     "prefix": "actor",
     "body": [
-      "actor ${1:Worker}",
-      "  state State = { count: Int }",
+      "use Std.Actor",
       "",
-      "  fn init() -> State =",
-      "    State{ count: 0 }",
-      "  $0"
+      "actor ${1:Worker}",
+      "  state ${2:Int}",
+      "  initial ${3:0}",
+      "  messages ${4:Atom}",
+      "  handle_cast",
+      "    $0"
     ],
     "description": "OTP Actor container definition"
   },
   "FSM Definition": {
     "prefix": "fsm",
     "body": [
-      "fsm ${1:Door}",
-      "  state Closed | Open | Locked",
-      "  event toggle!",
+      "use Std.Fsm",
       "",
-      "  transition Closed + toggle! -> Open",
+      "fsm ${1:Door} with ${2:Int}",
+      "  ${3:Closed} --${4:Toggle}--> ${5:Open}",
+      "  ${5:Open}   --${4:Toggle}--> ${3:Closed}",
       "  $0"
     ],
     "description": "Typed Finite State Machine definition"
+  },
+  "Proof Container": {
+    "prefix": "proof",
+    "body": [
+      "proof ${1:Laws}",
+      "  fn ${2:law}(${3:x}: ${4:Nat}) -> Equivalent(${4:Nat}, ${3:x}, ${3:x}) =",
+      "    reflexive(${3:x})"
+    ],
+    "description": "Proof container declaration"
+  },
+  "Induction Proof": {
+    "prefix": "induction",
+    "body": [
+      "induction ${1:n}",
+      "  case Z =>",
+      "    simplify",
+      "  case S(k, ih) =>",
+      "    $0"
+    ],
+    "description": "Structural induction proof block"
   }
 }

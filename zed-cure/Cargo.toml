@@ -1,6 +1,6 @@
 [package]
 name = "zed-cure"
-version = "0.34.0"
+version = "0.40.0"
 edition = "2021"
 
 [lib]

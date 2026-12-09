@@ -46,13 +46,14 @@
   (identifier) @property
   (#any-of? @_cardinality "optional" "repeated" "one_or_more"))
 
-; Rule dispatch keyword: `syntax twice <n: Code> ...`, `example twice 21 ...`
+; Rule dispatch keyword: `syntax twice <n: Code> ...`, `tactic close becomes simplify`,
+; `example twice 21 ...`
 ((newline)
   .
   (identifier) @_head
   .
   (identifier) @function.macro
-  (#any-of? @_head "syntax" "example" "literal"))
+  (#any-of? @_head "syntax" "tactic" "example" "literal"))
 
 ; Lifecycle callbacks in container bodies: `on_start`, `on_transition`, ...
 ((newline)
@@ -65,7 +66,7 @@
   .
   (identifier) @keyword
   (#any-of? @keyword
-    "syntax" "accepts" "expands" "literal" "example" "explain" "fail" "open"
+    "syntax" "tactic" "accepts" "expands" "literal" "example" "explain" "fail" "open"
     "includes" "optional" "repeated" "one_or_more" "keyword"))
 
 ; Two-word heads: `syntax family`, `expands with`, `computed by`
@@ -146,6 +147,32 @@
   (quoted_identifier)
   (#any-of? @keyword "infix" "prefix" "postfix"))
 
+; `const name: Type = expr` / `local const name = expr`
+((newline)
+  .
+  (identifier) @keyword
+  .
+  (identifier)
+  (#eq? @keyword "const"))
+((keyword) @_local
+  .
+  (identifier) @keyword
+  .
+  (identifier)
+  (#eq? @_local "local")
+  (#eq? @keyword "const"))
+
+; Inline equality proof: `proof name : lhs == rhs`
+((newline)
+  .
+  (identifier) @keyword
+  .
+  (identifier) @function
+  .
+  (operator) @_colon
+  (#eq? @keyword "proof")
+  (#eq? @_colon ":"))
+
 ; `proof chain` blocks and their `because ...` justifications
 ((newline)
   .
@@ -163,6 +190,20 @@
   .
   (identifier) @keyword
   (#eq? @keyword "because"))
+
+; Proof commands and tactics: `induction`, `case`, `rewrite`, `simplify`,
+; `simp?`, `conv`, `obtain`, `assert_type`, `by <solver>`
+((newline)
+  .
+  (identifier) @keyword
+  (#any-of? @keyword
+    "induction" "case" "rewrite" "simplify" "simp?" "conv" "obtain" "assert_type"))
+((identifier) @keyword
+  .
+  (identifier) @function.builtin
+  (#eq? @keyword "by")
+  (#any-of? @function.builtin
+    "search" "positivity" "decide" "omega" "assumption" "ring" "ext"))
 
 ; Category after a hole: `<x: Code> is Statement`
 ((operator) @_close

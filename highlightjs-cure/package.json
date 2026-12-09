@@ -1,6 +1,6 @@
 {
   "name": "highlightjs-cure",
-  "version": "0.1.0",
+  "version": "0.40.0",
   "description": "Highlight.js language definition for the Cure programming language",
   "keywords": [
     "highlight.js",

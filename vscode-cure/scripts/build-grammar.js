@@ -169,14 +169,27 @@ const grammar = {
     contextual: {
       patterns: [
         { match: '^\\s*(have)\\s+(?=[a-z_])', captures: { 1: { name: 'keyword.control.cure' } } },
+        { match: '^\\s*(?:(local)\\s+)?(const)\\s+(?=[a-z_])', captures: { 1: { name: 'keyword.control.cure' }, 2: { name: 'keyword.control.cure' } } },
         { match: '\\b(requires)\\s+(?=[A-Z])', captures: { 1: { name: 'keyword.control.cure' } } },
         { match: '^\\s*(precedencegroup)\\s+(?=[A-Z])', captures: { 1: { name: 'keyword.control.cure' } } },
         { match: '^\\s*(infix|prefix|postfix)\\s+(?=`)', captures: { 1: { name: 'keyword.control.cure' } } },
+        {
+          match: '^\\s*(proof)\\s+([a-z_][a-zA-Z0-9_$]*\\??)(?=\\s*:)',
+          captures: { 1: { name: 'keyword.control.cure' }, 2: { name: 'entity.name.function.cure' } },
+        },
         {
           match: '\\b(proof)\\s+(chain)\\b',
           captures: { 1: { name: 'keyword.control.cure' }, 2: { name: 'keyword.control.cure' } },
         },
         { match: '^\\s*(because)\\b', captures: { 1: { name: 'keyword.control.cure' } } },
+        {
+          match: '^\\s*(induction|case|rewrite|simplify|simp\\?|conv|obtain|assert_type)(?![a-zA-Z0-9_$?])',
+          captures: { 1: { name: 'keyword.control.cure' } },
+        },
+        {
+          match: '\\b(by)\\s+(search|positivity|decide|omega|assumption|ring|ext)\\b',
+          captures: { 1: { name: 'keyword.control.cure' }, 2: { name: 'support.function.builtin.cure' } },
+        },
         { match: '^\\s*(on_[a-z_]+)\\b', captures: { 1: { name: 'keyword.other.special.cure' } } },
       ],
     },
@@ -189,7 +202,7 @@ const grammar = {
           captures: { 1: { name: 'keyword.control.cure' }, 2: { name: 'keyword.control.cure' } },
         },
         {
-          match: `^\\s*(syntax|example|literal)\\s+(${PLAIN_IDENT})`,
+          match: `^\\s*(syntax|tactic|example|literal)\\s+(${PLAIN_IDENT})`,
           captures: { 1: { name: 'keyword.control.cure' }, 2: { name: 'entity.name.function.macro.cure' } },
         },
         {
@@ -306,7 +319,7 @@ const grammar = {
         { name: 'keyword.operator.send.cure', match: '<-\\||✉' },
         { name: 'keyword.operator.pipe.cure', match: '\\|>' },
         { name: 'keyword.operator.arrow.cure', match: '->|=>' },
-        { name: 'keyword.operator.range.cure', match: '\\.\\.=?' },
+        { name: 'keyword.operator.range.cure', match: '\\.\\.\\.|\\.\\.=?' },
         { name: 'keyword.operator.cure', match: '::|[+\\-*/=<>!|&^~\\\\]+|[:.%$?]' },
       ],
     },

@@ -10,7 +10,7 @@
     }
   ],
   "metadata": {
-    "version": "0.1.0",
+    "version": "0.40.0",
     "license": "MIT",
     "description": "Lexical tree-sitter grammar for the Cure programming language",
     "links": { "repository": "https://github.com/cure-lang/cure-lang" }

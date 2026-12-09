@@ -5,7 +5,7 @@ endif
 let b:did_indent = 1
 
 setlocal indentexpr=GetCureIndent()
-setlocal indentkeys=0{,0},0),0],0=else,0=elif,0=catch,0=finally,0=after,0=state,0=event,!^F,o,O
+setlocal indentkeys=0{,0},0),0],0=else,0=elif,0=catch,0=finally,0=after,!^F,o,O
 
 if exists("*GetCureIndent")
   finish
@@ -22,7 +22,7 @@ function! GetCureIndent()
   let ind = indent(lnum)
 
   " Increase indent after lines ending in or starting with block-opening keywords
-  let block_openers = '\v^\s*(mod|fn|type|typealias|rec|interface|implementation|actor|sup|app|fsm|state|event|transition|match|pickup|if|elif|else|try|catch|finally|receive|after|on_transition|on_enter|on_exit|on_failure|on_timer)>|\=\s*$'
+  let block_openers = '\v^\s*(mod|fn|type|typealias|rec|interface|implementation|proto|impl|actor|behavior|sup|app|fsm|proof|macro|precedencegroup|match|pickup|if|elif|else|try|catch|finally|receive|after|induction|case|because|on_[a-z_]+)>|(\=|-\>|\=\>)\s*$'
   if prev_line =~ block_openers
     let ind += shiftwidth()
   endif
