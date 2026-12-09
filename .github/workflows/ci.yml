@@ -36,6 +36,7 @@ jobs:
         run: brew install z3
 
       - name: Set up Elixir
+        id: beam
         uses: erlef/setup-beam@v1
         with:
           elixir-version: ${{ matrix.elixir }}
@@ -47,27 +48,25 @@ jobs:
           path: |
             deps
             _build
-          key: ${{ runner.os }}-mix-${{ matrix.elixir }}-${{ matrix.otp }}-${{ hashFiles('mix.lock') }}
+          key: ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-${{ steps.beam.outputs.otp-version }}-${{ hashFiles('mix.lock') }}
           restore-keys: |
-            ${{ runner.os }}-mix-${{ matrix.elixir }}-${{ matrix.otp }}-
+            ${{ runner.os }}-mix-${{ steps.beam.outputs.elixir-version }}-${{ steps.beam.outputs.otp-version }}-
 
-      # Cache the Dialyzer PLT directory separately from `_build`: the PLT is
-      # expensive to rebuild (depends on every transitive app) and changes
-      # when Elixir/OTP, the dependency graph, or the app version changes.
-      # Including mix.exs in the hash ensures that a version bump (which
-      # accompanies every sprint that adds new modules) busts the PLT cache
-      # so `mix dialyzer --plt` rebuilds it with the new beam files included.
-      # Without mix.exs in the key, a stale PLT is reused when only source
-      # files change (mix.lock is unchanged), causing "Function X does not
-      # exist" warnings for newly added modules.
+      # Cache the Dialyzer PLTs separately from `_build`: the PLT is expensive
+      # to rebuild (depends on every transitive app) and changes when the exact
+      # resolved Elixir/OTP version, the dependency graph, or the app version
+      # changes. Keying on `steps.beam.outputs.*` avoids restoring an "Old PLT
+      # file" after an OTP/Elixir patch bump, and caching only `.dialyzer/*.plt*`
+      # leaves tracked `.dialyzer/ignore.exs` untouched.
       - name: Cache Dialyzer PLTs
+        if: runner.os == 'Linux'
         uses: actions/cache@v4
         with:
-          path: .dialyzer
-          key: ${{ runner.os }}-dialyzer-${{ matrix.elixir }}-${{ matrix.otp }}-${{ hashFiles('mix.exs', 'mix.lock') }}
+          path: .dialyzer/*.plt*
+          key: ${{ runner.os }}-dialyzer-v2-${{ steps.beam.outputs.elixir-version }}-${{ steps.beam.outputs.otp-version }}-${{ hashFiles('mix.exs', 'mix.lock') }}
           restore-keys: |
-            ${{ runner.os }}-dialyzer-${{ matrix.elixir }}-${{ matrix.otp }}-${{ hashFiles('mix.lock') }}-
-            ${{ runner.os }}-dialyzer-${{ matrix.elixir }}-${{ matrix.otp }}-
+            ${{ runner.os }}-dialyzer-v2-${{ steps.beam.outputs.elixir-version }}-${{ steps.beam.outputs.otp-version }}-${{ hashFiles('mix.lock') }}-
+            ${{ runner.os }}-dialyzer-v2-${{ steps.beam.outputs.elixir-version }}-${{ steps.beam.outputs.otp-version }}-
 
       - name: Install dependencies
         run: mix deps.get
@@ -108,7 +107,7 @@ jobs:
       # bump or dependency change rebuilds it.
       - name: Build Dialyzer PLTs
         if: runner.os == 'Linux'
-        run: mix dialyzer --plt
+        run: mix dialyzer --plt || (rm -f .dialyzer/*.plt* && mix dialyzer --plt)
 
       - name: Dialyzer
         if: runner.os == 'Linux'

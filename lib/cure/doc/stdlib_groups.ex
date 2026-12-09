@@ -38,6 +38,7 @@ defmodule Cure.Doc.StdlibGroups do
     {"Numeric & Math",
      [
        "Std.Arithmetic",
+       "Std.Arithmetic.Int",
        "Std.Bounded",
        "Std.Decimal",
        "Std.Float",
