@@ -128,6 +128,27 @@ defmodule Cure.Compiler.LosslessRoundtripTest do
     assert length(String.split(o1, "## Add two ints.")) == 2
   end
 
+  test "multi-line fenced ### doc comments round-trip as fenced blocks and are idempotent" do
+    src = """
+    mod FencedDocRoundtrip
+      ###
+      First paragraph.
+
+      Second paragraph with two
+      lines.
+      ###
+      fn f(x: Int) -> Int = x + 1
+    """
+
+    o1 = reprint(src, "fenced_doc.cure")
+    o2 = reprint(o1, "fenced_doc.cure")
+
+    assert comments(src) -- comments(o1) == []
+    assert o1 == o2, "reprint not idempotent:\n  o1: #{inspect(o1)}\n  o2: #{inspect(o2)}"
+    assert o1 =~ "###\n  First paragraph.\n\n  Second paragraph with two\n  lines.\n  ###"
+    assert _ = parse!(o1, "fenced_doc.cure")
+  end
+
   property "parse and print are invariant under generated diagnostic metadata positions" do
     check all(
             leading_blanks <- integer(0..3),

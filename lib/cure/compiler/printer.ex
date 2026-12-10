@@ -329,13 +329,20 @@ defmodule Cure.Compiler.Printer do
     # A fenced doc token's text can carry trailing "\n"s — an artifact of its
     # construction (an `### tail` opening-tail prepended over an empty body) and
     # any genuine trailing blank body lines, which carry no meaning in a doc
-    # comment. Splitting them verbatim would emit spurious empty `## ` lines that
-    # reparse as extra doc comments, so drop every trailing newline first.
-    # Internal blank lines are preserved.
-    text
-    |> String.trim_trailing("\n")
-    |> String.split("\n")
-    |> Enum.map(&("## " <> &1))
+    # comment. Drop trailing newlines first; internal blank lines are preserved.
+    #
+    # Multi-line doc comments originate from fenced `### ... ###` blocks and
+    # must be emitted as fenced blocks so re-lexing produces the same single
+    # multi-line `:doc_comment` trivia item (splitting into `## ` lines would
+    # turn one trivia item into N separate single-line items and break lossless
+    # round-tripping).
+    trimmed = String.trim_trailing(text, "\n")
+
+    if String.contains?(trimmed, "\n") do
+      ["###" | String.split(trimmed, "\n")] ++ ["###"]
+    else
+      ["## " <> trimmed]
+    end
   end
 
   defp comment_text({:comment, text, _, _}), do: "# " <> text
