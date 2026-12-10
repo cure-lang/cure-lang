@@ -17,7 +17,7 @@ container-first `Std.Map`/`Std.Set`/`Std.NonEmpty`, ergonomics sugar
 (pipe-into-`match`, operator placeholders `_ != ""`, bare `Unit` block
 statements, `const`, inline `proof name : lhs == rhs`, tuple/ADT parameter
 destructuring, `matches(x, Pat)`, tuple literal patterns, multi-line list
-literals), and Compiler Tips (`H001`–`H020`, `--no-tips`, `@allow(:tips)`, LSP hints).
+literals), and Compiler Tips (`H001`–`H021`, `--no-tips`, `@allow(:tips)`, LSP hints).
 
 ## Completed: v0.34.0 -- One dependent language
 

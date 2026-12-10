@@ -1,11 +1,11 @@
 defmodule Cure.Compiler.Tips do
   @moduledoc """
-  Read-only AST pass that emits compiler tips (`H001`–`H020`, severity `:hint`)
+  Read-only AST pass that emits compiler tips (`H001`–`H021`, severity `:hint`)
   when source code uses a verbose construct for which Cure already provides
   idiomatic syntactic sugar or a `Trusted.*` / `Std.*` helper.
 
   Every tip rule carries its own distinct diagnostic code (`H001` through
-  `H020`) registered in `Cure.Diagnostic.Registry`, and follows the format:
+  `H021`) registered in `Cure.Diagnostic.Registry`, and follows the format:
 
       You have ‹this›, which can be rewritten as ‹that›.
 
@@ -39,6 +39,7 @@ defmodule Cure.Compiler.Tips do
           | :eta_wrapper_to_bare_fn
           | :consecutive_uses_to_group
           | :multiline_doc_to_fenced
+          | :unit_let_to_bare_stmt
 
   @rule_codes %{
     nested_match_to_bind_pipe: "H001",
@@ -60,7 +61,8 @@ defmodule Cure.Compiler.Tips do
     nested_lambda_to_multi_param: "H017",
     eta_wrapper_to_bare_fn: "H018",
     consecutive_uses_to_group: "H019",
-    multiline_doc_to_fenced: "H020"
+    multiline_doc_to_fenced: "H020",
+    unit_let_to_bare_stmt: "H021"
   }
 
   @doc "Return the distinct `H0xx` diagnostic code for a compiler tip rule."
@@ -179,7 +181,7 @@ defmodule Cure.Compiler.Tips do
     end)
   end
 
-  @doc "Diagnostic converter registered for compiler tip codes `H001`–`H020`."
+  @doc "Diagnostic converter registered for compiler tip codes `H001`–`H021`."
   @spec from_error({:compiler_tip, map()}, keyword()) :: Diagnostic.t()
   def from_error({:compiler_tip, info}, opts \\ []) when is_map(info) do
     rule = Map.fetch!(info, :rule)
@@ -1043,7 +1045,7 @@ defmodule Cure.Compiler.Tips do
   defp flatten_or_pickup_tail(expr), do: {:ok, [expr]}
 
   # tuple_unpack_to_projection + linear let-chain -> pipe
-  defp check_block({:block, _meta, exprs} = node, ctx, acc) do
+  defp check_block({:block, meta, exprs} = node, ctx, acc) do
     acc =
       case exprs do
         [
@@ -1073,6 +1075,8 @@ defmodule Cure.Compiler.Tips do
           acc
       end
 
+    acc = check_unit_lets(meta, exprs, ctx, acc)
+
     case linear_let_pipe_chain_start(exprs) do
       {:ok, first_let} ->
         emit(
@@ -1088,6 +1092,62 @@ defmodule Cure.Compiler.Tips do
         acc
     end
   end
+
+  # unit_let_to_bare_stmt (H021): non-final `let _: Unit = expr` -> bare `expr`
+  defp check_unit_lets(block_meta, exprs, ctx, acc) do
+    skip_block? =
+      is_list(block_meta) and
+        (Keyword.get(block_meta, :do, false) or Keyword.get(block_meta, :let_in, false))
+
+    if skip_block? or length(exprs) < 2 do
+      acc
+    else
+      exprs
+      |> Enum.drop(-1)
+      |> Enum.reduce(acc, fn
+        {:assignment, ameta, [{:variable, _, "_"}, rhs]} = stmt, a when is_list(ameta) ->
+          if unnecessary_unit_let?(ameta, rhs) do
+            rhs_str = short_expr(rhs)
+
+            emit(
+              a,
+              ctx,
+              :unit_let_to_bare_stmt,
+              stmt,
+              "`let _: Unit = #{rhs_str}`",
+              "`#{rhs_str}` (bare `Unit` statement)"
+            )
+          else
+            a
+          end
+
+        _other, a ->
+          a
+      end)
+    end
+  end
+
+  defp unnecessary_unit_let?(ameta, rhs) do
+    Keyword.get(ameta, :let, false) and
+      not Keyword.get(ameta, :have, false) and
+      not Keyword.get(ameta, :do_bind, false) and
+      Keyword.get(ameta, :grade) == nil and
+      unit_type_annotation?(Keyword.get(ameta, :type_annotation)) and
+      safe_bare_unit_rhs?(rhs)
+  end
+
+  defp unit_type_annotation?({:variable, _, "Unit"}), do: true
+
+  defp unit_type_annotation?({:attribute_access, meta, _}) when is_list(meta),
+    do: Keyword.get(meta, :attribute) == "Unit"
+
+  defp unit_type_annotation?(_), do: false
+
+  defp safe_bare_unit_rhs?({tag, _, _})
+       when tag in [:assignment, :lambda, :block, :pattern_match, :pickup],
+       do: false
+
+  defp safe_bare_unit_rhs?(_), do: true
 
   # zero_minus_to_negation: `0 - x` -> `-x`
   defp check_binary_op(

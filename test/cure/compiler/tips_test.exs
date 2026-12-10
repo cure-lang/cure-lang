@@ -8,8 +8,8 @@ defmodule Cure.Compiler.TipsTest do
 
   test "every compiler tip rule has a distinct registered and explainable H-code" do
     codes = Tips.rule_codes()
-    assert map_size(codes) == 20
-    assert codes |> Map.values() |> Enum.uniq() |> length() == 20
+    assert map_size(codes) == 21
+    assert codes |> Map.values() |> Enum.uniq() |> length() == 21
 
     for {rule, code} <- codes do
       assert {:ok, entry} = Registry.fetch(code)
@@ -671,5 +671,75 @@ defmodule Cure.Compiler.TipsTest do
     """
 
     refute :multiline_doc_to_fenced in tip_rules(src)
+  end
+
+  test "H021 suggests bare Unit statement for non-final `let _: Unit = expr` in blocks" do
+    src = """
+    mod M
+      fn main() -> Atom =
+        let result: Int = 42
+        let _: Unit = Std.Io.println("hello")
+        let _: Unit = Std.Io.print_int(result)
+        :ok
+    """
+
+    tips = Tips.analyze_source(src)
+    unit_tips = Enum.filter(tips, &(&1.payload.rule == :unit_let_to_bare_stmt))
+    assert length(unit_tips) == 2
+
+    [t1, t2] = unit_tips
+    assert t1.code == "H021"
+    assert t1.primary.span.start_line == 4
+    assert Cure.Diagnostic.message(t1) =~ "let _: Unit = Std.Io.println(\"hello\")"
+    assert Cure.Diagnostic.message(t1) =~ "bare `Unit` statement"
+
+    assert t2.code == "H021"
+    assert t2.primary.span.start_line == 5
+  end
+
+  test "H021 skips unannotated `let _ =`, graded lets, let-in, do blocks, and checking-only RHS forms" do
+    src = """
+    mod M
+      fn unannotated_discard(x: Int) -> Int =
+        let _ = x + 1
+        x
+
+      fn graded_unit() -> Atom =
+        let %0 _: Unit = Std.Io.println("erased")
+        :ok
+
+      fn let_in_expr() -> Atom =
+        let _: Unit = Std.Io.println("inline") in :ok
+
+      fn match_rhs(flag: Bool) -> Atom =
+        let _: Unit =
+          match flag
+            true  -> Std.Io.println("yes")
+            false -> Std.Io.println("no")
+        :ok
+
+      fn bare_already() -> Atom =
+        Std.Io.println("clean")
+        :ok
+    """
+
+    refute :unit_let_to_bare_stmt in tip_rules(src)
+  end
+
+  test "H021 respects @allow(:H021) and @allow(:unit_let_to_bare_stmt)" do
+    src = """
+    mod M
+      @allow(:H021)
+      fn f() -> Atom =
+        let _: Unit = Std.Io.println("a")
+        :ok
+
+      @allow(:unit_let_to_bare_stmt)
+      fn g() -> Atom =
+        let _: Unit = Std.Io.println("b")
+        :ok
+    """
+
+    refute :unit_let_to_bare_stmt in tip_rules(src)
   end
 end

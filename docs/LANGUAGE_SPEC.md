@@ -1020,11 +1020,11 @@ foldl(nums, 0, _ + _)          # fn(a, b) -> a + b
 - **Tuple literal patterns**: tuple match arms support literal elements
   including negative integers (`%[-1, -1]`) and N-arm trailing `_` fallbacks.
 
-### Compiler Tips (`H001`–`H020`)
+### Compiler Tips (`H001`–`H021`)
 
 `cure check`, `cure compile`, and `cure-lsp` run a read-only AST pass
 (`Cure.Compiler.Tips`) outside the TCB that emits non-fatal `:hint` diagnostics
-(distinct codes `H001`–`H020`, LSP severity 4) when code uses a verbose form
+(distinct codes `H001`–`H021`, LSP severity 4) when code uses a verbose form
 that can be rewritten with existing Cure sugar (`|>`, `|x|>`, `pickup`, `when`
 guards, `.1`/`.2`, `-x`, multi-clause `fn`, `rec`, `### ... ###` fenced doc
 blocks, `Trusted.File.read/1`, etc.).

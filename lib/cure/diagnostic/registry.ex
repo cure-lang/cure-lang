@@ -205,6 +205,7 @@ defmodule Cure.Diagnostic.Registry do
     "H018" => :eta_wrapper_to_bare_fn,
     "H019" => :consecutive_uses_to_group,
     "H020" => :multiline_doc_to_fenced,
+    "H021" => :unit_let_to_bare_stmt,
     "W000" => :compiler_warning,
     "W001" => :migration_warning,
     "W002" => :configuration_warning,
@@ -983,6 +984,18 @@ defmodule Cure.Diagnostic.Registry do
 
     Tips are non-fatal hints. Suppress with `@allow(:H020)`,
     `@allow(:multiline_doc_to_fenced)`, `@allow(:tips)`, or `--no-tips`.
+    """,
+    "H021" => """
+    H021: Compiler Tip -- Unnecessary `let _: Unit =` to Bare Statement (`unit_let_to_bare_stmt`)
+
+    A non-final `let _: Unit = expr` statement inside a block can be written as
+    a bare `expr` statement, because Cure's elaborator automatically sequences
+    `Unit`-typed expressions in blocks. Graded bindings, `do` blocks, `let ... in`
+    expressions, unannotated `let _ = expr` discards, and checking-only RHS forms
+    are skipped.
+
+    Tips are non-fatal hints. Suppress with `@allow(:H021)`,
+    `@allow(:unit_let_to_bare_stmt)`, `@allow(:tips)`, or `--no-tips`.
     """,
     "H083" => """
     H083: pickup `true ->` Normalised to `else ->` (H-PICKUP-PREFER-ELSE)
@@ -2076,7 +2089,8 @@ defmodule Cure.Diagnostic.Registry do
   defp stable_key("E121", _title), do: :bind_pipe_monad_mismatch
   defp stable_key("E122", _title), do: :bind_pipe_no_monad
   defp stable_key("E123", _title), do: :module_identity_missing
-  @tip_codes ~w(H001 H002 H003 H004 H005 H006 H007 H008 H009 H010 H011 H012 H013 H014 H015 H016 H017 H018 H019 H020)
+
+  @tip_codes ~w(H001 H002 H003 H004 H005 H006 H007 H008 H009 H010 H011 H012 H013 H014 H015 H016 H017 H018 H019 H020 H021)
 
   defp stable_key(code, _title) when code in @tip_codes, do: Map.fetch!(@catalog_cases, code)
 
