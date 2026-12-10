@@ -4,6 +4,31 @@ All notable changes to Cure are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.40.1] -- Compiler Tips `H020`–`H021`, `Std.String.split_all`/`split_lines`, Editor Highlighters, Mix Guide & Printer Fix -- 2026-12-10
+
+### Added
+
+- **Compiler Tips `H020` and `H021` (`Cure.Compiler.Tips`, `Cure.Diagnostic.Registry`)**:
+  - Added `H020` (`:multiline_doc_to_fenced`) to suggest fenced `### ... ###` doc blocks for 3+ line attached or standalone `##` doc comments (skipping blocks containing `###` lines such as Markdown level-3 headings), pointing the diagnostic span at the opening `##` line.
+  - Added `H021` (`:unit_let_to_bare_stmt`) to suggest bare `expr` statements for non-final `let _: Unit = expr` (and `Std.Unit.Unit`) bindings inside blocks, while guarding against false positives on final statements, `do` blocks, inline `let ... in`, unannotated `let _ =`, `have`/`do_bind`/graded bindings, and checking-only/compound RHS forms.
+  - Both codes are registered in `Cure.Diagnostic.Registry` (`cure explain H020` / `cure explain H021`, suppressible via `@allow(...)` or `--no-tips`) and covered by regression tests in `test/cure/compiler/tips_test.exs`.
+- **Empty-preserving string splitting (`lib/std/string.cure`, `lib/trusted/file.cure`)**:
+  - Added `Std.String.split_all/2` and `Std.String.split_lines/1` preserving leading, trailing, and adjacent empty segments / blank lines (complementing `Std.String.split_on/2` and `Std.String.lines/1`), cross-referenced in `Std.String` and `Trusted.File.read_lines/1` doc comments and covered in `test/cure/stdlib/char_string_behavior_test.exs`.
+- **Mix integration guide & mascot site page (`docs/MIX_INTEGRATION.md`, `site/priv/pages/mascot.md`)**:
+  - Added a Mix integration guide wired into `docs/README.md` and `mix.exs` ExDoc extras, and added the Cure mascot page and assets to the website.
+
+### Changed
+
+- **Editor plugins, syntax highlighters & LSP (`tree-sitter-cure`, `highlightjs-cure`, `neovim-cure`, `vscode-cure`, `zed-cure`, `Cure.LSP.Server`)**:
+  - Updated grammar rules, highlight queries, snippets, WASM bundle, Zed grammar rev, and LSP server support for Cure v0.40.0 syntax and keywords.
+- **CI Dialyzer PLT caching & stdlib doc groups (`.github/workflows/ci.yml`, `lib/cure/doc/stdlib_groups.ex`)**:
+  - Keyed Mix and Dialyzer PLT caches on resolved `steps.beam.outputs.{elixir,otp}-version`, scoped the Dialyzer cache to `.dialyzer/*.plt*` with an automatic rebuild fallback, and added `Std.Arithmetic.Int` to `Cure.Doc.StdlibGroups`.
+
+### Fixed
+
+- **Lossless printer round-tripping for fenced `###` doc comments (`Cure.Compiler.Printer`)**:
+  - Emitted multi-line `:doc_comment` trivia as fenced `### ... ###` blocks instead of splitting into separate `## ` lines, preserving lossless round-tripping and idempotency (`test/cure/compiler/lossless_roundtrip_test.exs`).
+
 ## [0.40.0] -- Type-Level Infix Operators, Expanded `^x` Pin Patterns, First-Class `proofs/`, Ergonomics Sugar, 19 Distinct Compiler Tips (`H001`–`H019`), TCB Env Split & Audit Hardening -- 2026-12-09
 
 ### Added
