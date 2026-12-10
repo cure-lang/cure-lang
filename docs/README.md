@@ -83,6 +83,8 @@ used throughout.
   (`Trusted.File`, `Trusted.Env`, `Trusted.Random`, `Trusted.Time`,
   `Trusted.Beam`, `Trusted.Error`) and `cure audit trust --check`.
 - [`PUBLISHING.md`](PUBLISHING.md) -- publishing Cure packages.
+- [`MIX_INTEGRATION.md`](MIX_INTEGRATION.md) -- using Cure libraries in
+  `mix.exs`-driven Elixir projects (including the `mix_cure` Mix compiler).
 - [`PACKAGE_REGISTRY.md`](PACKAGE_REGISTRY.md) -- the package registry design.
 - [`PROOF_CARRYING.md`](PROOF_CARRYING.md) -- proof-carrying packages
   (`mix cure.verify`).

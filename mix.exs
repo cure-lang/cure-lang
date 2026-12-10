@@ -229,6 +229,7 @@ defmodule Cure.MixProject do
         "docs/PROOFS.md",
         "docs/PACKAGE_REGISTRY.md",
         "docs/PUBLISHING.md",
+        "docs/MIX_INTEGRATION.md",
         "docs/FSM_GUIDE.md",
         "docs/SUPERVISION.md",
         "docs/APP.md",
@@ -323,6 +324,7 @@ defmodule Cure.MixProject do
         "docs/STDLIB.md",
         "docs/TRUSTED.md",
         "docs/PUBLISHING.md",
+        "docs/MIX_INTEGRATION.md",
         "docs/PACKAGE_REGISTRY.md",
         "docs/PROOF_CARRYING.md"
       ],
