@@ -43,11 +43,18 @@ defmodule CureSite.PagesTest do
       assert "about" in ids
       assert "getting-started" in ids
       assert "escrow-exchange" in ids
+      assert "mascot" in ids
     end
 
     test "leads the docs sidebar and the prev/next chain" do
       assert [{:about, "About", _desc, about_pages} | _rest] = Pages.grouped_pages()
-      assert [%{id: "about"}, %{id: "getting-started"}, %{id: "escrow-exchange"}] = about_pages
+
+      assert [
+               %{id: "about"},
+               %{id: "getting-started"},
+               %{id: "escrow-exchange"},
+               %{id: "mascot"}
+             ] = about_pages
 
       assert {nil, next} = Pages.prev_and_next("about")
       assert next.id == "getting-started"
@@ -58,7 +65,11 @@ defmodule CureSite.PagesTest do
 
       assert {prev2, next3} = Pages.prev_and_next("escrow-exchange")
       assert prev2.id == "getting-started"
-      assert next3.id == "tour"
+      assert next3.id == "mascot"
+
+      assert {prev3, next4} = Pages.prev_and_next("mascot")
+      assert prev3.id == "escrow-exchange"
+      assert next4.id == "tour"
     end
 
     test "is served as /escrow-exchange with title Escrew&Exchange project" do
@@ -70,6 +81,19 @@ defmodule CureSite.PagesTest do
       assert page.order == 3
       assert page.body =~ "Pure Cure Project"
       assert page.body =~ "Elixir + Cure FSM Hybrid"
+    end
+
+    test "is served as /mascot introducing Kur" do
+      page = Pages.get_page_by_id!("mascot")
+
+      assert page.id == "mascot"
+      assert page.title == "Mascot"
+      assert page.category == :about
+      assert page.category_title == "About"
+      assert page.order == 4
+      assert page.body =~ "Kur"
+      assert page.body =~ "/images/mascot.png"
+      assert page.body =~ "/images/kur_postures.png"
     end
   end
 end

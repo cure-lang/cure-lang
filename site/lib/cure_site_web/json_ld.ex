@@ -69,7 +69,7 @@ defmodule CureSiteWeb.JsonLd do
   # Page IDs that describe the project itself rather than a single
   # technical topic. Schema.org's `AboutPage` is the closest match and
   # tells crawlers this is the canonical "what is this" document.
-  @about_ids ~w(about)
+  @about_ids ~w(about mascot)
 
   # ---------------------------------------------------------------------------
   # Public API

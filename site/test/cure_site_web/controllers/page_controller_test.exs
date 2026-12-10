@@ -41,4 +41,22 @@ defmodule CureSiteWeb.PageControllerTest do
     # `AboutPage` is the Schema.org type inferred for this page.
     assert body =~ ~s("@type":"AboutPage")
   end
+
+  test "GET /mascot renders the Mascot page featuring Kur", %{conn: conn} do
+    conn = get(conn, ~p"/mascot")
+    body = html_response(conn, 200)
+
+    assert body =~ "Mascot"
+    assert body =~ "Kur"
+    assert body =~ ~s(src="/images/mascot.png")
+    assert body =~ ~s(src="/images/kur_postures.png")
+    assert body =~ ~s(href="/images/mascot.jpeg")
+    assert body =~ ~s(href="/images/kur_postures.png")
+
+    # The About nav entry is highlighted as active.
+    assert body =~ ~r{<a href="/about" class="[^"]*btn-active[^"]*">\s*About\s*</a>}
+
+    # `AboutPage` is the Schema.org type inferred for this page.
+    assert body =~ ~s("@type":"AboutPage")
+  end
 end

@@ -109,6 +109,9 @@ defmodule CureSiteWeb.Layouts do
             >
               Escrew&Exchange project
             </a>
+            <a href={~p"/mascot"} class={mobile_nav_class(@current_path, ~p"/mascot")}>
+              Mascot
+            </a>
           </div>
         </div>
 
@@ -206,6 +209,7 @@ defmodule CureSiteWeb.Layouts do
               GitHub
             </a>
             <a href={~p"/getting-started"} class="hover:text-base-content">Getting Started</a>
+            <a href={~p"/mascot"} class="hover:text-base-content">Mascot</a>
             <a href={~p"/roadmap"} class="hover:text-base-content">Roadmap</a>
           </div>
           <p class="text-xs text-base-content/40">Cure v{@cure_version} -- Aleksei Matiushkin</p>
@@ -321,7 +325,7 @@ defmodule CureSiteWeb.Layouts do
   end
 
   defp active_category?(current, :about) do
-    current in ["/about", "/getting-started"]
+    current in ["/about", "/getting-started", "/escrow-exchange", "/mascot"]
   end
 
   defp active_category?(_current, _target), do: false
