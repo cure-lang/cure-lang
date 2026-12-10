@@ -204,6 +204,7 @@ defmodule Cure.Diagnostic.Registry do
     "H017" => :nested_lambda_to_multi_param,
     "H018" => :eta_wrapper_to_bare_fn,
     "H019" => :consecutive_uses_to_group,
+    "H020" => :multiline_doc_to_fenced,
     "W000" => :compiler_warning,
     "W001" => :migration_warning,
     "W002" => :configuration_warning,
@@ -971,6 +972,17 @@ defmodule Cure.Diagnostic.Registry do
 
     Tips are non-fatal hints. Suppress with `@allow(:H019)`,
     `@allow(:consecutive_uses_to_group)`, `@allow(:tips)`, or `--no-tips`.
+    """,
+    "H020" => """
+    H020: Compiler Tip -- Multi-Line `##` Doc Comment to Fenced `### ... ###` Block (`multiline_doc_to_fenced`)
+
+    A documentation block of 3 or more `##` lines can be written as a fenced
+    `### ... ###` documentation block without repeating `##` on every line.
+    Blocks whose body contains a line starting with `###` (such as a Markdown
+    level-3 heading) are skipped so the fence is never closed prematurely.
+
+    Tips are non-fatal hints. Suppress with `@allow(:H020)`,
+    `@allow(:multiline_doc_to_fenced)`, `@allow(:tips)`, or `--no-tips`.
     """,
     "H083" => """
     H083: pickup `true ->` Normalised to `else ->` (H-PICKUP-PREFER-ELSE)
@@ -2064,7 +2076,7 @@ defmodule Cure.Diagnostic.Registry do
   defp stable_key("E121", _title), do: :bind_pipe_monad_mismatch
   defp stable_key("E122", _title), do: :bind_pipe_no_monad
   defp stable_key("E123", _title), do: :module_identity_missing
-  @tip_codes ~w(H001 H002 H003 H004 H005 H006 H007 H008 H009 H010 H011 H012 H013 H014 H015 H016 H017 H018 H019)
+  @tip_codes ~w(H001 H002 H003 H004 H005 H006 H007 H008 H009 H010 H011 H012 H013 H014 H015 H016 H017 H018 H019 H020)
 
   defp stable_key(code, _title) when code in @tip_codes, do: Map.fetch!(@catalog_cases, code)
 

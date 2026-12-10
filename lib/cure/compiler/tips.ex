@@ -1,11 +1,11 @@
 defmodule Cure.Compiler.Tips do
   @moduledoc """
-  Read-only AST pass that emits compiler tips (`H001`–`H019`, severity `:hint`)
+  Read-only AST pass that emits compiler tips (`H001`–`H020`, severity `:hint`)
   when source code uses a verbose construct for which Cure already provides
   idiomatic syntactic sugar or a `Trusted.*` / `Std.*` helper.
 
   Every tip rule carries its own distinct diagnostic code (`H001` through
-  `H019`) registered in `Cure.Diagnostic.Registry`, and follows the format:
+  `H020`) registered in `Cure.Diagnostic.Registry`, and follows the format:
 
       You have ‹this›, which can be rewritten as ‹that›.
 
@@ -38,6 +38,7 @@ defmodule Cure.Compiler.Tips do
           | :nested_lambda_to_multi_param
           | :eta_wrapper_to_bare_fn
           | :consecutive_uses_to_group
+          | :multiline_doc_to_fenced
 
   @rule_codes %{
     nested_match_to_bind_pipe: "H001",
@@ -58,7 +59,8 @@ defmodule Cure.Compiler.Tips do
     list_pipeline_to_comprehension: "H016",
     nested_lambda_to_multi_param: "H017",
     eta_wrapper_to_bare_fn: "H018",
-    consecutive_uses_to_group: "H019"
+    consecutive_uses_to_group: "H019",
+    multiline_doc_to_fenced: "H020"
   }
 
   @doc "Return the distinct `H0xx` diagnostic code for a compiler tip rule."
@@ -142,7 +144,13 @@ defmodule Cure.Compiler.Tips do
 
     with {:ok, tokens} <- Lexer.tokenize(source, file: file, emit_events: false),
          {:ok, ast} <- Parser.parse(tokens, file: file, emit_events: false) do
-      analyze(ast, Keyword.put_new(opts, :file, file))
+      doc_tokens =
+        Enum.filter(tokens, fn
+          %Cure.Compiler.Token{type: :doc_comment, lexeme: lexeme} -> lexeme != "###"
+          _ -> false
+        end)
+
+      analyze(ast, opts |> Keyword.put_new(:file, file) |> Keyword.put(:doc_tokens, doc_tokens))
     else
       _ -> []
     end
@@ -153,7 +161,15 @@ defmodule Cure.Compiler.Tips do
   def analyze(ast, opts \\ []) do
     file = Keyword.get(opts, :file, "nofile")
     disabled = opts |> Keyword.get(:disabled, []) |> MapSet.new()
-    ctx = %{file: file, module: module_name(ast), disabled: disabled, local_fns: %{}}
+    doc_tokens = Keyword.get(opts, :doc_tokens, [])
+
+    ctx = %{
+      file: file,
+      module: module_name(ast),
+      disabled: disabled,
+      local_fns: %{},
+      doc_tokens: doc_tokens
+    }
 
     ast
     |> walk(ctx, [])
@@ -163,7 +179,7 @@ defmodule Cure.Compiler.Tips do
     end)
   end
 
-  @doc "Diagnostic converter registered for compiler tip codes `H001`–`H019`."
+  @doc "Diagnostic converter registered for compiler tip codes `H001`–`H020`."
   @spec from_error({:compiler_tip, map()}, keyword()) :: Diagnostic.t()
   def from_error({:compiler_tip, info}, opts \\ []) when is_map(info) do
     rule = Map.fetch!(info, :rule)
@@ -207,6 +223,7 @@ defmodule Cure.Compiler.Tips do
         ctx
       end
 
+    acc = check_doc_comment(node, ctx, acc)
     acc = check_container(node, ctx, acc)
     acc = check_consecutive_uses(children, ctx, acc)
     Enum.reduce(children, acc, &walk(&1, ctx, &2))
@@ -214,6 +231,7 @@ defmodule Cure.Compiler.Tips do
 
   defp walk({:function_def, meta, body} = node, ctx, acc) when is_list(meta) and is_list(body) do
     ctx = merge_allow_decorators(ctx, meta)
+    acc = check_doc_comment(node, ctx, acc)
     acc = check_function_def(node, ctx, acc)
     Enum.reduce(body, acc, &walk(&1, ctx, &2))
   end
@@ -281,6 +299,16 @@ defmodule Cure.Compiler.Tips do
     end
   end
 
+  defp walk({:doc_comment, meta, text} = node, ctx, acc) when is_list(meta) and is_binary(text) do
+    check_standalone_doc_comment(node, ctx, acc)
+  end
+
+  defp walk({_tag, meta, children} = node, ctx, acc) when is_list(meta) and is_list(children) do
+    ctx = merge_allow_decorators(ctx, meta)
+    acc = check_doc_comment(node, ctx, acc)
+    Enum.reduce(children, acc, &walk(&1, ctx, &2))
+  end
+
   defp walk({_tag, _meta, children}, ctx, acc) when is_list(children) do
     Enum.reduce(children, acc, &walk(&1, ctx, &2))
   end
@@ -332,6 +360,118 @@ defmodule Cure.Compiler.Tips do
   end
 
   defp check_container(_node, _ctx, acc), do: acc
+
+  # multiline_doc_to_fenced (H020): 3+ `##` doc lines -> fenced `### ... ###` block
+  defp check_doc_comment({_tag, meta, _children} = node, ctx, acc) when is_list(meta) do
+    doc = Keyword.get(meta, :doc)
+    fenced? = Keyword.get(meta, :doc_style) == :fenced
+
+    if is_binary(doc) and not fenced? do
+      maybe_emit_multiline_doc(acc, ctx, doc, fn lines -> attached_doc_span(node, lines, ctx) end)
+    else
+      acc
+    end
+  end
+
+  defp check_standalone_doc_comment({:doc_comment, meta, text} = node, ctx, acc)
+       when is_list(meta) and is_binary(text) do
+    fenced? = Keyword.get(meta, :fenced, false)
+
+    if not fenced? do
+      maybe_emit_multiline_doc(acc, ctx, text, fn lines -> standalone_doc_span(node, lines, ctx) end)
+    else
+      acc
+    end
+  end
+
+  defp maybe_emit_multiline_doc(acc, ctx, doc, span_fn) do
+    lines = String.split(doc, "\n")
+
+    if length(lines) >= 3 and doc_body_safe_for_fence?(lines) do
+      emit_span(
+        acc,
+        ctx,
+        :multiline_doc_to_fenced,
+        span_fn.(lines),
+        "a #{length(lines)}-line `##` doc block",
+        "a fenced `### ... ###` doc block"
+      )
+    else
+      acc
+    end
+  end
+
+  defp doc_body_safe_for_fence?(lines) do
+    not Enum.any?(lines, fn line ->
+      line |> String.trim_leading() |> String.starts_with?("###")
+    end)
+  end
+
+  defp attached_doc_span(node, lines, ctx) do
+    fallback = node_span(node, ctx.file)
+    node_line = fallback.start_line
+
+    case ctx.doc_tokens do
+      [_ | _] = doc_tokens when is_integer(node_line) ->
+        tokens_before =
+          doc_tokens
+          |> Enum.filter(&(&1.line < node_line))
+          |> Enum.reverse()
+
+        case match_rev_doc_tokens(Enum.reverse(lines), tokens_before, nil) do
+          %Cure.Compiler.Token{span: %Span{} = span} -> span
+          %Cure.Compiler.Token{line: l, col: c} -> line_span(l, c, ctx.file)
+          _ -> fallback
+        end
+
+      _ ->
+        fallback
+    end
+  end
+
+  defp match_rev_doc_tokens([], _tokens, first), do: first
+
+  defp match_rev_doc_tokens(["" | rest_lines], [%Cure.Compiler.Token{value: val} | _] = tokens, first)
+       when val != "" do
+    match_rev_doc_tokens(rest_lines, tokens, first)
+  end
+
+  defp match_rev_doc_tokens([_line | rest_lines], [tok | rest_tokens], _first) do
+    match_rev_doc_tokens(rest_lines, rest_tokens, tok)
+  end
+
+  defp match_rev_doc_tokens(_lines, [], first), do: first
+
+  defp standalone_doc_span(node, lines, ctx) do
+    case find_fwd_doc_token(lines, ctx.doc_tokens) do
+      %Cure.Compiler.Token{span: %Span{} = span} -> span
+      %Cure.Compiler.Token{line: l, col: c} -> line_span(l, c, ctx.file)
+      _ -> node_span(node, ctx.file)
+    end
+  end
+
+  defp find_fwd_doc_token(_lines, []), do: nil
+
+  defp find_fwd_doc_token(lines, [tok | rest] = tokens) do
+    if match_fwd_doc_lines?(lines, tokens) do
+      tok
+    else
+      find_fwd_doc_token(lines, rest)
+    end
+  end
+
+  defp match_fwd_doc_lines?([], _tokens), do: true
+
+  defp match_fwd_doc_lines?(["" | rest_lines], [%Cure.Compiler.Token{value: val} | _] = tokens)
+       when val != "" do
+    match_fwd_doc_lines?(rest_lines, tokens)
+  end
+
+  defp match_fwd_doc_lines?([line | rest_lines], [%Cure.Compiler.Token{value: line} | rest_tokens]) do
+    match_fwd_doc_lines?(rest_lines, rest_tokens)
+  end
+
+  defp match_fwd_doc_lines?(_, _), do: false
 
   # consecutive_uses_to_group: `use Std.Io` + `use Std.List` -> `use Std.{Io, List}`
   defp check_consecutive_uses(children, ctx, acc) when is_list(children) do
@@ -1489,6 +1629,10 @@ defmodule Cure.Compiler.Tips do
   end
 
   defp emit(acc, ctx, rule, node, have, rewrite) do
+    emit_span(acc, ctx, rule, node_span(node, ctx.file), have, rewrite)
+  end
+
+  defp emit_span(acc, ctx, rule, span, have, rewrite) do
     code_atom = rule |> code_for_rule() |> String.to_atom()
 
     if MapSet.member?(ctx.disabled, :tips) or
@@ -1503,7 +1647,7 @@ defmodule Cure.Compiler.Tips do
              rule: rule,
              have: have,
              rewrite: rewrite,
-             span: node_span(node, ctx.file)
+             span: span
            }},
           file: ctx.file
         )

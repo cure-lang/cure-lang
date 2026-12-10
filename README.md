@@ -400,7 +400,7 @@ BEAM emitter. **v0.40.0** builds on full Agda-style universe polymorphism,
 interactive proof tooling and extensible tactics, the `Trusted.*` FFI trust
 boundary (`cure audit trust --check`), first-class `proofs/` source roots,
 type-level custom infix operators, full `^x` pin patterns, 19 distinct Compiler
-Tips (`H001`–`H019`), a minimal 11-field `Cure.Core.Env` TCB split with 100%
+Tips (`H001`–`H020`), a minimal 11-field `Cure.Core.Env` TCB split with 100%
 Quote/Eval replay coverage, a 238-module Agda soundness development in
 [`proof/`](proof/), and broad editor/LSP/MCP/formatter tooling. See
 [`CHANGELOG.md`](CHANGELOG.md) for the full inventory and
@@ -417,7 +417,7 @@ for the latest release narrative.
   ergonomics sugar (pipe-into-`match`, pipe into bare qualified names, operator
   placeholder lambdas `_ != ""`, bare `Unit` statements in blocks, `const`/`local const`,
   inline `proof name : lhs == rhs`, tuple/ADT parameter destructuring, `matches(x, Pat)`,
-  tuple literal patterns, multi-line list literals), and Compiler Tips (`H001`–`H019`,
+  tuple literal patterns, multi-line list literals), and Compiler Tips (`H001`–`H020`,
   `--no-tips`, `@allow(:tips)`, LSP severity 4 hints). See [`CHANGELOG.md`](CHANGELOG.md)
   for details.
 - **v0.36.0 -- Universe Polymorphism, Interactive Tactics & Mechanised Verification**:

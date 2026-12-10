@@ -8,8 +8,8 @@ defmodule Cure.Compiler.TipsTest do
 
   test "every compiler tip rule has a distinct registered and explainable H-code" do
     codes = Tips.rule_codes()
-    assert map_size(codes) == 19
-    assert codes |> Map.values() |> Enum.uniq() |> length() == 19
+    assert map_size(codes) == 20
+    assert codes |> Map.values() |> Enum.uniq() |> length() == 20
 
     for {rule, code} <- codes do
       assert {:ok, entry} = Registry.fetch(code)
@@ -595,5 +595,81 @@ defmodule Cure.Compiler.TipsTest do
     """
 
     refute :nested_calls_to_pipe in tip_rules(src)
+  end
+
+  test "H020 suggests fenced ### doc block for 3+ line ## doc comments and points at the opening ## line" do
+    src = """
+    ## Module summary.
+    ## More details about M.
+    ## Even more details.
+    mod M
+      ## Function summary.
+      ## Explains parameter x.
+      ## Explains return value.
+      fn id(x: Int) -> Int = x
+    """
+
+    tips = Tips.analyze_source(src)
+    doc_tips = Enum.filter(tips, &(&1.payload.rule == :multiline_doc_to_fenced))
+    assert length(doc_tips) == 2
+
+    [mod_tip, fn_tip] = doc_tips
+    assert mod_tip.code == "H020"
+    assert mod_tip.primary.span.start_line == 1
+    assert Cure.Diagnostic.message(mod_tip) =~ "a 3-line `##` doc block"
+    assert Cure.Diagnostic.message(mod_tip) =~ "a fenced `### ... ###` doc block"
+
+    assert fn_tip.code == "H020"
+    assert fn_tip.primary.span.start_line == 5
+  end
+
+  test "H020 skips 1-line and 2-line ## doc comments and already-fenced ### blocks" do
+    src = """
+    ## One-line module doc.
+    mod M
+      ## Line 1.
+      ## Line 2.
+      fn two_lines(x: Int) -> Int = x
+
+      ###
+      Already fenced line 1.
+      Already fenced line 2.
+      Already fenced line 3.
+      ###
+      fn fenced(x: Int) -> Int = x
+    """
+
+    refute :multiline_doc_to_fenced in tip_rules(src)
+  end
+
+  test "H020 skips ## blocks whose body contains a ### line that would close the fence" do
+    src = """
+    mod M
+      ## Overview.
+      ## ### Details
+      ## More details here.
+      fn id(x: Int) -> Int = x
+    """
+
+    refute :multiline_doc_to_fenced in tip_rules(src)
+  end
+
+  test "H020 respects @allow(:H020) and @allow(:multiline_doc_to_fenced)" do
+    src = """
+    mod M
+      ## Line 1.
+      ## Line 2.
+      ## Line 3.
+      @allow(:H020)
+      fn f(x: Int) -> Int = x
+
+      ## Line 1.
+      ## Line 2.
+      ## Line 3.
+      @allow(:multiline_doc_to_fenced)
+      fn g(x: Int) -> Int = x
+    """
+
+    refute :multiline_doc_to_fenced in tip_rules(src)
   end
 end

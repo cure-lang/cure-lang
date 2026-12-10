@@ -133,13 +133,14 @@ at site-compile time; `CureSiteWeb.StdlibController` serves `/stdlib`
 DaisyUI-styled two-pane layout and a GitHub "View source" link.
 The old hand-written `/standard-library` 301-redirects to `/stdlib`.
 
-### Compiler Tips (`H001`–`H019`, v0.39.0)
+### Compiler Tips (`H001`–`H020`, v0.39.0)
 
 `cure check`, `cure compile`, and `cure-lsp` run a read-only AST pass
 (`Cure.Compiler.Tips`) that emits non-fatal `:hint` diagnostics (distinct
-codes `H001`–`H019`, LSP severity 4) when code uses a verbose pattern that can
+codes `H001`–`H020`, LSP severity 4) when code uses a verbose pattern that can
 be rewritten with existing Cure sugar (`|>`, `|x|>`, `pickup`, `when` guards,
-`.1`/`.2`, `-x`, multi-clause `fn`, `rec`, `Trusted.File.read/1`, etc.). Pass
+`.1`/`.2`, `-x`, multi-clause `fn`, `rec`, `### ... ###` fenced doc blocks,
+`Trusted.File.read/1`, etc.). Pass
 `--no-tips` on the CLI to silence tips, or annotate a module/function with
 `@allow(:tips)`, `@allow(:H0xx)`, or `@allow(:rule_name)`.
 
