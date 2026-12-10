@@ -317,7 +317,11 @@ mod Trusted.File
   fn read_or(path: String, default: String) -> String =
     Std.Result.unwrap_ok(read(path), default)
 
-  ## Read a UTF-8 text file split on newline (`'\n'`).
+  ## Read a UTF-8 text file split into non-empty lines on `'\n'`.
+  ##
+  ## Uses `Std.String.split_on/2`, so blank lines are omitted. If blank lines
+  ## are significant, call `read/1` and split with `Std.String.split_lines/1`
+  ## or `Std.String.split_all/2`.
   ##
   ## Preserves failure in `Result(List(String), FileError)` just like `read/1`.
   ##

@@ -110,6 +110,26 @@ defmodule Cure.Stdlib.CharStringBehaviorTest do
     # `split_on/2` answers a `List(String)`, so each element carries the tag.
     assert string(:split_on, [cure_string(~c",a,,b,"), ?,]) ==
              [cure_string(~c"a"), cure_string(~c"b")]
+
+    # `split_all/2` preserves empty segments (leading, trailing, and adjacent).
+    assert string(:split_all, [cure_string(~c",a,,b,"), cure_string(~c",")]) ==
+             [
+               cure_string([]),
+               cure_string(~c"a"),
+               cure_string([]),
+               cure_string(~c"b"),
+               cure_string([])
+             ]
+
+    assert string(:split_all, [cure_string(~c"r1\n\nr2\n\n\nr3"), cure_string(~c"\n\n")]) ==
+             [cure_string(~c"r1"), cure_string(~c"r2"), cure_string(~c"\nr3")]
+
+    # `split_lines/1` splits on `\n` while preserving blank lines, unlike `lines/1`.
+    assert string(:split_lines, [cure_string(~c"a\n\nb\n")]) ==
+             [cure_string(~c"a"), cure_string([]), cure_string(~c"b"), cure_string([])]
+
+    assert string(:lines, [cure_string(~c"a\n\nb\n")]) ==
+             [cure_string(~c"a"), cure_string(~c"b")]
   end
 
   test "character functions agree with the Unicode reference over generated scalars" do

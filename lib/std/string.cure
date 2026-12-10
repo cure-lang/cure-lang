@@ -322,8 +322,19 @@ mod Std.String
       [left, right] -> Some(%[left, right])
       _             -> None()
 
-  ## Split on every occurrence of one character, following Swift's default of
-  ## omitting empty subsequences.
+  ###
+  Split `s` on every occurrence of `sep`, preserving empty segments.
+
+  Unlike `split_on/2` (which omits empty subsequences), `split_all/2` keeps
+  leading, trailing, and adjacent empty segments — making it suitable for
+  CSV fields, blank-line separators (`split_all(raw, "\n\n")`), and exact
+  line splitting.
+  ###
+  fn split_all(s: String, sep: String) -> List(String) =
+    strings_from_charlists(split_all_cl(as_charlist(s), as_charlist(sep), :all))
+
+  ## Split on every occurrence of one character, omitting empty subsequences.
+  ## Use `split_all/2` to preserve empty segments.
   fn split_on(s: String, separator: Char) -> List(String) =
     omit_empty(strings_from_charlists(split_all_cl(as_charlist(s), [separator], :all)))
 
@@ -366,8 +377,18 @@ mod Std.String
   ## Render `n` in radix `base` (2..36). Delegates to `:erlang.integer_to_list/2`.
   fn from_int_base(n: Int, base: Int) -> String = from_characters(int_to_base_cl(n, base))
 
-  ## Split `s` into non-empty lines on `'\n'`.
+  ## Split `s` into non-empty lines on `'\n'` (omits blank lines).
+  ## Use `split_lines/1` when blank lines must be preserved.
   fn lines(s: String) -> List(String) = split_on(s, '\n')
+
+  ###
+  Split `s` on `'\n'`, preserving empty lines.
+
+  Use this instead of `lines/1` when blank lines carry meaning (for example,
+  paragraph or region separators).
+  ###
+  fn split_lines(s: String) -> List(String) =
+    strings_from_charlists(split_all_cl(as_charlist(s), ['\n'], :all))
 
   ## Join `parts` into a single `String` with `sep` between adjacent elements.
   fn join(parts: List(String), sep: String) -> String =
