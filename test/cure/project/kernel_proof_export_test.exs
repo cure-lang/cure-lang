@@ -115,4 +115,34 @@ defmodule Cure.Project.KernelProofExportTest do
 
     assert {:error, _reason} = Proof.collect(root)
   end
+
+  test "collect/1 resolves cross-root imports from proofs/ into lib/ during parsing", %{
+    root: root,
+    lib_dir: lib_dir
+  } do
+    proofs_dir = Path.join(root, "proofs")
+    File.mkdir_p!(proofs_dir)
+
+    File.write!(Path.join(lib_dir, "helper.cure"), """
+    mod Demo.Helper
+      use Std.Nat
+
+      @reducible
+      fn id_nat(n: Nat) -> Nat = n
+    """)
+
+    File.write!(Path.join(proofs_dir, "cross_root_proof.cure"), """
+    proof Demo.CrossRootProof
+      use Std.Equivalent
+      use Std.Nat
+      use Demo.Helper
+
+      fn id_refl(n: Nat) -> Equivalent(Nat, id_nat(n), n) = reflexive(n)
+    """)
+
+    assert {:ok, certs} = Proof.collect(root)
+    modules = certs |> Enum.map(& &1.module) |> Enum.sort()
+    assert "Demo.CrossRootProof" in modules
+    assert {:ok, 3} = Proof.verify(certs, strict: true)
+  end
 end

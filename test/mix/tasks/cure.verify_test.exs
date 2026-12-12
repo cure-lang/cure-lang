@@ -82,4 +82,36 @@ defmodule Mix.Tasks.Cure.VerifyTest do
 
     assert output =~ "no .cureproof artifact found"
   end
+
+  test "proof collection failures report file and reason instead of rejected witness", %{dir: dir} do
+    proj = Path.join(dir, "bad_project")
+    File.mkdir_p!(Path.join(proj, "proofs"))
+
+    File.write!(Path.join(proj, "Cure.toml"), """
+    [project]
+    name = "bad_project"
+    version = "0.1.0"
+    edition = "2026"
+    """)
+
+    File.write!(Path.join(proj, "proofs/broken_proof.cure"), """
+    proof Bad.BrokenProof
+      use Does.Not.Exist
+    """)
+
+    output =
+      File.cd!(proj, fn ->
+        ExUnit.CaptureIO.capture_io(:stderr, fn ->
+          Mix.Task.reenable("cure.verify")
+          assert catch_exit(Mix.Task.run("cure.verify", ["--strict"])) == {:shutdown, 1}
+        end)
+      end)
+
+    normalized = String.replace(output, ~r/\s+/, " ")
+    assert normalized =~ "PROOF VERIFICATION FAILED [E066]"
+    assert normalized =~ "proof collection failed"
+    assert normalized =~ "broken_proof.cure"
+    assert normalized =~ "missing imported module Does.Not.Exist"
+    refute normalized =~ "certificate witness was rejected"
+  end
 end

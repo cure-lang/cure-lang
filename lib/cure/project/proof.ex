@@ -81,7 +81,8 @@ defmodule Cure.Project.Proof do
           abs_file = Path.expand(file)
           source = File.read!(abs_file)
 
-          with {:ok, ast} <- Cure.Compiler.parse_source(source, file: abs_file),
+          with {:ok, ast} <-
+                 Cure.Compiler.parse_source(source, file: abs_file, source_roots: source_roots),
                {:ok, %Cure.Elab.Env{} = env} <-
                  Cure.Compiler.check_source(source, file: abs_file, source_roots: source_roots) do
             if proof_container_ast?(ast) do

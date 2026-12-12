@@ -102,7 +102,7 @@ defmodule Mix.Tasks.Cure.Verify do
       {:error, reason} ->
         Output.diagnostic(
           Cure.Diagnostic.Operational.proof_verification_failed(
-            "(current project): proof collection failed: #{verification_reason(reason)}"
+            "(current project): proof collection failed: #{collection_reason(reason)}"
           )
         )
 
@@ -205,6 +205,25 @@ defmodule Mix.Tasks.Cure.Verify do
 
   @spec usage_error(String.t()) :: no_return()
   defp usage_error(message), do: Output.usage_error(message)
+
+  defp collection_reason({file, reason}) when is_binary(file) do
+    "#{file}: #{collection_error_kind(reason)}"
+  end
+
+  defp collection_reason(reason), do: verification_reason(reason)
+
+  defp collection_error_kind({:parse_error, {:missing_module, %{target: {_kind, mod}}}})
+       when is_binary(mod),
+       do: "missing imported module #{mod}"
+
+  defp collection_error_kind({:parse_error, _}), do: "parse error"
+  defp collection_error_kind({:lex_error, _}), do: "lex error"
+  defp collection_error_kind({:edition_error, _}), do: "edition error"
+  defp collection_error_kind({:type_error, _}), do: "type error"
+  defp collection_error_kind(reason) when is_binary(reason), do: reason
+  defp collection_error_kind(reason) when is_atom(reason), do: reason |> Atom.to_string() |> String.replace("_", " ")
+  defp collection_error_kind(%{__exception__: true} = reason), do: Exception.message(reason)
+  defp collection_error_kind(_reason), do: "type-checking failed"
 
   defp verification_reason(reason) when is_binary(reason), do: reason
   defp verification_reason(reason) when is_atom(reason), do: reason |> Atom.to_string() |> String.replace("_", " ")
