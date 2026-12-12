@@ -266,7 +266,7 @@ defmodule Cure.REPL do
       {:ok, project} ->
         expanded_dir = Path.expand(project_dir)
         project = %{project | root: expanded_dir}
-        project_roots = Cure.Project.source_roots(project)
+        project_roots = Cure.Project.compile_roots(project)
         dep_roots = Cure.Project.dependency_source_paths(project)
         roots = Enum.uniq(state.source_roots ++ project_roots ++ dep_roots)
 

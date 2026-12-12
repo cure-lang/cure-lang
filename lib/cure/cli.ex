@@ -844,10 +844,11 @@ defmodule Cure.CLI do
 
   defp dependency_source_roots(_project), do: []
 
-  # The project's OWN source roots (`lib/` by default). A file outside them --
-  # `test/calc_test.cure`, `bench/*.cure` -- still imports the project's modules,
-  # and source-level import resolution only searches the roots it is given.
-  defp project_source_roots(%Cure.Project{} = project), do: Cure.Project.source_roots(project)
+  # The project's OWN compile roots (`lib/` and `proofs/` by default). A file
+  # outside them -- `test/calc_test.cure`, `bench/*.cure` -- still imports the
+  # project's modules (including proof modules), and source-level import
+  # resolution only searches the roots it is given.
+  defp project_source_roots(%Cure.Project{} = project), do: Cure.Project.compile_roots(project)
 
   defp project_source_roots(_project), do: []
 
