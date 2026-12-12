@@ -108,7 +108,7 @@ runs:
       uses: actions/cache@v4
       with:
         path: ${{ runner.temp }}/cure-bin
-        key: ${{ runner.os }}-cure-escript-${{ inputs.elixir-version }}-${{ inputs.otp-version }}-${{ steps.resolve-cure.outputs.sha }}
+        key: ${{ runner.os }}-cure-escript-v2-${{ inputs.elixir-version }}-${{ inputs.otp-version }}-${{ steps.resolve-cure.outputs.sha }}
 
     - name: Download prebuilt Cure escript
       id: download-cure
@@ -190,6 +190,15 @@ runs:
         mkdir -p "$CURE_BIN_DIR"
         cp cure "$CURE_BIN_DIR/cure"
         chmod +x "$CURE_BIN_DIR/cure"
+        if [ -d priv/ebin ]; then
+          rm -rf "$CURE_BIN_DIR/priv/ebin"
+          mkdir -p "$CURE_BIN_DIR/priv"
+          cp -R priv/ebin "$CURE_BIN_DIR/priv/ebin"
+        elif [ -d _build/cure/ebin ]; then
+          rm -rf "$CURE_BIN_DIR/_build/cure/ebin"
+          mkdir -p "$CURE_BIN_DIR/_build/cure"
+          cp -R _build/cure/ebin "$CURE_BIN_DIR/_build/cure/ebin"
+        fi
 
     - name: Expose cure on PATH
       id: expose-cure
@@ -200,6 +209,7 @@ runs:
       run: |
         set -euo pipefail
         echo "${{ runner.temp }}/cure-bin" >> "$GITHUB_PATH"
+        echo "CURE_HOME=${{ runner.temp }}/cure-bin" >> "$GITHUB_ENV"
         version="$("${{ runner.temp }}/cure-bin/cure" version)"
         echo "$version"
 
