@@ -108,7 +108,7 @@ runs:
       uses: actions/cache@v4
       with:
         path: ${{ runner.temp }}/cure-bin
-        key: ${{ runner.os }}-cure-escript-v2-${{ inputs.elixir-version }}-${{ inputs.otp-version }}-${{ steps.resolve-cure.outputs.sha }}
+        key: ${{ runner.os }}-cure-escript-v3-${{ inputs.elixir-version }}-${{ inputs.otp-version }}-${{ steps.resolve-cure.outputs.sha }}
 
     - name: Download prebuilt Cure escript
       id: download-cure
@@ -199,6 +199,17 @@ runs:
           mkdir -p "$CURE_BIN_DIR/_build/cure"
           cp -R _build/cure/ebin "$CURE_BIN_DIR/_build/cure/ebin"
         fi
+        for sub in std std_deps trusted; do
+          if [ -d "priv/$sub" ]; then
+            rm -rf "$CURE_BIN_DIR/priv/$sub"
+            mkdir -p "$CURE_BIN_DIR/priv"
+            cp -R "priv/$sub" "$CURE_BIN_DIR/priv/$sub"
+          elif [ -d "lib/$sub" ]; then
+            rm -rf "$CURE_BIN_DIR/lib/$sub"
+            mkdir -p "$CURE_BIN_DIR/lib"
+            cp -R "lib/$sub" "$CURE_BIN_DIR/lib/$sub"
+          fi
+        done
 
     - name: Expose cure on PATH
       id: expose-cure
