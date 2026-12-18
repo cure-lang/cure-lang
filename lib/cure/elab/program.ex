@@ -5942,17 +5942,34 @@ defmodule Cure.Elab.Program do
       end)
       |> MapSet.new()
 
-    pre_register_function_signatures(declarations, env, local_names)
+    local_impl_ifaces =
+      items
+      |> Enum.flat_map(fn
+        {:implementation, meta, _} -> [meta |> Keyword.fetch!(:interface) |> String.to_atom()]
+        _ -> []
+      end)
+      |> MapSet.new()
+
+    pre_register_function_signatures(declarations, env, local_names, local_impl_ifaces)
   end
 
-  defp pre_register_function_signatures([], env, _local_names), do: {:ok, env}
+  defp pre_register_function_signatures([], env, _local_names, _local_impl_ifaces), do: {:ok, env}
 
-  defp pre_register_function_signatures(declarations, env, local_names) do
+  defp pre_register_function_signatures(declarations, env, local_names, local_impl_ifaces) do
     {env, deferred, first_error, progress?} =
       Enum.reduce(declarations, {env, [], nil, false}, fn declaration, {acc, pending, first_error, progress?} ->
         case Declarations.register_signature(declaration, acc) do
           {:ok, next} ->
             {next, pending, first_error, true}
+
+          {:error, {:no_instance, iface, _}} ->
+            if MapSet.member?(local_impl_ifaces, iface) do
+              # Signature references an associated type whose implementation is
+              # registered later in `body_register_pass/3`; defer cleanly.
+              {acc, pending, first_error, progress?}
+            else
+              {acc, [declaration | pending], first_error || {:error, {:no_instance, iface, nil}}, progress?}
+            end
 
           {:error, reason} = error ->
             if sibling_signature_dependency?(reason, local_names) do
@@ -5966,7 +5983,7 @@ defmodule Cure.Elab.Program do
     cond do
       first_error != nil and deferred == [] -> first_error
       deferred == [] -> {:ok, env}
-      progress? -> pre_register_function_signatures(Enum.reverse(deferred), env, local_names)
+      progress? -> pre_register_function_signatures(Enum.reverse(deferred), env, local_names, local_impl_ifaces)
       true -> first_error
     end
   end

@@ -30,8 +30,10 @@ defmodule Cure.Elab.Interface do
   def elaborate({:interface, meta, methods}, env) do
     name = Keyword.fetch!(meta, :name)
     name_atom = String.to_atom(name)
-    head_var = meta |> Keyword.get(:params, []) |> List.first()
+    head_vars = Keyword.get(meta, :params, [])
+    head_var = List.first(head_vars)
     defaults = Keyword.get(meta, :defaults, %{})
+    {assoc_types, assoc_defaults} = extract_assoc_types(methods)
     # Superinterface names from the `requires` clause, normalized to atoms. An
     # interface with no `requires` clause gets `super: []`, so the obligation
     # check at instance registration is a no-op for it.
@@ -45,7 +47,10 @@ defmodule Cure.Elab.Interface do
           name: name_atom,
           owner: Env.owner(env),
           head_var: head_var,
+          head_vars: head_vars,
           head_kind: head_kind,
+          assoc_types: assoc_types,
+          assoc_defaults: assoc_defaults,
           methods: build_method_map(methods),
           method_order: method_order(methods),
           defaults: defaults,
@@ -121,7 +126,11 @@ defmodule Cure.Elab.Interface do
         {:param, param_meta, info.name}
       end)
 
-    with {:ok, env1} <- Cure.Elab.Declarations.declare_record(desc.name, [desc.head_var], fields, env) do
+    record_params =
+      Map.get(desc, :head_vars, [desc.head_var]) ++
+        Enum.map(Map.get(desc, :assoc_types, []), &Atom.to_string/1)
+
+    with {:ok, env1} <- Cure.Elab.Declarations.declare_record(desc.name, record_params, fields, env) do
       if desc.object_safe == :ok do
         Cure.Elab.Declarations.declare_dyn_existential(dyn_family_atom(desc.name), desc.name, env1)
       else
@@ -150,14 +159,44 @@ defmodule Cure.Elab.Interface do
   end
 
   @doc """
+  Resolve an associated-type projection such as `"Collection.Item"` or
+  `"Mod.Collection.Item"` to `{:ok, desc, assoc_atom}` when the prefix names an
+  in-scope interface declaring that associated type, or `:error` otherwise.
+  """
+  @spec resolve_assoc_type(Env.t(), String.t()) :: {:ok, map(), atom()} | :error
+  def resolve_assoc_type(%Env{interfaces: ifaces}, name) when is_binary(name) do
+    if String.contains?(name, ".") do
+      parts = String.split(name, ".")
+      assoc_str = List.last(parts)
+      prefix_parts = Enum.drop(parts, -1)
+      assoc_atom = String.to_atom(assoc_str)
+
+      case resolve_interface_prefix(ifaces, prefix_parts) do
+        {:ok, desc} ->
+          if assoc_atom in Map.get(desc, :assoc_types, []),
+            do: {:ok, desc, assoc_atom},
+            else: :error
+
+        :error ->
+          :error
+      end
+    else
+      :error
+    end
+  end
+
+  @doc """
   Check whether an interface is object-safe for `dyn Interface` existentials:
     * `head_kind == :type` (not higher-kinded)
+    * single head parameter and no associated types
     * every runtime (non-law) method mentions `head_var` bare in exactly one
       parameter (the receiver), never in other parameters or the return type.
   """
   @spec object_safety(map()) :: :ok | {:error, term()}
   def object_safety(%{head_kind: kind}) when kind != :type, do: {:error, :higher_kinded}
   def object_safety(%{head_var: nil}), do: {:error, :no_head_parameter}
+  def object_safety(%{head_vars: vars}) when is_list(vars) and length(vars) > 1, do: {:error, :multi_parameter}
+  def object_safety(%{assoc_types: assocs}) when is_list(assocs) and assocs != [], do: {:error, :has_associated_types}
 
   def object_safety(%{head_var: head_var, method_order: order, methods: methods}) do
     Enum.reduce_while(order, :ok, fn method, :ok ->
@@ -264,6 +303,19 @@ defmodule Cure.Elab.Interface do
   @spec merge_tables(map(), map()) :: {:ok, map()} | {:error, term()}
   def merge_tables(left, right) when is_map(left) and is_map(right) do
     {:ok, Map.merge(left, right)}
+  end
+
+  defp extract_assoc_types(body) do
+    Enum.reduce(body, {[], %{}}, fn
+      {:assoc_type, meta, _}, {names, defaults} ->
+        atom = meta |> Keyword.fetch!(:name) |> String.to_atom()
+        default = Keyword.get(meta, :default)
+        defaults1 = if default != nil, do: Map.put(defaults, atom, default), else: defaults
+        {names ++ [atom], defaults1}
+
+      _, acc ->
+        acc
+    end)
   end
 
   # -- descriptor construction ------------------------------------------------

@@ -91,9 +91,36 @@ defmodule Cure.Elab.Resolve do
     end
   end
 
-  @doc "Does `method` on the given interface descriptor determine its instance head only from its result?"
-  def result_dispatched_method_for_interface?(desc, method),
-    do: is_nil(head_argument_index(desc, method))
+  @doc "Does `method` on the given interface descriptor determine any instance head only from its result?"
+  def result_dispatched_method_for_interface?(desc, method) do
+    head_vars = Map.get(desc, :head_vars, [desc.head_var])
+
+    if length(head_vars) > 1 do
+      info = Map.fetch!(desc.methods, method)
+
+      Enum.any?(head_vars, fn hv ->
+        not Enum.any?(info.params, fn {:param, pm, _} ->
+          match?({:variable, _, ^hv}, Keyword.get(pm, :type)) or applied_head?(Keyword.get(pm, :type), hv)
+        end)
+      end)
+    else
+      is_nil(head_argument_index(desc, method))
+    end
+  end
+
+  @doc "Does `atom` name a constrained function whose constraint head(s) depend on the expected result?"
+  def result_dispatched_constrained?(env, atom) do
+    case Env.constrained(env, atom) do
+      specs when is_list(specs) and specs != [] ->
+        Enum.any?(specs, fn spec ->
+          is_nil(spec.head_arg_index) or
+            Enum.any?(Map.get(spec, :head_arg_indices, []), &is_nil/1)
+        end)
+
+      _ ->
+        false
+    end
+  end
 
   @doc "Does `atom` name a global function that carries `where` constraints?"
   @spec constrained?(Env.t(), atom()) :: boolean()
@@ -115,25 +142,29 @@ defmodule Cure.Elab.Resolve do
   @spec method_call_for_interface(Env.t(), map(), atom(), [term()], [term()], term()) ::
           {:ok, term(), term()} | {:error, term()}
   def method_call_for_interface(env, desc, method, args, names, ctx) do
-    idx = head_param_index(desc, method)
-    head_ast = Enum.at(args, idx)
+    if length(Map.get(desc, :head_vars, [desc.head_var])) > 1 do
+      multi_param_method_call(env, desc, method, args, nil, names, ctx)
+    else
+      idx = head_param_index(desc, method)
+      head_ast = Enum.at(args, idx)
 
-    # Only the head-positioned argument is elaborated here — enough to classify the
-    # instance. The remaining arguments (which may be lambdas needing checking mode)
-    # are elaborated by the application machinery once the callee is fixed.
-    with {:ok, head_term, tval} <- Elaborator.elaborate_expr_typed(head_ast, names, ctx, env) do
-      case classify(env, tval, MapSet.new()) do
-        {:dyn, %{name: dyn_iface}} when dyn_iface == desc.name ->
-          dyn_dispatch(env, desc, method, idx, head_term, args, names, ctx)
+      # Only the head-positioned argument is elaborated here — enough to classify the
+      # instance. The remaining arguments (which may be lambdas needing checking mode)
+      # are elaborated by the application machinery once the callee is fixed.
+      with {:ok, head_term, tval} <- Elaborator.elaborate_expr_typed(head_ast, names, ctx, env) do
+        case classify(env, tval, MapSet.new()) do
+          {:dyn, %{name: dyn_iface}} when dyn_iface == desc.name ->
+            dyn_dispatch(env, desc, method, idx, head_term, args, names, ctx)
 
-        {:concrete, hc} ->
-          concrete(env, desc, method, hc, tval, args, names, ctx)
+          {:concrete, hc} ->
+            concrete(env, desc, method, hc, tval, args, names, ctx)
 
-        {:rigid, lvl} ->
-          abstract(env, desc, method, args, lvl, names, ctx)
+          {:rigid, lvl} ->
+            abstract(env, desc, method, args, lvl, names, ctx)
 
-        {:unknown, tval2} ->
-          {:error, {:no_instance, desc.name, tval2}}
+          {:unknown, tval2} ->
+            {:error, {:no_instance, desc.name, tval2}}
+        end
       end
     end
   end
@@ -146,6 +177,17 @@ defmodule Cure.Elab.Resolve do
 
   @doc "Resolve a result-dispatched method on an explicit interface descriptor `desc`."
   def method_call_checked_for_interface(env, desc, method, args, expected_core, names, ctx) do
+    if length(Map.get(desc, :head_vars, [desc.head_var])) > 1 do
+      with {:ok, term, _type} <- multi_param_method_call(env, desc, method, args, expected_core, names, ctx),
+           :ok <- Cure.Core.Kernel.check(ctx, term, Eval.eval(expected_core, Context.env(ctx))) do
+        {:ok, term}
+      end
+    else
+      method_call_checked_single(env, desc, method, args, expected_core, names, ctx)
+    end
+  end
+
+  defp method_call_checked_single(env, desc, method, args, expected_core, names, ctx) do
 
     # A result-dispatched method may be called under a polymorphic constraint:
     #
@@ -200,6 +242,17 @@ defmodule Cure.Elab.Resolve do
   @spec method_call_checked_head_for_interface(Env.t(), map(), atom(), [term()], term(), [term()], term()) ::
           {:ok, term()} | {:error, term()}
   def method_call_checked_head_for_interface(env, desc, method, args, expected_core, names, ctx) do
+    if length(Map.get(desc, :head_vars, [desc.head_var])) > 1 do
+      with {:ok, term, _type} <- multi_param_method_call(env, desc, method, args, expected_core, names, ctx),
+           :ok <- Cure.Core.Kernel.check(ctx, term, Eval.eval(expected_core, Context.env(ctx))) do
+        {:ok, term}
+      end
+    else
+      method_call_checked_head_single(env, desc, method, args, expected_core, names, ctx)
+    end
+  end
+
+  defp method_call_checked_head_single(env, desc, method, args, expected_core, names, ctx) do
     idx = head_param_index(desc, method)
     head_ast = Enum.at(args, idx)
 
@@ -407,12 +460,68 @@ defmodule Cure.Elab.Resolve do
   """
   @spec dict_value(Env.t(), atom(), atom(), term(), [term()], term()) ::
           {:ok, term(), term()} | {:error, term()}
+  def dict_value(env, iface, head, {:multi_head_values, vals} = type_value, names, ctx) do
+    with {:ok, term} <- dict_term_for_type_value(env, iface, head, type_value, names, ctx) do
+      iface_key = Env.resolve_key(env, env.families, iface)
+      {:ok, term, {:vdata, iface_key, vals}}
+    end
+  end
+
   def dict_value(env, iface, head, type_value, names, ctx) do
     with {:ok, term} <- dict_term_for_type_value(env, iface, head, type_value, names, ctx) do
       iface_key = Env.resolve_key(env, env.families, iface)
-      head_type = Quote.reify(type_value, Context.length(ctx))
-      type = Eval.eval({:data, iface_key, [head_type], []}, Context.env(ctx))
-      {:ok, term, type}
+      desc = Env.get_interface(env, iface)
+      assoc_types = (desc && Map.get(desc, :assoc_types, [])) || []
+
+      if assoc_types == [] do
+        head_type = Quote.reify(type_value, Context.length(ctx))
+        type = Eval.eval({:data, iface_key, [head_type], []}, Context.env(ctx))
+        {:ok, term, type}
+      else
+        assoc_vals = resolve_assoc_type_values(env, iface, head, type_value, assoc_types, ctx)
+        {:ok, term, {:vdata, iface_key, [type_value | assoc_vals]}}
+      end
+    end
+  end
+
+  defp resolve_assoc_type_values(env, iface, head, type_value, assoc_types, ctx) do
+    case Coherence.lookup_anon(Env.coherence(env), iface, head) do
+      {:ok, ref} ->
+        bindings = bind_instance_type(Map.get(ref, :for_type), type_value, %{})
+        assoc_map = Map.get(ref, :assoc_types, %{})
+
+        Enum.map(assoc_types, fn assoc ->
+          assoc_ast = Map.fetch!(assoc_map, assoc)
+          eval_assoc_ast(assoc_ast, bindings, env, ctx)
+        end)
+
+      _ ->
+        []
+    end
+  end
+
+  defp eval_assoc_ast({:variable, _, name}, bindings, env, ctx) do
+    case Map.fetch(bindings, name) do
+      {:ok, val} ->
+        val
+
+      :error ->
+        {:ok, core} = Cure.Elab.Declarations.lower_type({:variable, [], name}, [], env)
+        Eval.eval(core, Context.env(ctx))
+    end
+  end
+
+  defp eval_assoc_ast(ast, bindings, env, ctx) do
+    # Reify bound values as surface-free substitutions or lower directly when closed.
+    free = Map.keys(bindings)
+
+    case Cure.Elab.Declarations.lower_type(ast, free, env) do
+      {:ok, core} ->
+        bound_vals = Enum.map(free, &Map.fetch!(bindings, &1))
+        Eval.eval(core, bound_vals ++ Context.env(ctx))
+
+      {:error, _} ->
+        {:vtype, {:finite, Cure.Core.LevelValue.closed(0)}}
     end
   end
 
@@ -662,11 +771,11 @@ defmodule Cure.Elab.Resolve do
     end
   end
 
-  # The surface name of the in-scope binder whose type value is exactly
-  # `Iface(<rigid var at level lvl>)`, or `:error` if none.
+  # The surface name of the in-scope binder whose type value is
+  # `Iface(<rigid var at level lvl>, ...)` (matching associated-type params too),
+  # or `:error` if none.
   defp find_dict_binder(ctx, names, iface, lvl, env) do
     iface = Env.resolve_key(env, env.families, iface)
-    target = {:vdata, iface, [{:vneutral, {:nvar, lvl}}]}
     n = Context.length(ctx)
 
     if n == 0 do
@@ -675,12 +784,116 @@ defmodule Cure.Elab.Resolve do
       Enum.reduce_while(0..(n - 1), :error, fn k, _acc ->
         name = Enum.at(names, k)
 
-        if is_binary(name) and Context.lookup(ctx, k) == target do
-          {:halt, {:ok, name}}
-        else
-          {:cont, :error}
+        case {is_binary(name), Context.lookup(ctx, k)} do
+          {true, {:vdata, ^iface, [{:vneutral, {:nvar, ^lvl}} | _]}} ->
+            {:halt, {:ok, name}}
+
+          _ ->
+            {:cont, :error}
         end
       end)
+    end
+  end
+
+  defp find_multi_dict_binder(ctx, names, iface, head_vals, env) do
+    iface = Env.resolve_key(env, env.families, iface)
+    arity = length(head_vals)
+    n = Context.length(ctx)
+
+    if n == 0 do
+      :error
+    else
+      Enum.reduce_while(0..(n - 1), :error, fn k, _acc ->
+        name = Enum.at(names, k)
+
+        case {is_binary(name), Context.lookup(ctx, k)} do
+          {true, {:vdata, ^iface, args}} when length(args) >= arity ->
+            if Enum.take(args, arity) == head_vals do
+              {:halt, {:ok, name}}
+            else
+              {:cont, :error}
+            end
+
+          _ ->
+            {:cont, :error}
+        end
+      end)
+    end
+  end
+
+  defp multi_param_method_call(env, desc, method, args, expected_core, names, ctx) do
+    head_vars = Map.get(desc, :head_vars, [desc.head_var])
+    info = Map.fetch!(desc.methods, method)
+
+    classified =
+      Enum.reduce_while(head_vars, {:ok, []}, fn hv, {:ok, acc} ->
+        case classify_multi_head_var(env, info, hv, args, expected_core, names, ctx) do
+          {:ok, entry} -> {:cont, {:ok, acc ++ [entry]}}
+          {:error, _} = err -> {:halt, err}
+        end
+      end)
+
+    with {:ok, entries} <- classified do
+      if Enum.all?(entries, &match?({:concrete, _, _}, &1)) do
+        head_tuple = entries |> Enum.map(fn {:concrete, h, _} -> h end) |> List.to_tuple()
+        tvals = Enum.map(entries, fn {:concrete, _, tv} -> tv end)
+        concrete(env, desc, method, head_tuple, {:multi_head_values, tvals}, args, names, ctx)
+      else
+        head_vals = Enum.map(entries, fn {_kind, _h, tv} -> tv end)
+
+        case find_multi_dict_binder(ctx, names, desc.name, head_vals, env) do
+          {:ok, dict_name} ->
+            with {:ok, proj, ptype} <-
+                   Elaborator.project_record_field(
+                     {:variable, [], dict_name},
+                     Atom.to_string(method),
+                     names,
+                     ctx,
+                     env
+                   ) do
+              Elaborator.apply_checked_args(proj, ptype, args, names, ctx, env)
+            end
+
+          :error ->
+            {:error, {:no_instance, desc.name, head_vals}}
+        end
+      end
+    end
+  end
+
+  defp classify_multi_head_var(env, info, hv, args, expected_core, names, ctx) do
+    param_idx =
+      Enum.find_index(info.params, fn {:param, pm, _} ->
+        match?({:variable, _, ^hv}, Keyword.get(pm, :type)) or applied_head?(Keyword.get(pm, :type), hv)
+      end)
+
+    cond do
+      is_integer(param_idx) ->
+        with {:ok, _term, tval} <- Elaborator.elaborate_expr_typed(Enum.at(args, param_idx), names, ctx, env) do
+          case classify(env, tval, MapSet.new()) do
+            {:concrete, hc} -> {:ok, {:concrete, hc, tval}}
+            {:rigid, lvl} -> {:ok, {:rigid, lvl, {:vneutral, {:nvar, lvl}}}}
+            {:unknown, other} -> {:error, {:no_instance, :multi, other}}
+          end
+        end
+
+      expected_core != nil ->
+        case result_head_core(info.return_type, expected_core, hv) do
+          {:ok, head_core} ->
+            tval = Eval.eval(head_core, Context.env(ctx))
+
+            case classify(env, tval, MapSet.new()) do
+              {:concrete, hc} -> {:ok, {:concrete, hc, tval}}
+              {:rigid, lvl} -> {:ok, {:rigid, lvl, {:vneutral, {:nvar, lvl}}}}
+              {:unknown, other} -> {:error, {:no_instance, :multi, other}}
+            end
+
+          :error ->
+            {:error, {:no_instance, :multi, expected_core}}
+        end
+
+      true ->
+        {:error, {:no_instance, :multi, hv}}
     end
   end
 
@@ -692,28 +905,35 @@ defmodule Cure.Elab.Resolve do
   # dictionary binder (re-threading the caller's own dictionary).
   defp dict_arguments(specs, args, names, ctx, env) do
     Enum.reduce_while(specs, {:ok, []}, fn spec, {:ok, acc} ->
-      head_ast = Enum.at(args, spec.head_arg_index)
+      if length(Map.get(spec, :tyvars, [spec.tyvar])) > 1 do
+        case multi_dict_argument(spec, args, nil, names, ctx, env) do
+          {:ok, dast} -> {:cont, {:ok, acc ++ [dast]}}
+          {:error, _} = err -> {:halt, err}
+        end
+      else
+        head_ast = Enum.at(args, spec.head_arg_index)
 
-      case Elaborator.elaborate_expr_typed(head_ast, names, ctx, env) do
-        {:ok, _term, tval} ->
-          head_value = constraint_head_from_argument(spec, tval, ctx)
+        case Elaborator.elaborate_expr_typed(head_ast, names, ctx, env) do
+          {:ok, _term, tval} ->
+            head_value = constraint_head_from_argument(spec, tval, ctx)
 
-          case classify(env, head_value, MapSet.new()) do
-            {:concrete, head} ->
-              {:cont, {:ok, acc ++ [{:dict_value, spec.iface, head, head_value}]}}
+            case classify(env, head_value, MapSet.new()) do
+              {:concrete, head} ->
+                {:cont, {:ok, acc ++ [{:dict_value, spec.iface, head, head_value}]}}
 
-            {:rigid, lvl} ->
-              case find_dict_binder(ctx, names, spec.iface, lvl, env) do
-                {:ok, dname} -> {:cont, {:ok, acc ++ [{:variable, [], dname}]}}
-                :error -> {:halt, {:error, {:no_instance, spec.iface, {:rigid, lvl}}}}
-              end
+              {:rigid, lvl} ->
+                case find_dict_binder(ctx, names, spec.iface, lvl, env) do
+                  {:ok, dname} -> {:cont, {:ok, acc ++ [{:variable, [], dname}]}}
+                  :error -> {:halt, {:error, {:no_instance, spec.iface, {:rigid, lvl}}}}
+                end
 
-            {:unknown, tval2} ->
-              {:halt, {:error, {:no_instance, spec.iface, tval2}}}
-          end
+              {:unknown, tval2} ->
+                {:halt, {:error, {:no_instance, spec.iface, tval2}}}
+            end
 
-        {:error, _} = err ->
-          {:halt, err}
+          {:error, _} = err ->
+            {:halt, err}
+        end
       end
     end)
   end
@@ -721,10 +941,15 @@ defmodule Cure.Elab.Resolve do
   defp dict_arguments_checked(specs, callee, args, expected_core, names, ctx, env) do
     Enum.reduce_while(specs, {:ok, []}, fn spec, {:ok, acc} ->
       result =
-        if is_integer(spec.head_arg_index) do
-          dictionary_ast_from_argument(spec, Enum.at(args, spec.head_arg_index), names, ctx, env)
-        else
-          dictionary_ast_from_result(spec, callee, expected_core, names, ctx, env)
+        cond do
+          length(Map.get(spec, :tyvars, [spec.tyvar])) > 1 ->
+            multi_dict_argument(spec, args, expected_core, names, ctx, env)
+
+          is_integer(spec.head_arg_index) ->
+            dictionary_ast_from_argument(spec, Enum.at(args, spec.head_arg_index), names, ctx, env)
+
+          true ->
+            dictionary_ast_from_result(spec, callee, expected_core, names, ctx, env)
         end
 
       case result do
@@ -732,6 +957,61 @@ defmodule Cure.Elab.Resolve do
         {:error, _} = error -> {:halt, error}
       end
     end)
+  end
+
+  defp multi_dict_argument(spec, args, expected_core, names, ctx, env) do
+    tyvars = Map.fetch!(spec, :tyvars)
+    indices = Map.fetch!(spec, :head_arg_indices)
+
+    classified =
+      Enum.zip(tyvars, indices)
+      |> Enum.reduce_while({:ok, []}, fn {tv, idx}, {:ok, acc} ->
+        cond do
+          is_integer(idx) ->
+            with {:ok, _term, tval} <- Elaborator.elaborate_expr_typed(Enum.at(args, idx), names, ctx, env) do
+              case classify(env, tval, MapSet.new()) do
+                {:concrete, hc} -> {:cont, {:ok, acc ++ [{:concrete, hc, tval}]}}
+                {:rigid, lvl} -> {:cont, {:ok, acc ++ [{:rigid, lvl, {:vneutral, {:nvar, lvl}}}]}}
+                {:unknown, other} -> {:halt, {:error, {:no_instance, spec.iface, other}}}
+              end
+            else
+              {:error, _} = err -> {:halt, err}
+            end
+
+          expected_core != nil ->
+            case result_head_core(spec.return_type, expected_core, tv) do
+              {:ok, head_core} ->
+                tval = Eval.eval(head_core, Context.env(ctx))
+
+                case classify(env, tval, MapSet.new()) do
+                  {:concrete, hc} -> {:cont, {:ok, acc ++ [{:concrete, hc, tval}]}}
+                  {:rigid, lvl} -> {:cont, {:ok, acc ++ [{:rigid, lvl, {:vneutral, {:nvar, lvl}}}]}}
+                  {:unknown, other} -> {:halt, {:error, {:no_instance, spec.iface, other}}}
+                end
+
+              :error ->
+                {:halt, {:error, {:no_instance, spec.iface, expected_core}}}
+            end
+
+          true ->
+            {:halt, {:error, {:no_instance, spec.iface, tv}}}
+        end
+      end)
+
+    with {:ok, entries} <- classified do
+      if Enum.all?(entries, &match?({:concrete, _, _}, &1)) do
+        head_tuple = entries |> Enum.map(fn {:concrete, h, _} -> h end) |> List.to_tuple()
+        tvals = Enum.map(entries, fn {:concrete, _, tv} -> tv end)
+        {:ok, {:dict_value, spec.iface, head_tuple, {:multi_head_values, tvals}}}
+      else
+        head_vals = Enum.map(entries, fn {_k, _h, tv} -> tv end)
+
+        case find_multi_dict_binder(ctx, names, spec.iface, head_vals, env) do
+          {:ok, dname} -> {:ok, {:variable, [], dname}}
+          :error -> {:error, {:no_instance, spec.iface, head_vals}}
+        end
+      end
+    end
   end
 
   defp dictionary_ast_from_argument(spec, head_ast, names, ctx, env) do
@@ -934,6 +1214,12 @@ defmodule Cure.Elab.Resolve do
             {:error, {:no_instance, iface, head}}
         end
     end
+  end
+
+  defp table_key(env, iface, {:multi_head_values, vals}, ctx) do
+    canonical_iface = Env.resolve_key(env, env.families, iface)
+    reified = Enum.map(vals, &Quote.reify(&1, Context.length(ctx), Context.signature(ctx)))
+    {canonical_iface, {:multi_head_values, reified}}
   end
 
   defp table_key(env, iface, type_value, ctx) do

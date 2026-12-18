@@ -1550,7 +1550,7 @@ defmodule Cure.Elab.Declarations do
     # dictionary (and so its de-Bruijn index is stable). `constraint_specs` tells a
     # concrete call site which argument fixes `a` and how to name the dict binder.
     {params, constraint_specs} =
-      inject_constraint_dicts(params1, Keyword.get(meta, :constraints, []), return_expr)
+      inject_constraint_dicts(params1, Keyword.get(meta, :constraints, []), return_expr, env)
 
     source_info = Cure.MetaAST.Metadata.source_info(meta)
 
@@ -1633,62 +1633,91 @@ defmodule Cure.Elab.Declarations do
   # extended parameter list and a spec per constraint recording either the
   # explicit value parameter that fixes `a` (`head_arg_index`) or, when there is
   # none, the result shape from which checking mode can recover it.
-  defp inject_constraint_dicts(params, [], _return_expr), do: {params, []}
+  defp inject_constraint_dicts(params, [], _return_expr, _env), do: {params, []}
 
-  defp inject_constraint_dicts(params, constraints, return_expr) do
-    explicit_value_params =
-      Enum.filter(params, fn {:param, m, _n} -> not Keyword.get(m, :implicit, false) end)
+  defp inject_constraint_dicts(params, constraints, return_expr, env) do
+    {implicit_params, explicit_value_params} =
+      Enum.split_with(params, fn {:param, m, _n} -> Keyword.get(m, :implicit, false) end)
 
-    {dict_params, specs} =
+    {assoc_params_nested, dict_params, specs} =
       constraints
-      |> Enum.map(fn {:function_call, cm, [tyvar_ast]} ->
+      |> Enum.map(fn {:function_call, cm, tyvar_asts} ->
         iface_str = Keyword.fetch!(cm, :name)
         iface_atom = String.to_atom(iface_str)
-        {:variable, _, tyvar} = tyvar_ast
-        dict_name = "__dict_#{iface_str}_#{tyvar}"
+        desc = Env.get_interface(env, iface_atom)
+        tyvars = Enum.map(tyvar_asts, fn {:variable, _, tv} -> tv end)
+        tyvar_key = Enum.join(tyvars, "_")
+        dict_name = "__dict_#{iface_str}_#{tyvar_key}"
 
-        direct_idx =
-          Enum.find_index(explicit_value_params, fn {:param, pm, _n} ->
-            match?({:variable, _, ^tyvar}, Keyword.get(pm, :type))
+        assoc_types = (desc && Map.get(desc, :assoc_types, [])) || []
+
+        assoc_params =
+          Enum.map(assoc_types, fn assoc ->
+            assoc_name = "__assoc_#{iface_str}_#{assoc}_#{tyvar_key}"
+            {:param, [implicit: true, type: {:variable, [], "Type"}], assoc_name}
           end)
 
-        idx =
-          direct_idx ||
-            Enum.find_index(explicit_value_params, fn {:param, pm, _n} ->
-              type_ast_mentions_variable?(Keyword.get(pm, :type), tyvar)
-            end)
+        dict_type_args =
+          tyvar_asts ++
+            Enum.map(assoc_params, fn {:param, _, aname} -> {:variable, [], aname} end)
 
-        head_arg_type =
-          if is_integer(idx) do
-            {:param, pm, _name} = Enum.at(explicit_value_params, idx)
-            Keyword.get(pm, :type)
-          else
-            nil
-          end
+        {indices, arg_types} =
+          tyvars
+          |> Enum.map(fn tyvar ->
+            direct_idx =
+              Enum.find_index(explicit_value_params, fn {:param, pm, _n} ->
+                match?({:variable, _, ^tyvar}, Keyword.get(pm, :type))
+              end)
+
+            idx =
+              direct_idx ||
+                Enum.find_index(explicit_value_params, fn {:param, pm, _n} ->
+                  type_ast_mentions_variable?(Keyword.get(pm, :type), tyvar)
+                end)
+
+            head_arg_type =
+              if is_integer(idx) do
+                {:param, pm, _name} = Enum.at(explicit_value_params, idx)
+                Keyword.get(pm, :type)
+              else
+                nil
+              end
+
+            {idx, Metadata.strip_diagnostics(head_arg_type)}
+          end)
+          |> Enum.unzip()
 
         dparam =
-          {:param, [type: {:function_call, [name: iface_str], [tyvar_ast]}, constraint_dict: {iface_atom, tyvar}],
-           dict_name}
+          {:param,
+           [
+             type: {:function_call, [name: iface_str], dict_type_args},
+             constraint_dict: {iface_atom, List.first(tyvars)}
+           ], dict_name}
 
-        # These descriptors are stored in `env.constrained`, so they are part of
-        # the semantic environment — envs are compared for equality and frozen
-        # into published module interfaces. `head_arg_type` and `return_type` are
-        # slices of the signature's surface AST, and keeping their spans made an
-        # interface depend on where in the file the function was written.
-        # `Cure.Elab.Resolve.result_head_core/3` reads them structurally.
-        {dparam,
-         %{
-           iface: iface_atom,
-           tyvar: tyvar,
-           head_arg_index: idx,
-           head_arg_type: Metadata.strip_diagnostics(head_arg_type),
-           return_type: Metadata.strip_diagnostics(return_expr),
-           dict_name: dict_name
-         }}
+        spec = %{
+          iface: iface_atom,
+          tyvar: List.first(tyvars),
+          tyvars: tyvars,
+          head_arg_index: List.first(indices),
+          head_arg_indices: indices,
+          head_arg_type: List.first(arg_types),
+          head_arg_types: arg_types,
+          return_type: Metadata.strip_diagnostics(return_expr),
+          dict_name: dict_name
+        }
+
+        {assoc_params, dparam, spec}
       end)
-      |> Enum.unzip()
+      |> unzip3()
 
-    {params ++ dict_params, specs}
+    assoc_params = List.flatten(assoc_params_nested)
+    {implicit_params ++ assoc_params ++ explicit_value_params ++ dict_params, specs}
+  end
+
+  defp unzip3(triples) do
+    Enum.reduce(Enum.reverse(triples), {[], [], []}, fn {a, b, c}, {as, bs, cs} ->
+      {[a | as], [b | bs], [c | cs]}
+    end)
   end
 
   defp type_ast_mentions_variable?({:variable, _meta, name}, name), do: true
@@ -1988,11 +2017,12 @@ defmodule Cure.Elab.Declarations do
       name == "reflexive" ->
         Elaborator.elaborate_expr_checked(expr, return_core, scope, ctx, env)
 
-      atom && Cure.Elab.Resolve.result_dispatched_method?(env, atom) ->
-        # A method such as `BeamDecode.from_beam : BeamTerm -> Result(t, E)`
-        # determines its interface head from the declared result, not an input.
-        # Keep the body in checking mode so result-directed instance selection
-        # receives that goal instead of classifying the BeamTerm argument.
+      atom &&
+          (Cure.Elab.Resolve.result_dispatched_method?(env, atom) or
+             Cure.Elab.Resolve.result_dispatched_constrained?(env, atom)) ->
+        # A method or constrained function whose interface head is determined by
+        # the declared result must stay in checking mode so result-directed
+        # instance selection receives that goal.
         Elaborator.elaborate_expr_checked(expr, return_core, scope, ctx, env)
 
       # A call whose declared return type mentions a generated anonymous-union family
@@ -2324,19 +2354,24 @@ defmodule Cure.Elab.Declarations do
   # is `Type` are kind-`Type` positions; index slots (e.g. `Vec(a, n)`'s `n : Nat`)
   # are not, so they are skipped and their variables are left to normal resolution.
   defp collect_type_vars({:function_call, meta, args}, bound, env, acc) do
-    if Keyword.get(meta, :function_type) do
-      {final_acc, _bound} =
-        Enum.reduce(args, {acc, bound}, fn
-          {:named_dom, dm, [inner]}, {a, b} ->
-            a1 = collect_type_vars(inner, b, env, a)
-            {a1, MapSet.put(b, Keyword.fetch!(dm, :name))}
+    cond do
+      Keyword.get(meta, :function_type) ->
+        {final_acc, _bound} =
+          Enum.reduce(args, {acc, bound}, fn
+            {:named_dom, dm, [inner]}, {a, b} ->
+              a1 = collect_type_vars(inner, b, env, a)
+              {a1, MapSet.put(b, Keyword.fetch!(dm, :name))}
 
-          arg, {a, b} ->
-            {collect_type_vars(arg, b, env, a), b}
-        end)
+            arg, {a, b} ->
+              {collect_type_vars(arg, b, env, a), b}
+          end)
 
-      final_acc
-    else
+        final_acc
+
+      match?({:ok, _, _}, Cure.Elab.Interface.resolve_assoc_type(env, Keyword.get(meta, :name, ""))) ->
+        Enum.reduce(args, acc, &collect_type_vars(&1, bound, env, &2))
+
+      true ->
       fam = String.to_atom(Keyword.get(meta, :name, ""))
 
       case Env.get_def(env, fam) do
@@ -3548,7 +3583,14 @@ defmodule Cure.Elab.Declarations do
              ) do
           {:ok, core} -> {:ok, core}
           {:error, _} = err -> err
-          :not_universe -> lower_applied_type(fmeta, args, scope, fam, env, ctx)
+          :not_universe ->
+            case Cure.Elab.Interface.resolve_assoc_type(env, Keyword.fetch!(fmeta, :name)) do
+              {:ok, desc, assoc_atom} ->
+                lower_assoc_type_projection(desc, assoc_atom, args, scope, fam, env, ctx)
+
+              :error ->
+                lower_applied_type(fmeta, args, scope, fam, env, ctx)
+            end
         end
     end
   end
@@ -3950,6 +3992,101 @@ defmodule Cure.Elab.Declarations do
   # Extracted by core-let-binder's `cond` dispatch. Body is THIS branch's version:
   # it carries the qualified-name degrade (`Std.Option` -> `Option`) that the
   # extracted base body did not have.
+  defp lower_assoc_type_projection(desc, assoc_atom, args, scope, fam, env, ctx) do
+    var_names =
+      if Enum.all?(args, &match?({:variable, _, _}, &1)) do
+        Enum.map(args, fn {:variable, _, n} -> n end)
+      else
+        nil
+      end
+
+    assoc_scope_idx =
+      if var_names != nil do
+        assoc_var = "__assoc_#{desc.name}_#{assoc_atom}_#{Enum.join(var_names, "_")}"
+        Enum.find_index(scope, &(&1 == assoc_var))
+      else
+        nil
+      end
+
+    if is_integer(assoc_scope_idx) do
+      {:ok, {:var, assoc_scope_idx}}
+    else
+      with {:ok, head_key} <- classify_assoc_heads(args, scope, fam, env, ctx),
+           {:ok, ref} <- Cure.Elab.Coherence.lookup_anon(Env.coherence(env), desc.name, head_key),
+           {:ok, assoc_ast} <- Map.fetch(Map.get(ref, :assoc_types, %{}), assoc_atom) do
+        for_types = Map.get(ref, :for_types, [ref.for_type])
+        subst = bind_surface_type_vars(for_types, args, %{})
+        instantiated = apply_surface_subst(assoc_ast, subst)
+        idx_to_core(instantiated, scope, fam, env, ctx)
+      else
+        :error -> {:error, {:missing_associated_type, %{interface: desc.name, assoc_type: assoc_atom}}}
+        {:error, _} = err -> err
+      end
+    end
+  end
+
+  defp classify_assoc_heads(args, scope, fam, env, ctx) do
+    core_env = if ctx != nil, do: Cure.Core.Context.env(ctx), else: []
+
+    args
+    |> Enum.reduce_while({:ok, []}, fn arg, {:ok, acc} ->
+      with {:ok, arg_core} <- idx_to_core(arg, scope, fam, env, ctx) do
+        arg_val =
+          arg_core
+          |> Cure.Core.Eval.eval(core_env)
+          |> Cure.Core.Normalise.whnf_value(Env.to_core(env), [])
+
+        case assoc_whnf_head(arg_val) do
+          {:ok, head} -> {:cont, {:ok, acc ++ [head]}}
+          :error -> {:halt, {:error, {:no_instance, :assoc_type, arg_core}}}
+        end
+      else
+        {:error, _} = err -> {:halt, err}
+      end
+    end)
+    |> case do
+      {:ok, [single]} -> {:ok, single}
+      {:ok, many} -> {:ok, List.to_tuple(many)}
+      {:error, _} = err -> err
+    end
+  end
+
+  defp assoc_whnf_head({:vdata, name, _}), do: {:ok, name}
+  defp assoc_whnf_head({:vint_type}), do: {:ok, :Int}
+  defp assoc_whnf_head({:vfloat_type}), do: {:ok, :Float}
+  defp assoc_whnf_head({:vatom_type}), do: {:ok, :Atom}
+  defp assoc_whnf_head({:vbinary_type}), do: {:ok, :Binary}
+  defp assoc_whnf_head({:vneutral, {:nglobal, name}}), do: {:ok, name}
+  defp assoc_whnf_head(_), do: :error
+
+  defp bind_surface_type_vars([], [], acc), do: acc
+
+  defp bind_surface_type_vars([pat | ps], [arg | as], acc) do
+    acc1 = bind_surface_pattern(pat, arg, acc)
+    bind_surface_type_vars(ps, as, acc1)
+  end
+
+  defp bind_surface_type_vars(_, _, acc), do: acc
+
+  defp bind_surface_pattern({:variable, _, <<first::utf8, _::binary>> = var}, arg, acc) when first in ?a..?z,
+    do: Map.put(acc, var, arg)
+
+  defp bind_surface_pattern({:function_call, _, pat_args}, {:function_call, _, arg_args}, acc),
+    do: bind_surface_type_vars(pat_args, arg_args, acc)
+
+  defp bind_surface_pattern(_, _, acc), do: acc
+
+  defp apply_surface_subst({:variable, _, name} = node, subst),
+    do: Map.get(subst, name, node)
+
+  defp apply_surface_subst({tag, meta, children}, subst) when is_list(children),
+    do: {tag, meta, Enum.map(children, &apply_surface_subst(&1, subst))}
+
+  defp apply_surface_subst(list, subst) when is_list(list),
+    do: Enum.map(list, &apply_surface_subst(&1, subst))
+
+  defp apply_surface_subst(other, _subst), do: other
+
   defp lower_applied_type(fmeta, args, scope, fam, env, ctx) do
     raw_name = Keyword.fetch!(fmeta, :name)
 

@@ -59,6 +59,7 @@ defmodule Cure.Compiler.Parser do
     errors: [],
     emit_events: false,
     edition: nil,
+    assoc_type_mode: nil,
     seen_stmt?: false,
     builtin_macros: %{},
     builtin_computed_macros: %{},
@@ -10873,6 +10874,49 @@ defmodule Cure.Compiler.Parser do
       end
 
     cond do
+      not opaque? and state.assoc_type_mode == :interface and head_params == [] ->
+        {default_ast, state} =
+          case peek(state) do
+            %Token{type: :assign} ->
+              {rhs, s} = parse_type_expr(advance(state))
+              {rhs, s}
+
+            _ ->
+              {nil, state}
+          end
+
+        meta = [name: name, default: default_ast, line: token.line, col: token.col]
+        end_span = (default_ast && ast_source_span(default_ast)) || name_token.span
+
+        meta =
+          Metadata.put_source_info(meta, %SourceInfo{
+            whole: through_spans(token.span, end_span) || token.span,
+            opener: token.span,
+            name: name_token.span
+          })
+
+        {{:assoc_type, meta, []}, state}
+
+      not opaque? and state.assoc_type_mode == :implementation and head_params == [] ->
+        state =
+          case peek(state) do
+            %Token{type: :assign} -> advance(state)
+            _ -> state
+          end
+
+        {rhs, state} = parse_type_expr(state)
+        meta = [name: name, line: token.line, col: token.col]
+        end_span = ast_source_span(rhs) || name_token.span
+
+        meta =
+          Metadata.put_source_info(meta, %SourceInfo{
+            whole: through_spans(token.span, end_span) || token.span,
+            opener: token.span,
+            name: name_token.span
+          })
+
+        {{:assoc_type_def, meta, [rhs]}, state}
+
       # `opaque type Name(params)` — no `= …` body, no indices, no ctors. The
       # head params become the family's uniform parameters; the empty variant
       # list plus the `:opaque` container tag drive the non-eliminable marker.
@@ -12111,7 +12155,9 @@ defmodule Cure.Compiler.Parser do
       end
 
     state = skip_newlines(state)
-    {body, state} = parse_definition_block(state)
+    prev_assoc_mode = state.assoc_type_mode
+    {body, state} = parse_definition_block(%{state | assoc_type_mode: :interface})
+    state = %{state | assoc_type_mode: prev_assoc_mode}
 
     defaults =
       body
@@ -12177,6 +12223,9 @@ defmodule Cure.Compiler.Parser do
 
     {for_type, state} = parse_type_expr(state)
 
+    {extra_for_types, state} = parse_comma_for_types(state, [])
+    for_types = if extra_for_types == [], do: nil, else: [for_type | extra_for_types]
+
     {as_name, as_keyword_token, as_name_token, state} =
       case peek(state) do
         %Token{type: :keyword, value: :as} = as_keyword_token ->
@@ -12198,7 +12247,9 @@ defmodule Cure.Compiler.Parser do
       end
 
     state = skip_newlines(state)
-    {body, state} = parse_definition_block(state)
+    prev_assoc_mode = state.assoc_type_mode
+    {body, state} = parse_definition_block(%{state | assoc_type_mode: :implementation})
+    state = %{state | assoc_type_mode: prev_assoc_mode}
 
     for_name =
       case for_type do
@@ -12215,6 +12266,8 @@ defmodule Cure.Compiler.Parser do
       line: token.line,
       col: token.col
     ]
+
+    meta = if for_types != nil, do: Keyword.put(meta, :for_types, for_types), else: meta
 
     meta = if constraints != [], do: Keyword.put(meta, :constraints, constraints), else: meta
 
@@ -12244,6 +12297,17 @@ defmodule Cure.Compiler.Parser do
       })
 
     {{:implementation, meta, body}, state}
+  end
+
+  defp parse_comma_for_types(state, acc) do
+    case peek(state) do
+      %Token{type: :comma} ->
+        {next_type, state} = parse_type_expr(advance(state))
+        parse_comma_for_types(state, acc ++ [next_type])
+
+      _ ->
+        {acc, state}
+    end
   end
 
   # -- Import  use Path.{items} [as Alias] -----------------------------------
