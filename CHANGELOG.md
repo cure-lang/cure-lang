@@ -4,6 +4,46 @@ All notable changes to Cure are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.41.0] -- Complete 286-Module Agda Soundness & Kernel-Correspondence Development, Cross-Root `proofs/` Resolution & `setup-cure` Action Updates -- 2026-12-18
+
+### Added
+
+#### Complete 286-Module Agda Soundness & Kernel-Correspondence Development (`proof/`, `docs/SOUNDNESS.md`)
+
+- **M11 semantic positivity, totality, SCC certification & direct-call extraction**:
+  - Added `Core.StrictPositivity` and `Proof.StrictPositivityExamples` mirroring `Cure.Core.Inductive` (`StrictlyPositive`, `NotOccursDeep`, beta-redex normalization, self-arg guard, nested instantiation, conservative opaque/constructorless rejection, `check-sp-sound`, and covariant functoriality `sp-map`).
+  - Added `Core.SizeChange` mirroring `Cure.Core.SizeChange` with semiring laws, measure soundness (`compose-holds`), diagonal refutation, and a constructive finite-closure pigeonhole idempotent power theorem (`finite-power-idempotent`, `saturated-cycle-no-fixpoint`) with zero postulated size-change or Ramsey principles.
+  - Added `Core.SCCCertificate`, `Core.TotalityCertificate`, and `Proof.TotalityExamples` with two-tree strong connectivity (`component-strongly-connected`), condensation rank acyclicity (`cross-component-acyclic`), finite `Base`/`Compose` replay (`verify-edge-sound`), cycle-fixpoint impossibility (`totality-certificate-no-cycle-fixpoint`), and an identity-bound `Core.DeltaPolicy` bridge (`certified-policy`, `certified-unfold-sound`, `stale-body-stays-folded`).
+  - Added `Core.DirectCallExtraction`, `Proof.DirectCallExtractionExamples`, and ExUnit cross-check `test/cure/core/m11_direct_call_extraction_test.exs` proving direct-call extraction completeness (`extract-globals-complete`), terminal-boundary separation (`ordinary-not-terminal`, `uncertified-user-not-builtin`), and body edge completeness soundness (`extracted-completeness-sound`).
+- **M12 unified G1/G2/G3 + M11 soundness composition**:
+  - Added `Core.SoundnessComposition` and `Proof.SoundnessCompositionExamples` composing `Core.G2Admission` (G1/G2), `Core.G3Refinement` (G3), `Core.StrictPositivity`, `Core.SCCCertificate`, and `Core.TotalityCertificate` (M11) into a single fail-closed `ComposedSoundnessReceipt` and `admit-composed` driver with a nonempty end-to-end instance and 4 fail-closed negative controls.
+- **M3 host `Context` correspondence**:
+  - Added `Core.HostContextCorrespondence`, `Proof.HostContextCorrespondenceExamples`, and ExUnit cross-check `test/cure/core/m3_host_context_correspondence_test.exs` transcribing `Cure.Core.Context` (`empty`, `extend`, `extend_def`, `lookup`, `grade`, `env`, `neutral_env`) and proving universal `ContextRel` preservation with `Core.ClosureContext.Store`.
+- **M5a operational normalization policy & delta-policy completeness**:
+  - Added `Core.NormalizationPolicy`, `Proof.NormalizationPolicyExamples`, `Proof.DeltaPolicyCompleteness`, `Proof.DeltaPolicyCompletenessExamples`, and ExUnit cross-check `test/cure/core/m5a_normalization_policy_test.exs` covering dynamic fuel counter arithmetic, nested budget save/restore, lazy stuck-case folding, unified builtin-op + delta dispatch, and converse delta-policy completeness (`policy-certified-complete`, `policy-reducible-complete`, `delta-iff-certified`, `step-head-delta-complete`).
+- **M5b joint eta-enabled conversion model & executable NbE eta correspondence**:
+  - Added `Proof.JointEtaConversionModel` and `Proof.JointEtaConversionExamples` inhabiting the full `Core.Typing.Conversion` record (`eta-conversion`) via confluent parallel eta-reduction (`_⇉η_`, 1-step diamond, Church-Rosser confluence `⇉η*-cr`) over `Core.LiteralExpansion.expand` with zero new postulates.
+  - Added `Proof.NbeEtaCorrespondence`, `Proof.NbeEtaCorrespondenceExamples`, and ExUnit cross-check `test/cure/core/m5b_nbe_eta_correspondence_test.exs` transcribing `Cure.Core.Conv.eta_eq?/4` and grade-checked lambda comparison over `Core.ClosureEval.Value` (`nbe-eta-neutral-complete`, `nbe-eta-matches-joint-model`, and grade/atom/type mismatch rejections).
+- **M7a/M7b/M7c kernel coverage slices**:
+  - **M7a**: Added `Core.BuiltinOps`, `Core.LevelTerms`, `Core.FloatPayloads`, their example modules, and ExUnit cross-checks (`test/cure/core/m7a_level_terms_test.exs`, `test/cure/core/m7a_float_payloads_test.exs`) covering indexed `Bounded(hi)`, nominal `CharValid`, saturated builtin op folds, first-class universe level terms and canonical max-plus level algebra (`no-type-in-type`, `level-term-erases`), and payload-preserving finite floats with explicit IEEE-754 non-finite exclusions.
+  - **M7b**: Added `Core.SubtypingAndOpaque`, `Proof.MotiveCorrespondence`, and example modules covering the opaque ex-falso firewall, asymmetric directed subtyping, effect continuation grade/non-dependence constraints, and fresh-value vs. curried motive correspondence.
+  - **M7c**: Added `Core.IndexUnification`, `Proof.DependentIndexedCase`, and example modules covering three-valued index unification (`uv-solved`/`uv-undecided`/`uv-impossible`), compact `Nat`/`Bounded` bridges, and GADT indexed case coverage integrated with `Core.DependentTyping.Typing.Branches` and `Core.Reduction.findBranch`.
+- **Soundness documentation & registry**:
+  - Registered all new modules in `proof/check.sh` and updated `proof/PLAN.md`, `proof/README.md`, and `docs/SOUNDNESS.md` (286 modules, 0 open items, exact 2-postulate surface).
+
+### Changed
+
+- **CLI & REPL compile-root import resolution (`Cure.CLI`, `Cure.REPL`)**:
+  - Switched `project_source_roots/1` in `Cure.CLI` and project root discovery in `Cure.REPL` from `Cure.Project.source_roots/1` to `Cure.Project.compile_roots/1`, allowing files outside `lib/` (e.g. `test/`, `bench/`, and REPL sessions) to import project proof modules from `proofs/` as well as `lib/`.
+- **`setup-cure` GitHub Action (`.github/actions/setup-cure/action.yml`)**:
+  - Exported `CURE_HOME` to `GITHUB_ENV`, copied bundled `priv/ebin` (or `_build/cure/ebin`) and `std`, `std_deps`, and `trusted` directories into the cached `cure-bin` directory, and bumped the escript cache key to `v3`.
+
+### Fixed
+
+- **Cross-root proof imports & `mix cure.verify` diagnostics (`Cure.Project.Proof`, `Mix.Tasks.Cure.Verify`)**:
+  - Passed `source_roots` to `Cure.Compiler.parse_source/2` in `Cure.Project.Proof.collect/1` so proof modules under `proofs/` resolve imports from `lib/` and custom `source_paths` during parsing (`test/cure/project/kernel_proof_export_test.exs`).
+  - Updated `mix cure.verify` proof-collection error reporting (`collection_reason/1`) to report the failing file path and specific failure kind (missing imported module, parse/lex/edition/type error) instead of a generic rejected-witness error (`test/mix/tasks/cure.verify_test.exs`).
+
 ## [0.40.1] -- Compiler Tips `H020`–`H021`, `Std.String.split_all`/`split_lines`, Editor Highlighters, Mix Guide & Printer Fix -- 2026-12-10
 
 ### Added
