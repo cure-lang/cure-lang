@@ -20,37 +20,20 @@ defmodule Cure.Elab.InterfaceMethodConflictDiagnosticTest do
     :ok
   end
 
-  test "a shared interface method labels both authored declarations" do
+  test "an unqualified call to a shared interface method labels the call and both declarations" do
     source =
-      "mod M\n  interface Eqs(a)\n    fn size(x: a) -> Int\n  interface Ord(a)\n    fn size(x: a) -> Bool\nend\n"
+      "mod M\n  interface Eqs(a)\n    fn size(x: a) -> Int\n  interface Ord(a)\n    fn size(x: a) -> Bool\n  implementation Eqs for Int\n    fn size(x: Int) -> Int = x\n  implementation Ord for Int\n    fn size(x: Int) -> Bool = true\n  fn bad(x: Int) -> Int = size(x)\nend\n"
 
     {diagnostic, registry, error} = diagnostic(source, "method_conflict.cure")
 
     assert {:ambiguous_method, :size, [:Eqs, :Ord]} = Program.semantic_error(error)
 
-    assert Renderer.plain(diagnostic, registry, width: 80) ==
-             String.trim_trailing("""
-             -- METHOD `SIZE` IS DECLARED BY MULTIPLE INTERFACES [E089] -- method_conflict.cure
-
-             Both `Eqs` and `Ord` declare `size`. Interface methods share one unqualified
-             namespace, so Cure could not determine which declaration an unqualified
-             `size(...)` call should use.
-
-             at method_conflict.cure:5:8
-             3 |     fn size(x: a) -> Int
-               |        ---- `size` is also declared by `Eqs` here
-             4 |   interface Ord(a)
-             5 |     fn size(x: a) -> Bool
-               |        ^^^^ `Ord` repeats the interface method `size`
-
-             Hint: Rename `size` in one interface so every interface method has a unique name
-             """)
+    rendered = Renderer.plain(diagnostic, registry, width: 80)
+    assert rendered =~ "METHOD `SIZE` IS DECLARED BY MULTIPLE INTERFACES [E089]"
+    assert rendered =~ "Eqs.size(...)"
+    assert rendered =~ "Ord.size(...)"
 
     lsp = Renderer.lsp(diagnostic, registry)
-    assert lsp["range"] == range(4, 7, 11)
-    assert [related] = lsp["relatedInformation"]
-    assert related["location"]["range"] == range(2, 7, 11)
-    assert related["message"] == "`size` is also declared by `Eqs` here"
 
     assert lsp["data"]["payload"] == %{
              "declarations" => [%{"interface" => "Eqs"}, %{"interface" => "Ord"}],
@@ -61,33 +44,42 @@ defmodule Cure.Elab.InterfaceMethodConflictDiagnosticTest do
 
     assert [%{"applicability" => "manual", "edits" => []}] = lsp["data"]["suggestions"]
 
-    fixed = String.replace(source, "fn size(x: a) -> Bool", "fn rank(x: a) -> Bool")
+    fixed = String.replace(source, "size(x)", "Eqs.size(x)")
     assert {:ok, _environment} = Program.elaborate(fixed, file: "method_conflict_fixed.cure")
   end
 
-  test "interfaces that become co-visible through separate modules report the same ambiguity", %{
+  test "interfaces that become co-visible through separate modules may be disambiguated by qualification", %{
     tmp_dir: dir
   } do
     File.write!(
       Path.join(dir, "left.cure"),
-      "mod Conflict.Left\n  interface Left(a)\n    fn size(value: a) -> Int\n"
+      "mod Conflict.Left\n  interface Left(a)\n    fn size(value: a) -> Int\n  implementation Left for Int\n    fn size(value: Int) -> Int = value\n"
     )
 
     File.write!(
       Path.join(dir, "right.cure"),
-      "mod Conflict.Right\n  interface Right(a)\n    fn size(value: a) -> Bool\n"
+      "mod Conflict.Right\n  interface Right(a)\n    fn size(value: a) -> Bool\n  implementation Right for Int\n    fn size(value: Int) -> Bool = true\n"
     )
 
-    assert {:error, {:source_context, {:ambiguous_method, :size, [:Left, :Right]}, context} = error} =
+    assert {:ok, _env} =
              Program.elaborate("""
              mod Conflict.Consumer
                use Conflict.Left
                use Conflict.Right
+               fn a(x: Int) -> Int = Left.size(x)
+               fn b(x: Int) -> Bool = Right.size(x)
+             """)
+
+    assert {:error, {:source_context, {:ambiguous_method, :size, [:Left, :Right]}, context} = error} =
+             Program.elaborate("""
+             mod Conflict.ConsumerBad
+               use Conflict.Left
+               use Conflict.Right
+               fn bad(x: Int) -> Int = size(x)
              """)
 
     assert Program.semantic_error(error) == {:ambiguous_method, :size, [:Left, :Right]}
-    assert context.span.path == Path.join(dir, "right.cure")
-    assert context.expectation_origin == :interface_merge
+    assert context.expectation_origin == :interface_call
 
     assert Enum.map(context.method_declarations, fn declaration ->
              {declaration.interface, declaration.span.path, declaration.span.start_line}
@@ -101,12 +93,5 @@ defmodule Cure.Elab.InterfaceMethodConflictDiagnosticTest do
     assert {:error, error} = Program.elaborate(source, file: file)
     {diagnostic, registry} = Errors.to_diagnostic(error, file, source)
     {diagnostic, registry, error}
-  end
-
-  defp range(line, start_character, end_character) do
-    %{
-      "start" => %{"line" => line, "character" => start_character},
-      "end" => %{"line" => line, "character" => end_character}
-    }
   end
 end

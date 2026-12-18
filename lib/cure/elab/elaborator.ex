@@ -249,27 +249,45 @@ defmodule Cure.Elab.Elaborator do
         if ctor = Env.get_ctor(env, resolved) do
           align_constructor_args(resolved, ctor, meta, args)
         else
-          if Cure.Elab.Resolve.method?(env, atom) do
-            descriptor = Cure.Elab.Interface.for_method(env, atom)
-            method = Map.fetch!(descriptor.methods, atom)
+          method_target =
+            case Cure.Elab.Interface.resolve_qualified_method(env, name) do
+              {:ok, descriptor, method_atom} ->
+                {descriptor, method_atom}
 
-            labels =
-              Enum.map(method.params, fn {:param, parameter_meta, internal} ->
-                case Keyword.get(parameter_meta, :label) do
-                  nil -> {:optional, to_string(internal)}
-                  external -> {:required, to_string(external)}
-                end
-              end)
+              :error ->
+                if Cure.Elab.Resolve.method?(env, atom),
+                  do: {Cure.Elab.Interface.for_method(env, atom), atom},
+                  else: nil
+            end
 
-            Cure.Elab.Overload.align_labels(atom, labels, args, Keyword.get(meta, :arg_labels), call_label_opts(meta))
-          else
-            Cure.Elab.Overload.align(
-              env,
-              resolved,
-              args,
-              Keyword.get(meta, :arg_labels),
-              call_label_opts(meta)
-            )
+          case method_target do
+            {descriptor, method_atom} ->
+              method = Map.fetch!(descriptor.methods, method_atom)
+
+              labels =
+                Enum.map(method.params, fn {:param, parameter_meta, internal} ->
+                  case Keyword.get(parameter_meta, :label) do
+                    nil -> {:optional, to_string(internal)}
+                    external -> {:required, to_string(external)}
+                  end
+                end)
+
+              Cure.Elab.Overload.align_labels(
+                method_atom,
+                labels,
+                args,
+                Keyword.get(meta, :arg_labels),
+                call_label_opts(meta)
+              )
+
+            nil ->
+              Cure.Elab.Overload.align(
+                env,
+                resolved,
+                args,
+                Keyword.get(meta, :arg_labels),
+                call_label_opts(meta)
+              )
           end
         end
       end
@@ -382,6 +400,17 @@ defmodule Cure.Elab.Elaborator do
 
   defp elaborate_named_call_resolved_unchecked(meta, name, atom, args, names, resolved, ctx, env) do
     cond do
+      # Qualified interface-method call (`Eqs.size(x)` or `Mod.Eqs.size(x)`).
+      match?({:ok, _, _}, Cure.Elab.Interface.resolve_qualified_method(env, name)) ->
+        {:ok, desc, method_atom} = Cure.Elab.Interface.resolve_qualified_method(env, name)
+        Cure.Elab.Resolve.method_call_for_interface(env, desc, method_atom, args, names, ctx)
+
+      # Unqualified call to a method shared by >=2 in-scope interfaces: reject
+      # at the call site and direct the user to qualify as `Interface.method(...)`.
+      match?({:ambiguous, _}, Cure.Elab.Resolve.ambiguous_method(env, atom)) ->
+        {:ambiguous, owners} = Cure.Elab.Resolve.ambiguous_method(env, atom)
+        Cure.Elab.Resolve.ambiguous_method_error(atom, owners, meta)
+
       # An interface-method call (`eqs(x, y)`) resolves to a concrete instance
       # from the head-positioned argument's type — inlined at a concrete head,
       # projected off the dictionary parameter at a rigid one. Checked before the
@@ -2584,6 +2613,27 @@ defmodule Cure.Elab.Elaborator do
              :ok <- Kernel.check(ctx, term, Eval.eval(expected_core, Context.env(ctx))) do
           {:ok, term}
         end
+
+      match?({:ok, _, _}, Cure.Elab.Interface.resolve_qualified_method(env, name)) ->
+        {:ok, desc, method_atom} = Cure.Elab.Interface.resolve_qualified_method(env, name)
+
+        if Cure.Elab.Resolve.result_dispatched_method_for_interface?(desc, method_atom) do
+          Cure.Elab.Resolve.method_call_checked_for_interface(env, desc, method_atom, args, expected_core, names, ctx)
+        else
+          Cure.Elab.Resolve.method_call_checked_head_for_interface(
+            env,
+            desc,
+            method_atom,
+            args,
+            expected_core,
+            names,
+            ctx
+          )
+        end
+
+      match?({:ambiguous, _}, Cure.Elab.Resolve.ambiguous_method(env, atom)) ->
+        {:ambiguous, owners} = Cure.Elab.Resolve.ambiguous_method(env, atom)
+        Cure.Elab.Resolve.ambiguous_method_error(atom, owners, meta)
 
       Cure.Elab.Resolve.result_dispatched_method?(env, atom) ->
         Cure.Elab.Resolve.method_call_checked(env, atom, args, expected_core, names, ctx)

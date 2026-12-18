@@ -52,8 +52,7 @@ defmodule Cure.Elab.Interface do
           super: super_interfaces
         })
 
-      with :ok <- check_method_names_free(desc, env, methods),
-           {:ok, env1} <- declare_dictionary_former(desc, env) do
+      with {:ok, env1} <- declare_dictionary_former(desc, env) do
         register_method_spans(desc.name, methods)
         {:ok, Env.put_interface(env1, name_atom, desc)}
       end
@@ -76,50 +75,6 @@ defmodule Cure.Elab.Interface do
       else: :ok
   end
 
-  # `for_method/2` is the SOLE lookup `Resolve.method_call` uses to find the interface owning an
-  # unqualified call like `size(x)`, and it is `Enum.find_value/2` over the whole `env.interfaces`
-  # map — the FIRST interface, in unspecified map-iteration order, whose method table holds the
-  # name. Nothing anywhere checked whether a method name is unique across in-scope interfaces, so
-  # two interfaces both declaring `size` left every unqualified call bound to whichever descriptor
-  # the map happened to yield first, with no diagnostic at the declaration or the call.
-  #
-  # Idris2 and Lean 4 both require disambiguation when two in-scope interfaces/classes declare a
-  # same-named method: an unqualified reference that cannot be disambiguated is a compile error,
-  # never an arbitrary pick. Cure has no qualified method-call syntax, so the ambiguity can only
-  # be reported where it is created.
-  defp check_method_names_free(desc, %Env{interfaces: ifaces}, methods) do
-    desc.method_order
-    |> Enum.find_value(fn m ->
-      Enum.find_value(ifaces, fn {other, other_desc} ->
-        if other != desc.name and Map.has_key?(other_desc.methods, m), do: {m, other}
-      end)
-    end)
-    |> case do
-      nil ->
-        :ok
-
-      {method, other} ->
-        interfaces = Enum.sort([desc.name, other])
-        current_span = method_span(methods, method)
-        other_span = Cure.Elab.SourceMetadata.interface_method_span(other, method)
-
-        {:error,
-         {:source_context, {:ambiguous_method, method, interfaces},
-          %{
-            span: current_span,
-            method: method,
-            interfaces: interfaces,
-            method_declarations: [
-              %{interface: other, span: other_span},
-              %{interface: desc.name, span: current_span}
-            ],
-            checking: desc.name,
-            expectation_origin: :interface_declaration,
-            expression_category: :interface_method
-          }}}
-    end
-  end
-
   defp register_method_spans(interface, methods) do
     Enum.each(methods, fn
       {:function_def, meta, _body} ->
@@ -128,16 +83,6 @@ defmodule Cure.Elab.Interface do
 
       _other ->
         :ok
-    end)
-  end
-
-  defp method_span(methods, method) when is_list(methods) do
-    Enum.find_value(methods, fn
-      {:function_def, meta, _body} ->
-        if String.to_atom(Keyword.fetch!(meta, :name)) == method, do: method_span(meta)
-
-      _other ->
-        nil
     end)
   end
 
@@ -165,56 +110,67 @@ defmodule Cure.Elab.Interface do
 
   defp declare_dictionary_former(_desc, env), do: {:ok, env}
 
-  @doc "The interface descriptor whose method set contains `method`, or nil."
+  @doc "All interface descriptors in scope whose method set contains `method`."
+  @spec owners_for_method(Env.t(), atom()) :: [map()]
+  def owners_for_method(%Env{interface_methods: methods}, method), do: Map.get(methods, method, [])
+
+  @doc "The unique interface descriptor whose method set contains `method`, or nil."
   @spec for_method(Env.t(), atom()) :: map() | nil
-  def for_method(%Env{interface_methods: methods}, method), do: Map.get(methods, method)
+  def for_method(%Env{interface_methods: methods}, method) do
+    case Map.get(methods, method) do
+      [desc] -> desc
+      _ -> nil
+    end
+  end
+
+  @doc """
+  Resolve a qualified interface method call such as `"Show.show"` or
+  `"Std.Show.Show.show"` to `{:ok, desc, method_atom}` when the prefix names an
+  in-scope interface owning that method, or `:error` otherwise.
+  """
+  @spec resolve_qualified_method(Env.t(), String.t()) :: {:ok, map(), atom()} | :error
+  def resolve_qualified_method(%Env{interfaces: ifaces}, name) when is_binary(name) do
+    if String.contains?(name, ".") do
+      parts = String.split(name, ".")
+      method_str = List.last(parts)
+      prefix_parts = Enum.drop(parts, -1)
+      method_atom = String.to_atom(method_str)
+
+      case resolve_interface_prefix(ifaces, prefix_parts) do
+        {:ok, desc} ->
+          if Map.has_key?(desc.methods, method_atom),
+            do: {:ok, desc, method_atom},
+            else: :error
+
+        :error ->
+          :error
+      end
+    else
+      :error
+    end
+  end
+
+  defp resolve_interface_prefix(ifaces, [iface_name]) do
+    case Map.get(ifaces, String.to_atom(iface_name)) do
+      nil -> :error
+      desc -> {:ok, desc}
+    end
+  end
+
+  defp resolve_interface_prefix(ifaces, prefix_parts) when length(prefix_parts) > 1 do
+    iface_atom = prefix_parts |> List.last() |> String.to_atom()
+    mod_prefix = prefix_parts |> Enum.drop(-1) |> Enum.join(".")
+
+    case Map.get(ifaces, iface_atom) do
+      %{owner: ^mod_prefix} = desc -> {:ok, desc}
+      _ -> :error
+    end
+  end
 
   @doc false
   @spec merge_tables(map(), map()) :: {:ok, map()} | {:error, term()}
   def merge_tables(left, right) when is_map(left) and is_map(right) do
-    interfaces = Map.merge(left, right)
-
-    interfaces
-    |> method_owners()
-    |> Enum.find(fn {_method, owners} -> length(owners) > 1 end)
-    |> case do
-      nil ->
-        {:ok, interfaces}
-
-      {method, owners} ->
-        owners = Enum.sort(owners)
-        primary = List.last(owners)
-        primary_span = Cure.Elab.SourceMetadata.interface_method_span(primary, method)
-
-        {:error,
-         {:source_context, {:ambiguous_method, method, owners},
-          %{
-            span: primary_span,
-            method: method,
-            interfaces: owners,
-            method_declarations:
-              Enum.map(owners, fn interface ->
-                %{
-                  interface: interface,
-                  span: Cure.Elab.SourceMetadata.interface_method_span(interface, method)
-                }
-              end),
-            checking: primary,
-            expectation_origin: :interface_merge,
-            expression_category: :interface_method
-          }}}
-    end
-  end
-
-  defp method_owners(interfaces) do
-    interfaces
-    |> Enum.reduce(%{}, fn {interface, descriptor}, owners ->
-      Enum.reduce(Map.keys(descriptor.methods), owners, fn method, owners ->
-        Map.update(owners, method, [interface], &[interface | &1])
-      end)
-    end)
-    |> Enum.map(fn {method, owners} -> {method, Enum.uniq(owners)} end)
-    |> Enum.sort_by(&elem(&1, 0))
+    {:ok, Map.merge(left, right)}
   end
 
   # -- descriptor construction ------------------------------------------------

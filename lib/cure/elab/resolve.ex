@@ -20,9 +20,51 @@ defmodule Cure.Elab.Resolve do
   alias Cure.Elab.Env
   alias Cure.Elab.{Coherence, Elaborator, Interface}
 
-  @doc "Is `atom` the name of a method declared by some in-scope interface?"
+  @doc "Is `atom` the name of a method declared by some unique in-scope interface?"
   @spec method?(Env.t(), atom()) :: boolean()
   def method?(env, atom), do: Interface.for_method(env, atom) != nil and not owned_definition?(env, atom)
+
+  @doc "If `atom` is declared by >=2 in-scope interfaces (and not an owned def), return `{:ambiguous, owners}`."
+  @spec ambiguous_method(Env.t(), atom()) :: :ok | {:ambiguous, [atom()]}
+  def ambiguous_method(env, atom) do
+    if owned_definition?(env, atom) do
+      :ok
+    else
+      case Interface.owners_for_method(env, atom) do
+        owners when length(owners) > 1 -> {:ambiguous, Enum.map(owners, & &1.name)}
+        _ -> :ok
+      end
+    end
+  end
+
+  @doc "Build a structured E089 ambiguity error for an unqualified call to a shared interface method."
+  def ambiguous_method_error(method, owners, call_meta) do
+    call_span =
+      case Cure.MetaAST.Metadata.source_info(call_meta) do
+        %Cure.MetaAST.SourceInfo{callee: span} when not is_nil(span) -> span
+        %Cure.MetaAST.SourceInfo{whole: span} -> span
+        _ -> nil
+      end
+
+    declarations =
+      Enum.map(owners, fn interface ->
+        %{
+          interface: interface,
+          span: Cure.Elab.SourceMetadata.interface_method_span(interface, method)
+        }
+      end)
+
+    {:error,
+     {:source_context, {:ambiguous_method, method, owners},
+      %{
+        span: call_span,
+        method: method,
+        interfaces: owners,
+        method_declarations: declarations,
+        expectation_origin: :interface_call,
+        expression_category: :interface_method
+      }}}
+  end
 
   # A module that defines `fn combine` of its own means THAT function, even when
   # an ambient interface happens to declare a method by the same name. Method
@@ -45,9 +87,13 @@ defmodule Cure.Elab.Resolve do
   def result_dispatched_method?(env, method) do
     case Interface.for_method(env, method) do
       nil -> false
-      desc -> is_nil(head_argument_index(desc, method))
+      desc -> result_dispatched_method_for_interface?(desc, method)
     end
   end
+
+  @doc "Does `method` on the given interface descriptor determine its instance head only from its result?"
+  def result_dispatched_method_for_interface?(desc, method),
+    do: is_nil(head_argument_index(desc, method))
 
   @doc "Does `atom` name a global function that carries `where` constraints?"
   @spec constrained?(Env.t(), atom()) :: boolean()
@@ -62,6 +108,13 @@ defmodule Cure.Elab.Resolve do
           {:ok, term(), term()} | {:error, term()}
   def method_call(env, method, args, names, ctx) do
     desc = Interface.for_method(env, method)
+    method_call_for_interface(env, desc, method, args, names, ctx)
+  end
+
+  @doc "Elaborate a method call targeting an explicit interface descriptor `desc`."
+  @spec method_call_for_interface(Env.t(), map(), atom(), [term()], [term()], term()) ::
+          {:ok, term(), term()} | {:error, term()}
+  def method_call_for_interface(env, desc, method, args, names, ctx) do
     idx = head_param_index(desc, method)
     head_ast = Enum.at(args, idx)
 
@@ -80,6 +133,11 @@ defmodule Cure.Elab.Resolve do
   @doc "Resolve a result-dispatched method using its checking-mode expected type."
   def method_call_checked(env, method, args, expected_core, names, ctx) do
     desc = Interface.for_method(env, method)
+    method_call_checked_for_interface(env, desc, method, args, expected_core, names, ctx)
+  end
+
+  @doc "Resolve a result-dispatched method on an explicit interface descriptor `desc`."
+  def method_call_checked_for_interface(env, desc, method, args, expected_core, names, ctx) do
 
     # A result-dispatched method may be called under a polymorphic constraint:
     #
@@ -127,6 +185,13 @@ defmodule Cure.Elab.Resolve do
           {:ok, term()} | {:error, term()}
   def method_call_checked_head(env, method, args, expected_core, names, ctx) do
     desc = Interface.for_method(env, method)
+    method_call_checked_head_for_interface(env, desc, method, args, expected_core, names, ctx)
+  end
+
+  @doc "Resolve a head-dispatched method on an explicit interface descriptor `desc` in checking mode."
+  @spec method_call_checked_head_for_interface(Env.t(), map(), atom(), [term()], term(), [term()], term()) ::
+          {:ok, term()} | {:error, term()}
+  def method_call_checked_head_for_interface(env, desc, method, args, expected_core, names, ctx) do
     idx = head_param_index(desc, method)
     head_ast = Enum.at(args, idx)
 
