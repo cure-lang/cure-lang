@@ -22,7 +22,7 @@ argument in [`../docs/SOUNDNESS.md`](../docs/SOUNDNESS.md).
   `Cure.Core.Sort`. Note: first-class level terms (`{:level_type}` and
   `{:level_value, _}` in `lib/cure/core/term.ex`) are not yet modelled in
   `Core/Syntax.agda`.
-- **Scope & Proved Claims (268 modules):**
+- **Scope & Proved Claims (270 modules):**
   - *Core specification:* Progress, `Final`-preservation, Preservation (including
     ι and δ), fuel-indexed `soundness-fuel`, coinductive `soundness-tree`,
     classical normal-form dichotomy `soundness-nf` (`Reached ⊎ DivergesNF`), and

@@ -178,8 +178,7 @@ visible body), and every success branch returns the table's visible body BY
 CONSTRUCTION, so `policy-sound` needs no equation transport -- a design choice
 made after the M4b finding below. It takes an explicit `Agrees policy sig`
 hypothesis, which is the representation obligation M2 owns. Five refusal
-controls and two positive controls keep it non-vacuous. **Open:** completeness,
-the fuel counter's arithmetic, stuck-case exposure and the builtin-op fold.
+controls and two positive controls keep it non-vacuous. `proof/Core/NormalizationPolicy.agda` and `proof/Proof/NormalizationPolicyExamples.agda` extend M5a with dynamic fuel counter arithmetic (`spend-fuel`, `spend-fuel-decreases`, `spend-fuel-zero-exhausts`), nested dynamic budget save/restore (`nested-budget-restored`), lazy stuck-case folding (`lazy-unfold-sound`, `stuck-stays-folded`), and unified builtin-op + δ-unfolding dispatch (`step-head-builtin-sound`, `step-head-delta-sound`), cross-checked by `test/cure/core/m5a_normalization_policy_test.exs`. **Open:** completeness.
 ### M5b — Typed eta and structural conversion
 **Dependencies:** stable context/value relations and an explicit shared expected type for eligible comparisons.
 **Anchors:** `lib/cure/core/conv.ex:98`, `lib/cure/core/conv.ex:232`, `proof/Core/Typing.agda:1`, `proof/Core/TypeHeads.agda:1` and `proof/Proof/ReductionConversion.agda:1`.

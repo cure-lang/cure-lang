@@ -299,6 +299,8 @@ MODULES=(
   Proof/IndexUnificationExamples
   Core/HostContextCorrespondence
   Proof/HostContextCorrespondenceExamples
+  Core/NormalizationPolicy
+  Proof/NormalizationPolicyExamples
   Fixtures/ExecutableResidualCaller
   Proof/ResidualCallerExamples
 )
