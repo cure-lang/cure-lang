@@ -294,6 +294,9 @@ Stop and fix the underlying theorem or mechanically exclude the branch if the ne
 * Check all release entry paths against the coverage ledger; no deprecated receipt verifier or unverified fallback may bypass the advertised path.
 * Review changes to typing/conversion/coverage/relevance as mathematical interface migrations, not merely passing-code changes. Rebuild nonempty joint models and negative controls.
 **Completion:** G1 requires a useful bounded, source-bound checked path; G2 additionally requires universal correspondence and coverage for the advertised kernel behavior; G3 additionally requires the stated erasure/lowering/runtime composition. Never remove an exclusion based only on corpus growth.
+
+**M12 progress — unified G1/G2/G3 + M11 composition & documentation publication DONE.**
+`proof/Core/SoundnessComposition.agda` composes `Core.G2Admission` (G1/G2), `Core.G3Refinement` (G3), `Core.StrictPositivity`, `Core.SCCCertificate`, and `Core.TotalityCertificate` (M11) into a single fail-closed `ComposedSoundnessReceipt` and `admit-composed` driver, explicitly stating the exact 2-postulate surface (without depending on `tree-decides`), the external OTP/BEAM/Elixir-transcription TCB, and the remaining M7/M5/M3 exclusions. `proof/Proof/SoundnessCompositionExamples.agda` instantiates the full composed receipt and verifies fail-closed negative controls (non-positive family, mismatched binding name, stale body hash, absent host global). `proof/README.md` and `docs/SOUNDNESS.md` are updated to publish only the proved claims and trust boundary.
 ## 18. Validation and checkpoint delivery
 For implementation checkpoints, retain all existing checks and their scope:
 * Focused Agda: `agda -i proof -l standard-library +RTS -M24G -RTS proof/Proof/RelevantModule.agda`, substituting the actual module path. Keep expensive probes bounded and complete; do not introduce holes to diagnose elaboration.

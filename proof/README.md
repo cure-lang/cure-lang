@@ -22,12 +22,44 @@ argument in [`../docs/SOUNDNESS.md`](../docs/SOUNDNESS.md).
   `Cure.Core.Sort`. Note: first-class level terms (`{:level_type}` and
   `{:level_value, _}` in `lib/cure/core/term.ex`) are not yet modelled in
   `Core/Syntax.agda`.
-- **Scope:** Progress, `Final`-preservation, Preservation (including ι and δ),
-  fuel-indexed `soundness-fuel`, coinductive `soundness-tree`, classical
-  normal-form dichotomy `soundness-nf` (`Reached ⊎ DivergesNF`), and native
-  dependent soundness (`Proof.DependentSoundness` + `Proof.DependentSoundnessModel`)
-  are machine-checked. These remain specification results rather than full
-  executable NbE/η refinement.
+- **Scope & Proved Claims (260 modules):**
+  - *Core specification:* Progress, `Final`-preservation, Preservation (including
+    ι and δ), fuel-indexed `soundness-fuel`, coinductive `soundness-tree`,
+    classical normal-form dichotomy `soundness-nf` (`Reached ⊎ DivergesNF`), and
+    native dependent soundness (`Proof.DependentSoundness` +
+    `Proof.DependentSoundnessModel`).
+  - *G1 / G2 (Bounded Release & Producer Admission):* Normalization-guided
+    dependent argument checking (M1), host-table & adapter representation laws
+    (M2), closure-valued semantic contexts (`Core.ClosureContext`,
+    `Core.ClosureContextTyping`, M3), value-only evaluator soundness & failure
+    impossibility (`Core.FailureImpossibility`, `Core.FuelValueEval`, M4),
+    δ-policy soundness (`Core.DeltaPolicy`, M5a), typed η with renaming and
+    substitution stability (`Core.TypedEta`, `Proof.TypedEtaStability`, M5b),
+    bounded release admission (`Core.ReleaseAdmission`, M6), and host-registry
+    producer correspondence (`Core.ProducerCorrespondence`, `Core.G2Admission`,
+    G2).
+  - *G3 (Erasure & Erlang Lowering Refinement):* Grade-filtered typed erasure
+    simulation (`Core.TypedErasure`, M8/M9), Erlang abstract-form lowering
+    refinement (`Core.BeamLowering`, M10), and end-to-end Core-to-Erlang
+    refinement (`Core.G3Refinement`).
+  - *M11 (Semantic Positivity & Constructive Totality Certification):* Strict
+    positivity checker soundness, conservative opaque rejection, and covariant
+    functoriality (`Core.StrictPositivity`); size-change semiring, measure
+    soundness, and constructive finite-closure pigeonhole idempotence
+    (`Core.SizeChange`); two-tree SCC strong connectivity and condensation-DAG
+    acyclicity (`Core.SCCCertificate`); finite `Base`/`Compose` totality
+    certificate replay, saturation completeness, cycle-fixpoint impossibility,
+    and identity-bound `DeltaPolicy` bridge (`Core.TotalityCertificate`).
+  - *M12 (Unified Composition):* `Core.SoundnessComposition` and
+    `Proof.SoundnessCompositionExamples` compose G1, G2, G3, and M11 into a
+    single fail-closed `ComposedSoundnessReceipt` / `admit-composed` driver.
+- **Explicit TCB & Exclusions:** OTP `:compile.forms/2`, `.beam` loading, BEAM
+  VM execution, Elixir-side syntactic transcription of
+  `ProofSnapshot.capture/1`, direct-call extraction, and primitive totality
+  policies remain external to the Agda proof. Remaining M7/M5/M3 slices
+  (first-class universe level terms, indexed `Bounded`/Float payloads, opaque
+  `Any`/directed subtyping, GADT indexed branch refinement, and joint η-enabled
+  `Conversion` record migration) remain explicitly excluded.
 - **Refuted legacy interfaces:** Four historical inconsistent interfaces
   (`Covers`, `ClosedSig`, `RawPiReflection`, `LiteralArity`) are frozen as
   negative regressions in `Proof.InterfaceAudit`.

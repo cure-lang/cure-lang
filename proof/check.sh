@@ -289,6 +289,8 @@ MODULES=(
   Core/SCCCertificate
   Core/TotalityCertificate
   Proof/TotalityExamples
+  Core/SoundnessComposition
+  Proof/SoundnessCompositionExamples
   Fixtures/ExecutableResidualCaller
   Proof/ResidualCallerExamples
 )

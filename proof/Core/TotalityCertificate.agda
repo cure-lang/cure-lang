@@ -507,6 +507,20 @@ binding-valid b =
   verify-scc (scc-cert b) ∧
   verify-totality (tot-cert b)
 
+binding-valid-scc : ∀ b → binding-valid b ≡ true → verify-scc (scc-cert b) ≡ true
+binding-valid-scc b ok =
+  let r1 = proj₂ (∧-true {eqℕ-bool (body-hash (tot-cert b)) (expected-body-hash b)} ok)
+      r2 = proj₂ (∧-true {eqℕ-bool (summary-hash (tot-cert b)) (expected-summary-hash b)} r1)
+      r3 = proj₂ (∧-true {eqℕ-bool (checker-version (tot-cert b)) (expected-version b)} r2)
+  in proj₁ (∧-true {verify-scc (scc-cert b)} r3)
+
+binding-valid-totality : ∀ b → binding-valid b ≡ true → verify-totality (tot-cert b) ≡ true
+binding-valid-totality b ok =
+  let r1 = proj₂ (∧-true {eqℕ-bool (body-hash (tot-cert b)) (expected-body-hash b)} ok)
+      r2 = proj₂ (∧-true {eqℕ-bool (summary-hash (tot-cert b)) (expected-summary-hash b)} r1)
+      r3 = proj₂ (∧-true {eqℕ-bool (checker-version (tot-cert b)) (expected-version b)} r2)
+  in proj₂ (∧-true {verify-scc (scc-cert b)} r3)
+
 -- Build a `DeltaPolicy.Policy` from a list of candidate bindings:
 -- ONLY bindings whose identity hashes, SCC certificate, and Totality
 -- certificate all pass expose their visible body for `mode-certified`

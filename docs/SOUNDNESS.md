@@ -1532,8 +1532,10 @@ changed.
    lambda has none, and the η rule relates a lambda to a NEUTRAL, so it can
    never be the term whose head is being separated. The rule still carries
    a Pi-typing premise on the neutral side, and `eta-needs-pi` pins that it
-   is load-bearing. η COMPLETENESS, migrating the record's consumers, and
-   the rule's renaming/substitution stability remain open.
+   is load-bearing. `Proof.TypedEtaStability` proves renaming and substitution
+   stability (`has-pi-head-rename`, `has-pi-head-subst`, `≈η-rename`,
+   `≈η-subst`, `eta-step-rename`, `eta-step-subst`). η COMPLETENESS and
+   migrating the `Conversion` record's consumers remain open.
 
 ---
 
@@ -1565,31 +1567,50 @@ kernel lines) bounds how much of the kernel the evidence actually exercises.
 
 ## 10. Summary
 
-The kernel is a bidirectional checker for a three-universe dependent type theory
+The kernel is a bidirectional checker for an unbounded predicative,
+universe-polymorphic dependent type theory (`Cure.Core.Sort` / `Core.Universe`)
 with graded Π, indexed inductive families, a dependent eliminator, and inert
 effects, where type equality is decided by NbE conversion, case elimination is
 driven by first-order index unification, and δ-reduction is gated behind a
 size-change totality certificate. This document argues that it is sound —
 Progress and Preservation for the Core calculus — **conditional on** three side
 conditions (strict positivity, totality-gated δ, coverage), each enforced in
-code and each tested by an Antigen assay. Some syntactic/algebraic results are
-mechanised. Four historical interfaces are refuted and frozen; their active
-replacements now admit a joint formal closed-entry soundness instance with
-full reduction conversion, not a joint EXECUTABLE soundness model.
-§8 records the remaining dependent-signature and refinement obligations.
+code, tested by Antigen assays, and backed by machine-checked Agda formalisations
+(`proof/`, 260 modules, exact 2-postulate surface: `funext` and `tree-decides`,
+zero bypass pragmas or holes).
 
-The honest headline: **the inspected executable paths have passing regression
-evidence; formal results include checked confluence, structural erasure
-idempotence, effect inertness and an inhabited closed-entry soundness model.
-Full executable kernel soundness is not yet certified by this Agda tree.**
+Status of the mechanised soundness milestones (see `proof/PLAN.md` and
+`proof/README.md`):
 
-Status of the implementation-correspondence milestones recorded in §8:
-M1 (normalization-guided dependent argument replay) is closed end to end;
-M2a–M2c prove the host-side resolution laws and discharge seven of eight
-adapter obligations, leaving only "the host payload IS the registry" as
-explicit trust; M4a proves failure impossibility for three of the four
-evaluator `raise` sites and records the fourth as a worker limitation;
-M5a proves the δ policy only narrows the native rule and M5b proves typed η
-extends conversion without disturbing head separation. None of these is a
-universal producer, execution or conversion refinement, and none changes
-native or executable semantics.
+- **G1 / G2 (Bounded Release & Producer Admission):** M1 (normalization-guided
+  dependent argument replay), M2 (host-table resolution laws, representation
+  boundary, `Core.ProducerCorrespondence`, and `Core.G2Admission`), M3
+  (closure-valued semantic contexts `Core.ClosureContext` and
+  `Core.ClosureContextTyping`), M4 (`Core.FailureImpossibility` and
+  `Core.FuelValueEval`), M5a (`Core.DeltaPolicy` soundness), M5b
+  (`Core.TypedEta` and `Proof.TypedEtaStability`), and M6 (`Core.ReleaseAdmission`)
+  are machine-checked.
+- **G3 (Typed Erasure & Erlang Lowering Refinement):** M8/M9 (`Core.TypedErasure`)
+  and M10 (`Core.BeamLowering`, `Core.G3Refinement`) prove end-to-end refinement
+  from runtime Core terms through erased Core to Erlang abstract forms.
+- **M11 (Semantic Positivity & Constructive Totality Certification):**
+  `Core.StrictPositivity` proves executable positivity checker soundness,
+  conservative opaque rejection, direct negative-position impossibility, and
+  covariant functoriality; `Core.SizeChange` proves size-change semiring laws,
+  measure soundness, and a constructive finite-closure pigeonhole idempotent
+  power theorem with zero postulated size-change principles; `Core.SCCCertificate`
+  proves two-tree strong connectivity and condensation-DAG acyclicity; and
+  `Core.TotalityCertificate` proves finite `Base`/`Compose` replay soundness,
+  saturation completeness, cycle-fixpoint impossibility, and an identity-bound
+  bridge to `Core.DeltaPolicy`.
+- **M12 (Unified Composition):** `Core.SoundnessComposition` and
+  `Proof.SoundnessCompositionExamples` compose G1, G2, G3, and M11 into a single
+  fail-closed `ComposedSoundnessReceipt` / `admit-composed` driver.
+
+**Explicit TCB & Exclusions:** OTP `:compile.forms/2`, `.beam` loading, BEAM VM
+execution, Elixir-side syntactic transcription of `ProofSnapshot.capture/1`,
+direct-call extraction, and primitive totality policies remain outside the Agda
+proof. Full executable NbE/η conversion completeness and remaining M7/M5/M3
+language slices (first-class universe level terms, indexed `Bounded`/Float
+payloads, opaque `Any`/directed subtyping, GADT indexed branch refinement, and
+joint η-enabled `Conversion` record migration) remain explicitly excluded.
