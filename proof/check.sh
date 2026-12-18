@@ -283,6 +283,12 @@ MODULES=(
   Core/BeamLowering
   Core/G3Refinement
   Proof/G3RefinementExamples
+  Core/StrictPositivity
+  Proof/StrictPositivityExamples
+  Core/SizeChange
+  Core/SCCCertificate
+  Core/TotalityCertificate
+  Proof/TotalityExamples
   Fixtures/ExecutableResidualCaller
   Proof/ResidualCallerExamples
 )
