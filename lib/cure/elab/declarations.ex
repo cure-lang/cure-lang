@@ -1785,7 +1785,13 @@ defmodule Cure.Elab.Declarations do
   defp struct_ctor_sig(name, type_params, fields) do
     named_doms =
       Enum.map(fields, fn {:param, m, fname} ->
-        {:named_dom, [name: fname], [Keyword.fetch!(m, :type)]}
+        dom_meta =
+          case Keyword.get(m, :grade) do
+            nil -> [name: fname]
+            grade -> [name: fname, grade: grade]
+          end
+
+        {:named_dom, dom_meta, [Keyword.fetch!(m, :type)]}
       end)
 
     {:gadt_ctor, [name: Atom.to_string(name)], [{:arrow_chain, [], named_doms ++ [family_app(name, type_params)]}]}
@@ -2291,7 +2297,17 @@ defmodule Cure.Elab.Declarations do
   # are not, so they are skipped and their variables are left to normal resolution.
   defp collect_type_vars({:function_call, meta, args}, bound, env, acc) do
     if Keyword.get(meta, :function_type) do
-      Enum.reduce(args, acc, &collect_type_vars(&1, bound, env, &2))
+      {final_acc, _bound} =
+        Enum.reduce(args, {acc, bound}, fn
+          {:named_dom, dm, [inner]}, {a, b} ->
+            a1 = collect_type_vars(inner, b, env, a)
+            {a1, MapSet.put(b, Keyword.fetch!(dm, :name))}
+
+          arg, {a, b} ->
+            {collect_type_vars(arg, b, env, a), b}
+        end)
+
+      final_acc
     else
       fam = String.to_atom(Keyword.get(meta, :name, ""))
 
@@ -3054,9 +3070,17 @@ defmodule Cure.Elab.Declarations do
        )
        when is_list(fmeta) do
     if Keyword.get(fmeta, :function_type) do
-      Enum.reduce(args, acc, fn a, ac ->
-        collect_implicit_vars(a, fam, index_tele, env, self_param_count, param_scope, ac)
-      end)
+      {final_acc, _scope} =
+        Enum.reduce(args, {acc, param_scope}, fn
+          {:named_dom, dm, [inner]}, {ac, ps} ->
+            ac1 = collect_implicit_vars(inner, fam, index_tele, env, self_param_count, ps, ac)
+            {ac1, [Keyword.fetch!(dm, :name) | ps]}
+
+          a, {ac, ps} ->
+            {collect_implicit_vars(a, fam, index_tele, env, self_param_count, ps, ac), ps}
+        end)
+
+      final_acc
     else
       collect_named_call_implicits(
         {:function_call, fmeta, args},
@@ -3892,16 +3916,17 @@ defmodule Cure.Elab.Declarations do
     # `{:global, :Option}` — a silent qualified-vs-unqualified type split. For an
     # unqualified name `String.split/2` returns `[name]`, so this is a no-op there.
     qualified_key =
-      if String.contains?(raw_name, ".") do
+      if String.contains?(raw_name, ".") and not String.contains?(raw_name, "#") do
         Cure.Elab.Resolution.resolve_qualified(env, raw_name, :type)
       else
         :error
       end
 
     name =
-      case qualified_key do
-        {:ok, _} -> raw_name
-        :error -> raw_name |> String.split(".") |> List.last()
+      cond do
+        match?({:ok, _}, qualified_key) -> raw_name
+        String.contains?(raw_name, "#") -> raw_name
+        true -> raw_name |> String.split(".") |> List.last()
       end
 
     atom = String.to_atom(name)
@@ -4742,17 +4767,58 @@ defmodule Cure.Elab.Declarations do
   defp arrow_to_pi(args, scope, fam, env, ctx) do
     {domains, [ret]} = Enum.split(args, length(args) - 1)
 
-    with {:ok, dom_cores} <- map_idx_to_core(domains, scope, fam, env, ctx),
-         {:ok, ret_core} <- idx_to_core(ret, scope, fam, env, ctx) do
-      pi =
-        dom_cores
-        |> Enum.with_index()
-        |> Enum.reverse()
-        |> Enum.reduce(Cure.Core.Term.shift(ret_core, length(dom_cores), 0), fn {dom, i}, acc ->
-          {:pi, Cure.Core.Grade.unrestricted(), Cure.Core.Term.shift(dom, i, 0), acc}
-        end)
+    if Enum.any?(domains, &match?({:named_dom, _, _}, &1)) do
+      dependent_arrow_to_pi(domains, ret, scope, fam, env, ctx)
+    else
+      with {:ok, dom_cores} <- map_idx_to_core(domains, scope, fam, env, ctx),
+           {:ok, ret_core} <- idx_to_core(ret, scope, fam, env, ctx) do
+        pi =
+          dom_cores
+          |> Enum.with_index()
+          |> Enum.reverse()
+          |> Enum.reduce(Cure.Core.Term.shift(ret_core, length(dom_cores), 0), fn {dom, i}, acc ->
+            {:pi, Cure.Core.Grade.unrestricted(), Cure.Core.Term.shift(dom, i, 0), acc}
+          end)
 
-      {:ok, pi}
+        {:ok, pi}
+      end
+    end
+  end
+
+  defp dependent_arrow_to_pi(domains, ret, scope, fam, env, ctx) do
+    domains
+    |> Enum.reduce_while({:ok, [], scope, ctx}, fn dom, {:ok, acc, cur_scope, cur_ctx} ->
+      {bname, dom_ast, grade} =
+        case dom do
+          {:named_dom, dm, [inner]} ->
+            {Keyword.fetch!(dm, :name), inner, Keyword.get(dm, :grade, Cure.Core.Grade.unrestricted())}
+
+          other ->
+            {"_", other, Cure.Core.Grade.unrestricted()}
+        end
+
+      with {:ok, dom_core} <- idx_to_core(dom_ast, cur_scope, fam, env, cur_ctx),
+           {:ok, next_ctx} <- extend_annotation_context(cur_ctx, dom_core) do
+        {:cont, {:ok, acc ++ [{grade, dom_core}], [bname | cur_scope], next_ctx}}
+      else
+        {:error, _} = err -> {:halt, err}
+      end
+    end)
+    |> case do
+      {:ok, dom_specs, final_scope, final_ctx} ->
+        with {:ok, ret_core} <- idx_to_core(ret, final_scope, fam, env, final_ctx) do
+          pi =
+            dom_specs
+            |> Enum.reverse()
+            |> Enum.reduce(ret_core, fn {grade, dom_core}, acc ->
+              {:pi, grade, dom_core, acc}
+            end)
+
+          {:ok, pi}
+        end
+
+      {:error, _} = err ->
+        err
     end
   end
 

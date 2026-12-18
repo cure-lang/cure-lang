@@ -102,7 +102,15 @@ defmodule Cure.Elab.Interface do
     fields =
       Enum.map(desc.method_order, fn m ->
         info = Map.fetch!(desc.methods, m)
-        {:param, [type: info.type_ast], info.name}
+
+        param_meta =
+          if Map.get(info, :law, false) do
+            [type: info.type_ast, grade: Cure.Core.Grade.zero()]
+          else
+            [type: info.type_ast]
+          end
+
+        {:param, param_meta, info.name}
       end)
 
     Cure.Elab.Declarations.declare_record(desc.name, [desc.head_var], fields, env)
@@ -185,6 +193,7 @@ defmodule Cure.Elab.Interface do
         mname = Keyword.fetch!(m, :name)
         params = Keyword.get(m, :params, [])
         return_type = Keyword.get(m, :return_type)
+        law? = law_method?(m)
 
         [
           {String.to_atom(mname),
@@ -192,7 +201,9 @@ defmodule Cure.Elab.Interface do
              name: mname,
              params: params,
              return_type: return_type,
-             type_ast: method_type_ast(params, return_type)
+             law: law?,
+             grade: if(law?, do: Cure.Core.Grade.zero(), else: Cure.Core.Grade.unrestricted()),
+             type_ast: method_type_ast(params, return_type, law?)
            }}
         ]
 
@@ -200,6 +211,15 @@ defmodule Cure.Elab.Interface do
         []
     end)
     |> Map.new()
+  end
+
+  defp law_method?(meta) when is_list(meta) do
+    meta
+    |> Keyword.get_values(:decorator)
+    |> Enum.any?(fn
+      {:decorator, dm, _args} -> Keyword.get(dm, :name) in [:law, :erased]
+      _ -> false
+    end)
   end
 
   defp method_order(methods) do
@@ -213,10 +233,36 @@ defmodule Cure.Elab.Interface do
   # Fold a method's parameter types + return type into a surface function-type
   # AST `T1 -> ... -> Tn -> R`, the shape `idx_to_core` lowers to a Pi chain
   # (`{:function_call, [function_type: true], [doms..., result]}`).
-  defp method_type_ast(params, return_type) do
-    dom_asts = Enum.map(params, fn {:param, pm, _pname} -> Keyword.fetch!(pm, :type) end)
+  # For dependent laws (or any method whose return type mentions parameter names),
+  # preserve parameter names as `{:named_dom, [name: pname], [type]}` so `arrow_to_pi`
+  # builds a dependent Π telescope.
+  defp method_type_ast(params, return_type, law?) do
+    param_names = Enum.map(params, fn {:param, _pm, pname} -> to_string(pname) end)
+    dependent? = law? or ast_mentions_any?(return_type, param_names)
+
+    dom_asts =
+      Enum.map(params, fn {:param, pm, pname} ->
+        type = Keyword.fetch!(pm, :type)
+
+        if dependent? do
+          {:named_dom, [name: to_string(pname)], [type]}
+        else
+          type
+        end
+      end)
+
     {:function_call, [function_type: true], dom_asts ++ [return_type]}
   end
+
+  defp ast_mentions_any?({:variable, _meta, name}, names), do: name in names
+
+  defp ast_mentions_any?({_tag, _meta, children}, names) when is_list(children),
+    do: Enum.any?(children, &ast_mentions_any?(&1, names))
+
+  defp ast_mentions_any?(list, names) when is_list(list),
+    do: Enum.any?(list, &ast_mentions_any?(&1, names))
+
+  defp ast_mentions_any?(_other, _names), do: false
 
   # -- head-kind inference ----------------------------------------------------
 

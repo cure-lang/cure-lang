@@ -284,7 +284,8 @@ defmodule Cure.Elab.Implementation do
       mangled = mangled_name(env, iface, head, method)
 
       with {:ok, fn_decl, origin} <- method_def(desc, method, for_type, body, env),
-           :ok <- check_method_signature(desc, iface, method, for_type, fn_decl, origin, env) do
+           :ok <- check_method_signature(desc, iface, method, for_type, fn_decl, origin, mm, env) do
+        fn_decl = subst_law_return_methods(desc, method, fn_decl, mm)
         renamed = rename_fn(fn_decl, mangled, constraints)
         {:cont, {:ok, Map.put(mm, method, mangled), fns ++ [renamed]}}
       else
@@ -347,7 +348,7 @@ defmodule Cure.Elab.Implementation do
   # uppercase names are type constructors and must match on the nose — the convention the
   # rest of the compiler already assumes.
   # A synthesized default conforms to the interface signature by construction.
-  defp check_method_signature(_desc, _iface, _method, _for_type, _fn_decl, :default, _env), do: :ok
+  defp check_method_signature(_desc, _iface, _method, _for_type, _fn_decl, :default, _mm, _env), do: :ok
 
   # An instance clause must declare the interface method's type with the head
   # variable replaced by this instance's head type, up to definitional equality.
@@ -355,11 +356,18 @@ defmodule Cure.Elab.Implementation do
   # (instance clause) function types to closed Core Pi types and compare with the
   # kernel's conversion — which handles α-renaming of the method's other type
   # variables and δ-unfolding of synonyms for free.
-  defp check_method_signature(desc, iface, method, for_type, {:function_def, m, _b}, :instance, env) do
+  defp check_method_signature(desc, iface, method, for_type, {:function_def, m, _b}, :instance, mm, env) do
     info = Map.fetch!(desc.methods, method)
+    law? = Map.get(info, :law, false)
 
-    expected_ast = subst_head(info.type_ast, desc.head_var, for_type, env)
-    actual_ast = function_type_ast(Keyword.get(m, :params, []), Keyword.get(m, :return_type))
+    expected_ast =
+      info.type_ast
+      |> subst_head(desc.head_var, for_type, env)
+      |> subst_method_refs(mm)
+
+    actual_ast =
+      function_type_ast(Keyword.get(m, :params, []), Keyword.get(m, :return_type), law?)
+      |> subst_method_refs(mm)
 
     # The method's OWN type variables (`fmap`'s `a`/`b`) are universally quantified
     # but written free in the surface AST. Bind each side's free type variables as a
@@ -465,10 +473,74 @@ defmodule Cure.Elab.Implementation do
   # (interface.ex:140-143) EXACTLY — a single flat `{:function_call,
   # [function_type: true], [doms..., result]}` node — so the two lower to the same
   # Core Pi chain and kernel conversion sees identical structure.
-  defp function_type_ast(params, return_type) do
-    dom_asts = Enum.map(params, fn {:param, pm, _pname} -> Keyword.fetch!(pm, :type) end)
+  defp function_type_ast(params, return_type, law?) do
+    param_names = Enum.map(params, fn {:param, _pm, pname} -> to_string(pname) end)
+    dependent? = law? or ast_mentions_any?(return_type, param_names)
+
+    dom_asts =
+      Enum.map(params, fn {:param, pm, pname} ->
+        type = Keyword.fetch!(pm, :type)
+
+        if dependent? do
+          {:named_dom, [name: to_string(pname)], [type]}
+        else
+          type
+        end
+      end)
+
     {:function_call, [function_type: true], dom_asts ++ [return_type]}
   end
+
+  defp ast_mentions_any?({:variable, _meta, name}, names), do: name in names
+
+  defp ast_mentions_any?({_tag, _meta, children}, names) when is_list(children),
+    do: Enum.any?(children, &ast_mentions_any?(&1, names))
+
+  defp ast_mentions_any?(list, names) when is_list(list),
+    do: Enum.any?(list, &ast_mentions_any?(&1, names))
+
+  defp ast_mentions_any?(_other, _names), do: false
+
+  defp subst_law_return_methods(desc, method, {:function_def, m, b} = decl, mm) do
+    info = Map.fetch!(desc.methods, method)
+
+    if Map.get(info, :law, false) and map_size(mm) > 0 do
+      new_ret = subst_method_refs(Keyword.get(m, :return_type), mm)
+      {:function_def, Keyword.put(m, :return_type, new_ret), b}
+    else
+      decl
+    end
+  end
+
+  defp subst_method_refs(ast, mm) when map_size(mm) == 0, do: ast
+
+  defp subst_method_refs({:function_call, m, args}, mm) when is_list(m) do
+    args = Enum.map(args, &subst_method_refs(&1, mm))
+
+    case Keyword.get(m, :name) do
+      name when is_binary(name) ->
+        atom = String.to_atom(name)
+
+        case Map.get(mm, atom) do
+          nil -> {:function_call, m, args}
+          mangled -> {:function_call, Keyword.put(m, :name, Atom.to_string(mangled)), args}
+        end
+
+      _ ->
+        {:function_call, m, args}
+    end
+  end
+
+  defp subst_method_refs({:named_dom, m, [inner]}, mm),
+    do: {:named_dom, m, [subst_method_refs(inner, mm)]}
+
+  defp subst_method_refs({tag, m, children}, mm) when is_list(children),
+    do: {tag, m, Enum.map(children, &subst_method_refs(&1, mm))}
+
+  defp subst_method_refs(list, mm) when is_list(list),
+    do: Enum.map(list, &subst_method_refs(&1, mm))
+
+  defp subst_method_refs(other, _mm), do: other
 
   defp function_def_named?({:function_def, m, _body}, name), do: Keyword.get(m, :name) == name
   defp function_def_named?(_other, _name), do: false
@@ -515,6 +587,9 @@ defmodule Cure.Elab.Implementation do
   # so `free_type_vars` + `lower_type` bind them to the same de Bruijn positions and
   # the kernel's conversion accepts the instance's own spelling (`Result(a, e)`).
   defp subst_head(ast, head_var, for_type, env), do: subst_head(ast, head_var, for_type, env, 0)
+
+  defp subst_head({:named_dom, m, [inner]}, head_var, for_type, env, depth),
+    do: {:named_dom, m, [subst_head(inner, head_var, for_type, env, depth)]}
 
   defp subst_head({:variable, _m, name}, head_var, for_type, _env, _depth) when name == head_var,
     do: for_type
