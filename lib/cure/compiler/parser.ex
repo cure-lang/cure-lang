@@ -14202,6 +14202,37 @@ defmodule Cure.Compiler.Parser do
   end
 
   defp parse_type_arrow_dispatch(state, token) do
+    if token.type == :identifier and token.value == "dyn" and dyn_interface_ahead?(state) do
+      parse_dyn_type(state)
+    else
+      parse_type_arrow_dispatch_non_dyn(state, token)
+    end
+  end
+
+  defp dyn_interface_ahead?(state) do
+    case peek_at(state, 1) do
+      %Token{type: :identifier, value: <<first::utf8, _::binary>>} when first in ?A..?Z -> true
+      _ -> false
+    end
+  end
+
+  defp parse_dyn_type(state) do
+    dyn_token = peek(state)
+    state = advance(state)
+    iface_start = peek(state)
+    {iface_name, iface_end, state} = parse_dotted_name_owned(state)
+
+    span = through_spans(dyn_token.span, iface_end.span) || dyn_token.span
+    name_span = through_spans(iface_start.span, iface_end.span) || iface_start.span
+
+    meta =
+      [interface: iface_name, line: dyn_token.line, col: dyn_token.col]
+      |> Metadata.put_source_info(%SourceInfo{whole: span, opener: dyn_token.span, name: name_span})
+
+    maybe_parse_function_type(state, {:dyn_type, meta, []})
+  end
+
+  defp parse_type_arrow_dispatch_non_dyn(state, token) do
     case token.type do
       # Character literals in dependent indices are terms, not type names. The
       # generic simple-type branch stringifies the decoded codepoint (`'a'` ->

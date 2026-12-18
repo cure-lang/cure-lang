@@ -121,11 +121,19 @@ defmodule Cure.Elab.Resolve do
     # Only the head-positioned argument is elaborated here — enough to classify the
     # instance. The remaining arguments (which may be lambdas needing checking mode)
     # are elaborated by the application machinery once the callee is fixed.
-    with {:ok, _term, tval} <- Elaborator.elaborate_expr_typed(head_ast, names, ctx, env) do
+    with {:ok, head_term, tval} <- Elaborator.elaborate_expr_typed(head_ast, names, ctx, env) do
       case classify(env, tval, MapSet.new()) do
-        {:concrete, hc} -> concrete(env, desc, method, hc, tval, args, names, ctx)
-        {:rigid, lvl} -> abstract(env, desc, method, args, lvl, names, ctx)
-        {:unknown, tval2} -> {:error, {:no_instance, desc.name, tval2}}
+        {:dyn, %{name: dyn_iface}} when dyn_iface == desc.name ->
+          dyn_dispatch(env, desc, method, idx, head_term, args, names, ctx)
+
+        {:concrete, hc} ->
+          concrete(env, desc, method, hc, tval, args, names, ctx)
+
+        {:rigid, lvl} ->
+          abstract(env, desc, method, args, lvl, names, ctx)
+
+        {:unknown, tval2} ->
+          {:error, {:no_instance, desc.name, tval2}}
       end
     end
   end
@@ -204,9 +212,17 @@ defmodule Cure.Elab.Resolve do
     # the inference could not.
     head =
       case classify_head_from_argument(env, head_ast, names, ctx) do
-        {:concrete, head} -> {:ok, head}
-        {:rigid, level} -> {:rigid, level}
-        :unknown -> classify_head_from_goal(env, desc, method, expected_core, ctx)
+        {:dyn, %{name: dyn_iface}} when dyn_iface == desc.name ->
+          {:dyn, desc}
+
+        {:concrete, head} ->
+          {:ok, head}
+
+        {:rigid, level} ->
+          {:rigid, level}
+
+        :unknown ->
+          classify_head_from_goal(env, desc, method, expected_core, ctx)
       end
 
     with {:ok, head} <- head,
@@ -224,9 +240,21 @@ defmodule Cure.Elab.Resolve do
           error
       end
     else
-      {:rigid, level} -> checked_dispatch(abstract(env, desc, method, args, level, names, ctx))
-      :unknown -> method_call_checked_candidates(env, desc, method, args, expected_core, names, ctx)
-      {:error, _} = err -> err
+      {:dyn, ^desc} ->
+        with {:ok, head_term, _tval} <- Elaborator.elaborate_expr_typed(head_ast, names, ctx, env),
+             {:ok, term, _ret_type} <- dyn_dispatch(env, desc, method, idx, head_term, args, names, ctx),
+             :ok <- Cure.Core.Kernel.check(ctx, term, Eval.eval(expected_core, Context.env(ctx))) do
+          {:ok, term}
+        end
+
+      {:rigid, level} ->
+        checked_dispatch(abstract(env, desc, method, args, level, names, ctx))
+
+      :unknown ->
+        method_call_checked_candidates(env, desc, method, args, expected_core, names, ctx)
+
+      {:error, _} = err ->
+        err
     end
   end
 
@@ -455,6 +483,13 @@ defmodule Cure.Elab.Resolve do
   # and is unfolded to `List(Char)` by the neutral-global clause below — it never
   # arrives as a `{:vstring_type}`. (`{:string_type}` is only an E-layer head-atom
   # sentinel in `head_type_core`; it is never evaluated.)
+  defp classify(env, {:vdata, name, []}, _seen) do
+    case Interface.for_dyn_family(env, name) do
+      nil -> {:concrete, name}
+      desc -> {:dyn, desc}
+    end
+  end
+
   defp classify(_env, {:vdata, name, _vs}, _seen), do: {:concrete, name}
   defp classify(_env, {:vneutral, {:nvar, lvl}}, _seen), do: {:rigid, lvl}
 
@@ -521,6 +556,84 @@ defmodule Cure.Elab.Resolve do
 
       {:error, _} ->
         {:error, {:no_instance, desc.name, head}}
+    end
+  end
+
+  # -- dyn existential dispatch -----------------------------------------------
+  # Unpack `item : dyn Iface` (`__dyn_Iface : {@erased t: Type} -> t -> Iface(t) -> __dyn_Iface`),
+  # project `method` off the unpacked dictionary, and apply it to the unpacked receiver
+  # and remaining arguments.
+  defp dyn_dispatch(env, desc, method, idx, scrut_term, args, names, ctx) do
+    d = ctx.length
+    iface_family = Env.resolve_key(env, env.families, desc.name)
+
+    ctx1 =
+      Context.extend(
+        ctx,
+        {:vtype, {:finite, Cure.Core.LevelValue.closed(0)}},
+        Cure.Core.Grade.zero()
+      )
+
+    ctx2 = Context.extend(ctx1, {:vneutral, {:nvar, d}}, Cure.Core.Grade.unrestricted())
+
+    ctx3 =
+      Context.extend(
+        ctx2,
+        {:vdata, iface_family, [{:vneutral, {:nvar, d}}]},
+        Cure.Core.Grade.unrestricted()
+      )
+
+    t_name = "__dyn_t_#{d}"
+    val_name = "__dyn_val_#{d}"
+    dict_name = "__dyn_dict_#{d}"
+    inner_names = [dict_name, val_name, t_name | names]
+    inner_args = List.replace_at(args, idx, {:variable, [], val_name})
+
+    with {:ok, proj, ptype} <-
+           Elaborator.project_record_field(
+             {:variable, [], dict_name},
+             Atom.to_string(method),
+             inner_names,
+             ctx3,
+             env
+           ),
+         {:ok, body_term, ret_vtype} <-
+           Elaborator.apply_checked_args(proj, ptype, inner_args, inner_names, ctx3, env) do
+      ret_core_inner = Quote.reify(ret_vtype, ctx3.length, Env.to_core(env))
+      ret_core = Term.shift(ret_core_inner, -3, 0)
+      dyn_type_core = {:data, desc.dyn_family, [], []}
+      motive = {:lam, Cure.Core.Grade.unrestricted(), dyn_type_core, Term.shift(ret_core, 1, 0)}
+      case_term = {:case, scrut_term, motive, [{desc.dyn_family, 3, body_term}]}
+      {:ok, case_term, Eval.eval(ret_core, Context.env(ctx))}
+    end
+  end
+
+  @doc """
+  Resolve the dictionary term for `iface` at `type_value` (concrete or rigid),
+  used when packing a value into `dyn Iface`.
+  """
+  @spec resolve_dict_for_type(Env.t(), atom(), term(), [String.t()], Context.t()) ::
+          {:ok, term()} | {:error, term()}
+  def resolve_dict_for_type(env, iface, type_value, names, ctx) do
+    case classify(env, type_value, MapSet.new()) do
+      {:concrete, head} ->
+        dict_term_for_type_value(env, iface, head, type_value, names, ctx)
+
+      {:rigid, lvl} ->
+        case find_dict_binder(ctx, names, iface, lvl, env) do
+          {:ok, dict_name} ->
+            idx = Enum.find_index(names, &(&1 == dict_name))
+            {:ok, {:var, idx}}
+
+          :error ->
+            {:error, {:no_instance, iface, {:rigid, lvl}}}
+        end
+
+      {:unknown, other} ->
+        {:error, {:no_instance, iface, other}}
+
+      {:dyn, _desc} ->
+        {:error, {:no_instance, iface, type_value}}
     end
   end
 

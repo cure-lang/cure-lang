@@ -52,6 +52,14 @@ defmodule Cure.Elab.Interface do
           super: super_interfaces
         })
 
+      object_safe = object_safety(desc)
+      dyn_atom = dyn_family_atom(desc.name)
+
+      desc =
+        desc
+        |> Map.put(:object_safe, object_safe)
+        |> Map.put(:dyn_family, if(object_safe == :ok, do: Env.owned_name(env, dyn_atom), else: nil))
+
       with {:ok, env1} <- declare_dictionary_former(desc, env) do
         register_method_spans(desc.name, methods)
         {:ok, Env.put_interface(env1, name_atom, desc)}
@@ -113,10 +121,87 @@ defmodule Cure.Elab.Interface do
         {:param, param_meta, info.name}
       end)
 
-    Cure.Elab.Declarations.declare_record(desc.name, [desc.head_var], fields, env)
+    with {:ok, env1} <- Cure.Elab.Declarations.declare_record(desc.name, [desc.head_var], fields, env) do
+      if desc.object_safe == :ok do
+        Cure.Elab.Declarations.declare_dyn_existential(dyn_family_atom(desc.name), desc.name, env1)
+      else
+        {:ok, env1}
+      end
+    end
   end
 
   defp declare_dictionary_former(_desc, env), do: {:ok, env}
+
+  @doc false
+  def dyn_family_atom(iface_name) when is_atom(iface_name), do: :"__dyn_#{iface_name}"
+
+  @doc "Return the interface descriptor whose `dyn` existential family is `family_atom`, or nil."
+  @spec for_dyn_family(Env.t(), atom()) :: map() | nil
+  def for_dyn_family(%Env{interfaces: ifaces}, family_atom) when is_atom(family_atom) do
+    Enum.find_value(ifaces, fn {_name, desc} ->
+      if Map.get(desc, :dyn_family) == family_atom, do: desc
+    end)
+  end
+
+  @doc "Resolve a bare (`Show`) or module-qualified (`Std.Show.Show`) interface name."
+  @spec resolve_interface(Env.t(), String.t()) :: {:ok, map()} | :error
+  def resolve_interface(%Env{interfaces: ifaces}, name) when is_binary(name) do
+    resolve_interface_prefix(ifaces, String.split(name, "."))
+  end
+
+  @doc """
+  Check whether an interface is object-safe for `dyn Interface` existentials:
+    * `head_kind == :type` (not higher-kinded)
+    * every runtime (non-law) method mentions `head_var` bare in exactly one
+      parameter (the receiver), never in other parameters or the return type.
+  """
+  @spec object_safety(map()) :: :ok | {:error, term()}
+  def object_safety(%{head_kind: kind}) when kind != :type, do: {:error, :higher_kinded}
+  def object_safety(%{head_var: nil}), do: {:error, :no_head_parameter}
+
+  def object_safety(%{head_var: head_var, method_order: order, methods: methods}) do
+    Enum.reduce_while(order, :ok, fn method, :ok ->
+      info = Map.fetch!(methods, method)
+
+      if Map.get(info, :law, false) do
+        {:cont, :ok}
+      else
+        case method_object_safety(method, info, head_var) do
+          :ok -> {:cont, :ok}
+          {:error, _} = err -> {:halt, err}
+        end
+      end
+    end)
+  end
+
+  defp method_object_safety(method, info, head_var) do
+    bare_receiver_count =
+      Enum.count(info.params, fn {:param, pm, _} ->
+        match?({:variable, _, ^head_var}, Keyword.get(pm, :type))
+      end)
+
+    non_bare_param_mention? =
+      Enum.any?(info.params, fn {:param, pm, _} ->
+        type = Keyword.get(pm, :type)
+        not match?({:variable, _, ^head_var}, type) and ast_mentions_any?(type, [head_var])
+      end)
+
+    return_mention? = ast_mentions_any?(info.return_type, [head_var])
+
+    cond do
+      bare_receiver_count == 0 ->
+        {:error, {:method_missing_receiver, method}}
+
+      bare_receiver_count > 1 or non_bare_param_mention? ->
+        {:error, {:method_multiple_head_positions, method}}
+
+      return_mention? ->
+        {:error, {:method_returns_head_type, method}}
+
+      true ->
+        :ok
+    end
+  end
 
   @doc "All interface descriptors in scope whose method set contains `method`."
   @spec owners_for_method(Env.t(), atom()) :: [map()]

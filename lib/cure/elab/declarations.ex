@@ -1766,6 +1766,34 @@ defmodule Cure.Elab.Declarations do
     end
   end
 
+  @doc """
+  Declare the single-constructor existential family for `dyn Iface`:
+      __dyn_Iface : Type 1
+        __dyn_Iface : {@erased t: Type} -> (value: t) -> (dict: Iface(t)) -> __dyn_Iface
+  """
+  @spec declare_dyn_existential(atom(), atom(), Env.t()) :: {:ok, Env.t()} | {:error, term()}
+  def declare_dyn_existential(dyn_name, iface_name, env) do
+    sig =
+      {:gadt_ctor, [name: Atom.to_string(dyn_name)],
+       [
+         {:arrow_chain, [],
+          [
+            {:implicit_dom, [name: "t", grade: Cure.Core.Grade.zero()], [{:variable, [], "Type"}]},
+            {:named_dom, [name: "value"], [{:variable, [], "t"}]},
+            {:named_dom, [name: "dict"],
+             [{:function_call, [name: Atom.to_string(iface_name)], [{:variable, [], "t"}]}]},
+            {:variable, [], Atom.to_string(dyn_name)}
+          ]}
+       ]}
+
+    working_env =
+      Env.declare(env, Inductive.family(dyn_name, [], [], Cure.Core.Sort.finite_closed(1)), [])
+
+    with {:ok, [ctor]} <- elaborate_gadt_ctors([sig], dyn_name, [], [], working_env) do
+      declare_indexed_at_min_level(env, dyn_name, [], [], [ctor], 1)
+    end
+  end
+
   defp declare_parameterized_struct(name, type_params, fields, env) do
     params = Enum.map(type_params, fn p -> {:param, [], p} end)
     sig = struct_ctor_sig(name, type_params, fields)
@@ -1973,7 +2001,7 @@ defmodule Cure.Elab.Declarations do
       # `Map(Atom, Int)` against the goal `Map(Atom, Int | Bool)` — which fails, since
       # there is no container covariance. Checking threads the goal into the
       # application, so `v` is solved from the GOAL and each value is injected instead.
-      Elaborator.union_goal?(return_core) ->
+      Elaborator.union_goal?(return_core) or Elaborator.dyn_goal?(return_core, ctx, env) ->
         Elaborator.elaborate_expr_checked(expr, return_core, scope, ctx, env)
 
       atom && Env.get_ctor(env, atom) ->
@@ -2110,7 +2138,7 @@ defmodule Cure.Elab.Declarations do
       # A union-goal body (e.g. a map literal at `Map(Atom, Int | Bool)`) is CHECKED,
       # so the goal reaches the application and its implicits are solved from the goal
       # rather than from the first value.
-      Elaborator.union_goal?(return_core) ->
+      Elaborator.union_goal?(return_core) or Elaborator.dyn_goal?(return_core, ctx, env) ->
         Elaborator.elaborate_expr_checked(expr, return_core, scope, ctx, env)
 
       # A refinement return `{x: T | φ}` is CHECKED so an OPEN obligation (one whose
@@ -2346,6 +2374,8 @@ defmodule Cure.Elab.Declarations do
       end
     end
   end
+
+  defp collect_type_vars({:dyn_type, _m, _children}, _bound, _env, acc), do: acc
 
   defp collect_type_vars({:sigma_type, _m, children}, bound, env, acc) when is_list(children) do
     Enum.reduce(children, acc, &collect_type_vars(&1, bound, env, &2))
@@ -3526,6 +3556,24 @@ defmodule Cure.Elab.Declarations do
   # The scope and typing context must enter the same binder. Dropping ctx here
   # made calls beneath a Sigma lose their implicit arguments, even when those
   # calls lowered correctly in an ordinary parameter annotation.
+  defp idx_to_core({:dyn_type, meta, _children}, _scope, _fam, env, _ctx) when is_list(meta) do
+    iface_name = Keyword.fetch!(meta, :interface)
+
+    case Cure.Elab.Interface.resolve_interface(env, iface_name) do
+      {:ok, %{object_safe: :ok, dyn_family: dyn_family}} when not is_nil(dyn_family) ->
+        {:ok, {:data, dyn_family, [], []}}
+
+      {:ok, %{name: name, object_safe: {:error, reason}}} ->
+        {:error, {:interface_not_object_safe, %{interface: name, reason: reason}}}
+
+      {:ok, %{name: name}} ->
+        {:error, {:interface_not_object_safe, %{interface: name, reason: :no_dyn_carrier}}}
+
+      :error ->
+        {:error, {:no_such_interface, %{interface: String.to_atom(iface_name)}}}
+    end
+  end
+
   defp idx_to_core({:sigma_type, meta, [dom_ast, body_ast]}, scope, fam, env, ctx)
        when is_list(meta) do
     bname = Keyword.fetch!(meta, :binder)
