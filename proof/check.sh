@@ -313,6 +313,8 @@ MODULES=(
   Proof/FloatPayloadsExamples
   Proof/MotiveCorrespondence
   Proof/MotiveCorrespondenceExamples
+  Proof/DeltaPolicyCompleteness
+  Proof/DeltaPolicyCompletenessExamples
   Fixtures/ExecutableResidualCaller
   Proof/ResidualCallerExamples
 )

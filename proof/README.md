@@ -24,7 +24,7 @@ argument in [`../docs/SOUNDNESS.md`](../docs/SOUNDNESS.md).
   (`Cure.Core.UniverseLevel`) are modelled conservatively in
   `Core/LevelTerms.agda` (with predicativity `no-type-in-type` and
   compile-time-only erasure `level-term-erases`).
-- **Scope & Proved Claims (282 modules):**
+- **Scope & Proved Claims (284 modules):**
   - *Core specification:* Progress, `Final`-preservation, Preservation (including
     ι and δ), fuel-indexed `soundness-fuel`, coinductive `soundness-tree`,
     classical normal-form dichotomy `soundness-nf` (`Reached ⊎ DivergesNF`), and
