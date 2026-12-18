@@ -1576,7 +1576,7 @@ size-change totality certificate. This document argues that it is sound —
 Progress and Preservation for the Core calculus — **conditional on** three side
 conditions (strict positivity, totality-gated δ, coverage), each enforced in
 code, tested by Antigen assays, and backed by machine-checked Agda formalisations
-(`proof/`, 260 modules, exact 2-postulate surface: `funext` and `tree-decides`,
+(`proof/`, 266 modules, exact 2-postulate surface: `funext` and `tree-decides`,
 zero bypass pragmas or holes).
 
 Status of the mechanised soundness milestones (see `proof/PLAN.md` and
@@ -1606,11 +1606,19 @@ Status of the mechanised soundness milestones (see `proof/PLAN.md` and
 - **M12 (Unified Composition):** `Core.SoundnessComposition` and
   `Proof.SoundnessCompositionExamples` compose G1, G2, G3, and M11 into a single
   fail-closed `ComposedSoundnessReceipt` / `admit-composed` driver.
+- **M7 (Kernel Coverage Slices — M7a/M7b/M7c):** `Core.BuiltinOps` proves
+  indexed `Bounded`/`Char` typing, saturated builtin op fold typing, and
+  zero-divisor/ADT/shadowed `stuck` guards; `Core.SubtypingAndOpaque` proves
+  opaque ex-falso exclusion, asymmetric directed subtyping `_≤ₜ_`, and effect
+  continuation grade/non-dependence constraints; and `Core.IndexUnification`
+  proves three-valued index unification impossibility soundness modulo
+  `LiteralExpansion.expand` and GADT branch coverage (`omitted-branch-unreachable`,
+  `undecided-cannot-be-omitted`).
 
 **Explicit TCB & Exclusions:** OTP `:compile.forms/2`, `.beam` loading, BEAM VM
 execution, Elixir-side syntactic transcription of `ProofSnapshot.capture/1`,
 direct-call extraction, and primitive totality policies remain outside the Agda
-proof. Full executable NbE/η conversion completeness and remaining M7/M5/M3
-language slices (first-class universe level terms, indexed `Bounded`/Float
-payloads, opaque `Any`/directed subtyping, GADT indexed branch refinement, and
-joint η-enabled `Conversion` record migration) remain explicitly excluded.
+proof. Full executable NbE/η conversion completeness, first-class universe level
+terms, Float payloads, joint η-enabled `Conversion` record migration, and full
+dependent motive/context specialization in `Core.DependentTyping` remain
+explicitly excluded.

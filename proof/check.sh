@@ -291,6 +291,12 @@ MODULES=(
   Proof/TotalityExamples
   Core/SoundnessComposition
   Proof/SoundnessCompositionExamples
+  Core/BuiltinOps
+  Proof/BuiltinOpsExamples
+  Core/SubtypingAndOpaque
+  Proof/SubtypingAndOpaqueExamples
+  Core/IndexUnification
+  Proof/IndexUnificationExamples
   Fixtures/ExecutableResidualCaller
   Proof/ResidualCallerExamples
 )

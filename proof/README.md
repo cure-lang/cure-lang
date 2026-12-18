@@ -22,7 +22,7 @@ argument in [`../docs/SOUNDNESS.md`](../docs/SOUNDNESS.md).
   `Cure.Core.Sort`. Note: first-class level terms (`{:level_type}` and
   `{:level_value, _}` in `lib/cure/core/term.ex`) are not yet modelled in
   `Core/Syntax.agda`.
-- **Scope & Proved Claims (260 modules):**
+- **Scope & Proved Claims (266 modules):**
   - *Core specification:* Progress, `Final`-preservation, Preservation (including
     ι and δ), fuel-indexed `soundness-fuel`, coinductive `soundness-tree`,
     classical normal-form dichotomy `soundness-nf` (`Reached ⊎ DivergesNF`), and
@@ -53,13 +53,20 @@ argument in [`../docs/SOUNDNESS.md`](../docs/SOUNDNESS.md).
   - *M12 (Unified Composition):* `Core.SoundnessComposition` and
     `Proof.SoundnessCompositionExamples` compose G1, G2, G3, and M11 into a
     single fail-closed `ComposedSoundnessReceipt` / `admit-composed` driver.
+  - *M7 (Kernel Coverage Slices — M7a/M7b/M7c):* `Core.BuiltinOps` (indexed
+    `Bounded`/`Char`, saturated builtin op folds, zero-divisor & ADT `stuck`
+    guards), `Core.SubtypingAndOpaque` (opaque ex-falso firewall, directed
+    asymmetric subtyping `_≤ₜ_`, effect continuation grade/non-dependence
+    guards), and `Core.IndexUnification` (three-valued index unification,
+    impossibility soundness modulo `LiteralExpansion.expand`, and GADT indexed
+    branch coverage).
 - **Explicit TCB & Exclusions:** OTP `:compile.forms/2`, `.beam` loading, BEAM
   VM execution, Elixir-side syntactic transcription of
   `ProofSnapshot.capture/1`, direct-call extraction, and primitive totality
-  policies remain external to the Agda proof. Remaining M7/M5/M3 slices
-  (first-class universe level terms, indexed `Bounded`/Float payloads, opaque
-  `Any`/directed subtyping, GADT indexed branch refinement, and joint η-enabled
-  `Conversion` record migration) remain explicitly excluded.
+  policies remain external to the Agda proof. First-class universe level terms,
+  Float payloads, joint η-enabled `Conversion` record migration, and full
+  dependent motive/context specialization in `Core.DependentTyping` remain
+  explicitly excluded.
 - **Refuted legacy interfaces:** Four historical inconsistent interfaces
   (`Covers`, `ClosedSig`, `RawPiReflection`, `LiteralArity`) are frozen as
   negative regressions in `Proof.InterfaceAudit`.
