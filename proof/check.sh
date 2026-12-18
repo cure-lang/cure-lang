@@ -301,6 +301,8 @@ MODULES=(
   Proof/HostContextCorrespondenceExamples
   Core/NormalizationPolicy
   Proof/NormalizationPolicyExamples
+  Core/DirectCallExtraction
+  Proof/DirectCallExtractionExamples
   Fixtures/ExecutableResidualCaller
   Proof/ResidualCallerExamples
 )

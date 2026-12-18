@@ -1576,7 +1576,7 @@ size-change totality certificate. This document argues that it is sound —
 Progress and Preservation for the Core calculus — **conditional on** three side
 conditions (strict positivity, totality-gated δ, coverage), each enforced in
 code, tested by Antigen assays, and backed by machine-checked Agda formalisations
-(`proof/`, 270 modules, exact 2-postulate surface: `funext` and `tree-decides`,
+(`proof/`, 272 modules, exact 2-postulate surface: `funext` and `tree-decides`,
 zero bypass pragmas or holes).
 
 Status of the mechanised soundness milestones (see `proof/PLAN.md` and
