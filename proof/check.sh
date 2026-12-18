@@ -309,6 +309,8 @@ MODULES=(
   Proof/JointEtaConversionExamples
   Proof/DependentIndexedCase
   Proof/DependentIndexedCaseExamples
+  Core/FloatPayloads
+  Proof/FloatPayloadsExamples
   Fixtures/ExecutableResidualCaller
   Proof/ResidualCallerExamples
 )
