@@ -305,6 +305,8 @@ MODULES=(
   Proof/DirectCallExtractionExamples
   Core/LevelTerms
   Proof/LevelTermsExamples
+  Proof/JointEtaConversionModel
+  Proof/JointEtaConversionExamples
   Fixtures/ExecutableResidualCaller
   Proof/ResidualCallerExamples
 )

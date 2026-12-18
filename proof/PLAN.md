@@ -200,8 +200,7 @@ on the neutral side is load-bearing (`eta-needs-pi`). `proof/Proof/TypedEtaStabi
 closes the renaming and substitution stability gap without import cycles,
 proving `has-pi-head-rename`, `has-pi-head-subst`, `≈η-rename`, `≈η-subst`,
 `eta-step-rename`, and `eta-step-subst` via `Core.Syntax.ext-wk-rename` and
-`Proof.Substitution.subst-extSub-wk`. **Open:** eta completeness and migrating
-the `Conversion` record consumers if a joint eta-enabled model is adopted.
+`Proof.Substitution.subst-extSub-wk`. `proof/Proof/JointEtaConversionModel.agda` and `proof/Proof/JointEtaConversionExamples.agda` further construct a postulate-free joint η-enabled inhabitant `eta-conversion` of the full `Core.Typing.Conversion` record (via confluent parallel η-reduction `_⇉η_` on `LiteralExpansion.expand`), satisfying open function η (`≈ηₘ-eta`), rigid type-head separation, Π component injectivity, compact literals, and renaming/substitution stability & congruence. **Open:** executable NbE η completeness.
 ## 11. M6 — A bounded release-admission theorem, not only replay
 **Priority/dependencies:** M0/M2/M4; include M1/M3/M5 only to the extent advertised by the chosen profile.
 **Anchors:** `lib/cure/core/kernel.ex:654`, `proof/Core/CheckedAdmission.agda:1`, `proof/Core/NativeRecipe.agda:1`, `lib/cure/project/proof.ex:113` and `lib/cure/elab/emit.ex:94`.
