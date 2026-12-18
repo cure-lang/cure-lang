@@ -311,6 +311,8 @@ MODULES=(
   Proof/DependentIndexedCaseExamples
   Core/FloatPayloads
   Proof/FloatPayloadsExamples
+  Proof/MotiveCorrespondence
+  Proof/MotiveCorrespondenceExamples
   Fixtures/ExecutableResidualCaller
   Proof/ResidualCallerExamples
 )
