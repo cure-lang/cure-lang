@@ -24,7 +24,7 @@ argument in [`../docs/SOUNDNESS.md`](../docs/SOUNDNESS.md).
   (`Cure.Core.UniverseLevel`) are modelled conservatively in
   `Core/LevelTerms.agda` (with predicativity `no-type-in-type` and
   compile-time-only erasure `level-term-erases`).
-- **Scope & Proved Claims (284 modules):**
+- **Scope & Proved Claims (286 modules):**
   - *Core specification:* Progress, `Final`-preservation, Preservation (including
     ι and δ), fuel-indexed `soundness-fuel`, coinductive `soundness-tree`,
     classical normal-form dichotomy `soundness-nf` (`Reached ⊎ DivergesNF`), and
@@ -58,22 +58,25 @@ argument in [`../docs/SOUNDNESS.md`](../docs/SOUNDNESS.md).
   - *M7 (Kernel Coverage Slices — M7a/M7b/M7c):* `Core.BuiltinOps` (indexed
     `Bounded`/`Char`, saturated builtin op folds, zero-divisor & ADT `stuck`
     guards), `Core.LevelTerms` (first-class universe level terms & canonical
-    max-plus algebra), `Core.SubtypingAndOpaque` (opaque ex-falso firewall,
-    directed asymmetric subtyping `_≤ₜ_`, effect continuation grade/non-dependence
-    guards), `Core.IndexUnification` (three-valued index unification,
-    impossibility soundness modulo `LiteralExpansion.expand`, and GADT indexed
-    branch coverage), and `Proof.DependentIndexedCase` (integration with
+    max-plus algebra), `Core.FloatPayloads` (payload-preserving finite floats,
+    explicit IEEE-754 exclusions, zero-divisor & NaN guards),
+    `Core.SubtypingAndOpaque` (opaque ex-falso firewall, directed asymmetric
+    subtyping `_≤ₜ_`, effect continuation grade/non-dependence guards),
+    `Proof.MotiveCorrespondence` (fresh-value vs curried motive boundary),
+    `Core.IndexUnification` (three-valued index unification, impossibility
+    soundness modulo `LiteralExpansion.expand`, and GADT indexed branch
+    coverage), and `Proof.DependentIndexedCase` (integration with
     `Core.DependentTyping` and `Core.Reduction.findBranch`).
   - *Closing Slices (M3/M5a/M5b/M11):* `Core.HostContextCorrespondence` (M3
-    host `Context` correspondence), `Core.NormalizationPolicy` (M5a fuel
-    arithmetic, nested budgets, lazy folding, and unified builtin/δ dispatch),
-    `Proof.JointEtaConversionModel` (M5b postulate-free joint η-enabled
-    `Conversion` inhabitant `eta-conversion`), and `Core.DirectCallExtraction`
+    host `Context` correspondence), `Core.NormalizationPolicy` &
+    `Proof.DeltaPolicyCompleteness` (M5a fuel arithmetic, nested budgets, lazy
+    folding, unified builtin/δ dispatch, and completeness),
+    `Proof.JointEtaConversionModel` & `Proof.NbeEtaCorrespondence` (M5b
+    postulate-free joint η-enabled `Conversion` inhabitant `eta-conversion` and
+    executable NbE `eta_eq?` correspondence), and `Core.DirectCallExtraction`
     (M11 direct-call extraction completeness and builtin totality policy).
-- **Explicit TCB & Exclusions:** OTP `:compile.forms/2`, `.beam` loading, BEAM
-  VM execution, and Elixir-side syntactic transcription remain external to the
-  Agda proof. Float payloads and executable NbE/η conversion completeness
-  remain explicitly excluded.
+- **Explicit TCB:** OTP `:compile.forms/2`, `.beam` loading, BEAM VM execution,
+  and Elixir-side syntactic transcription remain external to the Agda proof.
 - **Refuted legacy interfaces:** Four historical inconsistent interfaces
   (`Covers`, `ClosedSig`, `RawPiReflection`, `LiteralArity`) are frozen as
   negative regressions in `Proof.InterfaceAudit`.

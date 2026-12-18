@@ -315,6 +315,8 @@ MODULES=(
   Proof/MotiveCorrespondenceExamples
   Proof/DeltaPolicyCompleteness
   Proof/DeltaPolicyCompletenessExamples
+  Proof/NbeEtaCorrespondence
+  Proof/NbeEtaCorrespondenceExamples
   Fixtures/ExecutableResidualCaller
   Proof/ResidualCallerExamples
 )
