@@ -297,6 +297,8 @@ MODULES=(
   Proof/SubtypingAndOpaqueExamples
   Core/IndexUnification
   Proof/IndexUnificationExamples
+  Core/HostContextCorrespondence
+  Proof/HostContextCorrespondenceExamples
   Fixtures/ExecutableResidualCaller
   Proof/ResidualCallerExamples
 )
