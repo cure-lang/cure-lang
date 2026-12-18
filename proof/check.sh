@@ -303,6 +303,8 @@ MODULES=(
   Proof/NormalizationPolicyExamples
   Core/DirectCallExtraction
   Proof/DirectCallExtractionExamples
+  Core/LevelTerms
+  Proof/LevelTermsExamples
   Fixtures/ExecutableResidualCaller
   Proof/ResidualCallerExamples
 )

@@ -19,10 +19,12 @@ argument in [`../docs/SOUNDNESS.md`](../docs/SOUNDNESS.md).
   `{--safe, --without-K, --guardedness}`.
 - **Universe hierarchy:** `Core/Universe.agda` models unbounded predicative
   universes (`finite : ℕ → Level` and `omega : ℕ → Level`), matching
-  `Cure.Core.Sort`. Note: first-class level terms (`{:level_type}` and
-  `{:level_value, _}` in `lib/cure/core/term.ex`) are not yet modelled in
-  `Core/Syntax.agda`.
-- **Scope & Proved Claims (272 modules):**
+  `Cure.Core.Sort`. First-class level terms (`{:level_type}`,
+  `{:level_value, _}`) and canonical max-plus level expressions
+  (`Cure.Core.UniverseLevel`) are modelled conservatively in
+  `Core/LevelTerms.agda` (with predicativity `no-type-in-type` and
+  compile-time-only erasure `level-term-erases`).
+- **Scope & Proved Claims (274 modules):**
   - *Core specification:* Progress, `Final`-preservation, Preservation (including
     ι and δ), fuel-indexed `soundness-fuel`, coinductive `soundness-tree`,
     classical normal-form dichotomy `soundness-nf` (`Reached ⊎ DivergesNF`), and
