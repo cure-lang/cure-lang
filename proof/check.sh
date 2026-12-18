@@ -307,6 +307,8 @@ MODULES=(
   Proof/LevelTermsExamples
   Proof/JointEtaConversionModel
   Proof/JointEtaConversionExamples
+  Proof/DependentIndexedCase
+  Proof/DependentIndexedCaseExamples
   Fixtures/ExecutableResidualCaller
   Proof/ResidualCallerExamples
 )

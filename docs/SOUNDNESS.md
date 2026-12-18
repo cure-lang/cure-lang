@@ -1576,7 +1576,7 @@ size-change totality certificate. This document argues that it is sound —
 Progress and Preservation for the Core calculus — **conditional on** three side
 conditions (strict positivity, totality-gated δ, coverage), each enforced in
 code, tested by Antigen assays, and backed by machine-checked Agda formalisations
-(`proof/`, 276 modules, exact 2-postulate surface: `funext` and `tree-decides`,
+(`proof/`, 278 modules, exact 2-postulate surface: `funext` and `tree-decides`,
 zero bypass pragmas or holes).
 
 Status of the mechanised soundness milestones (see `proof/PLAN.md` and
@@ -1608,17 +1608,22 @@ Status of the mechanised soundness milestones (see `proof/PLAN.md` and
   fail-closed `ComposedSoundnessReceipt` / `admit-composed` driver.
 - **M7 (Kernel Coverage Slices — M7a/M7b/M7c):** `Core.BuiltinOps` proves
   indexed `Bounded`/`Char` typing, saturated builtin op fold typing, and
-  zero-divisor/ADT/shadowed `stuck` guards; `Core.SubtypingAndOpaque` proves
-  opaque ex-falso exclusion, asymmetric directed subtyping `_≤ₜ_`, and effect
-  continuation grade/non-dependence constraints; and `Core.IndexUnification`
-  proves three-valued index unification impossibility soundness modulo
-  `LiteralExpansion.expand` and GADT branch coverage (`omitted-branch-unreachable`,
-  `undecided-cannot-be-omitted`).
+  zero-divisor/ADT/shadowed `stuck` guards; `Core.LevelTerms` formalizes
+  first-class universe level terms and canonical max-plus level algebra;
+  `Core.SubtypingAndOpaque` proves opaque ex-falso exclusion, asymmetric
+  directed subtyping `_≤ₜ_`, and effect continuation grade/non-dependence
+  constraints; and `Core.IndexUnification` + `Proof.DependentIndexedCase`
+  prove three-valued index unification impossibility soundness modulo
+  `LiteralExpansion.expand`, GADT branch coverage, and canonical-form dispatch
+  progress (`indexed-case-dispatch-progress`) integrated with
+  `Core.DependentTyping` and `Proof.JointEtaConversionModel.eta-conversion`.
+- **Closing Slices (M3/M5a/M5b/M11):** `Core.HostContextCorrespondence`,
+  `Core.NormalizationPolicy`, `Proof.JointEtaConversionModel`, and
+  `Core.DirectCallExtraction` close host `Context` correspondence, operational
+  fuel/lazy/builtin normalization policy, joint η-enabled `Conversion` model
+  inhabitation, and direct-call extraction completeness.
 
 **Explicit TCB & Exclusions:** OTP `:compile.forms/2`, `.beam` loading, BEAM VM
-execution, Elixir-side syntactic transcription of `ProofSnapshot.capture/1`,
-direct-call extraction, and primitive totality policies remain outside the Agda
-proof. Full executable NbE/η conversion completeness, first-class universe level
-terms, Float payloads, joint η-enabled `Conversion` record migration, and full
-dependent motive/context specialization in `Core.DependentTyping` remain
+execution, and Elixir-side syntactic transcription remain outside the Agda
+proof. Float payloads and executable NbE/η conversion completeness remain
 explicitly excluded.
