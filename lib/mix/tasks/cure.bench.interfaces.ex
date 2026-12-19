@@ -30,7 +30,7 @@ defmodule Mix.Tasks.Cure.Bench.Interfaces do
 
     paths =
       if paths == [],
-        do: Path.wildcard("lib/std/**/*.cure") ++ Path.wildcard("lib/std_deps/regex/*.cure"),
+        do: Path.wildcard("lib/std/**/*.cure") ++ Path.wildcard("lib/std_deps/regex/**/*.cure"),
         else: paths
 
     iterations = Keyword.get(opts, :warm_iterations, 3)

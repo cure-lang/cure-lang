@@ -679,7 +679,7 @@ defmodule Cure.MCP.Server do
 
     dirs
     |> Enum.filter(&File.dir?/1)
-    |> Enum.flat_map(&Path.wildcard(Path.join(&1, "*.cure")))
+    |> Enum.flat_map(&Path.wildcard(Path.join(&1, "**/*.cure")))
     |> Enum.sort()
   end
 

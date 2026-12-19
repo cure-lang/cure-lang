@@ -1990,7 +1990,7 @@ defmodule Cure.Elab.Program do
 
   defp scan_prelude_manifest(dir) do
     dir
-    |> Path.join("*.cure")
+    |> Path.join("**/*.cure")
     |> Path.wildcard()
     |> Enum.flat_map(fn path ->
       case scan_single_prelude_manifest(path) do

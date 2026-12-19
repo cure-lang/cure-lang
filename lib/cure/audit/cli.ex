@@ -46,7 +46,38 @@ defmodule Cure.Audit.CLI do
     end
   end
 
-  defp report_for(module, path), do: Ledger.audit_source(File.read!(path), module, file: path)
+  defp report_for(module, path) do
+    Ledger.audit_source(File.read!(path), module,
+      file: path,
+      source_roots: audit_source_roots(module, path)
+    )
+  end
+
+  defp audit_source_roots("Std." <> _, path), do: [Path.dirname(Path.expand(path))]
+
+  defp audit_source_roots(_module, path) do
+    cwd = Path.expand(".")
+
+    project_roots =
+      case Application.get_env(:cure, :project_source_dir) do
+        dir when is_binary(dir) ->
+          [Path.expand(dir)]
+
+        _ ->
+          dep_roots =
+            case Cure.Project.load(".") do
+              {:ok, %Cure.Project{} = project} -> Cure.Project.dependency_source_paths(project)
+              _ -> []
+            end
+
+          (Enum.reject(Source.project_source_dirs(), &(&1 == cwd)) ++ dep_roots)
+          |> Enum.map(&Path.expand/1)
+      end
+
+    ([Path.dirname(Path.expand(path))] ++ project_roots)
+    |> Enum.uniq()
+    |> Enum.filter(&File.dir?/1)
+  end
 
   @doc """
   Run the `Trusted.*` trust contract over the active installation.

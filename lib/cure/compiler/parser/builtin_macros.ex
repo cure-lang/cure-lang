@@ -57,8 +57,8 @@ defmodule Cure.Compiler.Parser.BuiltinMacros do
   @stdlib_source_dir Path.expand("../../../std", __DIR__)
   @regex_source_dir Path.expand("../../../std_deps/regex", __DIR__)
 
-  @stdlib_macro_paths (Path.wildcard(Path.join(@stdlib_source_dir, "*.cure")) ++
-                         Path.wildcard(Path.join(@regex_source_dir, "*.cure")))
+  @stdlib_macro_paths (Path.wildcard(Path.join(@stdlib_source_dir, "**/*.cure")) ++
+                         Path.wildcard(Path.join(@regex_source_dir, "**/*.cure")))
                       |> Enum.sort()
 
   # Recompile (and rebake) when any stdlib source changes -- a macro

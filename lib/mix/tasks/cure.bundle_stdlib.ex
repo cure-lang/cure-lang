@@ -49,7 +49,7 @@ defmodule Mix.Tasks.Cure.BundleStdlib do
   end
 
   defp bundled_files(dir) do
-    Enum.flat_map(["*.cure", "*.trust"], &Path.wildcard(Path.join(dir, &1)))
+    Enum.flat_map(["**/*.cure", "**/*.trust"], &Path.wildcard(Path.join(dir, &1)))
     |> Enum.sort()
   end
 
@@ -60,13 +60,15 @@ defmodule Mix.Tasks.Cure.BundleStdlib do
       File.mkdir_p!(dest_dir)
 
       sources = bundled_files(source_dir)
-      prune_removed_sources(sources, dest_dir)
+      prune_removed_sources(sources, source_dir, dest_dir)
 
       sources
       |> Enum.reduce({:ok, %{copied: 0, skipped: 0}}, fn src, {:ok, counts} ->
-        dst = Path.join(dest_dir, Path.basename(src))
+        rel = Path.relative_to(src, source_dir)
+        dst = Path.join(dest_dir, rel)
 
         if should_copy?(src, dst) do
+          File.mkdir_p!(Path.dirname(dst))
           File.cp!(src, dst)
           {:ok, %{counts | copied: counts.copied + 1}}
         else
@@ -78,12 +80,12 @@ defmodule Mix.Tasks.Cure.BundleStdlib do
     end
   end
 
-  defp prune_removed_sources(sources, dest_dir) do
-    current = sources |> Enum.map(&Path.basename/1) |> MapSet.new()
+  defp prune_removed_sources(sources, source_dir, dest_dir) do
+    current = sources |> Enum.map(&Path.relative_to(&1, source_dir)) |> MapSet.new()
 
     dest_dir
     |> bundled_files()
-    |> Enum.reject(&MapSet.member?(current, Path.basename(&1)))
+    |> Enum.reject(&MapSet.member?(current, Path.relative_to(&1, dest_dir)))
     |> Enum.each(&File.rm!/1)
   end
 

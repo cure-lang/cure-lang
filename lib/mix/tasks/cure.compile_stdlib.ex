@@ -35,7 +35,7 @@ defmodule Mix.Tasks.Cure.CompileStdlib do
     Mix.Task.run("app.start", ["--no-deps-check"])
 
     stdlib_dir = Path.join(["lib", "std"])
-    cure_files = Path.wildcard(Path.join(stdlib_dir, "*.cure"))
+    cure_files = Path.wildcard(Path.join(stdlib_dir, "**/*.cure"))
     regex_files = Cure.Stdlib.Packages.regex_sources()
     standard_files = cure_files ++ regex_files
     trusted_files = Cure.Stdlib.Packages.trusted_sources()

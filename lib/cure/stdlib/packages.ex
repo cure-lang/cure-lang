@@ -37,7 +37,7 @@ defmodule Cure.Stdlib.Packages do
   @spec regex_sources() :: [Path.t()]
   def regex_sources do
     @regex_source_dir
-    |> Path.join("*.cure")
+    |> Path.join("**/*.cure")
     |> Path.wildcard()
     |> Enum.sort()
   end
@@ -58,7 +58,7 @@ defmodule Cure.Stdlib.Packages do
   @spec trusted_sources() :: [Path.t()]
   def trusted_sources do
     @trusted_source_dir
-    |> Path.join("*.cure")
+    |> Path.join("**/*.cure")
     |> Path.wildcard()
     |> Enum.sort()
   end

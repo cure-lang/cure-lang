@@ -613,7 +613,7 @@ defmodule Cure.Migrate do
 
   defp compute_prelude_sources(dirs) do
     dirs
-    |> Enum.flat_map(&Path.wildcard(Path.join(&1, "*.cure")))
+    |> Enum.flat_map(&Path.wildcard(Path.join(&1, "**/*.cure")))
     |> Enum.uniq()
     |> Enum.flat_map(fn path ->
       with {:ok, src} <- File.read(path),
@@ -701,9 +701,9 @@ defmodule Cure.Migrate do
     if file in [nil, "", "nofile"] or MapSet.size(user_sources) == 0 do
       %{}
     else
-      Path.dirname(file)
-      |> Path.join("*.cure")
-      |> Path.wildcard()
+      sibling_search_roots(file)
+      |> Enum.flat_map(&Path.wildcard(Path.join(&1, "**/*.cure")))
+      |> Enum.uniq()
       |> Enum.reduce(%{}, fn path, acc ->
         with {:ok, name} <- module_name_of_file(path),
              true <- MapSet.member?(user_sources, name),
@@ -713,6 +713,30 @@ defmodule Cure.Migrate do
           _ -> acc
         end
       end)
+    end
+  end
+
+  defp sibling_search_roots(file) do
+    dir = Path.dirname(Path.expand(file))
+    Enum.uniq([dir | enclosing_project_roots(dir)])
+  end
+
+  defp enclosing_project_roots(dir) do
+    cond do
+      File.regular?(Path.join(dir, "Cure.toml")) ->
+        case Cure.Project.load(dir) do
+          {:ok, %Cure.Project{} = project} -> Cure.Project.compile_roots(project)
+          _ -> []
+        end
+
+      Path.basename(dir) in ["lib", "src", "proofs"] ->
+        [dir]
+
+      Path.dirname(dir) == dir ->
+        []
+
+      true ->
+        enclosing_project_roots(Path.dirname(dir))
     end
   end
 

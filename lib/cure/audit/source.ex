@@ -62,15 +62,15 @@ defmodule Cure.Audit.Source do
   @spec locate_in([Path.t()], String.t()) ::
           {:ok, Path.t()} | {:error, :not_found | {:duplicate_module_identity, String.t(), [Path.t()]}}
   def locate_in(directories, module) do
+    cwd = Path.expand(".")
+
     # A configured installation wins as a directory, not by lexical ordering
     # against checkout paths. Multiple declarations in its winning tree fail
     # closed rather than choosing an arbitrary filename.
     Enum.reduce_while(directories, {:error, :not_found}, fn dir, missing ->
       matches =
         dir
-        |> Path.join("*.cure")
-        |> Path.wildcard()
-        |> Enum.sort()
+        |> cure_files_under(cwd)
         |> Enum.filter(&(declared_module(&1) == module))
 
       case matches do
@@ -79,6 +79,29 @@ defmodule Cure.Audit.Source do
         paths -> {:halt, {:error, {:duplicate_module_identity, module, paths}}}
       end
     end)
+  end
+
+  defp cure_files_under(dir, cwd) do
+    expanded = Path.expand(dir)
+
+    paths =
+      dir
+      |> Path.join("**/*.cure")
+      |> Path.wildcard()
+      |> Enum.sort()
+
+    if expanded == cwd do
+      Enum.reject(paths, &ignored_cwd_subdir?(&1, cwd))
+    else
+      paths
+    end
+  end
+
+  defp ignored_cwd_subdir?(path, cwd) do
+    case Path.split(Path.relative_to(Path.expand(path), cwd)) do
+      [top | _] when top in ["_build", "deps"] -> true
+      _ -> false
+    end
   end
 
   @doc """
@@ -101,8 +124,15 @@ defmodule Cure.Audit.Source do
         [dir]
 
       _ ->
-        ["lib", "src", "proofs", "."]
+        configured =
+          case Cure.Project.load(".") do
+            {:ok, %Cure.Project{} = project} -> Cure.Project.compile_roots(project)
+            _ -> []
+          end
+
+        (configured ++ ["lib", "src", "proofs", "."])
         |> Enum.map(&Path.expand/1)
+        |> Enum.uniq()
         |> Enum.filter(&File.dir?/1)
     end
   end

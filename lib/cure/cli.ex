@@ -1018,7 +1018,7 @@ defmodule Cure.CLI do
         Path.join(["lib", "std"])
       end
 
-    cure_files = Path.wildcard(Path.join(stdlib_dir, "*.cure")) |> Enum.sort()
+    cure_files = Path.wildcard(Path.join(stdlib_dir, "**/*.cure")) |> Enum.sort()
 
     if cure_files == [] do
       info("No .cure files found in #{stdlib_dir}")
@@ -2594,7 +2594,7 @@ defmodule Cure.CLI do
     files =
       case paths do
         [] -> Path.wildcard("bench/**/*.cure") ++ Path.wildcard("test/**/*_bench.cure")
-        _ -> paths
+        _ -> expand_cure_targets(paths)
       end
 
     if files == [] do
