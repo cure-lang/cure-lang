@@ -188,7 +188,6 @@ defmodule Cure.Elab.Resolve do
   end
 
   defp method_call_checked_single(env, desc, method, args, expected_core, names, ctx) do
-
     # A result-dispatched method may be called under a polymorphic constraint:
     #
     #   from_json_value(value) : Result(t, DecodeError)
@@ -458,7 +457,7 @@ defmodule Cure.Elab.Resolve do
   mangled method globals. Its type is `Iface(head)`. Used by the elaborator when
   it reaches a `{:dict_value, iface, head}` synthetic argument.
   """
-  @spec dict_value(Env.t(), atom(), atom(), term(), [term()], term()) ::
+  @spec dict_value(Env.t(), atom(), Coherence.head_key(), term(), [term()], term()) ::
           {:ok, term(), term()} | {:error, term()}
   def dict_value(env, iface, head, {:multi_head_values, vals} = type_value, names, ctx) do
     with {:ok, term} <- dict_term_for_type_value(env, iface, head, type_value, names, ctx) do
@@ -1153,7 +1152,7 @@ defmodule Cure.Elab.Resolve do
   tracks the active resolution stack to reject cyclic instance dependencies
   with `{:error, {:cyclic_instance, iface, head}}` instead of looping.
   """
-  @spec resolve_dict_tabled(Env.t(), atom(), atom(), term(), [term()], term()) ::
+  @spec resolve_dict_tabled(Env.t(), atom(), Coherence.head_key(), term(), [term()], term()) ::
           {:ok, term(), %{hits: non_neg_integer(), misses: non_neg_integer()}} | {:error, term()}
   def resolve_dict_tabled(env, iface, head, type_value, names, ctx) do
     table = %{cache: %{}, visiting: MapSet.new(), hits: 0, misses: 0}
@@ -1345,7 +1344,7 @@ defmodule Cure.Elab.Resolve do
   end
 
   @doc "The Core type `Iface(head)` of a dictionary value for `iface` at `head`."
-  @spec dict_type_term(Env.t(), atom(), atom()) :: term()
+  @spec dict_type_term(Env.t(), atom(), Coherence.head_key()) :: term()
   def dict_type_term(env, iface, head),
     do: {:data, Env.resolve_key(env, env.families, iface), [head_type_core(head)], []}
 
