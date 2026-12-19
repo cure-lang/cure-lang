@@ -304,9 +304,7 @@ defmodule Cure.Elab.Implementation do
     if length(types) == expected_arity do
       {:ok, types}
     else
-      {:error,
-       {:instance_head_ill_formed,
-        %{reason: :arity_mismatch, expected: expected_arity, actual: length(types)}}}
+      {:error, {:instance_head_ill_formed, %{reason: :arity_mismatch, expected: expected_arity, actual: length(types)}}}
     end
   end
 

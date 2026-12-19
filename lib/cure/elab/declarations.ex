@@ -2372,41 +2372,41 @@ defmodule Cure.Elab.Declarations do
         Enum.reduce(args, acc, &collect_type_vars(&1, bound, env, &2))
 
       true ->
-      fam = String.to_atom(Keyword.get(meta, :name, ""))
+        fam = String.to_atom(Keyword.get(meta, :name, ""))
 
-      case Env.get_def(env, fam) do
-        %{type: type, body: body} when is_tuple(body) ->
-          if typealias_parameter_count(type) >= 0 do
-            Enum.reduce(args, acc, &collect_type_vars(&1, bound, env, &2))
-          else
-            acc
-          end
-
-        _ ->
-          {pc, ptele} =
-            if Env.family?(env, fam) do
-              raw_ptele = Env.param_telescope(env, fam) || []
-              itele_len = length(Env.index_telescope(env, fam) || [])
-              level_prefix = Enum.take_while(raw_ptele, fn {_n, d} -> d == {:level_type} end) |> length()
-
-              if level_prefix > 0 and length(args) + level_prefix == length(raw_ptele) + itele_len do
-                dropped = Enum.drop(raw_ptele, level_prefix)
-                {length(dropped), dropped}
-              else
-                {length(raw_ptele), raw_ptele}
-              end
+        case Env.get_def(env, fam) do
+          %{type: type, body: body} when is_tuple(body) ->
+            if typealias_parameter_count(type) >= 0 do
+              Enum.reduce(args, acc, &collect_type_vars(&1, bound, env, &2))
             else
-              {0, []}
+              acc
             end
 
-          args
-          |> Enum.with_index()
-          |> Enum.reduce(acc, fn {arg, i}, acc2 ->
-            if i < pc and match?({:type, _}, elem(Enum.at(ptele, i, {nil, nil}), 1)),
-              do: collect_type_vars(arg, bound, env, acc2),
-              else: acc2
-          end)
-      end
+          _ ->
+            {pc, ptele} =
+              if Env.family?(env, fam) do
+                raw_ptele = Env.param_telescope(env, fam) || []
+                itele_len = length(Env.index_telescope(env, fam) || [])
+                level_prefix = Enum.take_while(raw_ptele, fn {_n, d} -> d == {:level_type} end) |> length()
+
+                if level_prefix > 0 and length(args) + level_prefix == length(raw_ptele) + itele_len do
+                  dropped = Enum.drop(raw_ptele, level_prefix)
+                  {length(dropped), dropped}
+                else
+                  {length(raw_ptele), raw_ptele}
+                end
+              else
+                {0, []}
+              end
+
+            args
+            |> Enum.with_index()
+            |> Enum.reduce(acc, fn {arg, i}, acc2 ->
+              if i < pc and match?({:type, _}, elem(Enum.at(ptele, i, {nil, nil}), 1)),
+                do: collect_type_vars(arg, bound, env, acc2),
+                else: acc2
+            end)
+        end
     end
   end
 
@@ -3581,8 +3581,12 @@ defmodule Cure.Elab.Declarations do
                args,
                &idx_to_core(&1, scope, fam, env, ctx)
              ) do
-          {:ok, core} -> {:ok, core}
-          {:error, _} = err -> err
+          {:ok, core} ->
+            {:ok, core}
+
+          {:error, _} = err ->
+            err
+
           :not_universe ->
             case Cure.Elab.Interface.resolve_assoc_type(env, Keyword.fetch!(fmeta, :name)) do
               {:ok, desc, assoc_atom} ->
