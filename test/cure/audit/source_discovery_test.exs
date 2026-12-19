@@ -103,25 +103,25 @@ defmodule Cure.Audit.SourceDiscoveryTest do
 
   test "locates and audits nested project modules under lib/ without --path", %{root: root} do
     project_dir = Path.join(root, "nested_project")
-    provider_path = Path.join([project_dir, "lib", "yog", "model.cure"])
-    consumer_path = Path.join([project_dir, "lib", "yog", "pathfinding", "dijkstra.cure"])
+    provider_path = Path.join([project_dir, "lib", "demo", "model.cure"])
+    consumer_path = Path.join([project_dir, "lib", "demo", "sub", "worker.cure"])
     File.mkdir_p!(Path.dirname(provider_path))
     File.mkdir_p!(Path.dirname(consumer_path))
 
     File.write!(Path.join(project_dir, "Cure.toml"), """
     [project]
-    name = "yog"
+    name = "demo"
     version = "0.1.0"
     """)
 
     File.write!(provider_path, """
-    mod Yog.Model
+    mod Demo.Model
       fn base() -> Int = 42
     """)
 
     File.write!(consumer_path, """
-    mod Yog.Pathfinding.Dijkstra
-      use Yog.Model
+    mod Demo.Sub.Worker
+      use Demo.Model
       fn answer() -> Int = base()
     """)
 
@@ -130,9 +130,9 @@ defmodule Cure.Audit.SourceDiscoveryTest do
 
     try do
       File.cd!(project_dir, fn ->
-        assert Source.locate("Yog.Pathfinding.Dijkstra") == {:ok, consumer_path}
-        assert Source.locate("Yog.Model") == {:ok, provider_path}
-        assert {:ok, report} = Cure.Audit.CLI.run("Yog.Pathfinding.Dijkstra", strict: true)
+        assert Source.locate("Demo.Sub.Worker") == {:ok, Path.expand("lib/demo/sub/worker.cure")}
+        assert Source.locate("Demo.Model") == {:ok, Path.expand("lib/demo/model.cure")}
+        assert {:ok, report} = Cure.Audit.CLI.run("Demo.Sub.Worker", strict: true)
         assert report =~ "UNAUDITED (0)"
       end)
     after
@@ -154,6 +154,8 @@ defmodule Cure.Audit.SourceDiscoveryTest do
     build_dup = Path.join([project_dir, "_build", "deps", "foo", "worker.cure"])
     File.mkdir_p!(Path.dirname(build_dup))
     File.write!(build_dup, "mod Nested.Worker\n  fn id(x: Int) -> Int = x\n")
+
+    assert Source.locate_in([project_dir], "Nested.Worker") == {:ok, nested}
 
     File.cd!(project_dir, fn ->
       assert Source.locate_in([project_dir], "Nested.Worker") == {:ok, nested}
