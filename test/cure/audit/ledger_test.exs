@@ -230,4 +230,34 @@ defmodule Cure.Audit.UnresolvedTest do
       assert {:ok, _} = CLI.run(m, []), "#{m} crashed"
     end
   end
+
+  test "a module that `use`s a sibling elaborates when given its own path" do
+    # Regression: `audit_source/2` called `Program.elaborate/1` with no
+    # `:file`, so `source_roots` defaulted to `[]` and a module importing a
+    # sibling could not elaborate — the whole audit degraded to UNAUDITED.
+    # Passing the module's path restores the roots the elaborator needs.
+    dir = Path.join(System.tmp_dir!(), "cure_audit_roots_#{System.unique_integer([:positive])}")
+    File.mkdir_p!(dir)
+
+    File.write!(Path.join(dir, "base.cure"), """
+    mod Test.RootsBase
+      fn base_value() -> Int = 41
+    end
+    """)
+
+    consumer_path = Path.join(dir, "consumer.cure")
+
+    File.write!(consumer_path, """
+    mod Test.RootsConsumer
+      use Test.RootsBase
+
+      fn answer() -> Int = base_value() + 1
+    end
+    """)
+
+    report = Ledger.audit_source(File.read!(consumer_path), "Test.RootsConsumer", file: consumer_path)
+
+    assert report.unaudited == [],
+           "expected the sibling import to resolve, got: #{inspect(report.unaudited)}"
+  end
 end

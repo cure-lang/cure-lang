@@ -539,6 +539,104 @@ owner-qualified identities. A bare method is available only when its interface
 and implementation dictionary are in lexical scope; qualified module
 availability does not leak transitive bare names.
 
+### Qualified method calls
+
+Two in-scope interfaces may declare methods with the same name. An unqualified
+call to a shared method fails at the call site with `E089`; qualifying the call
+with the interface name (or module-qualified interface name) disambiguates it
+for both concrete static dispatch and polymorphic `requires` dispatch:
+
+```text
+Measured.size(x)
+Flagged.size(x)
+Conflict.Left.Left.size(x)
+```
+
+### Lawful interfaces (`@law` grade-`0` proof fields)
+
+An interface may declare proof obligations alongside computational methods by
+annotating them with `@law` (or `@erased`). Law signatures may depend on
+preceding methods of the same interface:
+
+```text
+interface LawfulSemi(a)
+  fn op(x: a, y: a) -> a
+  @law fn op_assoc(x: a, y: a, z: a) -> Equivalent(a, op(op(x, y), z), op(x, op(y, z)))
+
+implementation LawfulSemi for Nat
+  fn op(x: Nat, y: Nat) -> Nat = plus(x, y)
+  @law fn op_assoc(x: Nat, y: Nat, z: Nat) -> Equivalent(Nat, op(op(x, y), z), op(x, op(y, z))) =
+    plus_assoc(x, y, z)
+```
+
+Each `@law` field is checked by the dependent kernel at grade `0` (`:erased`)
+and stripped completely during erasure, adding zero fields to the runtime BEAM
+dictionary.
+
+### Existential trait objects (`dyn Interface`)
+
+For any object-safe kind-`Type` interface (single head parameter, no associated
+types, and every runtime method taking the head type bare in a single receiver
+position without returning it), `dyn Interface` denotes an existential value
+paired with its dictionary:
+
+```text
+fn sum_scores(xs: List(dyn Score)) -> Int =
+  match xs
+    [] -> 0
+    [h | t] -> score(h) + sum_scores(t)
+
+fn run() -> Int =
+  let xs : List(dyn Score) = [5, true, 3, false]
+  sum_scores(xs)
+```
+
+Values pack automatically in checking position (including list elements, match
+branches, and `requires`-constrained generics). The existential type witness is
+erased at grade `0`, so a `dyn Interface` value carries only `{value, dict}` at
+runtime. Using `dyn` on a non-object-safe interface (such as a binary `Eq` or a
+higher-kinded interface) is rejected with `:interface_not_object_safe`.
+
+### Associated types and multi-parameter interfaces
+
+Interfaces may declare associated types (`type Item`, optionally defaulted via
+`type Item = DefaultType`) and project them with `Interface.Assoc(t)` both
+concretely and inside `requires`-constrained functions:
+
+```text
+interface Bag(c)
+  type Item
+  fn put(bag: c, item: Item) -> c
+
+implementation Bag for List(a)
+  type Item = a
+  fn put(bag: List(a), item: a) -> List(a) = [item | bag]
+
+fn put_twice(bag: c, x: Bag.Item(c), y: Bag.Item(c)) -> c requires Bag(c) =
+  put(put(bag, x), y)
+```
+
+Interfaces may also declare multiple head parameters (`interface Convert(from, to)`).
+Implementations supply the head types either comma-separated or as a tuple type:
+
+```text
+interface Convert(from, to)
+  fn convert(x: from) -> to
+
+implementation Convert for Int, Bool
+  fn convert(x: Int) -> Bool = int_eq(x, 0)
+
+implementation Convert for %[Bool, Int]
+  fn convert(x: Bool) -> Int =
+    match x
+      true -> 1
+      false -> 0
+```
+
+Multi-parameter calls resolve statically or via `requires Convert(a, b)`
+dictionaries using both argument types and (in checking position) the expected
+result type.
+
 ## FSMs (Finite State Machines)
 
 `fsm` is an auto-preluded standard-library macro. It is transparent:

@@ -249,27 +249,45 @@ defmodule Cure.Elab.Elaborator do
         if ctor = Env.get_ctor(env, resolved) do
           align_constructor_args(resolved, ctor, meta, args)
         else
-          if Cure.Elab.Resolve.method?(env, atom) do
-            descriptor = Cure.Elab.Interface.for_method(env, atom)
-            method = Map.fetch!(descriptor.methods, atom)
+          method_target =
+            case Cure.Elab.Interface.resolve_qualified_method(env, name) do
+              {:ok, descriptor, method_atom} ->
+                {descriptor, method_atom}
 
-            labels =
-              Enum.map(method.params, fn {:param, parameter_meta, internal} ->
-                case Keyword.get(parameter_meta, :label) do
-                  nil -> {:optional, to_string(internal)}
-                  external -> {:required, to_string(external)}
-                end
-              end)
+              :error ->
+                if Cure.Elab.Resolve.method?(env, atom),
+                  do: {Cure.Elab.Interface.for_method(env, atom), atom},
+                  else: nil
+            end
 
-            Cure.Elab.Overload.align_labels(atom, labels, args, Keyword.get(meta, :arg_labels), call_label_opts(meta))
-          else
-            Cure.Elab.Overload.align(
-              env,
-              resolved,
-              args,
-              Keyword.get(meta, :arg_labels),
-              call_label_opts(meta)
-            )
+          case method_target do
+            {descriptor, method_atom} ->
+              method = Map.fetch!(descriptor.methods, method_atom)
+
+              labels =
+                Enum.map(method.params, fn {:param, parameter_meta, internal} ->
+                  case Keyword.get(parameter_meta, :label) do
+                    nil -> {:optional, to_string(internal)}
+                    external -> {:required, to_string(external)}
+                  end
+                end)
+
+              Cure.Elab.Overload.align_labels(
+                method_atom,
+                labels,
+                args,
+                Keyword.get(meta, :arg_labels),
+                call_label_opts(meta)
+              )
+
+            nil ->
+              Cure.Elab.Overload.align(
+                env,
+                resolved,
+                args,
+                Keyword.get(meta, :arg_labels),
+                call_label_opts(meta)
+              )
           end
         end
       end
@@ -382,6 +400,17 @@ defmodule Cure.Elab.Elaborator do
 
   defp elaborate_named_call_resolved_unchecked(meta, name, atom, args, names, resolved, ctx, env) do
     cond do
+      # Qualified interface-method call (`Eqs.size(x)` or `Mod.Eqs.size(x)`).
+      match?({:ok, _, _}, Cure.Elab.Interface.resolve_qualified_method(env, name)) ->
+        {:ok, desc, method_atom} = Cure.Elab.Interface.resolve_qualified_method(env, name)
+        Cure.Elab.Resolve.method_call_for_interface(env, desc, method_atom, args, names, ctx)
+
+      # Unqualified call to a method shared by >=2 in-scope interfaces: reject
+      # at the call site and direct the user to qualify as `Interface.method(...)`.
+      match?({:ambiguous, _}, Cure.Elab.Resolve.ambiguous_method(env, atom)) ->
+        {:ambiguous, owners} = Cure.Elab.Resolve.ambiguous_method(env, atom)
+        Cure.Elab.Resolve.ambiguous_method_error(atom, owners, meta)
+
       # An interface-method call (`eqs(x, y)`) resolves to a concrete instance
       # from the head-positioned argument's type — inlined at a concrete head,
       # projected off the dictionary parameter at a rigid one. Checked before the
@@ -2491,7 +2520,7 @@ defmodule Cure.Elab.Elaborator do
       )
       when is_integer(value) and value >= 0 do
     if Keyword.get(meta, :operator) == :- and Keyword.get(literal_meta, :subtype) == :integer and
-         literal_protocol_available?(env) do
+         literal_protocol_available?(env) and not dyn_expected?(expected_core, ctx, env) do
       spelling = "-" <> normalized_integer_spelling(Keyword.get(literal_meta, :exact_integer), value)
       elaborate_contextual_integer_literal(-value, spelling, expected_core, names, ctx, env)
     else
@@ -2584,6 +2613,27 @@ defmodule Cure.Elab.Elaborator do
              :ok <- Kernel.check(ctx, term, Eval.eval(expected_core, Context.env(ctx))) do
           {:ok, term}
         end
+
+      match?({:ok, _, _}, Cure.Elab.Interface.resolve_qualified_method(env, name)) ->
+        {:ok, desc, method_atom} = Cure.Elab.Interface.resolve_qualified_method(env, name)
+
+        if Cure.Elab.Resolve.result_dispatched_method_for_interface?(desc, method_atom) do
+          Cure.Elab.Resolve.method_call_checked_for_interface(env, desc, method_atom, args, expected_core, names, ctx)
+        else
+          Cure.Elab.Resolve.method_call_checked_head_for_interface(
+            env,
+            desc,
+            method_atom,
+            args,
+            expected_core,
+            names,
+            ctx
+          )
+        end
+
+      match?({:ambiguous, _}, Cure.Elab.Resolve.ambiguous_method(env, atom)) ->
+        {:ambiguous, owners} = Cure.Elab.Resolve.ambiguous_method(env, atom)
+        Cure.Elab.Resolve.ambiguous_method_error(atom, owners, meta)
 
       Cure.Elab.Resolve.result_dispatched_method?(env, atom) ->
         Cure.Elab.Resolve.method_call_checked(env, atom, args, expected_core, names, ctx)
@@ -3091,7 +3141,7 @@ defmodule Cure.Elab.Elaborator do
       # not an attempt to invoke the literal protocol on the union itself. Infer
       # the literal's normal type first, then let the shared checked fallback
       # inject it. Exact literal members were handled by the nullary case above.
-      union_goal?(expected_core) ->
+      union_goal?(expected_core) or dyn_expected?(expected_core, ctx, env) ->
         elaborate_expr_checked_fallback(expr, expected_core, names, ctx, env)
 
       # A string literal checks as its `List(Char)` desugaring (see the typed
@@ -4415,19 +4465,81 @@ defmodule Cure.Elab.Elaborator do
           {:ok, term}
 
         :no ->
-          with {:ok, term, type} <- elaborate_expr_typed(expr, names, ctx, env) do
-            term = maybe_inject_union(term, type, expected_core, ctx, env)
-            term = maybe_coerce_refined_to_base(term, type, expected_core, ctx, env)
+          case try_pack_dyn(expr, expected_core, names, ctx, env) do
+            {:ok, term} ->
+              {:ok, term}
 
-            case Kernel.check(ctx, term, Eval.eval(expected_core, Context.env(ctx))) do
-              :ok ->
-                {:ok, term}
+            {:error, _} = err ->
+              err
 
-              {:error, reason} ->
-                {:error, attach_call_result_context(reason, expr, env)}
-            end
+            :no ->
+              with {:ok, term, type} <- elaborate_expr_typed(expr, names, ctx, env) do
+                term = maybe_inject_union(term, type, expected_core, ctx, env)
+                term = maybe_coerce_refined_to_base(term, type, expected_core, ctx, env)
+
+                case Kernel.check(ctx, term, Eval.eval(expected_core, Context.env(ctx))) do
+                  :ok ->
+                    {:ok, term}
+
+                  {:error, reason} ->
+                    {:error, attach_call_result_context(reason, expr, env)}
+                end
+              end
           end
       end
+    end
+  end
+
+  @doc "True when `expected_core` evaluates to a `dyn Interface` existential family."
+  def dyn_goal?(expected_core, ctx, env), do: dyn_expected?(expected_core, ctx, env)
+
+  defp dyn_expected?(expected_core, ctx, env) do
+    case dyn_expected_descriptor(expected_core, ctx, env) do
+      nil -> false
+      _desc -> true
+    end
+  end
+
+  defp dyn_expected_descriptor(expected_core, ctx, env) do
+    if Unify.has_meta?(expected_core) do
+      nil
+    else
+      case Eval.eval(expected_core, Context.env(ctx)) do
+        {:vdata, family, []} -> Cure.Elab.Interface.for_dyn_family(env, family)
+        _ -> nil
+      end
+    end
+  end
+
+  defp try_pack_dyn(expr, expected_core, names, ctx, env) do
+    case dyn_expected_descriptor(expected_core, ctx, env) do
+      nil ->
+        :no
+
+      desc ->
+        expected_val = Eval.eval(expected_core, Context.env(ctx))
+
+        with {:ok, val_term, val_type} <- elaborate_expr_typed(expr, names, ctx, env) do
+          case val_type do
+            {:vdata, fam, []} when fam == desc.dyn_family ->
+              case Kernel.check(ctx, val_term, expected_val) do
+                :ok -> {:ok, val_term}
+                {:error, _} = err -> err
+              end
+
+            _ ->
+              with {:ok, dict_term} <-
+                     Cure.Elab.Resolve.resolve_dict_for_type(env, desc.name, val_type, names, ctx) do
+                val_type_core = Cure.Core.Quote.reify(val_type, ctx.length, Env.to_core(env))
+                packed = {:ctor, desc.dyn_family, [val_type_core, val_term, dict_term]}
+
+                case Kernel.check(ctx, packed, expected_val) do
+                  :ok -> {:ok, packed}
+                  {:error, _} = err -> err
+                end
+              end
+          end
+        end
     end
   end
 

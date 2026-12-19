@@ -933,8 +933,9 @@ defmodule Cure.Elab.Program do
 
   defp check_ast_elixir_core_in_session(ast, source_opts, prelude_mode, qualified_envs \\ []) do
     with {:ok, imported, _ambiguous} <- shadow_resolved_imports(ast, qualified_envs),
-         {:ok, qualified} <- qualified_resolved_imports(ast, qualified_envs),
          {:ok, prelude} <- checked_prelude_env(ast, prelude_mode),
+         {:ok, qualified} <-
+           qualified_resolved_imports(ast, qualified_envs, known_interface_targets(imported, prelude)),
          owner = find_module_name(ast) || "Main",
          imported = without_incoming_owner(imported, owner),
          qualified = without_incoming_owner(qualified, owner),
@@ -4344,11 +4345,15 @@ defmodule Cure.Elab.Program do
   # Qualified availability is not a lexical import. We load the same canonical
   # module interface so `M.f` and an imported `f` refer to one identity, but
   # install no `import_modules` directness and therefore expose no bare names.
-  defp qualified_resolved_imports(ast, skeletons) do
+  defp qualified_resolved_imports(ast, skeletons, known_interfaces) do
     names = qualified_module_names(ast)
     source_modules = Enum.reject(names, &ModuleIndex.compiler_owned?/1)
     skeleton_names = MapSet.new(skeletons, fn {name, _env} -> name end)
-    loadable_modules = Enum.reject(source_modules, &MapSet.member?(skeleton_names, &1))
+
+    loadable_modules =
+      Enum.reject(source_modules, fn name ->
+        MapSet.member?(skeleton_names, name) or MapSet.member?(known_interfaces, name)
+      end)
 
     with {:ok, env} <- load_dependency_env(loadable_modules),
          {:ok, env} <- merge_lifted_surfaces(env, skeletons, find_module_name(ast) || "Main") do
@@ -4361,6 +4366,27 @@ defmodule Cure.Elab.Program do
            qualified_modules: MapSet.new(names)
        }}
     end
+  end
+
+  defp known_interface_targets(%Env{interfaces: imported}, %Env{interfaces: prelude}) do
+    [imported, prelude]
+    |> Enum.flat_map(fn ifaces ->
+      Enum.flat_map(ifaces, fn {_key, desc} ->
+        case Map.get(desc, :name) do
+          name when is_atom(name) ->
+            bare = Atom.to_string(name)
+
+            case Map.get(desc, :owner) do
+              owner when is_binary(owner) -> [bare, owner <> "." <> bare]
+              _ -> [bare]
+            end
+
+          _ ->
+            []
+        end
+      end)
+    end)
+    |> MapSet.new()
   end
 
   defp skeleton_env(module_name, skeletons) do
@@ -5942,17 +5968,34 @@ defmodule Cure.Elab.Program do
       end)
       |> MapSet.new()
 
-    pre_register_function_signatures(declarations, env, local_names)
+    local_impl_ifaces =
+      items
+      |> Enum.flat_map(fn
+        {:implementation, meta, _} -> [meta |> Keyword.fetch!(:interface) |> String.to_atom()]
+        _ -> []
+      end)
+      |> MapSet.new()
+
+    pre_register_function_signatures(declarations, env, local_names, local_impl_ifaces)
   end
 
-  defp pre_register_function_signatures([], env, _local_names), do: {:ok, env}
+  defp pre_register_function_signatures([], env, _local_names, _local_impl_ifaces), do: {:ok, env}
 
-  defp pre_register_function_signatures(declarations, env, local_names) do
+  defp pre_register_function_signatures(declarations, env, local_names, local_impl_ifaces) do
     {env, deferred, first_error, progress?} =
       Enum.reduce(declarations, {env, [], nil, false}, fn declaration, {acc, pending, first_error, progress?} ->
         case Declarations.register_signature(declaration, acc) do
           {:ok, next} ->
             {next, pending, first_error, true}
+
+          {:error, {:no_instance, iface, _}} ->
+            if MapSet.member?(local_impl_ifaces, iface) do
+              # Signature references an associated type whose implementation is
+              # registered later in `body_register_pass/3`; defer cleanly.
+              {acc, pending, first_error, progress?}
+            else
+              {acc, [declaration | pending], first_error || {:error, {:no_instance, iface, nil}}, progress?}
+            end
 
           {:error, reason} = error ->
             if sibling_signature_dependency?(reason, local_names) do
@@ -5966,7 +6009,7 @@ defmodule Cure.Elab.Program do
     cond do
       first_error != nil and deferred == [] -> first_error
       deferred == [] -> {:ok, env}
-      progress? -> pre_register_function_signatures(Enum.reverse(deferred), env, local_names)
+      progress? -> pre_register_function_signatures(Enum.reverse(deferred), env, local_names, local_impl_ifaces)
       true -> first_error
     end
   end

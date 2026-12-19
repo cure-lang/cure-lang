@@ -48,18 +48,26 @@ defmodule Cure.Elab.TypeclassDispatchBoundariesTest do
   alias Cure.Elab.{Coherence, Program}
 
   describe "a method name shared by two in-scope interfaces" do
-    test "is rejected at the declaration that creates the ambiguity" do
+    test "is allowed at declaration and disambiguated by Interface.method(...), rejecting unqualified calls" do
       src = """
       mod M
         interface Eqs(a)
           fn size(x: a) -> Int
         interface Ord(a)
           fn size(x: a) -> Bool
+        implementation Eqs for Int
+          fn size(x: Int) -> Int = x
+        implementation Ord for Int
+          fn size(x: Int) -> Bool = true
+        fn bad(x: Int) -> Int = size(x)
       end
       """
 
       assert {:error, error} = Program.elaborate(src)
       assert {:ambiguous_method, :size, [:Eqs, :Ord]} = Program.semantic_error(error)
+
+      qualified_src = String.replace(src, "size(x)", "Eqs.size(x)")
+      assert {:ok, _env} = Program.elaborate(qualified_src)
     end
 
     test "distinct method names across two interfaces are fine" do

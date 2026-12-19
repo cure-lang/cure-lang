@@ -204,11 +204,39 @@ defmodule Cure.Compiler.Parser.FixityScan do
   @doc "Collect modules named by qualified function calls without opening them lexically."
   @spec collect_qualified_targets(term()) :: [%{target: String.t(), line: pos_integer()}]
   def collect_qualified_targets(ast) do
+    local_interfaces = local_interface_targets(ast)
+
     ast
     |> collect_qualified_targets(nil, [])
     |> Enum.reverse()
     |> Enum.uniq_by(&{&1.target, &1.line})
     |> reject_qualified_prefixes()
+    |> Enum.reject(&MapSet.member?(local_interfaces, &1.target))
+  end
+
+  defp local_interface_targets(ast) do
+    owner = module_name(ast)
+
+    bare =
+      deep_collect(ast, fn
+        {:interface, meta, _} when is_list(meta) ->
+          case Keyword.get(meta, :name) do
+            name when is_binary(name) -> [name]
+            _ -> []
+          end
+
+        _ ->
+          []
+      end)
+
+    names =
+      if is_binary(owner) do
+        Enum.flat_map(bare, &[&1, owner <> "." <> &1])
+      else
+        bare
+      end
+
+    MapSet.new(names)
   end
 
   defp collect_qualified_targets(node, inherited_line, acc) when is_tuple(node) do

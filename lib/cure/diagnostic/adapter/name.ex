@@ -1480,6 +1480,8 @@ defmodule Cure.Diagnostic.Adapter.Name do
       end)
 
     owner_list = Enum.map_join(owners, " and ", &"`#{&1}`")
+    call_site? = Map.get(context, :expectation_origin) == :interface_call
+    qualified_examples = Enum.map_join(owners, " or ", &"`#{&1}.#{spelling}(...)`")
 
     Diagnostic.new(
       code: "E089",
@@ -1488,7 +1490,12 @@ defmodule Cure.Diagnostic.Adapter.Name do
       title: "Method `#{spelling}` is declared by multiple interfaces",
       body:
         Doc.paragraph(
-          "Both #{owner_list} declare `#{spelling}`. Interface methods share one unqualified namespace, so Cure could not determine which declaration an unqualified `#{spelling}(...)` call should use."
+          if(call_site?,
+            do:
+              "Both #{owner_list} declare `#{spelling}`, so Cure could not determine which interface the unqualified call `#{spelling}(...)` refers to.",
+            else:
+              "Both #{owner_list} declare `#{spelling}`. Interface methods share one unqualified namespace, so Cure could not determine which declaration an unqualified `#{spelling}(...)` call should use."
+          )
         ),
       primary:
         if(primary_span,
@@ -1496,17 +1503,29 @@ defmodule Cure.Diagnostic.Adapter.Name do
             span: primary_span,
             style: :primary,
             message:
-              if(primary_owner,
-                do: "`#{primary_owner}` repeats the interface method `#{spelling}`",
-                else: "this repeats the interface method `#{spelling}`"
-              )
+              cond do
+                call_site? -> "ambiguous unqualified call to interface method `#{spelling}`"
+                primary_owner -> "`#{primary_owner}` repeats the interface method `#{spelling}`"
+                true -> "this repeats the interface method `#{spelling}`"
+              end
           },
-          else: primary(opts, "rename this interface method")
+          else:
+            primary(
+              opts,
+              if(call_site?,
+                do: "qualify this interface method call",
+                else: "rename this interface method"
+              )
+            )
         ),
       secondary: secondary,
       suggestions: [
         %Suggestion{
-          message: "Rename `#{spelling}` in one interface so every interface method has a unique name",
+          message:
+            if(call_site?,
+              do: "Qualify the call with the interface name, e.g. #{qualified_examples}",
+              else: "Rename `#{spelling}` in one interface so every interface method has a unique name"
+            ),
           applicability: :manual
         }
       ],

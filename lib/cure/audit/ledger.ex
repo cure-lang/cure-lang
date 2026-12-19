@@ -90,9 +90,18 @@ defmodule Cure.Audit.Ledger do
     end
   end
 
-  @spec audit_source(String.t(), String.t()) :: Report.t()
-  def audit_source(source, label) do
-    case Program.elaborate(source) do
+  @spec audit_source(String.t(), String.t(), keyword()) :: Report.t()
+  def audit_source(source, label, opts \\ []) do
+    # The module's own path is the only way the elaborator learns where its
+    # `use` imports live: `Program.elaborate/2` derives `source_roots` from
+    # `opts[:file]`'s directory, and with the default `"nofile"` the roots are
+    # `[]`. Without them a module that `use`s a sibling fails elaboration with
+    # `{:missing_module, ...}` and the whole audit degrades to UNAUDITED.
+    #
+    # `opts[:file]` is passed explicitly so the caller (the audit CLI, which
+    # already located the file) can supply it; callers that audit a bare
+    # source string keep the old behaviour.
+    case Program.elaborate(source, opts) do
       {:ok, env} -> audit_env(env)
       {:error, reason} -> %Report{unaudited: [{label, reason}]}
     end
