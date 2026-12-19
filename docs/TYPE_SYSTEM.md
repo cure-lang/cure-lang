@@ -155,6 +155,32 @@ coherence, and method bodies. Resolution is compile-time and canonical; a
 missing dictionary produces a structured diagnostic. Higher-kinded interfaces,
 including `Functor(Type -> Type)`, use the same mechanism.
 
+Interfaces also support four first-class polymorphism extensions — all lowered
+to standard Core records, GADTs, dependent `Pi`, and grade-`0` erasure with no
+new kernel primitives:
+
+- **Qualified method calls (`Interface.method(x)`)** — multiple in-scope
+  interfaces may declare the same method name. Unqualified calls to a shared
+  method report call-site ambiguity (`E089`), while qualified calls
+  (`Eqs.size(x)`, `Mod.Eqs.size(x)`) dispatch directly (both statically and
+  through `requires` dictionaries).
+- **Grade-`0` `@law` proof fields** — an interface may declare algebraic law
+  obligations with `@law fn` (or `@erased fn`), whose dependent signatures may
+  mention earlier computational methods. Implementations must provide
+  kernel-checked proofs; grade-`0` erasure removes law fields completely from
+  runtime BEAM dictionaries.
+- **Existential `dyn Interface` trait objects** — every object-safe kind-`Type`
+  interface gets an existential carrier (`{@erased t: Type} -> t -> Iface(t) ->
+  dyn Iface`) that erases to a `{value, dict}` pair on the BEAM. Checking-mode
+  auto-packing supports heterogeneous collections (`List(dyn Show)`),
+  branching across concrete types, and boxing from `requires` generics, while
+  non-object-safe interfaces are rejected at compile time.
+- **Associated types and multi-parameter interfaces** — interfaces may declare
+  associated types (`type Item`, with optional defaults) and multiple head
+  parameters (`interface Convert(from, to)`). Associated types project via
+  `Interface.Assoc(t)` both concretely (`Bag.Item(List(Int))`) and
+  polymorphically inside `requires Bag(c)`.
+
 Generated declarations from `@derive` enter the same declaration and module
 interface tables as authored implementations.
 
