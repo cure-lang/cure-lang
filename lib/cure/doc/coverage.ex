@@ -191,9 +191,9 @@ defmodule Cure.Doc.Coverage do
   """
   @spec stdlib_modules(Path.t()) :: [map()]
   def stdlib_modules(root \\ File.cwd!()) do
-    (Path.wildcard(Path.join(root, "lib/std/*.cure")) ++
-       Path.wildcard(Path.join(root, "lib/std_deps/regex/*.cure")) ++
-       Path.wildcard(Path.join(root, "lib/trusted/*.cure")))
+    (Path.wildcard(Path.join(root, "lib/std/**/*.cure")) ++
+       Path.wildcard(Path.join(root, "lib/std_deps/regex/**/*.cure")) ++
+       Path.wildcard(Path.join(root, "lib/trusted/**/*.cure")))
     |> Enum.sort()
     |> Task.async_stream(
       fn file ->

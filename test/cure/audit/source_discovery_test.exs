@@ -100,4 +100,93 @@ defmodule Cure.Audit.SourceDiscoveryTest do
     assert {:violations, missing} = Cure.Audit.CLI.check_trusted()
     assert missing =~ "baseline is missing"
   end
+
+  test "locates and audits nested project modules under lib/ without --path", %{root: root} do
+    project_dir = Path.join(root, "nested_project")
+    provider_path = Path.join([project_dir, "lib", "demo", "model.cure"])
+    consumer_path = Path.join([project_dir, "lib", "demo", "sub", "worker.cure"])
+    File.mkdir_p!(Path.dirname(provider_path))
+    File.mkdir_p!(Path.dirname(consumer_path))
+
+    File.write!(Path.join(project_dir, "Cure.toml"), """
+    [project]
+    name = "demo"
+    version = "0.1.0"
+    """)
+
+    File.write!(provider_path, """
+    mod Demo.Model
+      fn base() -> Int = 42
+    """)
+
+    File.write!(consumer_path, """
+    mod Demo.Sub.Worker
+      use Demo.Model
+      fn answer() -> Int = base()
+    """)
+
+    previous_project_dir = Application.fetch_env(:cure, :project_source_dir)
+    Application.delete_env(:cure, :project_source_dir)
+
+    try do
+      File.cd!(project_dir, fn ->
+        assert Source.locate("Demo.Sub.Worker") == {:ok, Path.expand("lib/demo/sub/worker.cure")}
+        assert Source.locate("Demo.Model") == {:ok, Path.expand("lib/demo/model.cure")}
+        assert {:ok, report} = Cure.Audit.CLI.run("Demo.Sub.Worker", strict: true)
+        assert report =~ "UNAUDITED (0)"
+      end)
+    after
+      case previous_project_dir do
+        {:ok, value} -> Application.put_env(:cure, :project_source_dir, value)
+        :error -> Application.delete_env(:cure, :project_source_dir)
+      end
+    end
+  end
+
+  test "locates nested modules with --path and ignores duplicate copies under _build/", %{root: root} do
+    project_dir = Path.join(root, "path_project")
+    nested = Path.join([project_dir, "deep", "sub", "worker.cure"])
+    File.mkdir_p!(Path.dirname(nested))
+    File.write!(nested, "mod Nested.Worker\n  fn id(x: Int) -> Int = x\n")
+
+    assert Source.locate_in([project_dir], "Nested.Worker") == {:ok, nested}
+
+    build_dup = Path.join([project_dir, "_build", "deps", "foo", "worker.cure"])
+    File.mkdir_p!(Path.dirname(build_dup))
+    File.write!(build_dup, "mod Nested.Worker\n  fn id(x: Int) -> Int = x\n")
+
+    assert Source.locate_in([project_dir], "Nested.Worker") == {:ok, nested}
+
+    File.cd!(project_dir, fn ->
+      assert Source.locate_in([project_dir], "Nested.Worker") == {:ok, nested}
+    end)
+  end
+
+  test "trusted check_dir traverses nested subdirectories", %{root: root} do
+    trusted_root = Path.join([root, "nested_trusted", "lib", "trusted"])
+    nested_path = Path.join([trusted_root, "sys", "probe.cure"])
+    File.mkdir_p!(Path.dirname(nested_path))
+
+    File.write!(nested_path, """
+    mod Trusted.Sys.Probe
+      ## Trust: `:erlang.length/1` counts elements of a proper list.
+      @extern(:erlang, :length, 1)
+      fn count(xs: List(Int)) -> Int
+    """)
+
+    result = Cure.Audit.Trusted.check_dir(trusted_root)
+    assert result.violations == []
+    assert result.modules == ["Trusted.Sys.Probe"]
+  end
+
+  test "BundleStdlib.bundle preserves nested subdirectories", %{root: root} do
+    src = Path.join(root, "bundle_src")
+    dst = Path.join(root, "bundle_dst")
+    nested = Path.join([src, "sub", "mod.cure"])
+    File.mkdir_p!(Path.dirname(nested))
+    File.write!(nested, "mod Std.Sub.Mod\n  fn one() -> Int = 1\n")
+
+    assert {:ok, %{copied: 1, skipped: 0}} = Mix.Tasks.Cure.BundleStdlib.bundle(src, dst)
+    assert File.regular?(Path.join([dst, "sub", "mod.cure"]))
+  end
 end

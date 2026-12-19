@@ -26,13 +26,13 @@ defmodule Cure.Audit.Trusted do
   def check_dir(nil, _opts), do: empty_tree()
 
   def check_dir(dir, opts) do
-    paths = dir |> Path.join("*.cure") |> Path.wildcard() |> Enum.sort()
-    nested = (dir |> Path.join("**/*.cure") |> Path.wildcard()) -- paths
+    paths = dir |> Path.join("**/*.cure") |> Path.wildcard() |> Enum.sort()
 
     if paths == [] do
       empty_tree()
     else
-      results = Enum.map(paths, &inspect_source(&1, opts))
+      inspect_opts = Keyword.put_new(opts, :source_roots, [dir, Path.dirname(dir)])
+      results = Enum.map(paths, &inspect_source(&1, inspect_opts))
       modules = for {:ok, checked} <- results, do: checked.module
 
       violations =
@@ -43,8 +43,7 @@ defmodule Cure.Audit.Trusted do
           {:error, path, reason} ->
             [unreadable(path, reason)]
         end) ++
-          duplicate_modules(modules) ++
-          Enum.map(nested, &unreadable(&1, :nested_trusted_source_layout_not_supported))
+          duplicate_modules(modules)
 
       %{
         violations: Enum.sort_by(violations, &{&1.module, &1.rule, &1.detail}),
@@ -56,7 +55,7 @@ defmodule Cure.Audit.Trusted do
   @doc "Every trusted source under an explicit checkout root, sorted."
   @spec trusted_sources(Path.t()) :: [Path.t()]
   def trusted_sources(root \\ File.cwd!()) do
-    root |> Path.join("lib/trusted/*.cure") |> Path.wildcard() |> Enum.sort()
+    root |> Path.join("lib/trusted/**/*.cure") |> Path.wildcard() |> Enum.sort()
   end
 
   @doc "The lexically declared Trusted module, never a header inside a string or doc fence."
@@ -144,7 +143,20 @@ defmodule Cure.Audit.Trusted do
   end
 
   defp source_roots(path, opts) do
-    Keyword.get(opts, :source_roots, [Path.dirname(Path.dirname(path))])
+    Keyword.get_lazy(opts, :source_roots, fn ->
+      case ancestor_named(Path.dirname(Path.expand(path)), "trusted") do
+        nil -> [Path.dirname(Path.dirname(path))]
+        trusted_dir -> [trusted_dir, Path.dirname(trusted_dir)]
+      end
+    end)
+  end
+
+  defp ancestor_named(dir, name) do
+    cond do
+      Path.basename(dir) == name -> dir
+      Path.dirname(dir) == dir -> nil
+      true -> ancestor_named(Path.dirname(dir), name)
+    end
   end
 
   defp declared_module(ast) do

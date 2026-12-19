@@ -126,7 +126,7 @@ defmodule Mix.Tasks.Cure.BundleStdlibBeams do
         File.mkdir_p!(dest_dir)
 
         case Cure.Stdlib.Packages.compile(
-               source_dir |> Path.join("*.cure") |> Path.wildcard(),
+               source_dir |> Path.join("**/*.cure") |> Path.wildcard(),
                dest_dir,
                Keyword.merge([compile_opts: [emit_events: false]], opts)
              ) do
@@ -189,7 +189,7 @@ defmodule Mix.Tasks.Cure.BundleStdlibBeams do
         |> Macro.underscore()
 
       Enum.find(
-        Path.wildcard(Path.join(source_dir, "*.cure")),
+        Path.wildcard(Path.join(source_dir, "**/*.cure")),
         source_dir,
         &(Path.basename(&1, ".cure") == stem)
       )

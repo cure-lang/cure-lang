@@ -55,7 +55,7 @@ defmodule Cure.Compiler.Parser.BuiltinFixity do
   # at compile time via the fixed `@stdlib_source_dir` wildcard — independent of
   # the project source universe, so the baked table can't vary with it.
   @prelude_fixity_sources @stdlib_source_dir
-                          |> Path.join("*.cure")
+                          |> Path.join("**/*.cure")
                           |> Path.wildcard()
                           |> Enum.sort()
                           |> Enum.filter(fn path ->

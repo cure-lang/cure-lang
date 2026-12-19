@@ -68,9 +68,7 @@ defmodule Cure.Audit.Source do
     Enum.reduce_while(directories, {:error, :not_found}, fn dir, missing ->
       matches =
         dir
-        |> Path.join("*.cure")
-        |> Path.wildcard()
-        |> Enum.sort()
+        |> cure_files_under()
         |> Enum.filter(&(declared_module(&1) == module))
 
       case matches do
@@ -79,6 +77,23 @@ defmodule Cure.Audit.Source do
         paths -> {:halt, {:error, {:duplicate_module_identity, module, paths}}}
       end
     end)
+  end
+
+  defp cure_files_under(dir) do
+    expanded = Path.expand(dir)
+
+    dir
+    |> Path.join("**/*.cure")
+    |> Path.wildcard()
+    |> Enum.sort()
+    |> Enum.reject(&ignored_subdir?(&1, expanded))
+  end
+
+  defp ignored_subdir?(path, root) do
+    case Path.split(Path.relative_to(Path.expand(path), root)) do
+      [top | _] when top in ["_build", "deps"] -> true
+      _ -> false
+    end
   end
 
   @doc """
@@ -101,8 +116,15 @@ defmodule Cure.Audit.Source do
         [dir]
 
       _ ->
-        ["lib", "src", "proofs", "."]
+        configured =
+          case Cure.Project.load(".") do
+            {:ok, %Cure.Project{} = project} -> Cure.Project.compile_roots(project)
+            _ -> []
+          end
+
+        (configured ++ ["lib", "src", "proofs", "."])
         |> Enum.map(&Path.expand/1)
+        |> Enum.uniq()
         |> Enum.filter(&File.dir?/1)
     end
   end

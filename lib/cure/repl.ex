@@ -1340,11 +1340,16 @@ defmodule Cure.REPL do
   # filenames (e.g. `non_empty.cure` -> `Std.NonEmpty`). Replaces the classic
   # `Cure.Types.Stdlib.all/0` signature bundle, removed with the rip-out (#18).
   defp stdlib_module_names do
-    case File.ls(Cure.Stdlib.Paths.source_dir()) do
-      {:ok, files} ->
-        files
-        |> Enum.filter(&String.ends_with?(&1, ".cure"))
-        |> Enum.map(fn f -> "Std." <> Macro.camelize(Path.rootname(f)) end)
+    case Cure.Stdlib.Paths.source_dir() do
+      dir when is_binary(dir) ->
+        dir
+        |> Path.join("**/*.cure")
+        |> Path.wildcard()
+        |> Enum.sort()
+        |> Enum.map(fn path ->
+          rel = path |> Path.relative_to(dir) |> Path.rootname()
+          "Std." <> (rel |> Path.split() |> Enum.map_join(".", &Macro.camelize/1))
+        end)
 
       _ ->
         []

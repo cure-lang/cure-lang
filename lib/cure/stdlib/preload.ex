@@ -94,14 +94,10 @@ defmodule Cure.Stdlib.Preload do
 
   @stdlib_sources @stdlib_source_dirs
                   |> Enum.flat_map(fn source_dir ->
-                    case File.ls(source_dir) do
-                      {:ok, entries} ->
-                        entries
-                        |> Enum.filter(&String.ends_with?(&1, ".cure"))
-                        |> Enum.map(&Path.join(source_dir, &1))
-
-                      {:error, _} ->
-                        []
+                    if File.dir?(source_dir) do
+                      Path.wildcard(Path.join(source_dir, "**/*.cure"))
+                    else
+                      []
                     end
                   end)
                   |> Enum.sort()
@@ -539,7 +535,7 @@ defmodule Cure.Stdlib.Preload do
   defp repair_stdlib(candidate_dirs, opts, verification_error) do
     with source_dir when is_binary(source_dir) <-
            Keyword.get(opts, :stdlib_source_dir) || Paths.source_dir(),
-         files when files != [] <- Path.wildcard(Path.join(source_dir, "*.cure")),
+         files when files != [] <- Path.wildcard(Path.join(source_dir, "**/*.cure")),
          output_dir <- repair_output_dir(candidate_dirs, opts),
          {:ok, summary} <- Cure.Stdlib.Packages.compile(files, output_dir),
          {:ok, artifact_set} <- Artifacts.open_verified_set(summary.artifact_root) do
