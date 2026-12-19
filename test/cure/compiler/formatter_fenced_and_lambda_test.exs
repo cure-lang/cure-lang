@@ -91,4 +91,36 @@ defmodule Cure.Compiler.FormatterFencedAndLambdaTest do
     assert formatted =~ "use Std.{Io, String, List, Map}"
     assert {:ok, ^formatted} = Formatter.format_algebra(formatted)
   end
+
+  test "a multi-element cons pattern keeps its surface form and round-trips" do
+    # Regression: `[a, b | rest]` parses as nested conses (`[a | [b | rest]]`).
+    # The printer used to render the nesting verbatim, producing a structurally
+    # different AST and failing round-trip verification with `:ast_mismatch`.
+    src = """
+    mod ConsPattern
+      fn f(xs: List(Int)) -> Int =
+        match xs
+          [] -> 0
+          [a, b | rest] -> a + b
+    """
+
+    assert {:ok, formatted} = Formatter.format_algebra(src)
+    assert formatted =~ "[a, b | rest]"
+    refute formatted =~ "[a | [b | rest]]"
+    assert {:ok, ^formatted} = Formatter.format_algebra(formatted)
+  end
+
+  test "a three-element cons pattern flattens too" do
+    src = """
+    mod ConsPattern3
+      fn f(xs: List(Int)) -> Int =
+        match xs
+          [] -> 0
+          [a, b, c | rest] -> a + b + c
+    """
+
+    assert {:ok, formatted} = Formatter.format_algebra(src)
+    assert formatted =~ "[a, b, c | rest]"
+    assert {:ok, ^formatted} = Formatter.format_algebra(formatted)
+  end
 end

@@ -145,12 +145,14 @@ defmodule Cure.Elab.Interface do
   def dyn_family_atom(iface_name) when is_atom(iface_name), do: :"__dyn_#{iface_name}"
 
   @doc "Return the interface descriptor whose `dyn` existential family is `family_atom`, or nil."
-  @spec for_dyn_family(Env.t(), atom()) :: map() | nil
+  @spec for_dyn_family(Env.t() | Cure.Core.Env.t(), atom()) :: map() | nil
   def for_dyn_family(%Env{interfaces: ifaces}, family_atom) when is_atom(family_atom) do
     Enum.find_value(ifaces, fn {_name, desc} ->
       if Map.get(desc, :dyn_family) == family_atom, do: desc
     end)
   end
+
+  def for_dyn_family(%Cure.Core.Env{}, family_atom) when is_atom(family_atom), do: nil
 
   @doc "Resolve a bare (`Show`) or module-qualified (`Std.Show.Show`) interface name."
   @spec resolve_interface(Env.t(), String.t()) :: {:ok, map()} | :error

@@ -46,7 +46,7 @@ defmodule Cure.Audit.CLI do
     end
   end
 
-  defp report_for(module, path), do: Ledger.audit_source(File.read!(path), module)
+  defp report_for(module, path), do: Ledger.audit_source(File.read!(path), module, file: path)
 
   @doc """
   Run the `Trusted.*` trust contract over the active installation.

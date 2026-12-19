@@ -287,6 +287,17 @@ defmodule Cure.Diagnostic.Adapter.Type do
     end
   end
 
+  # A bare `{:unsolved_metavariables, name}` with no `:source_context` wrapper.
+  #
+  # The elaborator returns this shape when an implicit cannot be solved and no
+  # span context was attached — `reflexive([])` in a `proof` container leaves
+  # the empty list's element type undetermined and yields
+  # `{:unsolved_metavariables, :"Std.List#Nil"}`. Without this clause the error
+  # reached the terminal `UnhandledError` fallback and surfaced as `E101
+  # INTERNAL COMPILER ERROR`. The empty context takes the plain E011 path.
+  def from_error({:unsolved_metavariables, name}, opts),
+    do: unsolved_metavariable_failure(name, %{}, opts)
+
   def from_error({:effect_arity, name, expected, actual}, opts),
     do:
       contextual_failure(

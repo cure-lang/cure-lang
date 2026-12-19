@@ -727,8 +727,14 @@ defmodule Cure.Compiler.Printer do
   defp to_string({:list, meta, elements}, depth, indent) do
     if Keyword.get(meta, :cons) do
       case elements do
-        [head, tail] ->
-          "[#{render(head, depth, indent)} | #{render(tail, depth, indent)}]"
+        [_head, _tail] ->
+          # A cons chain `[a, b | rest]` parses as nested conses
+          # (`[a | [b | rest]]`). Rendering the nesting verbatim produces an
+          # AST that is semantically equal but structurally different, which
+          # fails the formatter's round-trip verification with
+          # `:ast_mismatch`. Flatten the chain back to the surface form.
+          {heads, tail} = cons_chain(elements)
+          "[#{Enum.map_join(heads, ", ", &render(&1, depth, indent))} | #{render(tail, depth, indent)}]"
 
         _ ->
           "[#{args_to_string(elements, depth, indent)}]"
@@ -1605,6 +1611,26 @@ defmodule Cure.Compiler.Printer do
 
   defp to_string(other, _depth, _indent) do
     raise Cure.Compiler.Printer.UnprintableNodeError, node: other
+  end
+
+  # Flatten a nested cons chain into its heads and final tail.
+  #
+  # `[a | [b | rest]]` yields `{[a, b], rest}`; `[a | rest]` yields
+  # `{[a], rest}`. The tail is the first element that is not itself a
+  # cons-marked list.
+  defp cons_chain([head, tail]) do
+    case tail do
+      {:list, tmeta, [next_head, next_tail]} when is_list(tmeta) ->
+        if Keyword.get(tmeta, :cons) do
+          {heads, final} = cons_chain([next_head, next_tail])
+          {[head | heads], final}
+        else
+          {[head], tail}
+        end
+
+      _ ->
+        {[head], tail}
+    end
   end
 
   # `higher_than:` / `lower_than:` group-name lists for a `precedencegroup` body
