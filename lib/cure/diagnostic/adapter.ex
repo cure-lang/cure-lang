@@ -554,6 +554,18 @@ defmodule Cure.Diagnostic.Adapter do
   def from_error({:source_context, {:unsolved_metavariables, name}, context}, opts) when is_map(context),
     do: TypeAdapter.from_error({:source_context, {:unsolved_metavariables, name}, context}, opts)
 
+  # A bare `{:unsolved_metavariables, name}` — no `:source_context` wrapper.
+  #
+  # The elaborator returns this shape directly when a call's implicit cannot be
+  # solved and no span context was attached (e.g. `reflexive([])` in a `proof`
+  # container, where the empty list's element type is never determined:
+  # `{:unsolved_metavariables, :"Std.List#Nil"}`). Without this clause the
+  # error fell through to the terminal `UnhandledError` fallback and surfaced as
+  # `E101 INTERNAL COMPILER ERROR`, which is a diagnostic-adapter gap rather
+  # than a compiler bug. Route it to the same E011 renderer as the wrapped form.
+  def from_error({:unsolved_metavariables, name}, opts),
+    do: TypeAdapter.from_error({:unsolved_metavariables, name}, opts)
+
   def from_error({:source_context, {:no_instance, _interface, _head}, context} = error, opts)
       when is_map(context),
       do: TypeAdapter.from_error(error, opts)

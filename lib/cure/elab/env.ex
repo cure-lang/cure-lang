@@ -63,7 +63,7 @@ defmodule Cure.Elab.Env do
           builtins: %{atom() => atom()},
           primitives: %{String.t() => tuple()},
           interfaces: %{atom() => map()},
-          interface_methods: %{atom() => map()},
+          interface_methods: %{atom() => [map()]},
           coherence: term(),
           constrained: %{atom() => [map()]},
           import_modules: MapSet.t(String.t()),
@@ -325,9 +325,11 @@ defmodule Cure.Elab.Env do
   @spec with_interfaces(t(), %{atom() => map()}) :: t()
   def with_interfaces(%__MODULE__{} = env, interfaces) when is_map(interfaces) do
     methods =
-      Enum.reduce(interfaces, %{}, fn {_name, descriptor}, index ->
+      interfaces
+      |> Enum.sort_by(&elem(&1, 0))
+      |> Enum.reduce(%{}, fn {_name, descriptor}, index ->
         Enum.reduce(descriptor.methods, index, fn {method, _method_descriptor}, index ->
-          Map.put(index, method, descriptor)
+          Map.update(index, method, [descriptor], fn list -> list ++ [descriptor] end)
         end)
       end)
 

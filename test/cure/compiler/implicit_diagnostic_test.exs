@@ -59,4 +59,20 @@ defmodule Cure.Compiler.ImplicitDiagnosticTest do
 
     assert [%{"applicability" => "manual", "edits" => []}] = lsp["data"]["suggestions"]
   end
+
+  test "a bare unsolved_metavariables reason renders as E011, not E101" do
+    # Regression: the elaborator returns `{:unsolved_metavariables, name}`
+    # WITHOUT a `:source_context` wrapper when no span context was attached —
+    # e.g. `reflexive([])` in a `proof` container leaves the empty list's
+    # element type undetermined. Neither `Diagnostic.Adapter` nor
+    # `TypeAdapter` had a clause for that shape, so it reached the terminal
+    # `UnhandledError` fallback and surfaced as `E101 INTERNAL COMPILER ERROR`.
+    reason = {:unsolved_metavariables, :"Std.List#Nil"}
+
+    {diagnostic, _registry} = Cure.Compiler.Errors.to_diagnostic(reason, "bare.cure", "")
+
+    assert diagnostic.code == "E011"
+    assert diagnostic.key == :missing_implicit_argument
+    assert diagnostic.payload.name == :"Std.List#Nil"
+  end
 end

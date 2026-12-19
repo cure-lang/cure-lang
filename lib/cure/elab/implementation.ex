@@ -39,26 +39,32 @@ defmodule Cure.Elab.Implementation do
     interface_span = implementation_interface_span(meta)
     interface_candidates = Map.keys(env.interfaces)
 
-    with {:ok, head} <- head_key(for_type, env),
-         desc when not is_nil(desc) <- Env.get_interface(env, iface),
+    with desc when not is_nil(desc) <- Env.get_interface(env, iface),
+         {:ok, for_types} <- resolve_for_types(desc, meta, for_type),
+         {:ok, head} <- head_keys(for_types, env),
          :ok <- check_no_stray_clauses(desc, iface, body),
+         {:ok, assoc_defs} <- resolve_assoc_defs(desc, iface, head, for_name, body, implementation_span),
          {:ok, method_map, mangled_fns} <-
-           build_methods(desc, iface, head, for_name, for_type, body, implementation_span, constraints, env),
-         # The ref lands in `env.coherence`, which is part of the semantic
-         # environment: envs are compared for equality and published as frozen
-         # module interfaces. `for_type` and `constraints` are raw surface ASTs,
-         # so storing them verbatim carried spans and `source_info` into that
-         # record, and an interface hash would then depend on where in the file
-         # the `implementation` happened to sit — which is exactly the input an
-         # incremental rebuild must not be sensitive to. Their only consumer,
-         # `Cure.Elab.Resolve.bind_instance_type/3`, walks structure and never
-         # reads metadata, so the semantic content is unchanged.
+           build_methods(
+             desc,
+             iface,
+             head,
+             for_name,
+             for_types,
+             assoc_defs,
+             body,
+             implementation_span,
+             constraints,
+             env
+           ),
          ref = %{
            iface: iface,
            head: head,
            methods: method_map,
            as: as_name,
            for_type: Metadata.strip_diagnostics(for_type),
+           for_types: Metadata.strip_diagnostics(for_types),
+           assoc_types: Metadata.strip_diagnostics(assoc_defs),
            constraints: Metadata.strip_diagnostics(constraints)
          },
          {:ok, env1} <-
@@ -279,12 +285,100 @@ defmodule Cure.Elab.Implementation do
   # function_def — either the instance's own clause renamed, or the interface
   # default specialised to this head type. Returns the `method => mangled_atom`
   # map alongside the decls.
-  defp build_methods(desc, iface, head, for_name, for_type, body, implementation_span, constraints, env) do
+  defp resolve_for_types(desc, meta, for_type) do
+    expected_arity = length(Map.get(desc, :head_vars, [desc.head_var]))
+
+    types =
+      cond do
+        is_list(Keyword.get(meta, :for_types)) ->
+          Keyword.fetch!(meta, :for_types)
+
+        expected_arity > 1 and match?({:tuple_type, _, elems} when is_list(elems), for_type) ->
+          {:tuple_type, _, elems} = for_type
+          elems
+
+        true ->
+          [for_type]
+      end
+
+    if length(types) == expected_arity do
+      {:ok, types}
+    else
+      {:error, {:instance_head_ill_formed, %{reason: :arity_mismatch, expected: expected_arity, actual: length(types)}}}
+    end
+  end
+
+  defp head_keys([single], env), do: head_key(single, env)
+
+  defp head_keys(types, env) when is_list(types) do
+    types
+    |> Enum.reduce_while({:ok, []}, fn t, {:ok, acc} ->
+      case head_key(t, env) do
+        {:ok, h} -> {:cont, {:ok, acc ++ [h]}}
+        {:error, _} = err -> {:halt, err}
+      end
+    end)
+    |> case do
+      {:ok, heads} -> {:ok, List.to_tuple(heads)}
+      {:error, _} = err -> err
+    end
+  end
+
+  defp resolve_assoc_defs(desc, iface, head, for_name, body, implementation_span) do
+    declared = Map.get(desc, :assoc_types, [])
+    defaults = Map.get(desc, :assoc_defaults, %{})
+    declared_set = MapSet.new(declared)
+
+    authored =
+      Enum.reduce_while(body, {:ok, %{}}, fn
+        {:assoc_type_def, m, [rhs]}, {:ok, acc} ->
+          atom = m |> Keyword.fetch!(:name) |> String.to_atom()
+
+          if MapSet.member?(declared_set, atom) do
+            {:cont, {:ok, Map.put(acc, atom, rhs)}}
+          else
+            {:halt,
+             {:error,
+              {:unknown_associated_type,
+               %{interface: iface, assoc_type: atom, candidates: declared, span: metadata_span(m)}}}}
+          end
+
+        _, {:ok, acc} ->
+          {:cont, {:ok, acc}}
+      end)
+
+    with {:ok, authored_map} <- authored do
+      Enum.reduce_while(declared, {:ok, %{}}, fn assoc, {:ok, acc} ->
+        cond do
+          Map.has_key?(authored_map, assoc) ->
+            {:cont, {:ok, Map.put(acc, assoc, Map.fetch!(authored_map, assoc))}}
+
+          Map.has_key?(defaults, assoc) ->
+            {:cont, {:ok, Map.put(acc, assoc, Map.fetch!(defaults, assoc))}}
+
+          true ->
+            {:halt,
+             {:error,
+              {:missing_associated_type,
+               %{
+                 interface: iface,
+                 assoc_type: assoc,
+                 head: head,
+                 for: for_name,
+                 span: implementation_span
+               }}}}
+        end
+      end)
+    end
+  end
+
+  defp build_methods(desc, iface, head, for_name, for_types, assoc_defs, body, implementation_span, constraints, env) do
     Enum.reduce_while(desc.method_order, {:ok, %{}, []}, fn method, {:ok, mm, fns} ->
       mangled = mangled_name(env, iface, head, method)
 
-      with {:ok, fn_decl, origin} <- method_def(desc, method, for_type, body, env),
-           :ok <- check_method_signature(desc, iface, method, for_type, fn_decl, origin, env) do
+      with {:ok, fn_decl, origin} <- method_def(desc, method, for_types, assoc_defs, body, env),
+           :ok <- check_method_signature(desc, iface, method, for_types, assoc_defs, fn_decl, origin, mm, env) do
+        fn_decl = subst_law_return_methods(desc, method, fn_decl, mm)
         renamed = rename_fn(fn_decl, mangled, constraints)
         {:cont, {:ok, Map.put(mm, method, mangled), fns ++ [renamed]}}
       else
@@ -309,7 +403,7 @@ defmodule Cure.Elab.Implementation do
   # An instance clause for `method`, or the interface default specialised to the
   # instance's head type, or `:missing`. The tag says which — a default is synthesised
   # FROM the interface signature and so conforms by construction.
-  defp method_def(desc, method, for_type, body, env) do
+  defp method_def(desc, method, for_types, assoc_defs, body, env) do
     mstr = Atom.to_string(method)
 
     case Enum.find(body, &function_def_named?(&1, mstr)) do
@@ -319,7 +413,7 @@ defmodule Cure.Elab.Implementation do
       nil ->
         case Map.fetch(desc.defaults, mstr) do
           {:ok, default_body} ->
-            {:ok, default_fn_def(desc, method, default_body, for_type, env), :default}
+            {:ok, default_fn_def(desc, method, default_body, for_types, assoc_defs, env), :default}
 
           :error ->
             :missing
@@ -347,7 +441,7 @@ defmodule Cure.Elab.Implementation do
   # uppercase names are type constructors and must match on the nose — the convention the
   # rest of the compiler already assumes.
   # A synthesized default conforms to the interface signature by construction.
-  defp check_method_signature(_desc, _iface, _method, _for_type, _fn_decl, :default, _env), do: :ok
+  defp check_method_signature(_desc, _iface, _method, _for_types, _assoc_defs, _fn_decl, :default, _mm, _env), do: :ok
 
   # An instance clause must declare the interface method's type with the head
   # variable replaced by this instance's head type, up to definitional equality.
@@ -355,11 +449,18 @@ defmodule Cure.Elab.Implementation do
   # (instance clause) function types to closed Core Pi types and compare with the
   # kernel's conversion — which handles α-renaming of the method's other type
   # variables and δ-unfolding of synonyms for free.
-  defp check_method_signature(desc, iface, method, for_type, {:function_def, m, _b}, :instance, env) do
+  defp check_method_signature(desc, iface, method, for_types, assoc_defs, {:function_def, m, _b}, :instance, mm, env) do
     info = Map.fetch!(desc.methods, method)
+    law? = Map.get(info, :law, false)
 
-    expected_ast = subst_head(info.type_ast, desc.head_var, for_type, env)
-    actual_ast = function_type_ast(Keyword.get(m, :params, []), Keyword.get(m, :return_type))
+    expected_ast =
+      info.type_ast
+      |> subst_heads_and_assocs(desc, for_types, assoc_defs, env)
+      |> subst_method_refs(mm)
+
+    actual_ast =
+      function_type_ast(Keyword.get(m, :params, []), Keyword.get(m, :return_type), law?)
+      |> subst_method_refs(mm)
 
     # The method's OWN type variables (`fmap`'s `a`/`b`) are universally quantified
     # but written free in the surface AST. Bind each side's free type variables as a
@@ -465,10 +566,74 @@ defmodule Cure.Elab.Implementation do
   # (interface.ex:140-143) EXACTLY — a single flat `{:function_call,
   # [function_type: true], [doms..., result]}` node — so the two lower to the same
   # Core Pi chain and kernel conversion sees identical structure.
-  defp function_type_ast(params, return_type) do
-    dom_asts = Enum.map(params, fn {:param, pm, _pname} -> Keyword.fetch!(pm, :type) end)
+  defp function_type_ast(params, return_type, law?) do
+    param_names = Enum.map(params, fn {:param, _pm, pname} -> to_string(pname) end)
+    dependent? = law? or ast_mentions_any?(return_type, param_names)
+
+    dom_asts =
+      Enum.map(params, fn {:param, pm, pname} ->
+        type = Keyword.fetch!(pm, :type)
+
+        if dependent? do
+          {:named_dom, [name: to_string(pname)], [type]}
+        else
+          type
+        end
+      end)
+
     {:function_call, [function_type: true], dom_asts ++ [return_type]}
   end
+
+  defp ast_mentions_any?({:variable, _meta, name}, names), do: name in names
+
+  defp ast_mentions_any?({_tag, _meta, children}, names) when is_list(children),
+    do: Enum.any?(children, &ast_mentions_any?(&1, names))
+
+  defp ast_mentions_any?(list, names) when is_list(list),
+    do: Enum.any?(list, &ast_mentions_any?(&1, names))
+
+  defp ast_mentions_any?(_other, _names), do: false
+
+  defp subst_law_return_methods(desc, method, {:function_def, m, b} = decl, mm) do
+    info = Map.fetch!(desc.methods, method)
+
+    if Map.get(info, :law, false) and map_size(mm) > 0 do
+      new_ret = subst_method_refs(Keyword.get(m, :return_type), mm)
+      {:function_def, Keyword.put(m, :return_type, new_ret), b}
+    else
+      decl
+    end
+  end
+
+  defp subst_method_refs(ast, mm) when map_size(mm) == 0, do: ast
+
+  defp subst_method_refs({:function_call, m, args}, mm) when is_list(m) do
+    args = Enum.map(args, &subst_method_refs(&1, mm))
+
+    case Keyword.get(m, :name) do
+      name when is_binary(name) ->
+        atom = String.to_atom(name)
+
+        case Map.get(mm, atom) do
+          nil -> {:function_call, m, args}
+          mangled -> {:function_call, Keyword.put(m, :name, Atom.to_string(mangled)), args}
+        end
+
+      _ ->
+        {:function_call, m, args}
+    end
+  end
+
+  defp subst_method_refs({:named_dom, m, [inner]}, mm),
+    do: {:named_dom, m, [subst_method_refs(inner, mm)]}
+
+  defp subst_method_refs({tag, m, children}, mm) when is_list(children),
+    do: {tag, m, Enum.map(children, &subst_method_refs(&1, mm))}
+
+  defp subst_method_refs(list, mm) when is_list(list),
+    do: Enum.map(list, &subst_method_refs(&1, mm))
+
+  defp subst_method_refs(other, _mm), do: other
 
   defp function_def_named?({:function_def, m, _body}, name), do: Keyword.get(m, :name) == name
   defp function_def_named?(_other, _name), do: false
@@ -476,16 +641,16 @@ defmodule Cure.Elab.Implementation do
   # Synthesise a concrete function_def from the interface method's signature and
   # the default body, substituting the head variable with the instance's head
   # type in every parameter/return type.
-  defp default_fn_def(desc, method, default_body, for_type, env) do
+  defp default_fn_def(desc, method, default_body, for_types, assoc_defs, env) do
     info = Map.fetch!(desc.methods, method)
-    head_var = desc.head_var
 
     params =
       Enum.map(info.params, fn {:param, pm, pname} ->
-        {:param, Keyword.put(pm, :type, subst_head(Keyword.fetch!(pm, :type), head_var, for_type, env)), pname}
+        type = subst_heads_and_assocs(Keyword.fetch!(pm, :type), desc, for_types, assoc_defs, env)
+        {:param, Keyword.put(pm, :type, type), pname}
       end)
 
-    return_type = subst_head(info.return_type, head_var, for_type, env)
+    return_type = subst_heads_and_assocs(info.return_type, desc, for_types, assoc_defs, env)
 
     meta = [
       name: info.name,
@@ -496,6 +661,18 @@ defmodule Cure.Elab.Implementation do
     ]
 
     {:function_def, meta, [default_body]}
+  end
+
+  defp subst_heads_and_assocs(ast, desc, for_types, assoc_defs, env) do
+    head_vars = Map.get(desc, :head_vars, [desc.head_var])
+
+    ast =
+      Enum.zip(head_vars, for_types)
+      |> Enum.reduce(ast, fn {hv, ft}, acc -> subst_head(acc, hv, ft, env) end)
+
+    Enum.reduce(assoc_defs, ast, fn {assoc_atom, assoc_type}, acc ->
+      subst_head(acc, Atom.to_string(assoc_atom), assoc_type, env)
+    end)
   end
 
   # Replace every occurrence of the head variable in a type AST with `for_type`, in BOTH
@@ -515,6 +692,9 @@ defmodule Cure.Elab.Implementation do
   # so `free_type_vars` + `lower_type` bind them to the same de Bruijn positions and
   # the kernel's conversion accepts the instance's own spelling (`Result(a, e)`).
   defp subst_head(ast, head_var, for_type, env), do: subst_head(ast, head_var, for_type, env, 0)
+
+  defp subst_head({:named_dom, m, [inner]}, head_var, for_type, env, depth),
+    do: {:named_dom, m, [subst_head(inner, head_var, for_type, env, depth)]}
 
   defp subst_head({:variable, _m, name}, head_var, for_type, _env, _depth) when name == head_var,
     do: for_type
@@ -577,7 +757,12 @@ defmodule Cure.Elab.Implementation do
   end
 
   defp mangled_name(env, iface, head, method) do
-    base = :"__impl_#{iface}_#{head}_#{method}"
+    head_str =
+      if is_tuple(head),
+        do: head |> Tuple.to_list() |> Enum.map_join("__", &Atom.to_string/1),
+        else: Atom.to_string(head)
+
+    base = :"__impl_#{iface}_#{head_str}_#{method}"
 
     case Env.owner(env) do
       nil -> base

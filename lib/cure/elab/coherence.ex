@@ -17,10 +17,12 @@ defmodule Cure.Elab.Coherence do
 
   defstruct anon: %{}, named: %{}, anon_origins: %{}, named_origins: %{}
 
+  @type head_key :: atom() | tuple()
+
   @type t :: %__MODULE__{
-          anon: %{{atom(), atom()} => map()},
+          anon: %{{atom(), head_key()} => map()},
           named: %{atom() => map()},
-          anon_origins: %{{atom(), atom()} => map()},
+          anon_origins: %{{atom(), head_key()} => map()},
           named_origins: %{atom() => map()}
         }
 
@@ -32,13 +34,13 @@ defmodule Cure.Elab.Coherence do
   Register an anonymous instance for `(iface, head)`. A pre-existing entry for
   the same pair is an overlap error.
   """
-  @spec register_anon(t(), atom(), atom(), map()) :: {:ok, t()} | {:error, term()}
+  @spec register_anon(t(), atom(), head_key(), map()) :: {:ok, t()} | {:error, term()}
   def register_anon(%__MODULE__{} = c, iface, head, ref) do
     register_anon(c, iface, head, ref, %{})
   end
 
   @doc "Register an anonymous instance while retaining inert source context for overlap diagnostics."
-  @spec register_anon(t(), atom(), atom(), map(), map()) :: {:ok, t()} | {:error, term()}
+  @spec register_anon(t(), atom(), head_key(), map(), map()) :: {:ok, t()} | {:error, term()}
   def register_anon(%__MODULE__{anon: anon, anon_origins: origins} = c, iface, head, ref, origin) do
     key = {iface, head}
 
@@ -74,13 +76,13 @@ defmodule Cure.Elab.Coherence do
   Register a named instance under `name`. A pre-existing name is an overlap
   error (`iface`/`head` are carried for a descriptive message).
   """
-  @spec register_named(t(), atom(), {atom(), atom()}, map()) :: {:ok, t()} | {:error, term()}
+  @spec register_named(t(), atom(), {atom(), head_key()}, map()) :: {:ok, t()} | {:error, term()}
   def register_named(%__MODULE__{} = c, name, {iface, head}, ref) do
     register_named(c, name, {iface, head}, ref, %{})
   end
 
   @doc "Register a named instance while retaining inert source context for duplicate-name diagnostics."
-  @spec register_named(t(), atom(), {atom(), atom()}, map(), map()) :: {:ok, t()} | {:error, term()}
+  @spec register_named(t(), atom(), {atom(), head_key()}, map(), map()) :: {:ok, t()} | {:error, term()}
   def register_named(
         %__MODULE__{named: named, named_origins: origins} = c,
         name,
@@ -120,7 +122,7 @@ defmodule Cure.Elab.Coherence do
   end
 
   @doc "Look up the anonymous instance for `(iface, head)`."
-  @spec lookup_anon(t() | nil, atom(), atom()) :: {:ok, map()} | {:error, term()}
+  @spec lookup_anon(t() | nil, atom(), head_key()) :: {:ok, map()} | {:error, term()}
   def lookup_anon(%__MODULE__{anon: anon}, iface, head) do
     case Map.fetch(anon, {iface, head}) do
       {:ok, ref} -> {:ok, ref}
@@ -212,7 +214,7 @@ defmodule Cure.Elab.Coherence do
   `{:ok, ref}` when uniquely determined, `{:error, {:ambiguous_out_param, ...}}`
   when multiple instances match, or `{:error, {:no_instance, ...}}` when none.
   """
-  @spec out_param_lookup(t() | nil, atom(), (atom(), map() -> boolean())) ::
+  @spec out_param_lookup(t() | nil, atom(), (head_key(), map() -> boolean())) ::
           {:ok, map()} | {:error, term()}
   def out_param_lookup(nil, iface, _matcher), do: {:error, {:no_instance, iface, :out_param}}
 
