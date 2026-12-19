@@ -1618,6 +1618,10 @@ defmodule Cure.Compiler.Printer do
   # `[a | [b | rest]]` yields `{[a, b], rest}`; `[a | rest]` yields
   # `{[a], rest}`. The tail is the first element that is not itself a
   # cons-marked list.
+  #
+  # Placed after the whole `to_string/3` group so the clauses stay
+  # contiguous — Elixir warns (and this project compiles with
+  # `--warnings-as-errors`) when clauses of one function are split.
   defp cons_chain([head, tail]) do
     case tail do
       {:list, tmeta, [next_head, next_tail]} when is_list(tmeta) ->
