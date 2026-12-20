@@ -26,6 +26,7 @@
 @group(:test)
 mod Std.Gen
   use Std.List
+  use Std.Option
   type RandomAlgorithm = Default | Exsss | Exsplus | Exs1024
 
   local fn random_algorithm_atom(algorithm: RandomAlgorithm) -> Atom = match algorithm
@@ -70,14 +71,56 @@ mod Std.Gen
   ## A constant "generator" that always returns the given value.
   fn constant(v: t) -> t = v
 
+  ## Uniformly choose a non-negative integer in `[0, max]`.
+  fn non_neg(max: Int) -> Int = int_in(0, max)
+
+  ## Uniformly choose a positive integer in `[1, max]`.
+  fn pos(max: Int) -> Int = int_in(1, max)
+
   # -- Combinators ------------------------------------------------------------
 
-  ## Pick an element uniformly from a non-empty list of integers.
+  ## Pick an element uniformly from a non-empty list.
   ## Returns `default` for an empty list.
-  fn one_of(list: List(Int), default: Int) -> Int =
+  fn one_of(list: List(t), default: t) -> t =
     match list
-      []     -> default
+      []      -> default
       [h | _] -> Std.List.nth(list, rand_uniform(Std.List.length(list)) - 1, h)
+
+  ## Transform the output of a generator `gen` with `f`.
+  fn map(gen: Unit -> a, f: a -> b) -> Unit -> b =
+    fn(_) -> f(gen(()))
+
+  ## Sequence a generator `gen` with a dependent generator `f`.
+  fn flat_map(gen: Unit -> a, f: a -> Unit -> b) -> Unit -> b =
+    fn(_) ->
+      let g2 = f(gen(()))
+      g2(())
+
+  ## Generate an `Option(t)`: `None()` with probability 1/4, `Some(gen(()))`
+  ## with probability 3/4.
+  fn option(gen: Unit -> t) -> Option(t) =
+    pickup
+      int_in(1, 4) == 1 -> None()
+      else              -> Some(gen(()))
+
+  ## Generate a pair from two generators.
+  fn tuple2(g1: Unit -> a, g2: Unit -> b) -> Tuple(a, b) =
+    %[g1(()), g2(())]
+
+  ## Generate a 3-tuple from three generators.
+  fn tuple3(g1: Unit -> a, g2: Unit -> b, g3: Unit -> c) -> Tuple(a, b, c) =
+    %[g1(()), g2(()), g3(())]
+
+  ## Generate a list of exactly `n` values drawn from `gen`.
+  fn list_of(n: Int, gen: Unit -> t) -> List(t) =
+    pickup
+      n <= 0 -> []
+      else   -> [gen(()) | list_of(n - 1, gen)]
+
+  ## Generate a list of length in `[0, max_len]` drawn from `gen`.
+  fn list(max_len: Int, gen: Unit -> t) -> List(t) =
+    let len = int_in(0, max_len)
+    list_of(len, gen)
 
   ## Generate a list of exactly `n` integers in `[lo, hi]`.
   fn list_of_int(n: Int, lo: Int, hi: Int) -> List(Int) =
@@ -91,6 +134,48 @@ mod Std.Gen
   fn list_int(max_len: Int, lo: Int, hi: Int) -> List(Int) =
     let len = int_in(0, max_len)
     list_of_int(len, lo, hi)
+
+  local fn total_weight(weighted: List(Tuple(Int, (Unit -> t))), acc: Int) -> Int =
+    match weighted
+      [] -> acc
+      [entry | rest] ->
+        match entry
+          %[w, _] ->
+            pickup
+              w > 0 -> total_weight(rest, acc + w)
+              else  -> total_weight(rest, acc)
+
+  local fn run_gen(g: Unit -> t) -> t = g(())
+
+  local fn pick_weighted(weighted: List(Tuple(Int, (Unit -> t))), target: Int, default: t) -> t =
+    match weighted
+      [] -> default
+      [entry | rest] ->
+        match entry
+          %[w, g] ->
+            pickup
+              w <= 0      -> pick_weighted(rest, target, default)
+              target <= w -> run_gen(g)
+              else        -> pick_weighted(rest, target - w, default)
+
+  ## Choose among weighted generators according to their positive integer weights.
+  ## Returns `default` if the list is empty or has no positive weights.
+  fn frequency(weighted: List(Tuple(Int, (Unit -> t))), default: t) -> t =
+    let total = total_weight(weighted, 0)
+    pickup
+      total <= 0 -> default
+      else       -> pick_weighted(weighted, rand_uniform(total), default)
+
+  ## Draw from `gen` until `pred` returns `true`, giving up with `None()` after
+  ## `max_tries` attempts.
+  fn such_that(gen: Unit -> t, pred: t -> Bool, max_tries: Int) -> Option(t) =
+    pickup
+      max_tries <= 0 -> None()
+      else ->
+        let v = gen(())
+        pickup
+          pred(v) -> Some(v)
+          else    -> such_that(gen, pred, max_tries - 1)
 
   # -- Shrinking (v0.23.0) ----------------------------------------------------
 
@@ -128,7 +213,55 @@ mod Std.Gen
     ## Smaller candidates for `v`.
     fn shrink(v: Int) -> List(Int) = shrink_int(v)
 
-  ## Shrink a list of integers by dropping elements; shortest first.
-  implementation Shrink for List(Int)
+  ## Shrink a boolean: `true` shrinks to `[false]`, `false` is minimal.
+  implementation Shrink for Bool
+    ## Smaller candidates for `b`.
+    fn shrink(b: Bool) -> List(Bool) =
+      pickup
+        b    -> [false]
+        else -> []
+
+  ## Shrink an `Option(t)`: `None()` is minimal; `Some(x)` shrinks to `None()`
+  ## followed by `Some(y)` for each shrunk `y` of `x`.
+  implementation Shrink for Option(t) requires Shrink(t)
+    ## Smaller candidates for `opt`.
+    fn shrink(opt: Option(t)) -> List(Option(t)) =
+      match opt
+        None()  -> []
+        Some(x) -> [None() | Std.List.map(shrink(x), fn(y) -> Some(y))]
+
+  local fn shrink_list_drops(xs: List(t)) -> List(List(t)) =
+    match xs
+      []      -> []
+      [h | t] -> [t | Std.List.map(shrink_list_drops(t), fn(rest) -> [h | rest])]
+
+  local fn shrink_list_elems(xs: List(t), elem_shrink: t -> List(t)) -> List(List(t)) =
+    match xs
+      [] -> []
+      [h | t] ->
+        let head_shrunk = Std.List.map(elem_shrink(h), fn(h2) -> [h2 | t])
+        let tail_shrunk = Std.List.map(shrink_list_elems(t, elem_shrink), fn(t2) -> [h | t2])
+        Std.List.append(head_shrunk, tail_shrunk)
+
+  ## Shrink a list of any shrinkable element type: empty list first, then
+  ## single-element drops, then element-wise shrinks.
+  implementation Shrink for List(t) requires Shrink(t)
     ## Smaller candidates for `xs`.
-    fn shrink(xs: List(Int)) -> List(List(Int)) = shrink_list(xs)
+    fn shrink(xs: List(t)) -> List(List(t)) =
+      match xs
+        [] -> []
+        _  ->
+          let drops = shrink_list_drops(xs)
+          let elems = shrink_list_elems(xs, fn(x) -> shrink(x))
+          [[] | Std.List.append(drops, elems)]
+
+  ## Shrink a tuple (2-tuple and right-nested N-tuples via `Sigma`) by
+  ## shrinking each component independently.
+  implementation Shrink for Tuple(a, b) requires Shrink(a), Shrink(b)
+    ## Smaller candidates for `pair`.
+    fn shrink(pair: Tuple(a, b)) -> List(Tuple(a, b)) =
+      match pair
+        %[x, y] ->
+          let left  = Std.List.map(shrink(x), fn(x2) -> %[x2, y])
+          let right = Std.List.map(shrink(y), fn(y2) -> %[x, y2])
+          Std.List.append(left, right)

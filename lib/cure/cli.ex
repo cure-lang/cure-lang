@@ -50,6 +50,7 @@ defmodule Cure.CLI do
           fsm: :boolean,
           filter: :string,
           doctests: :boolean,
+          seed: :integer,
           poll_ms: :integer,
           debounce: :integer,
           aggressive: :boolean,
@@ -1169,6 +1170,15 @@ defmodule Cure.CLI do
     filter = Keyword.get(opts, :filter, nil)
     doctests? = Keyword.get(opts, :doctests, false)
     cover? = Keyword.get(opts, :cover, false)
+    explicit_seed = Keyword.get(opts, :seed, nil)
+
+    seed =
+      case explicit_seed do
+        n when is_integer(n) -> n
+        _ -> :erlang.phash2({System.system_time(:nanosecond), self()})
+      end
+
+    :rand.seed(:exsss, seed)
 
     # Tests typically reference both stdlib helpers (`Std.Test.assert_eq`)
     # and modules defined in the project's own `lib/`. The escript starts
@@ -1220,13 +1230,14 @@ defmodule Cure.CLI do
                  source_roots: [Path.dirname(Path.expand(file)) | dependency_roots]
                ) do
             {:ok, mod} ->
-              # Run all test_ functions
+              # Run all test* and prop* 0-arity functions
               exports = mod.module_info(:exports)
 
               test_fns =
                 exports
                 |> Enum.filter(fn {name, arity} ->
-                  String.starts_with?(Atom.to_string(name), "test") and arity == 0
+                  str = Atom.to_string(name)
+                  (String.starts_with?(str, "test") or String.starts_with?(str, "prop")) and arity == 0
                 end)
                 |> Enum.filter(fn {name, _} ->
                   filter == nil or String.contains?(Atom.to_string(name), filter)
@@ -1237,6 +1248,12 @@ defmodule Cure.CLI do
                   apply(mod, name, [])
                   {:pass, "#{file}: #{name}"}
                 catch
+                  :error, {:property_failed, counterexample} ->
+                    info("  FAIL #{file}: #{name}")
+                    info("       Shrunk counterexample: #{inspect(counterexample)}")
+                    info("       Reproduce with: cure test #{file} --seed #{seed}")
+                    {:fail, "#{file}: #{name}"}
+
                   kind, reason ->
                     emit_host_diagnostic(
                       {:command_failed, "test #{name}", {kind, reason}},
@@ -1271,7 +1288,7 @@ defmodule Cure.CLI do
       {:fail, name} -> info("  FAIL #{name}")
     end)
 
-    info("#{pass} passed, #{fail} failed")
+    info("#{pass} passed, #{fail} failed (seed #{seed})")
 
     if cover? do
       results_cov = Cure.Cover.collect()

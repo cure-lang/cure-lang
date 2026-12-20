@@ -32,10 +32,16 @@ mod Std.Test
   ## Group tag consumed by `Cure.Stdlib.Preload`.
   use Std.Comparable
   use Std.Result
+  use Std.Option
+  use Std.Gen
 
   ## Private: raise `reason` as an Erlang error.
   @extern(:erlang, :error, 1)
   local fn raise_error(reason: Atom) -> Unit
+
+  ## Private: raise `{:property_failed, counterexample}` as an Erlang error.
+  @extern(:erlang, :error, 1)
+  local fn raise_property_failed(reason: Tuple(Atom, t)) -> Unit
 
   ## Assert `condition` is `true`; raises `:assertion_failed` on false.
   fn assert(condition: Bool) -> Unit =
@@ -107,3 +113,95 @@ mod Std.Test
   ## Same as `forall_shrunk/3` but with a 100-run default.
   fn forall_shrunk_default(gen: Unit -> t, property: t -> Bool) -> Result(Unit, t) =
     forall_shrunk(gen, property, 100)
+
+  # -- Interface-driven & custom-shrinker property runners --------------------
+
+  local fn first_failing(candidates: List(t), property: t -> Bool) -> Option(t) =
+    match candidates
+      [] -> None()
+      [c | rest] ->
+        match property(c)
+          true  -> first_failing(rest, property)
+          false -> Some(c)
+
+  local fn shrink_with(value: t, shrinker: t -> List(t), property: t -> Bool, fuel: Int) -> t =
+    pickup
+      fuel <= 0 -> value
+      else ->
+        match first_failing(shrinker(value), property)
+          None()     -> value
+          Some(next) -> shrink_with(next, shrinker, property, fuel - 1)
+
+  ## Run `property` against `runs` samples drawn from `gen`. On the first
+  ## failure, iteratively minimise the counterexample using `shrinker`.
+  fn forall_shrunk_with(gen: Unit -> t, shrinker: t -> List(t), property: t -> Bool, runs: Int) -> Result(Unit, t) =
+    pickup
+      runs <= 0 -> Ok(())
+      else ->
+        let sample = gen(())
+        match property(sample)
+          true  -> forall_shrunk_with(gen, shrinker, property, runs - 1)
+          false -> Error(shrink_with(sample, shrinker, property, 200))
+
+  ## Run `property` against `runs` samples and shrink any counterexample using
+  ## the `Shrink(t)` interface implementation for `t`.
+  fn forall_prop(gen: Unit -> t, property: t -> Bool, runs: Int) -> Result(Unit, t) requires Shrink(t) =
+    forall_shrunk_with(gen, fn(x: t) -> shrink(x), property, runs)
+
+  ## Same as `forall_prop/3` with a 100-run default.
+  fn forall_prop_default(gen: Unit -> t, property: t -> Bool) -> Result(Unit, t) requires Shrink(t) =
+    forall_shrunk_with(gen, fn(x: t) -> shrink(x), property, 100)
+
+  local fn size_for_step(step: Int, total_runs: Int, max_size: Int) -> Int =
+    pickup
+      max_size <= 1   -> 1
+      total_runs <= 1 -> max_size
+      else            -> 1 + (step * (max_size - 1)) / (total_runs - 1)
+
+  local fn forall_sized_loop(gen: Int -> t, shrinker: t -> List(t), property: t -> Bool, step: Int, total_runs: Int, max_size: Int) -> Result(Unit, t) =
+    pickup
+      step >= total_runs -> Ok(())
+      else ->
+        let sz = size_for_step(step, total_runs, max_size)
+        let sample = gen(sz)
+        match property(sample)
+          true  -> forall_sized_loop(gen, shrinker, property, step + 1, total_runs, max_size)
+          false -> Error(shrink_with(sample, shrinker, property, 200))
+
+  ## Run `property` against `runs` samples from a sized generator `gen: Int -> t`,
+  ## ramping size linearly from `1` to `max_size`, shrinking failures with `shrinker`.
+  fn forall_sized(gen: Int -> t, shrinker: t -> List(t), property: t -> Bool, runs: Int, max_size: Int) -> Result(Unit, t) =
+    pickup
+      runs <= 0 -> Ok(())
+      else      -> forall_sized_loop(gen, shrinker, property, 0, runs, max_size)
+
+  ## Sized property runner using the `Shrink(t)` interface for `t`.
+  fn forall_sized_prop(gen: Int -> t, property: t -> Bool, runs: Int, max_size: Int) -> Result(Unit, t) requires Shrink(t) =
+    forall_sized(gen, fn(x: t) -> shrink(x), property, runs, max_size)
+
+  # -- Assertion-style property checks (raise counterexample on failure) ------
+
+  ## Assert that `property` holds for `runs` samples; on failure, shrink with
+  ## `shrinker` and raise `{:property_failed, minimal_counterexample}`.
+  fn assert_forall_with(gen: Unit -> t, shrinker: t -> List(t), property: t -> Bool, runs: Int) -> Unit =
+    match forall_shrunk_with(gen, shrinker, property, runs)
+      Ok(_)     -> ()
+      Error(ce) -> raise_property_failed(%[:property_failed, ce])
+
+  ## Assert that `property` holds for `runs` samples, shrinking failures via `Shrink(t)`.
+  fn assert_forall(gen: Unit -> t, property: t -> Bool, runs: Int) -> Unit requires Shrink(t) =
+    assert_forall_with(gen, fn(x: t) -> shrink(x), property, runs)
+
+  ## Same as `assert_forall/3` with a 100-run default.
+  fn assert_forall_default(gen: Unit -> t, property: t -> Bool) -> Unit requires Shrink(t) =
+    assert_forall_with(gen, fn(x: t) -> shrink(x), property, 100)
+
+  ## Assert a sized property with an explicit `shrinker`.
+  fn assert_forall_sized(gen: Int -> t, shrinker: t -> List(t), property: t -> Bool, runs: Int, max_size: Int) -> Unit =
+    match forall_sized(gen, shrinker, property, runs, max_size)
+      Ok(_)     -> ()
+      Error(ce) -> raise_property_failed(%[:property_failed, ce])
+
+  ## Assert a sized property, shrinking failures via `Shrink(t)`.
+  fn assert_forall_sized_prop(gen: Int -> t, property: t -> Bool, runs: Int, max_size: Int) -> Unit requires Shrink(t) =
+    assert_forall_sized(gen, fn(x: t) -> shrink(x), property, runs, max_size)

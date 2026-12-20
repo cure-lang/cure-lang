@@ -397,6 +397,32 @@ defmodule Cure.Elab.Resolve do
     end
   end
 
+  defp result_head_core({:function_call, meta, [dom_ast, cod_ast]}, {:pi, _g, dom, cod}, head_var) do
+    if Keyword.get(meta, :function_type, false) do
+      case result_head_core(dom_ast, dom, head_var) do
+        {:ok, _} = found ->
+          found
+
+        :error ->
+          case result_head_core(cod_ast, cod, head_var) do
+            {:ok, cod_head} ->
+              # A codomain head that does not depend on the Pi's own binder
+              # (`{:var, 0}`) can be unshifted back to the outer context.
+              if Cure.Core.Term.subst(cod_head, 0, {:hole, "__pi_dep__"}) == cod_head do
+                {:ok, Cure.Core.Term.shift(cod_head, -1, 1)}
+              else
+                :error
+              end
+
+            :error ->
+              :error
+          end
+      end
+    else
+      :error
+    end
+  end
+
   defp result_head_core(_ast, _core, _head_var), do: :error
 
   defp find_result_head(ast_args, core_args, head_var) do
