@@ -110,7 +110,7 @@ defmodule Cure.Elab.LocalBindingAnnotationDiagnosticTest do
              "kind" => "let_needs_annotation",
              "name" => "h",
              "reason" => "shadowed_before_use",
-             "use_count" => 1
+             "use_count" => 0
            }
 
     fixed = String.replace(source, "let h =", "let h : (Int) -> Int =")

@@ -10743,12 +10743,14 @@ defmodule Cure.Elab.Elaborator do
   defp tuple_pattern_span_for_name(_other, _name), do: nil
 
   defp strip_tuple_args_in_ctor({:function_call, m, args}) do
+    tag = fresh_tag()
+
     args
     |> Enum.with_index()
     |> Enum.reduce_while({:ok, [], []}, fn {arg, i}, {:ok, cargs, subs} ->
       case arg do
         {:tuple, _tm, [_, _ | _] = elems} ->
-          fresh_var = {:variable, [], "$tup_" <> Integer.to_string(i)}
+          fresh_var = {:variable, [], "$tup_" <> tag <> Integer.to_string(i)}
 
           case tuple_subs(elems, fresh_var) do
             {:ok, s} -> {:cont, {:ok, cargs ++ [fresh_var], subs ++ s}}
@@ -12318,7 +12320,8 @@ defmodule Cure.Elab.Elaborator do
     {:function_call, fmeta, args0} = Keyword.fetch!(meta0, :pattern)
     cname = Keyword.fetch!(fmeta, :name)
     k = length(args0)
-    wilds = for i <- 1..k//1, do: {:variable, [], "$g" <> cname <> Integer.to_string(i)}
+    tag = fresh_tag()
+    wilds = for i <- 1..k//1, do: {:variable, [], "$g" <> tag <> cname <> Integer.to_string(i)}
     wnames = Enum.map(wilds, fn {:variable, _m, n} -> n end)
 
     with {:ok, chain} <- build_guard_chain(group, wnames, closer) do
@@ -12506,7 +12509,8 @@ defmodule Cure.Elab.Elaborator do
 
       if Enum.any?(group, &arm_has_nested?/1) do
         {:function_call, fmeta, args0} = arm_pattern(hd(group))
-        wilds = for i <- 1..length(args0)//1, do: {:variable, [], "$fb" <> cname <> Integer.to_string(i)}
+        tag = fresh_tag()
+        wilds = for i <- 1..length(args0)//1, do: {:variable, [], "$fb" <> tag <> cname <> Integer.to_string(i)}
         group ++ [{:match_arm, [pattern: {:function_call, fmeta, wilds}], dbody}]
       else
         group
@@ -13131,7 +13135,8 @@ defmodule Cure.Elab.Elaborator do
   # Fresh, collision-proof binder names for a synthesized catch-all constructor
   # pattern (`$<ctor>_<n>`); empty for a nullary constructor.
   defp default_pattern_vars(cname, arity) do
-    for i <- 1..arity//1, do: "$" <> Atom.to_string(cname) <> "_" <> Integer.to_string(i)
+    tag = fresh_tag()
+    for i <- 1..arity//1, do: "$" <> tag <> Atom.to_string(cname) <> "_" <> Integer.to_string(i)
   end
 
   defp elaborate_matched_branch(
@@ -14661,17 +14666,18 @@ defmodule Cure.Elab.Elaborator do
                first_binding_span(rest, name)
              )}
 
-          # Substitution is only safe at EXACTLY ONE use:
+          # Substitution is only safe at EXACTLY ONE use, and not inside a
+          # closure when the initializer is a non-value expression:
           #
           #   * ≥2 uses  — it DUPLICATES the rhs. That is what made surface
           #     substitution a silent aliasing engine.
           #   * 0 uses   — it DROPS the rhs, which is therefore never elaborated:
           #     an ill-typed unused binding sails through to a green build.
-          #     (It also means a zero-use binding would not RUN once effects
-          #     arrive — that is `effect_bind`'s job, not this path's.)
+          #   * inside a lambda — substituting a non-value rhs into a closure
+          #     re-evaluates it on every invocation instead of binding it once.
           #
-          # Both are refused, and the message says how to fix it: ascribe the
-          # binding (`let x : T = e`) and it binds once, checked.
+          # All three are refused, and the message says how to fix it: ascribe
+          # the binding (`let x : T = e`) and it binds once, checked.
           count_surface_uses(rest, name) != 1 ->
             {:error,
              local_binding_annotation_error(
@@ -14682,8 +14688,19 @@ defmodule Cure.Elab.Elaborator do
                count_surface_uses(rest, name)
              )}
 
-          # Exactly one use: the rhs is elaborated once, in checking mode, at that
-          # use site. No duplication, and it IS type-checked.
+          not syntactic_value?(rhs) and used_under_lambda?(rest, name) ->
+            {:error,
+             local_binding_annotation_error(
+               :let_needs_annotation,
+               name,
+               meta,
+               rhs,
+               1,
+               :captured_by_lambda
+             )}
+
+          # Exactly one use outside a closure (or a syntactic value): the rhs is
+          # elaborated once, in checking mode, at that use site.
           true ->
             let_inferred_substitute(name, rhs, meta, rest, expected_core, names, ctx, env)
         end
@@ -14693,7 +14710,8 @@ defmodule Cure.Elab.Elaborator do
   # The surface-substitution fallback for a non-inferable `let` rhs: the rhs is
   # elaborated once, in checking mode, at its single use site. Refuses a graded
   # binding (the grade would be dropped), a shadowed binding (substitution would
-  # capture), and a binding used ≠ 1 times (duplication or silent drop). Shared by
+  # capture), a binding used ≠ 1 times (duplication or silent drop), and a
+  # non-value binding captured by a closure (re-evaluation per call). Shared by
   # the ordinary non-inferable path and the binder-pipe fallback.
   defp let_inferred_substitute(name, rhs, meta, rest, expected_core, names, ctx, env) do
     cond do
@@ -14715,6 +14733,9 @@ defmodule Cure.Elab.Elaborator do
 
       count_surface_uses(rest, name) != 1 ->
         {:error, local_binding_annotation_error(:let_needs_annotation, name, meta, rhs, count_surface_uses(rest, name))}
+
+      not syntactic_value?(rhs) and used_under_lambda?(rest, name) ->
+        {:error, local_binding_annotation_error(:let_needs_annotation, name, meta, rhs, 1, :captured_by_lambda)}
 
       true ->
         rest
@@ -15086,6 +15107,14 @@ defmodule Cure.Elab.Elaborator do
     Enum.find_value(list, &first_binding_span(&1, name))
   end
 
+  defp first_binding_span({:assignment, meta, [pattern, rhs]}, name) do
+    if Keyword.get(meta, :let, false) do
+      pattern_binder_span(pattern, name) || first_binding_span(rhs, name)
+    else
+      first_binding_span(pattern, name) || first_binding_span(rhs, name)
+    end
+  end
+
   defp first_binding_span({:match_arm, meta, body}, name) do
     pattern = Keyword.get(meta, :pattern)
     pattern_binder_span(pattern, name) || first_binding_span(body, name)
@@ -15209,10 +15238,10 @@ defmodule Cure.Elab.Elaborator do
   end
 
   # Free occurrences of surface variable `name` in the remaining statements.
-  # Mirrors `subst_surface_var/3`'s traversal (which is likewise shadowing-blind;
-  # the shadowing case is rejected before either is reached).
+  # Respects local shadowing (`let`, `fn`, `match_arm`) and does not count
+  # pattern binders as uses.
   defp count_surface_uses(list, name) when is_list(list),
-    do: Enum.reduce(list, 0, &(count_surface_uses(&1, name) + &2))
+    do: count_surface_uses_stmts(list, name, 0)
 
   defp count_surface_uses({:variable, _meta, name}, name), do: 1
 
@@ -15223,10 +15252,158 @@ defmodule Cure.Elab.Elaborator do
   defp count_surface_uses({:function_call, meta, []}, name) when is_list(meta),
     do: if(Keyword.get(meta, :name) == name, do: 1, else: 0)
 
-  defp count_surface_uses({_tag, _meta, children}, name) when is_list(children),
-    do: Enum.reduce(children, 0, &(count_surface_uses(&1, name) + &2))
+  defp count_surface_uses({:assignment, meta, [pattern, rhs]}, name) when is_list(meta) do
+    if Keyword.get(meta, :let, false) do
+      count_pin_uses(pattern, name) + count_surface_uses(rhs, name)
+    else
+      count_surface_uses(pattern, name) + count_surface_uses(rhs, name)
+    end
+  end
+
+  defp count_surface_uses({:lambda, meta, children}, name) when is_list(meta) do
+    params = for {:param, _pmeta, p} <- Keyword.get(meta, :params, []), do: p
+    if name in params, do: 0, else: count_surface_uses(List.wrap(children), name)
+  end
+
+  defp count_surface_uses({:match_arm, meta, children}, name) when is_list(meta) do
+    pattern = Keyword.get(meta, :pattern)
+    pin_uses = count_pin_uses(pattern, name)
+
+    if name in pattern_binders(pattern) do
+      pin_uses
+    else
+      guard_uses =
+        case Keyword.fetch(meta, :guard) do
+          {:ok, guard} -> count_surface_uses(guard, name)
+          :error -> 0
+        end
+
+      pin_uses + guard_uses + count_surface_uses(List.wrap(children), name)
+    end
+  end
+
+  defp count_surface_uses({:block, _meta, stmts}, name) when is_list(stmts),
+    do: count_surface_uses_stmts(stmts, name, 0)
+
+  defp count_surface_uses({_tag, meta, children}, name) when is_list(children) do
+    callee_uses =
+      case Keyword.fetch(meta, :callee) do
+        {:ok, callee} -> count_surface_uses(callee, name)
+        :error -> 0
+      end
+
+    callee_uses + Enum.reduce(children, 0, &(count_surface_uses(&1, name) + &2))
+  end
 
   defp count_surface_uses(_other, _name), do: 0
+
+  defp count_surface_uses_stmts([], _name, acc), do: acc
+
+  defp count_surface_uses_stmts([{:assignment, meta, [pattern, rhs]} = stmt | rest], name, acc)
+       when is_list(meta) do
+    if Keyword.get(meta, :let, false) and name in pattern_binders(pattern) do
+      acc + count_pin_uses(pattern, name) + count_surface_uses(rhs, name)
+    else
+      count_surface_uses_stmts(rest, name, acc + count_surface_uses(stmt, name))
+    end
+  end
+
+  defp count_surface_uses_stmts([stmt | rest], name, acc),
+    do: count_surface_uses_stmts(rest, name, acc + count_surface_uses(stmt, name))
+
+  defp count_pin_uses({:pin, _pmeta, [inner]}, name), do: count_surface_uses(inner, name)
+
+  defp count_pin_uses({_tag, _pmeta, children}, name) when is_list(children),
+    do: Enum.reduce(children, 0, &(count_pin_uses(&1, name) + &2))
+
+  defp count_pin_uses(list, name) when is_list(list),
+    do: Enum.reduce(list, 0, &(count_pin_uses(&1, name) + &2))
+
+  defp count_pin_uses(_other, _name), do: 0
+
+  defp syntactic_value?({:literal, _meta, _value}), do: true
+  defp syntactic_value?({:variable, _meta, _name}), do: true
+  defp syntactic_value?({:unit_value, _meta}), do: true
+  defp syntactic_value?({:lambda, _meta, _children}), do: true
+  defp syntactic_value?(_other), do: false
+
+  # Does a free occurrence of `name` appear inside a `fn(...) -> ...` closure?
+  defp used_under_lambda?(ast, name), do: used_under_lambda?(ast, name, false)
+
+  defp used_under_lambda?([], _name, _in_lambda), do: false
+
+  defp used_under_lambda?([{:assignment, meta, [pattern, rhs]} = stmt | rest], name, in_lambda)
+       when is_list(meta) do
+    if Keyword.get(meta, :let, false) and name in pattern_binders(pattern) do
+      used_under_lambda_pins?(pattern, name, in_lambda) or used_under_lambda?(rhs, name, in_lambda)
+    else
+      used_under_lambda?(stmt, name, in_lambda) or used_under_lambda?(rest, name, in_lambda)
+    end
+  end
+
+  defp used_under_lambda?([stmt | rest], name, in_lambda),
+    do: used_under_lambda?(stmt, name, in_lambda) or used_under_lambda?(rest, name, in_lambda)
+
+  defp used_under_lambda?({:variable, _meta, name}, name, true), do: true
+
+  defp used_under_lambda?({:function_call, meta, []}, name, true) when is_list(meta),
+    do: Keyword.get(meta, :name) == name
+
+  defp used_under_lambda?({:lambda, meta, children}, name, _in_lambda) when is_list(meta) do
+    params = for {:param, _pmeta, p} <- Keyword.get(meta, :params, []), do: p
+    if name in params, do: false, else: used_under_lambda?(List.wrap(children), name, true)
+  end
+
+  defp used_under_lambda?({:assignment, meta, [pattern, rhs]}, name, in_lambda) when is_list(meta) do
+    if Keyword.get(meta, :let, false) do
+      used_under_lambda_pins?(pattern, name, in_lambda) or used_under_lambda?(rhs, name, in_lambda)
+    else
+      used_under_lambda?(pattern, name, in_lambda) or used_under_lambda?(rhs, name, in_lambda)
+    end
+  end
+
+  defp used_under_lambda?({:match_arm, meta, children}, name, in_lambda) when is_list(meta) do
+    pattern = Keyword.get(meta, :pattern)
+
+    if name in pattern_binders(pattern) do
+      used_under_lambda_pins?(pattern, name, in_lambda)
+    else
+      guard_hit =
+        case Keyword.fetch(meta, :guard) do
+          {:ok, guard} -> used_under_lambda?(guard, name, in_lambda)
+          :error -> false
+        end
+
+      used_under_lambda_pins?(pattern, name, in_lambda) or guard_hit or
+        used_under_lambda?(List.wrap(children), name, in_lambda)
+    end
+  end
+
+  defp used_under_lambda?({:block, _meta, stmts}, name, in_lambda) when is_list(stmts),
+    do: used_under_lambda?(stmts, name, in_lambda)
+
+  defp used_under_lambda?({_tag, meta, children}, name, in_lambda) when is_list(children) do
+    callee_hit =
+      case Keyword.fetch(meta, :callee) do
+        {:ok, callee} -> used_under_lambda?(callee, name, in_lambda)
+        :error -> false
+      end
+
+    callee_hit or Enum.any?(children, &used_under_lambda?(&1, name, in_lambda))
+  end
+
+  defp used_under_lambda?(_other, _name, _in_lambda), do: false
+
+  defp used_under_lambda_pins?({:pin, _pmeta, [inner]}, name, in_lambda),
+    do: used_under_lambda?(inner, name, in_lambda)
+
+  defp used_under_lambda_pins?({_tag, _pmeta, children}, name, in_lambda) when is_list(children),
+    do: Enum.any?(children, &used_under_lambda_pins?(&1, name, in_lambda))
+
+  defp used_under_lambda_pins?(list, name, in_lambda) when is_list(list),
+    do: Enum.any?(list, &used_under_lambda_pins?(&1, name, in_lambda))
+
+  defp used_under_lambda_pins?(_other, _name, _in_lambda), do: false
 
   # Surface-level scrutinee refinement (Lean `Cases.lean:219-227`): in a branch,
   # a VARIABLE scrutinee *is* the pattern, so free occurrences of its name in
@@ -15276,6 +15453,31 @@ defmodule Cure.Elab.Elaborator do
     if Keyword.get(meta, :name) == name, do: replacement, else: call
   end
 
+  defp subst_surface_var({:lambda, meta, children} = lam, name, replacement) when is_list(meta) do
+    params = for {:param, _pmeta, p} <- Keyword.get(meta, :params, []), do: p
+
+    if name in params do
+      lam
+    else
+      {:lambda, subst_surface_meta(meta, name, replacement),
+       Enum.map(children, &subst_surface_var(&1, name, replacement))}
+    end
+  end
+
+  defp subst_surface_var({:assignment, meta, [pattern, rhs]}, name, replacement) when is_list(meta) do
+    if Keyword.get(meta, :let, false) do
+      {:assignment, subst_surface_meta(meta, name, replacement),
+       [subst_surface_pin_pattern(pattern, name, replacement), subst_surface_var(rhs, name, replacement)]}
+    else
+      {:assignment, subst_surface_meta(meta, name, replacement),
+       [subst_surface_var(pattern, name, replacement), subst_surface_var(rhs, name, replacement)]}
+    end
+  end
+
+  defp subst_surface_var({:block, meta, stmts}, name, replacement) when is_list(stmts) do
+    {:block, subst_surface_meta(meta, name, replacement), subst_surface_var_stmts(stmts, name, replacement)}
+  end
+
   defp subst_surface_var({:match_arm, meta, children}, name, replacement) when is_list(children) do
     pattern = Keyword.get(meta, :pattern)
 
@@ -15299,6 +15501,24 @@ defmodule Cure.Elab.Elaborator do
       {tag, subst_surface_meta(meta, name, replacement), Enum.map(children, &subst_surface_var(&1, name, replacement))}
 
   defp subst_surface_var(other, _name, _replacement), do: other
+
+  defp subst_surface_var_stmts([], _name, _replacement), do: []
+
+  defp subst_surface_var_stmts([{:assignment, meta, [pattern, rhs]} = stmt | rest], name, replacement)
+       when is_list(meta) do
+    if Keyword.get(meta, :let, false) and name in pattern_binders(pattern) do
+      updated =
+        {:assignment, subst_surface_meta(meta, name, replacement),
+         [subst_surface_pin_pattern(pattern, name, replacement), subst_surface_var(rhs, name, replacement)]}
+
+      [updated | rest]
+    else
+      [subst_surface_var(stmt, name, replacement) | subst_surface_var_stmts(rest, name, replacement)]
+    end
+  end
+
+  defp subst_surface_var_stmts([stmt | rest], name, replacement),
+    do: [subst_surface_var(stmt, name, replacement) | subst_surface_var_stmts(rest, name, replacement)]
 
   # A curried call `f(x)(y)` parses with its callee expression stashed in META
   # (`callee:`, parser.ex `parse_call`), NOT in the node's children — so the
@@ -15377,6 +15597,14 @@ defmodule Cure.Elab.Elaborator do
   #
   # Over-reporting merely costs the (safe) bind-once β-redex path; under-reporting is a
   # miscompilation. When in doubt, say true.
+  defp binds_any?({:assignment, meta, [pattern, rhs]}, avoid) do
+    if Keyword.get(meta, :let, false) do
+      Enum.any?(pattern_binders(pattern), &(&1 in avoid)) or binds_any?(rhs, avoid)
+    else
+      binds_any?(pattern, avoid) or binds_any?(rhs, avoid)
+    end
+  end
+
   defp binds_any?({:match_arm, meta, body}, avoid) do
     vars = meta |> Keyword.get(:pattern) |> pattern_binders()
     Enum.any?(vars, &(&1 in avoid)) or binds_any?(body, avoid)
@@ -16329,6 +16557,7 @@ defmodule Cure.Elab.Elaborator do
   # only the compiler's pattern scope and reconstructed constructor see it.
   defp internalize_branch_wildcards({:function_call, meta, args}) do
     constructor = Keyword.get(meta, :name, "constructor")
+    tag = fresh_tag()
 
     {args, _position} =
       Enum.map_reduce(args, 0, fn
@@ -16339,7 +16568,7 @@ defmodule Cure.Elab.Elaborator do
             replacement =
               case argument do
                 {:variable, variable_meta, "_"} ->
-                  {:variable, variable_meta, "$wildcard_#{constructor}_#{position}"}
+                  {:variable, variable_meta, "$wildcard_#{tag}#{constructor}_#{position}"}
 
                 other ->
                   other

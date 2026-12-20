@@ -174,5 +174,122 @@ defmodule Cure.Elab.LetBindOnceTest do
 
       assert {:ok, _} = Program.elaborate(src)
     end
+
+    test "an unannotated non-value non-inferable rhs captured by a closure is rejected" do
+      src = """
+      mod L
+        use Std.List
+        fn f(xs: List(Int)) -> List(List(Int)) =
+          let empty = []
+          Std.List.map(xs, fn(_x) -> empty)
+      """
+
+      assert {:error, {:source_context, {:let_needs_annotation, %{name: "empty", reason: :captured_by_lambda}}, _}} =
+               Program.elaborate(src)
+    end
+
+    test "an ascribed rhs captured by a closure binds once outside the closure" do
+      src = """
+      mod L
+        use Std.List
+        fn f(xs: List(Int)) -> List(List(Int)) =
+          let empty : List(Int) = []
+          Std.List.map(xs, fn(_x) -> empty)
+      """
+
+      body = body_of!(src, :f)
+      assert lets(body) == 1
+    end
+  end
+
+  describe "capture avoidance across nested matches and shadowing lets" do
+    defp compile_and_load!(src, mod_name) do
+      assert {:ok, ^mod_name} = Cure.Compiler.compile_and_load(src)
+      mod_name
+    end
+
+    test "nested default matches on the same constructor do not capture outer scrutinee" do
+      src = """
+      mod NestedDefaultCapture
+        use Std.List
+
+        fn keep_outer(xs: List(Int), ys: List(Int)) -> List(Int) = match xs
+          [] -> []
+          _ ->
+            let ready = Std.List.reverse(ys)
+            match ready
+              [] -> []
+              _ -> Std.List.filter(xs, fn(id) -> not_in(ready, id))
+
+        local fn not_in(xs: List(Int), x: Int) -> Bool = match xs
+          [] -> true
+          [h | t] ->
+            pickup
+              h == x -> false
+              else -> not_in(t, x)
+      """
+
+      mod = compile_and_load!(src, :"Cure.NestedDefaultCapture")
+      assert mod.keep_outer([1, 2, 3, 4], [2, 4]) == [1, 3]
+    end
+
+    test "nested wildcard matches on the same constructor do not capture outer scrutinee" do
+      src = """
+      mod NestedWildcardCapture
+        use Std.List
+
+        fn keep_outer(xs: List(Int), ys: List(Int)) -> List(Int) = match xs
+          [] -> []
+          [_ | _] ->
+            match ys
+              [] -> []
+              [_ | _] -> xs
+      """
+
+      mod = compile_and_load!(src, :"Cure.NestedWildcardCapture")
+      assert mod.keep_outer([1, 2, 3], [9, 8]) == [1, 2, 3]
+    end
+
+    test "nested tuple-in-constructor matches do not capture outer tuple binder" do
+      src = """
+      mod NestedTupleCtorCapture
+        use Std.Option
+
+        fn combine(a: Option(Tuple(Int, Int)), b: Option(Tuple(Int, Int))) -> Int = match a
+          None() -> 0
+          Some(%[x, _y]) ->
+            match b
+              None() -> 0
+              Some(%[_u, v]) -> x * 100 + v
+
+        fn run() -> Int = combine(Some(%[3, 4]), Some(%[7, 8]))
+      """
+
+      mod = compile_and_load!(src, :"Cure.NestedTupleCtorCapture")
+      assert mod.run() == 308
+    end
+
+    test "let shadowing a match scrutinee or pattern variable does not corrupt the branch" do
+      src = """
+      mod LetShadowMatch
+        use Std.List
+
+        fn shadow_scrutinee(xs: List(Int)) -> List(Int) = match xs
+          [] -> []
+          [_h | _t] ->
+            let xs = [99]
+            xs
+
+        fn shadow_pattern_var(xs: List(Int)) -> List(Int) = match xs
+          [] -> []
+          [h | _t] ->
+            let h = 99
+            [h | xs]
+      """
+
+      mod = compile_and_load!(src, :"Cure.LetShadowMatch")
+      assert mod.shadow_scrutinee([1, 2]) == [99]
+      assert mod.shadow_pattern_var([1, 2]) == [99, 1, 2]
+    end
   end
 end

@@ -1338,6 +1338,14 @@ defmodule Cure.Diagnostic.Adapter.Type do
             "Add a type between `#{binding_name}` and `=` so this value is bound once before the inner `#{binding_name}`"
           }
 
+        {:ungraded, _, :captured_by_lambda} ->
+          {
+            "Captured binding needs a type",
+            "Cure cannot synthesize a type for `#{binding_name}`'s initializer. Substituting it inside a closure would re-evaluate the expression on every call instead of evaluating and binding it once.",
+            "this binding is captured by a closure and would be re-evaluated on every call",
+            "Add a type between `#{binding_name}` and `=` so the initializer is bound once"
+          }
+
         {:ungraded, 0, _} ->
           {
             "Unused binding needs a type",
