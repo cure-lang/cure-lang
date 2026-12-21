@@ -82,7 +82,8 @@ defmodule Cure.REPL do
             color: true,
             error_device: :stderr,
             stdlib_kind: :none,
-            running: true
+            running: true,
+            last_status: nil
 
   @type t :: %__MODULE__{}
 
@@ -731,12 +732,28 @@ defmodule Cure.REPL do
   # top-level nodes. A failure to install definitions (compile error,
   # type error, ...) leaves `state.defs` untouched so the user can fix
   # the source and retry without losing previously-installed bindings.
+  #
+  # `:last_status` records whether the submission succeeded (`:ok`) or
+  # failed (`:error`). The interactive loop ignores it -- a human reads the
+  # diagnostic on screen -- but programmatic drivers (`Cure.Notebook`) have
+  # no other way to tell: `:n` advances unconditionally and a failed
+  # submission otherwise leaves the state indistinguishable from a
+  # successful one.
   defp handle_submission(state, src) do
+    state = %{state | last_status: nil}
+
     case Session.classify(src) do
       {:definitions, entries} -> add_definitions(state, entries)
       :expression -> evaluate(state, src)
     end
+    |> mark_status()
   end
+
+  # A submission that reached a diagnostic left `:last_status` as `:error`
+  # (set by `render_reason_diagnostic/4`); anything else that did not raise
+  # completed normally.
+  defp mark_status(%__MODULE__{last_status: :error} = state), do: state
+  defp mark_status(%__MODULE__{} = state), do: %{state | last_status: :ok}
 
   defp add_definitions(state, entries) do
     {candidate_defs, annotated} = Session.merge(state.defs, entries)
@@ -768,7 +785,6 @@ defmodule Cure.REPL do
 
       {:error, reason} ->
         render_reason_error(state, reason)
-        state
     end
   end
 
@@ -787,7 +803,6 @@ defmodule Cure.REPL do
 
       {:error, reason} ->
         render_reason_error(state, reason)
-        state
     end
   end
 
@@ -847,7 +862,6 @@ defmodule Cure.REPL do
 
       {:raised, kind, reason} ->
         render_reason_error(state, Cure.Diagnostic.Operational.command_failure("repl", {kind, reason}))
-        state
 
       :fallback ->
         evaluate_compiled(state, src)
@@ -880,16 +894,14 @@ defmodule Cure.REPL do
         try do
           result = module.main()
           render_value(state, result)
+          state
         catch
           kind, reason ->
             render_reason_error(state, Cure.Diagnostic.Operational.command_failure("repl", {kind, reason}))
         end
 
-        state
-
       {:error, reason} ->
         render_reason_diagnostic(state, reason, file, source)
-        state
     end
   end
 
@@ -1926,7 +1938,10 @@ defmodule Cure.REPL do
     |> Sink.emit(diagnostic)
     |> Sink.flush()
 
-    state
+    # Every failure in the REPL funnels through here, so this is the one place
+    # that has to record it. `handle_submission/2` reads the flag back to
+    # decide `:last_status`.
+    %{state | last_status: :error}
   end
 
   # ==========================================================================

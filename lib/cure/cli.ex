@@ -208,6 +208,15 @@ defmodule Cure.CLI do
           ["doc" | paths] ->
             cmd_doc(paths, opts)
 
+          ["notebook", "run", path] ->
+            cmd_notebook_run(path, opts)
+
+          ["notebook", "run" | _] ->
+            usage_error("Usage: cure notebook run <file.cure.md>")
+
+          ["notebook" | _] ->
+            usage_error("Usage: cure notebook run <file.cure.md>")
+
           ["repl"] ->
             cmd_repl(opts)
 
@@ -1486,6 +1495,38 @@ defmodule Cure.CLI do
     end
 
     Cure.REPL.start(repl_opts)
+  end
+
+  # -- notebook ----------------------------------------------------------------
+
+  # `cure notebook run <file.cure.md>` -- evaluate every `cure` fenced block in
+  # a Markdown notebook, top-to-bottom, against one stateful session. See
+  # `Cure.Notebook` for the document format and evaluation model.
+  defp cmd_notebook_run(path, opts) do
+    _ = opts
+
+    unless File.regular?(path) do
+      error_diagnostic(Cure.Diagnostic.Operational.file_read(path, :enoent))
+      exit({:shutdown, 1})
+    end
+
+    source =
+      case File.read(path) do
+        {:ok, s} ->
+          s
+
+        {:error, reason} ->
+          error_diagnostic(Cure.Diagnostic.Operational.file_read(path, reason))
+          exit({:shutdown, 1})
+      end
+
+    results = Cure.Notebook.run(source, path: path, io: :stdio, project_dir: File.cwd!())
+
+    if Cure.Notebook.success?(results) do
+      :ok
+    else
+      exit({:shutdown, 1})
+    end
   end
 
   # -- fmt ---------------------------------------------------------------------
