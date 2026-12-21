@@ -4,6 +4,31 @@ All notable changes to Cure are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.41.1] -- Interface Polymorphism, Property-Based Testing & Tooling Fixes -- 2026-12-21
+
+### Added
+
+- **Interface polymorphism**:
+  - Added associated types, multi-parameter interfaces, and qualified interface method calls with call-site ambiguity diagnostics.
+  - Added `dyn Interface` existential values with automatic packing and BEAM dictionary dispatch.
+  - Added grade-0 `@law` proof fields, checked during elaboration and erased at runtime.
+  - Documented the new interface syntax and behavior in the language, type-system, and standard-library guides.
+- **Property-based testing (`Std.Gen`, `Std.Test`)**:
+  - Added polymorphic generator combinators for mapping, sequencing, options, tuples, lists, weighted choices, and bounded filtering.
+  - Added custom-shrinker and size-aware property runners, interface-driven shrinking, and assertion-style property checks with minimized counterexamples.
+  - Added regression coverage for generator composition, shrinking, and user-defined record shrinkers.
+
+### Changed
+
+- **Type-directed shrinking (`Std.Gen.Shrink`)**: use the `Shrink(t)` interface to select shrinkers, including implementations for integers, booleans, options, and lists, instead of silently accepting unsupported types.
+
+### Fixed
+
+- **Elaboration and substitution**: prevent synthetic binder collisions in nested patterns, respect shadowing during let/lambda substitution, and report `E093` when a non-inferable let substitution would be captured by a lambda.
+- **Interface tooling**: corrected interface-polymorphism regressions across elaboration, audit, printing, and diagnostics.
+- **Recursive source discovery**: traverse nested directories consistently across audit and project tooling while excluding ignored `_build` and `deps` paths even when reached through symlinks.
+- **LSP launcher**: resolve symlinked `cure-lsp` paths correctly.
+
 ## [0.41.0] -- Complete 286-Module Agda Soundness & Kernel-Correspondence Development, Cross-Root `proofs/` Resolution & `setup-cure` Action Updates -- 2026-12-18
 
 ### Added
