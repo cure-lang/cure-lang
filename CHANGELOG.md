@@ -4,6 +4,36 @@ All notable changes to Cure are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.41.2] -- Executable Notebooks, TypeScript/Rust Type Export & Experimental Typed Hot Code Upgrades -- 2026-12-22
+
+### Added
+
+- **Executable Cure notebooks (`Cure.Notebook`, `Cure.Notebook.Graph`, `Cure.Notebook.Cache`, `CureSiteWeb.NotebookLive`)**:
+  - Added headless `.cure.md` notebook execution (`cure notebook run`) evaluating `cure` fenced blocks sequentially in a stateful `Cure.REPL` session, with `skip`, `silent`, and `E###` expected-error cell tags.
+  - Added cell dependency-graph analysis (`Cure.Notebook.Graph`) for selective re-evaluation (`--edited N`) and incremental `--watch` mode.
+  - Added `.cnb` binary notebook caching (`Cure.Notebook.Cache`, `cure notebook build`, `--no-cache`) with per-cell content/tag hashing and transitive invalidation.
+  - Added the `/notebook/:id` browser notebook LiveView on the Cure site (`CureSiteWeb.Notebook`, `CureSiteWeb.NotebookLive`) with supervised per-notebook sessions, idle TTL, heap limits, and global evaluation locking.
+  - Added `examples/tour.cure.md`, `docs/NOTEBOOK.md` (wired into `docs/README.md` and ExDoc), and `*.cure.md` verification in `mix cure.check.docs`.
+- **TypeScript and Rust type export targets (`Cure.ExportTypes.TypeScript`, `Cure.ExportTypes.Rust`)**:
+  - Added `--target typescript` (interfaces, string unions, tagged discriminated unions, and type aliases) and `--target rust` (`pub struct`, `pub enum`, snake_case conversion, and standard derives) to `cure export-types` and `mix cure.export_types`.
+- **Experimental typed hot code upgrades (`Cure.Release.*`, `docs/HOT_UPGRADE.md`)**:
+  - Added release snapshot introspection (`Cure.Release.Snapshot`), semantic release diffing (`Cure.Release.Diff`), and SMT-backed state migration verification (`Cure.Release.MigrationVerifier`) using Z3 to check refinement-predicate preservation with concrete counterexamples.
+  - Added dependency-ordered `.appup` generation (`Cure.Release.Appup`), `:systools` `relup` and `.tar.gz` packaging (`Cure.Release.Relup`), and live in-VM upgrade application (`Cure.Release.Upgrade.apply_appup_live/3`).
+  - Extended `cure release` and `mix cure.release` with `--upgrade-from`, `--dry-run`, `--strict-smt`, `--tar`, and `--with-proof`, preserving prior release versions in place.
+  - Registered diagnostics `E124` (`:unmigrated_state`), `E125` (`:migration_violates_invariant`), and `E126` (`:upgrade_relup_failed`), and documented the workflow in `docs/HOT_UPGRADE.md` and `docs/APP.md`.
+
+### Changed
+
+- **REPL diagnostics & status tracking (`Cure.REPL`)**: recorded structural `last_status` and `last_error_code` across all evaluation and compilation failure paths so notebooks and tooling can inspect cell outcomes reliably.
+- **Site sandbox evaluation (`CureSiteWeb.Eval`)**: added configurable `:timeout_ms` and `:max_heap_words` options and replaced hardcoded stdlib module count assertions with structural invariants in `CureSite.StdlibTest`.
+
+### Fixed
+
+- **Shared `Cure.ExportTypes` AST extractor (Protobuf, TypeScript, Rust)**: fixed record field extraction (`:named_implicit_pat`), named type resolution (`:variable`), type application mapping (`:function_call`), and type alias RHS extraction (`:type_annotation` children), which previously caused Protobuf exports to emit empty messages or fallback types.
+- **Formatter diff output (`cure fmt --diff`)**: fixed the unified diff hunk builder to include inserted lines and accurate per-line numbering.
+- **Notebook cache paths & pruning (`Cure.Notebook.Cache`, `Cure.CLI`)**: handled two-segment `.cure.md` paths (`tour.cure.md` -> `tour.cnb`), fixed cache tag-hashing and cell pruning, intersected `--edited` with stale cells, and validated `--edited` bounds.
+- **Release `sys.config` target path (`Cure.Release`)**: fixed `write_sys_config` to write into `release.vsn`.
+
 ## [0.41.1] -- Interface Polymorphism, Property-Based Testing & Tooling Fixes -- 2026-12-21
 
 ### Added
