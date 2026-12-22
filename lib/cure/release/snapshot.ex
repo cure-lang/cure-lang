@@ -567,8 +567,7 @@ defmodule Cure.Release.Snapshot do
   def extract_refinements(nil), do: []
 
   def extract_refinements(
-        {:data, :"Std.Sigma#Sigma",
-         [_lvl1, _lvl2, base_type, {:lam, _q, _dom, {:data, is_true, [], [predicate]}}], []}
+        {:data, :"Std.Sigma#Sigma", [_lvl1, _lvl2, base_type, {:lam, _q, _dom, {:data, is_true, [], [predicate]}}], []}
       )
       when is_true in [:"Std.Proof.IntMath#IsTrue", :"Std.Proof.Math#IsTrue", :IsTrue] do
     [
@@ -623,10 +622,7 @@ defmodule Cure.Release.Snapshot do
   def format_type({:float_type}), do: "Float"
   def format_type({:binary_type}), do: "Binary"
 
-  def format_type(
-        {:data, :"Std.Sigma#Sigma",
-         [_l1, _l2, base, {:lam, _q, _dom, {:data, is_true, [], [pred]}}], []}
-      )
+  def format_type({:data, :"Std.Sigma#Sigma", [_l1, _l2, base, {:lam, _q, _dom, {:data, is_true, [], [pred]}}], []})
       when is_true in [:"Std.Proof.IntMath#IsTrue", :"Std.Proof.Math#IsTrue", :IsTrue] do
     "{x: #{format_type(base)} | #{format_predicate(pred)}}"
   end
@@ -702,8 +698,7 @@ defmodule Cure.Release.Snapshot do
         {:ok, rel_path}
 
       [] ->
-        {:error,
-         {:upgrade_relup_failed, %{message: "No `.rel` files found under `#{release_dir}/releases`."}}}
+        {:error, {:upgrade_relup_failed, %{message: "No `.rel` files found under `#{release_dir}/releases`."}}}
 
       many ->
         {:error,

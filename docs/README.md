@@ -53,6 +53,8 @@ used throughout.
   Melquiades Operator.
 - [`APP.md`](APP.md) -- `app` containers, `Cure.toml` `[application]` /
   `[release]` sections, and the `cure release` subcommand.
+- [`HOT_UPGRADE.md`](HOT_UPGRADE.md) -- typed hot code upgrades (`appup` /
+  `relup`), SMT-verified state migrations, and live reload.
 - [`PROTOCOL.md`](PROTOCOL.md) -- session-typed binary protocols.
 - [`TEMPORAL.md`](TEMPORAL.md) -- temporal (LTL) properties over FSM graphs.
 

@@ -64,8 +64,7 @@ defmodule Cure.Release.Appup do
     else
       {:error, reason} ->
         {:error,
-         {:upgrade_relup_failed,
-          %{message: "Failed to write `.appup` at `#{path}`: #{inspect(reason)}", path: path}}}
+         {:upgrade_relup_failed, %{message: "Failed to write `.appup` at `#{path}`: #{inspect(reason)}", path: path}}}
     end
   end
 

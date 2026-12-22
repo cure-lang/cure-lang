@@ -224,7 +224,10 @@ defmodule Cure.Diagnostic.Adapter.Operational do
   end
 
   def unmigrated_state(detail),
-    do: diagnostic("E124", :unmigrated_state, "Unmigrated state in hot code upgrade: #{display_value(detail)}", %{detail: detail})
+    do:
+      diagnostic("E124", :unmigrated_state, "Unmigrated state in hot code upgrade: #{display_value(detail)}", %{
+        detail: detail
+      })
 
   def migration_violates_invariant(detail) when is_map(detail) do
     mod = Map.get(detail, :module, "unknown")
@@ -261,7 +264,8 @@ defmodule Cure.Diagnostic.Adapter.Operational do
   end
 
   def upgrade_relup_failed(detail),
-    do: diagnostic("E126", :upgrade_relup_failed, "Hot code upgrade failed: #{display_value(detail)}", %{detail: detail})
+    do:
+      diagnostic("E126", :upgrade_relup_failed, "Hot code upgrade failed: #{display_value(detail)}", %{detail: detail})
 
   def file_write(path, reason),
     do:

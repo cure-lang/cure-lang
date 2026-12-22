@@ -150,3 +150,10 @@ is only necessary for parts of `:application` this surface does not cover.
 The `app` macro expands to ordinary `lift module`, `callback`, and checked
 algebra syntax. It does not use an OTP-specific compiler branch, source-string
 compilation, or direct code-server loading.
+
+## Hot Code Upgrades
+
+Once you have built an initial release with `cure release`, you can upgrade it
+in place with `cure release --upgrade-from <old_vsn>`. See
+[`HOT_UPGRADE.md`](HOT_UPGRADE.md) for the full typed `.appup`/`relup`
+workflow, SMT-verified state migrations, and live reload guide.

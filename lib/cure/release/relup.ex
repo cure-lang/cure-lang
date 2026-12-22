@@ -28,8 +28,7 @@ defmodule Cure.Release.Relup do
     systools_opts = [
       {:path, paths},
       {:outdir, String.to_charlist(out_dir)},
-      :silent,
-      :no_warn_sasl
+      :silent
     ]
 
     up_from = [old_rel_base]
@@ -61,8 +60,7 @@ defmodule Cure.Release.Relup do
 
       other ->
         {:error,
-         {:upgrade_relup_failed,
-          %{message: "Unexpected return from `:systools.make_relup/4`: #{inspect(other)}"}}}
+         {:upgrade_relup_failed, %{message: "Unexpected return from `:systools.make_relup/4`: #{inspect(other)}"}}}
     end
   end
 
@@ -98,8 +96,7 @@ defmodule Cure.Release.Relup do
 
       {:error, module, reason} ->
         {:error,
-         {:upgrade_relup_failed,
-          %{message: "`:systools.make_tar/2` failed: #{format_systools_error(module, reason)}"}}}
+         {:upgrade_relup_failed, %{message: "`:systools.make_tar/2` failed: #{format_systools_error(module, reason)}"}}}
     end
   end
 

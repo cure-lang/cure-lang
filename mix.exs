@@ -233,6 +233,7 @@ defmodule Cure.MixProject do
         "docs/FSM_GUIDE.md",
         "docs/SUPERVISION.md",
         "docs/APP.md",
+        "docs/HOT_UPGRADE.md",
         "docs/DOC.md",
         "docs/STDLIB.md",
         "docs/TRUSTED.md",
@@ -305,6 +306,7 @@ defmodule Cure.MixProject do
         "docs/FSM_GUIDE.md",
         "docs/SUPERVISION.md",
         "docs/APP.md",
+        "docs/HOT_UPGRADE.md",
         "docs/PROTOCOL.md",
         "docs/TEMPORAL.md"
       ],
