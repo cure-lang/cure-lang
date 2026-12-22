@@ -141,6 +141,10 @@ defmodule Cure.DiagnosticExerciserTest do
       {"non-concrete bound", "E093", {:bounded_bound_not_concrete, {:var, 0}}},
       {"cyclic type aliases", "E105", {:cyclic_typealiases, ["A", "B", "A"]}},
       {"module identity missing", "E123", {:module_identity_missing, "demo.cure"}},
+      {"unmigrated state", "E124", {:unmigrated_state, %{module: "Demo.Counter", old_state: "Int", new_state: "Record"}}},
+      {"migration violates invariant", "E125",
+       {:migration_violates_invariant, %{module: "Demo.Counter", invariant: "x >= 0", counterexample: "x = -1"}}},
+      {"upgrade relup failed", "E126", {:upgrade_relup_failed, %{message: "previous release 0.1.0 not found"}}},
       {"character bound missing", "E093", {:char_literal_needs_bounded, 97}},
       {"character range failure", "E093", {:char_literal_out_of_range, 0x110000}},
       {"extern returns union", "E093", {:extern_returns_union, :foreign, {:union, []}}},
@@ -386,6 +390,10 @@ defmodule Cure.DiagnosticExerciserTest do
       {:file_read, Operational.file_read("demo.cure", :enoent)},
       {:file_write, Operational.file_write("demo.cure", :eacces)},
       {:module_identity_missing, Operational.module_identity_missing("demo.cure")},
+      {:unmigrated_state, Operational.unmigrated_state(%{module: "Demo.Counter", old_state: "Int", new_state: "Record"})},
+      {:migration_violates_invariant,
+       Operational.migration_violates_invariant(%{module: "Demo.Counter", invariant: "x >= 0", counterexample: "x = -1"})},
+      {:upgrade_relup_failed, Operational.upgrade_relup_failed(%{message: "previous release 0.1.0 not found"})},
       {:dependency, Operational.dependency(:locked)},
       {:command, Operational.command_failure("compile", :failed)},
       {:migration_warning,
@@ -443,7 +451,7 @@ defmodule Cure.DiagnosticExerciserTest do
              )
 
     assert operational_codes ==
-             ~w[E095 E096 E123 E097 E098 W001 W000 E068 E070 E065 E066 E067 E069 E041 E042 E038 E039 E040 E030 E008 W002 W003 E099 E100 E101]
+             ~w[E095 E096 E123 E124 E125 E126 E097 E098 W001 W000 E068 E070 E065 E066 E067 E069 E041 E042 E038 E039 E040 E030 E008 W002 W003 E099 E100 E101]
 
     registered_codes = Cure.Diagnostic.Registry.reachable() |> Enum.map(& &1.code) |> MapSet.new()
     covered_codes = MapSet.new(compiler_codes ++ operational_codes)

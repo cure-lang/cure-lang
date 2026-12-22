@@ -76,6 +76,11 @@ defmodule Cure.CLI do
           registry: :string,
           include_erts: :boolean,
           overwrite: :boolean,
+          upgrade_from: :string,
+          dry_run: :boolean,
+          strict_smt: :boolean,
+          tar: :boolean,
+          with_proof: :boolean,
           title: :string,
           main: :string,
           extras: :keep,
@@ -3132,18 +3137,35 @@ defmodule Cure.CLI do
           [
             include_erts: Keyword.get(opts, :include_erts, false),
             output_dir: Keyword.get(opts, :output_dir),
-            overwrite: Keyword.get(opts, :overwrite, true)
+            overwrite: Keyword.get(opts, :overwrite, true),
+            dry_run: Keyword.get(opts, :dry_run, false),
+            strict_smt: Keyword.get(opts, :strict_smt, false),
+            tar: Keyword.get(opts, :tar, false),
+            emit_proof_receipt: Keyword.get(opts, :with_proof, false)
           ]
           |> Enum.reject(fn {_k, v} -> is_nil(v) end)
 
-        case Cure.Release.build(project, release_opts) do
-          {:ok, dir} ->
-            info("Release built: #{dir}")
+        case Keyword.get(opts, :upgrade_from) do
+          nil ->
+            case Cure.Release.build(project, release_opts) do
+              {:ok, dir} ->
+                info("Release built: #{dir}")
 
-          {:error, reason} ->
-            error_diagnostic(Cure.Diagnostic.Operational.command_failure("cure release", reason))
+              {:error, reason} ->
+                report_release_error(reason)
+                exit({:shutdown, 1})
+            end
 
-            exit({:shutdown, 1})
+          from ->
+            case Cure.Release.upgrade(project, from, release_opts) do
+              {:ok, dir, upgrade_result} ->
+                info("Release built: #{dir}")
+                info(Cure.Release.Upgrade.format_summary(upgrade_result))
+
+              {:error, reason} ->
+                report_release_error(reason)
+                exit({:shutdown, 1})
+            end
         end
 
       {:error, :no_project_file} ->
@@ -3155,6 +3177,15 @@ defmodule Cure.CLI do
 
         exit({:shutdown, 1})
     end
+  end
+
+  defp report_release_error({tag, _detail} = reason)
+       when tag in [:unmigrated_state, :migration_violates_invariant, :upgrade_relup_failed] do
+    error_diagnostic(Cure.Diagnostic.Operational.from_error(reason))
+  end
+
+  defp report_release_error(reason) do
+    error_diagnostic(Cure.Diagnostic.Operational.command_failure("cure release", reason))
   end
 
   defp cmd_keys_list do
@@ -3221,6 +3252,10 @@ defmodule Cure.CLI do
       --registry URL         Override registry base URL
       --include-erts         `cure release --include-erts` bundles ERTS
       --overwrite            `cure release --overwrite` wipes output dir (default)
+      --upgrade-from VSN     `cure release --upgrade-from 0.1.0` builds typed appup/relup
+      --dry-run              `cure release --upgrade-from 0.1.0 --dry-run` verifies without writing
+      --strict-smt           Fail closed if an SMT state invariant cannot be proven
+      --tar                  Emit a release `.tar.gz` archive via `:systools.make_tar/2`
       --target TARGET        `cure export-types --target` (default: protobuf);
                              `cure audit trust --target atomvm`
       --format FORMAT        `cure audit trust --format` text (default) | json

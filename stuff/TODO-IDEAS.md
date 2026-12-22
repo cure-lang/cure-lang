@@ -61,11 +61,15 @@ SMT for branching/looping. Add `E056 Protocol Violation`.
   refinement-typed `Matched(n)` results so callers can destructure
   capture groups safely.
 
-### 9. Typed hot code upgrades
+### 9. Typed hot code upgrades  [shipped]
 `cure release --upgrade-from 0.1.0` diffs the new release against
-the previous `.rel` and generates a typed `.appup`. SMT-verified
-state migration functions. New error codes `E057 Unmigrated State`,
-`E058 Migration Violates Invariant`.
+the previous `.rel` and generates a typed `.appup` and OTP `relup`
+via `:systools.make_relup/4`. SMT-verified state migration functions
+via Z3 (`Cure.SMT.Process`). Shipped: `Cure.Release.Snapshot`,
+`Cure.Release.Diff`, `Cure.Release.MigrationVerifier`,
+`Cure.Release.Appup`, `Cure.Release.Relup`, `Cure.Release.Upgrade`,
+error codes `E124` (Unmigrated State), `E125` (Migration Violates
+Invariant), `E126` (Relup Generation Failed), and `docs/HOT_UPGRADE.md`.
 
 ## Developer UX -- polish that users feel
 

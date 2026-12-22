@@ -51,7 +51,7 @@ defmodule Cure.Diagnostic.Registry do
   alias Cure.Diagnostic.Registry.Entry
 
   @retired ~w[E001 E002 E004 E005 E006 E007 E009 E010 E012 E015 E016 E017 E018 E019 E020 E023 E024 E025 E027 E028 E029 E031 E032 E033 E034 E036 E037 E063 E071 E072 E073 E074 E075 E079 E080 E085 E086 H083 H084 W081 W082 W088]
-  @operational ~w[E008 E030 E038 E039 E040 E041 E042 E065 E066 E067 E068 E069 E070 E095 E096 E097 E098 E099 E100 E101 E123 W000 W001 W002 W003]
+  @operational ~w[E008 E030 E038 E039 E040 E041 E042 E065 E066 E067 E068 E069 E070 E095 E096 E097 E098 E099 E100 E101 E123 E124 E125 E126 W000 W001 W002 W003]
   @retirement_reasons %{
     "E001" => "No first-party producer remains; contextual E093 is the active type-mismatch path.",
     "E002" => "No first-party producer remains; unresolved value names are reported as contextual E091 diagnostics.",
@@ -185,6 +185,9 @@ defmodule Cure.Diagnostic.Registry do
     "E121" => :bind_pipe_monad_mismatch,
     "E122" => :bind_pipe_no_monad,
     "E123" => :module_identity_missing,
+    "E124" => :unmigrated_state,
+    "E125" => :migration_violates_invariant,
+    "E126" => :upgrade_relup_failed,
     "H001" => :nested_match_to_bind_pipe,
     "H002" => :nested_calls_to_pipe,
     "H003" => :bool_match_to_pickup,
@@ -1740,6 +1743,45 @@ defmodule Cure.Diagnostic.Registry do
     module it lifts. Wrap the declarations in `mod <Name>`, or make the file a
     macro container, so the file's identity is explicit.
     """,
+    "E124" => """
+    E124: Unmigrated State in Hot Code Upgrade
+
+    A stateful process (`actor` or `fsm`) changed its `State` type between the
+    previous release and the new release, but does not provide a compatible
+    state migration (`code_change` or `migrate`).
+
+    Hot-upgrading a live BEAM process without transforming its in-memory state
+    would leave the new code operating on values of the old `State` type,
+    breaking type soundness at runtime.
+
+    Fix: add a `code_change` handler (or `migrate(old: OldState) -> State`
+    function) that converts values of the previous `State` type into the new
+    `State` type.
+    """,
+    "E125" => """
+    E125: State Migration Violates Invariant
+
+    The SMT verifier found a counterexample where a stateful module's
+    `code_change` / `migrate` function can transform a valid state from the
+    previous release into a value that violates a refinement predicate or
+    invariant required by the new `State` type.
+
+    Fix: strengthen the migration logic (for example by clamping, defaulting,
+    or mapping out-of-range values) so that every valid old state maps to a
+    value satisfying the new `State` invariant.
+    """,
+    "E126" => """
+    E126: Hot Code Upgrade Relup Generation Failed
+
+    Generating or validating the OTP `.appup` / `relup` upgrade instructions
+    between the previous release and the new release failed (for example, the
+    previous release `.rel` file could not be found, or `:systools.make_relup/4`
+    rejected the upgrade specification).
+
+    Fix: verify the `--upgrade-from` version or path points to an intact
+    previous release built by `cure release`, and check the underlying OTP
+    `systools` message.
+    """,
     "W000" => """
     W000: Compiler Warning
 
@@ -2089,6 +2131,9 @@ defmodule Cure.Diagnostic.Registry do
   defp stable_key("E121", _title), do: :bind_pipe_monad_mismatch
   defp stable_key("E122", _title), do: :bind_pipe_no_monad
   defp stable_key("E123", _title), do: :module_identity_missing
+  defp stable_key("E124", _title), do: :unmigrated_state
+  defp stable_key("E125", _title), do: :migration_violates_invariant
+  defp stable_key("E126", _title), do: :upgrade_relup_failed
 
   @tip_codes ~w(H001 H002 H003 H004 H005 H006 H007 H008 H009 H010 H011 H012 H013 H014 H015 H016 H017 H018 H019 H020 H021)
 
@@ -2172,7 +2217,7 @@ defmodule Cure.Diagnostic.Registry do
   defp producers(code) when code in @retired, do: []
 
   defp producers(code)
-       when code in ~w[E030 E038 E039 E040 E041 E042 E065 E066 E067 E068 E069 E070 E095 E096 E097 E098 E099 E100 E123 W000 W001 W002 W003],
+       when code in ~w[E030 E038 E039 E040 E041 E042 E065 E066 E067 E068 E069 E070 E095 E096 E097 E098 E099 E100 E123 E124 E125 E126 W000 W001 W002 W003],
        do: [:operational]
 
   defp producers(code) when code in ~w[E011 E014], do: [:elaboration]
@@ -2297,7 +2342,7 @@ defmodule Cure.Diagnostic.Registry do
   defp subsystem("E092"), do: :macros
   defp subsystem("E093"), do: :elaboration
   defp subsystem("E094"), do: :parser
-  defp subsystem(code) when code in ~w[E095 E096 E097 E098 E099 E100 E123], do: :operations
+  defp subsystem(code) when code in ~w[E095 E096 E097 E098 E099 E100 E123 E124 E125 E126], do: :operations
   defp subsystem("W" <> _), do: :analysis
   defp subsystem("H" <> _), do: :analysis
   defp subsystem(_code), do: :compiler

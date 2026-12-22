@@ -1186,6 +1186,15 @@ defmodule Cure.Diagnostic.Adapter do
   def from_error({:module_identity_missing, path}, _opts),
     do: Cure.Diagnostic.Operational.module_identity_missing(path)
 
+  def from_error({:unmigrated_state, detail}, _opts),
+    do: Cure.Diagnostic.Operational.unmigrated_state(detail)
+
+  def from_error({:migration_violates_invariant, detail}, _opts),
+    do: Cure.Diagnostic.Operational.migration_violates_invariant(detail)
+
+  def from_error({:upgrade_relup_failed, detail}, _opts),
+    do: Cure.Diagnostic.Operational.upgrade_relup_failed(detail)
+
   def from_error({:module_identity_mismatch, requested, declared, path}, opts),
     do: NameAdapter.from_error({:module_identity_mismatch, requested, declared, path}, opts)
 

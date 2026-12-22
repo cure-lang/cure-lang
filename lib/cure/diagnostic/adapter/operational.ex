@@ -104,6 +104,10 @@ defmodule Cure.Diagnostic.Adapter.Operational do
   def from_error({:compile_failed, reason}, opts),
     do: Cure.Diagnostic.Adapter.from_error(reason, opts)
 
+  def from_error({:unmigrated_state, detail}, _opts), do: unmigrated_state(detail)
+  def from_error({:migration_violates_invariant, detail}, _opts), do: migration_violates_invariant(detail)
+  def from_error({:upgrade_relup_failed, detail}, _opts), do: upgrade_relup_failed(detail)
+
   def from_error({:release_build_failed, details}, _opts),
     do:
       diagnostic("E098", :command_failure, "Release script generation failed.", %{
@@ -204,6 +208,60 @@ defmodule Cure.Diagnostic.Adapter.Operational do
   # code unable to tell a permissions problem from a source-shape problem.
   def module_identity_missing(path),
     do: diagnostic("E123", :module_identity_missing, "`#{path}` declares no module identity", %{path: path})
+
+  def unmigrated_state(detail) when is_map(detail) do
+    mod = Map.get(detail, :module, "unknown")
+    old_state = Map.get(detail, :old_state, "unknown")
+    new_state = Map.get(detail, :new_state, "unknown")
+    reason = Map.get(detail, :reason, "missing state migration (`code_change` or `migrate`)")
+
+    diagnostic(
+      "E124",
+      :unmigrated_state,
+      "Hot upgrade for `#{mod}` changes `State` from `#{old_state}` to `#{new_state}` without a compatible migration: #{reason}.",
+      detail
+    )
+  end
+
+  def unmigrated_state(detail),
+    do: diagnostic("E124", :unmigrated_state, "Unmigrated state in hot code upgrade: #{display_value(detail)}", %{detail: detail})
+
+  def migration_violates_invariant(detail) when is_map(detail) do
+    mod = Map.get(detail, :module, "unknown")
+    invariant = Map.get(detail, :invariant, "new state invariant")
+    counterexample = Map.get(detail, :counterexample)
+
+    suffix =
+      if is_binary(counterexample) and counterexample != "" do
+        " (counterexample: #{counterexample})"
+      else
+        ""
+      end
+
+    diagnostic(
+      "E125",
+      :migration_violates_invariant,
+      "State migration for `#{mod}` violates `#{invariant}`#{suffix}.",
+      detail
+    )
+  end
+
+  def migration_violates_invariant(detail),
+    do:
+      diagnostic(
+        "E125",
+        :migration_violates_invariant,
+        "State migration violates invariant: #{display_value(detail)}",
+        %{detail: detail}
+      )
+
+  def upgrade_relup_failed(detail) when is_map(detail) do
+    msg = Map.get(detail, :message) || display_value(detail)
+    diagnostic("E126", :upgrade_relup_failed, "Hot code upgrade failed: #{msg}", detail)
+  end
+
+  def upgrade_relup_failed(detail),
+    do: diagnostic("E126", :upgrade_relup_failed, "Hot code upgrade failed: #{display_value(detail)}", %{detail: detail})
 
   def file_write(path, reason),
     do:
@@ -490,6 +548,9 @@ defmodule Cure.Diagnostic.Adapter.Operational do
   defp title(:file_read), do: "Could not read file"
   defp title(:file_write), do: "Could not write file"
   defp title(:module_identity_missing), do: "Source declares no module identity"
+  defp title(:unmigrated_state), do: "Unmigrated state in hot code upgrade"
+  defp title(:migration_violates_invariant), do: "State migration violates invariant"
+  defp title(:upgrade_relup_failed), do: "Hot code upgrade relup generation failed"
   defp title(:dependency_resolution), do: "Dependency resolution failed"
   defp title(:command_failure), do: "Command failed"
   defp title(:export_type_unmappable), do: "Type cannot cross this boundary"

@@ -21,13 +21,13 @@ defmodule Cure.Release do
   `include_erts: true` or set `[release].include_erts = true` to
   include it.
 
-  ## Non-goals (v0.26.0)
+  ## Hot code upgrades
 
-    * Hot code upgrades (`appup` / `relup`).
-    * Distillery-style tarballs, Docker images, etc.
-    * Automatic app closure discovery for arbitrary Hex dependencies
-      that are not Cure deps -- users list extras explicitly under
-      `[release].applications`.
+  Pass `upgrade_from: "<old_vsn>"` (or a path to an earlier release / `.rel`
+  file) to `build/2`, or call `Cure.Release.upgrade/3`, to diff the new release
+  against the previous one, verify typed state migrations (including Z3 SMT
+  invariant checks), emit `<app>.appup` files, and compile `releases/<vsn>/relup`
+  via `:systools.make_relup/4`.
   """
 
   @default_vm_args """
@@ -61,10 +61,57 @@ defmodule Cure.Release do
     * `:extra_apps`   -- list of atom app names to append to the
       release's top-level applications list.
     * `:overwrite`    -- when `true`, delete the output directory before
-      writing. Defaults to `true`.
+      writing. Defaults to `true` (automatically disabled when `:upgrade_from`
+      is set so prior release versions in the same directory are preserved).
+    * `:upgrade_from` -- previous release version (e.g. `"0.1.0"`) or path to
+      an earlier release / `.rel` file to generate typed `.appup` and `relup`
+      upgrade artifacts from.
+    * `:dry_run`      -- when `true` with `:upgrade_from`, verify migrations
+      without writing `.appup`/`relup`.
+    * `:strict_smt`   -- when `true`, fail closed if an SMT invariant cannot
+      be proven.
+    * `:tar`          -- when `true` with `:upgrade_from`, also build a
+      `.tar.gz` release archive via `:systools.make_tar/2`.
   """
   @spec build(Cure.Project.t(), keyword()) :: {:ok, String.t()} | {:error, term()}
   def build(%Cure.Project{} = project, opts \\ []) do
+    case Keyword.get(opts, :upgrade_from) do
+      nil ->
+        build_fresh(project, opts)
+
+      from ->
+        with {:ok, release_dir, _upgrade_result} <- upgrade(project, from, opts) do
+          {:ok, release_dir}
+        end
+    end
+  end
+
+  @doc """
+  Build a new release and generate typed hot code upgrade artifacts (`.appup`
+  and `relup`) from `upgrade_from` (a version string under the same release
+  directory, a path to another release directory, or a direct `.rel` path).
+
+  Returns `{:ok, release_dir, upgrade_result}` on success, or `{:error, reason}`
+  (including `E124` unmigrated state, `E125` invariant violation, or `E126`
+  relup generation failure).
+  """
+  @spec upgrade(Cure.Project.t(), String.t(), keyword()) ::
+          {:ok, String.t(), Cure.Release.Upgrade.upgrade_result()} | {:error, term()}
+  def upgrade(%Cure.Project{} = project, upgrade_from, opts \\ []) when is_binary(upgrade_from) do
+    with {:ok, release} <- resolve_release(project, opts),
+         release_dir <- release_dir(project, release, opts),
+         {:ok, old_snap} <- Cure.Release.Snapshot.load(release_dir, upgrade_from),
+         :ok <- validate_upgrade_versions(old_snap.vsn, release.vsn),
+         # Preserve existing release versions & lib/<app>-<old_vsn> in place
+         build_opts = Keyword.put(opts, :overwrite, false),
+         {:ok, release_dir} <- build_fresh(project, build_opts),
+         {:ok, new_snap} <- Cure.Release.Snapshot.load(release_dir, release.vsn),
+         {:ok, upgrade_result} <- Cure.Release.Upgrade.generate(old_snap, new_snap, opts) do
+      {:ok, release_dir, upgrade_result}
+    end
+  end
+
+  defp build_fresh(%Cure.Project{} = project, opts) do
     with {:ok, compile_result} <- compile_project(project, opts),
          {:ok, release} <- resolve_release(project, opts),
          release_dir <- release_dir(project, release, opts),
@@ -80,6 +127,19 @@ defmodule Cure.Release do
       {:ok, release_dir}
     end
   end
+
+  defp validate_upgrade_versions(old_vsn, new_vsn) when old_vsn == new_vsn do
+    {:error,
+     {:upgrade_relup_failed,
+      %{
+        message:
+          "Cannot upgrade release from `#{old_vsn}` to the same version `#{new_vsn}`; bump the version in `Cure.toml`.",
+        old_vsn: old_vsn,
+        new_vsn: new_vsn
+      }}}
+  end
+
+  defp validate_upgrade_versions(_old_vsn, _new_vsn), do: :ok
 
   defp maybe_write_proof_receipt(release, project, release_dir, opts) do
     if Keyword.get(opts, :emit_proof_receipt, false) do
@@ -841,9 +901,9 @@ defmodule Cure.Release do
 
   # -- sys.config ------------------------------------------------------------
 
-  defp write_sys_config(%{sys_config: src}, project, release_dir) when is_binary(src) do
+  defp write_sys_config(%{sys_config: src, vsn: vsn}, project, release_dir) when is_binary(src) do
     src_path = Path.expand(src, project.root)
-    dest = Path.join(release_dir, "releases/#{destination_vsn(release_dir)}/sys.config")
+    dest = Path.join(release_dir, "releases/#{vsn}/sys.config")
 
     case File.read(src_path) do
       {:ok, contents} ->
@@ -855,8 +915,8 @@ defmodule Cure.Release do
     end
   end
 
-  defp write_sys_config(_release, project, release_dir) do
-    dest = Path.join(release_dir, "releases/#{destination_vsn(release_dir)}/sys.config")
+  defp write_sys_config(%{vsn: vsn}, project, release_dir) do
+    dest = Path.join(release_dir, "releases/#{vsn}/sys.config")
     env = (project.application && Map.get(project.application, :env, %{})) || %{}
     app_atom = String.to_atom(Cure.Project.app_name_for(project))
 
@@ -924,14 +984,6 @@ defmodule Cure.Release do
       {:discard_threshold_periodic_check, 30_000},
       {:metadata, []}
     ]
-  end
-
-  defp destination_vsn(release_dir) do
-    # The release_dir/releases/ directory always has exactly one vsn
-    # subdirectory at this point; use it.
-    Path.join(release_dir, "releases")
-    |> File.ls!()
-    |> List.first() || "0.1.0"
   end
 
   # -- vm.args ---------------------------------------------------------------
