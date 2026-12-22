@@ -26,6 +26,22 @@ defmodule Cure.Notebook.CacheTest do
     end
   end
 
+  describe "path_for/1" do
+    test "strips both segments of the .cure.md extension" do
+      assert Cache.path_for("tour.cure.md") == "tour.cnb"
+      assert Cache.path_for("/tmp/demo.cure.md") == "/tmp/demo.cnb"
+    end
+
+    test "falls back to stripping the final extension" do
+      assert Cache.path_for("notes.md") == "notes.cnb"
+      assert Cache.path_for("notes.txt") == "notes.cnb"
+    end
+
+    test "leaves a name with no extension alone" do
+      assert Cache.path_for("notes") == "notes.cnb"
+    end
+  end
+
   describe "build/3" do
     test "stamps every cell with a hash and its result" do
       results = Notebook.run(@markdown, quiet: true)

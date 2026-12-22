@@ -98,6 +98,31 @@ defmodule Cure.Notebook.Cache do
   end
 
   @doc """
+  The `.cnb` cache path for a notebook source path.
+
+  A notebook's extension is two segments (`.cure.md`), so a single
+  `Path.rootname/2` is not enough -- it would leave `tour.cure` and yield
+  `tour.cure.cnb`. Strip the `.cure.md` suffix when present, else just the
+  final extension.
+
+      iex> Cure.Notebook.Cache.path_for("tour.cure.md")
+      "tour.cnb"
+
+      iex> Cure.Notebook.Cache.path_for("notes.md")
+      "notes.cnb"
+  """
+  @spec path_for(Path.t()) :: Path.t()
+  def path_for(path) when is_binary(path) do
+    base =
+      case String.replace_suffix(path, ".cure.md", "") do
+        ^path -> Path.rootname(path, Path.extname(path))
+        stripped -> stripped
+      end
+
+    base <> ".cnb"
+  end
+
+  @doc """
   Write a cache map to a `.cnb` file.
   """
   @spec save(t(), Path.t()) :: :ok | {:error, term()}

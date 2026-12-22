@@ -1587,9 +1587,9 @@ defmodule Cure.CLI do
   end
 
   # The `.cnb` cache lives beside the notebook: `tour.cure.md` -> `tour.cnb`.
-  defp notebook_cache_path(path) do
-    Path.rootname(path, Path.extname(path)) <> ".cnb"
-  end
+  # The naming rule lives with the cache (`Cure.Notebook.Cache.path_for/1`) so
+  # it is unit-tested rather than buried in the CLI.
+  defp notebook_cache_path(path), do: Cure.Notebook.Cache.path_for(path)
 
   # `--edited N` restricts the run to the cells the edit to cell N
   # invalidated. The graph is built from the same source that will be run.
