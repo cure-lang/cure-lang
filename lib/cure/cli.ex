@@ -97,6 +97,8 @@ defmodule Cure.CLI do
           mode: :string,
           history: :string,
           no_history: :boolean,
+          edited: :integer,
+          watch: :boolean,
           error_device: :string
         ],
         aliases: [o: :output_dir, v: :verbose, V: :version, h: :help, f: :filter, t: :template]
@@ -1502,30 +1504,85 @@ defmodule Cure.CLI do
   # `cure notebook run <file.cure.md>` -- evaluate every `cure` fenced block in
   # a Markdown notebook, top-to-bottom, against one stateful session. See
   # `Cure.Notebook` for the document format and evaluation model.
+  #
+  # `--watch` re-runs on every save. The dependency graph
+  # (`Cure.Notebook.Graph`) decides which cells an edit invalidated, and the
+  # banner names them so the user can see why a cell re-ran.
   defp cmd_notebook_run(path, opts) do
-    _ = opts
-
     unless File.regular?(path) do
       error_diagnostic(Cure.Diagnostic.Operational.file_read(path, :enoent))
       exit({:shutdown, 1})
     end
 
-    source =
-      case File.read(path) do
-        {:ok, s} ->
-          s
+    if Keyword.get(opts, :watch, false) do
+      notebook_watch(path, opts)
+    else
+      notebook_run_once(path, opts)
+    end
+  end
 
-        {:error, reason} ->
-          error_diagnostic(Cure.Diagnostic.Operational.file_read(path, reason))
-          exit({:shutdown, 1})
-      end
+  defp notebook_run_once(path, opts) do
+    source = notebook_source!(path)
 
-    results = Cure.Notebook.run(source, path: path, io: :stdio, project_dir: File.cwd!())
+    run_opts =
+      [path: path, io: :stdio, project_dir: File.cwd!()]
+      |> maybe_put_edited(source, opts)
+
+    results = Cure.Notebook.run(source, run_opts)
 
     if Cure.Notebook.success?(results) do
       :ok
     else
       exit({:shutdown, 1})
+    end
+  end
+
+  # `--edited N` restricts the run to the cells the edit to cell N
+  # invalidated. The graph is built from the same source that will be run.
+  defp maybe_put_edited(run_opts, source, opts) do
+    case Keyword.get(opts, :edited) do
+      nil ->
+        run_opts
+
+      index ->
+        graph = Cure.Notebook.Graph.build(source, path: Keyword.get(run_opts, :path))
+        Keyword.put(run_opts, :only, Cure.Notebook.Graph.invalidated(graph, index))
+    end
+  end
+
+  defp notebook_source!(path) do
+    case File.read(path) do
+      {:ok, s} ->
+        s
+
+      {:error, reason} ->
+        error_diagnostic(Cure.Diagnostic.Operational.file_read(path, reason))
+        exit({:shutdown, 1})
+    end
+  end
+
+  # Poll the notebook file and re-run on every change. The first pass runs
+  # immediately so the user sees output without waiting for a save.
+  defp notebook_watch(path, opts) do
+    poll_ms = Keyword.get(opts, :poll_ms, 500)
+    info("watching #{path} (press Ctrl-C to stop)")
+    notebook_watch_loop(path, poll_ms, nil)
+  end
+
+  defp notebook_watch_loop(path, poll_ms, previous_source) do
+    source = notebook_source!(path)
+
+    if source != previous_source do
+      results = Cure.Notebook.run(source, path: path, io: :stdio, project_dir: File.cwd!())
+
+      unless Cure.Notebook.success?(results) do
+        info("(run failed -- fix the cell above and save again)")
+      end
+
+      notebook_watch_loop(path, poll_ms, source)
+    else
+      Process.sleep(poll_ms)
+      notebook_watch_loop(path, poll_ms, previous_source)
     end
   end
 

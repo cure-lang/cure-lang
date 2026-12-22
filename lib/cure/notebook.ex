@@ -145,19 +145,24 @@ defmodule Cure.Notebook do
     * `:project_dir` -- a Cure project directory to load modules from,
       so cells can call into the project's own code.
     * `:quiet` -- suppress all output. Defaults to `false`.
+    * `:only` -- evaluate only these cell indices (a list), skipping the
+      rest without running them. Used by `rerun/3` to replay just the
+      cells an edit invalidated. Cells not in the list are reported with
+      status `:skipped`.
   """
   @spec run(String.t(), keyword()) :: [result()]
   def run(markdown, opts \\ []) when is_binary(markdown) do
     path = Keyword.get(opts, :path, "nofile.cure.md")
     io = Keyword.get(opts, :io, :stdio)
     quiet? = Keyword.get(opts, :quiet, false)
+    only = Keyword.get(opts, :only)
 
     state = new_state(opts)
 
     markdown
     |> cells(path)
     |> Enum.reduce_while({state, []}, fn cell, {state, acc} ->
-      {result, state} = run_cell(cell, state, opts)
+      {result, state} = run_cell(cell, state, opts, only)
 
       unless quiet? do
         emit(result, io)
@@ -170,6 +175,64 @@ defmodule Cure.Notebook do
     end)
     |> elem(1)
     |> Enum.reverse()
+  end
+
+  @doc """
+  Re-evaluate only the cells an edit invalidated.
+
+  Given the previous run's results and the notebook's current Markdown,
+  this rebuilds the dependency graph, works out which cells the edit
+  invalidated, and replays the whole document against a fresh session --
+  but **only emits output for the invalidated cells**. Cells that kept
+  their previous result are carried over unchanged.
+
+  The replay is still top-to-bottom against one session, because a cell's
+  value depends on the session state built by the cells above it. What
+  selective re-evaluation saves is the *output* and the *result churn*,
+  not the evaluation order: a cell that did not change still has to be
+  re-submitted to rebuild the session that the changed cell runs against.
+
+  Returns `{:ok, results}` where `results` is the merged list -- previous
+  results for untouched cells, fresh results for invalidated ones.
+
+  Options are those of `run/2`, plus:
+
+    * `:edited` -- the cell index that changed. When given, only the
+      cells `Cure.Notebook.Graph.invalidated/2` reports are re-run. When
+      omitted, every cell is re-run (equivalent to `run/2`).
+  """
+  @spec rerun([result()], String.t(), keyword()) :: {:ok, [result()]}
+  def rerun(previous, markdown, opts \\ []) when is_list(previous) and is_binary(markdown) do
+    path = Keyword.get(opts, :path, "nofile.cure.md")
+    edited = Keyword.get(opts, :edited)
+
+    graph = Cure.Notebook.Graph.build(markdown, path: path)
+
+    invalidated =
+      case edited do
+        nil -> Enum.to_list(1..max(graph.cells, 1))
+        index -> Cure.Notebook.Graph.invalidated(graph, index)
+      end
+
+    fresh =
+      markdown
+      |> run(Keyword.put(opts, :only, invalidated))
+      |> Map.new(&{&1.index, &1})
+
+    # A cell outside `:only` came back `:skipped` with no output -- it was
+    # submitted only to rebuild the session, so its *fresh* result carries no
+    # information. Keep the previous result for it instead of letting the
+    # empty one overwrite a real output.
+    replayed = Map.filter(fresh, fn {_index, result} -> result.status != :skipped end)
+
+    merged =
+      previous
+      |> Map.new(&{&1.index, &1})
+      |> Map.merge(replayed)
+      |> Map.values()
+      |> Enum.sort_by(& &1.index)
+
+    {:ok, merged}
   end
 
   # -- Session ----------------------------------------------------------------
@@ -202,13 +265,37 @@ defmodule Cure.Notebook do
 
   # -- Cell execution ---------------------------------------------------------
 
-  defp run_cell(%{tags: tags} = cell, state, _opts) do
+  defp run_cell(%{tags: tags} = cell, state, _opts, only) do
     cond do
       MapSet.member?(tags, "skip") ->
         {%{result_base(cell) | status: :skipped, output: ""}, state}
 
+      # `:only` restricts evaluation to the listed cells. A cell outside the
+      # list is still *submitted* -- the session it builds is what the listed
+      # cells run against -- but its output is suppressed and its result is
+      # reported as skipped, so the caller keeps the previous result for it.
+      is_list(only) and cell.index not in only ->
+        {skipped_result(cell), evaluate_silently(cell, state)}
+
       true ->
         evaluate_cell(cell, state)
+    end
+  end
+
+  defp skipped_result(cell) do
+    %{result_base(cell) | status: :skipped, output: ""}
+  end
+
+  # Submit a cell for its session side effects only, discarding its output.
+  defp evaluate_silently(cell, state) do
+    capture_io(fn ->
+      send(self(), {:cell_state, REPL.__submit__(state, cell.code)})
+    end)
+
+    receive do
+      {:cell_state, s} -> s
+    after
+      0 -> state
     end
   end
 

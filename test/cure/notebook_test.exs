@@ -190,4 +190,100 @@ defmodule Cure.NotebookTest do
       assert hd(results).status == :ok
     end
   end
+
+  describe "only/2 (selective evaluation)" do
+    test "cells outside the list are skipped but still build the session" do
+      markdown = """
+      ```cure
+      fn add(a: Int, b: Int) -> Int = a + b
+      ```
+
+      ```cure
+      add(1, 2)
+      ```
+      """
+
+      # Only cell 2 is requested. Cell 1 must still be submitted, or `add`
+      # would not exist when cell 2 runs.
+      results = Notebook.run(markdown, quiet: true, only: [2])
+
+      assert Enum.at(results, 0).status == :skipped
+      assert Enum.at(results, 1).status == :ok
+      assert Enum.at(results, 1).output =~ "3"
+    end
+
+    test "every cell is skipped when the list is empty" do
+      markdown = """
+      ```cure
+      1 + 1
+      ```
+      """
+
+      results = Notebook.run(markdown, quiet: true, only: [])
+
+      assert hd(results).status == :skipped
+    end
+  end
+
+  describe "rerun/3" do
+    test "carries over untouched cells and refreshes invalidated ones" do
+      markdown = """
+      ```cure
+      fn add(a: Int, b: Int) -> Int = a + b
+      ```
+
+      ```cure
+      add(1, 2)
+      ```
+      """
+
+      first = Notebook.run(markdown, quiet: true)
+      assert Enum.at(first, 1).output =~ "3"
+
+      # Edit cell 1 to multiply instead of add.
+      edited = String.replace(markdown, "a + b", "a * b")
+
+      assert {:ok, merged} = Notebook.rerun(first, edited, quiet: true, edited: 1)
+
+      # Cell 1 changed, so cell 2 re-ran and now reports the new value.
+      assert Enum.at(merged, 1).output =~ "2"
+    end
+
+    test "an edit to a leaf cell leaves the definer's result intact" do
+      markdown = """
+      ```cure
+      fn add(a: Int, b: Int) -> Int = a + b
+      ```
+
+      ```cure
+      add(1, 2)
+      ```
+      """
+
+      first = Notebook.run(markdown, quiet: true)
+      definer_output = Enum.at(first, 0).output
+
+      edited = String.replace(markdown, "add(1, 2)", "add(10, 20)")
+
+      assert {:ok, merged} = Notebook.rerun(first, edited, quiet: true, edited: 2)
+
+      # Cell 1 did not change and nothing depends on cell 2, so its result is
+      # the one from the first run.
+      assert Enum.at(merged, 0).output == definer_output
+      assert Enum.at(merged, 1).output =~ "30"
+    end
+
+    test "omitting :edited re-runs everything" do
+      markdown = """
+      ```cure
+      1 + 1
+      ```
+      """
+
+      first = Notebook.run(markdown, quiet: true)
+
+      assert {:ok, merged} = Notebook.rerun(first, markdown, quiet: true)
+      assert hd(merged).status == :ok
+    end
+  end
 end
