@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Cure.ExportTypesTest do
 
     assert stderr =~ "INVALID COMMAND USAGE [E099]"
     assert stderr =~ "Unknown export target 'json'"
-    assert stderr =~ "Supported targets: protobuf"
+    assert stderr =~ "Supported targets: protobuf, typescript, rust"
     refute stderr =~ "cure.export_types: unknown target"
   end
 

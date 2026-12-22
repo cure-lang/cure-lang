@@ -159,8 +159,8 @@ numbering; each is worth its own detailed spec before promotion:
 - `Std.Describe` -- self-describing types with derivable prose.
 - `cure release --oci` -- OCI image output with BEAM and release
   baked in.
-- Cross-language ADT export (TypeScript, Rust) -- v0.32.0 shipped
-  Protobuf; TypeScript and Rust targets are future work.
+- Cross-language ADT export (TypeScript, Rust) -- shipped. v0.32.0
+  shipped Protobuf; TypeScript and Rust targets landed alongside it.
 
 ## v0.27.0 -- accepted bundle
 

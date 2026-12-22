@@ -182,6 +182,15 @@ defmodule Cure.ExportTypes.Protobuf do
   defp map_type({:type, _meta, "Atom"}), do: "string"
   defp map_type({:type, _meta, "Any"}), do: "bytes"
 
+  # A type application parses to `{:function_call, [name: "List"], [arg]}`,
+  # not `{:type_app, _, "List", [arg]}`. Normalise and reuse the clauses.
+  defp map_type({:function_call, meta, args}) when is_list(meta) and is_list(args) do
+    case Keyword.get(meta, :name) do
+      name when is_binary(name) -> map_type({:type_app, [], name, args})
+      _ -> map_type(nil)
+    end
+  end
+
   defp map_type({:type_app, _meta, "List", [inner]}) do
     "repeated #{map_type(inner)}"
   end
@@ -199,6 +208,14 @@ defmodule Cure.ExportTypes.Protobuf do
     # Emit a warning for unmappable inline Result types in field position.
     emit_e068_warning("Result(T, E) in field position -- use a named wrapper message instead")
     "bytes /* E068: Result(T, E) -- wrap in a named message */"
+  end
+
+  # A type name in a field or alias position parses to `{:variable, _, name}`,
+  # not `{:type, _, name}` -- the `:type` spelling never appears in these
+  # positions, so every named type (including `Int`, `String`, ...) fell
+  # through to the catch-all and emitted `bytes`. Match both.
+  defp map_type({:variable, _meta, name}) when is_binary(name) do
+    map_type({:type, [], name})
   end
 
   defp map_type({:type, _meta, name}) when is_binary(name) do

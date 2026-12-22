@@ -40,6 +40,18 @@ programmatic drivers can tell a failed submission from a successful one
   editable cells, add/remove, Run. Session state lives in a supervised
   `CureSiteWeb.Notebook` GenServer so it survives reconnects; evaluation
   runs in a separate process with a kill timer.
+- **`cure export-types --target typescript` and `--target rust`** --
+  TypeScript `type`/`interface` and Rust `struct`/`enum`/`type` emitters
+  alongside the Protobuf backend. Writing them exposed three bugs in the
+  shared extractor that affected every target: records exported with
+  zero fields (`parse_record` matched the wrong AST node), named types
+  fell through to the catch-all (`{:variable, ...}` vs `{:type, ...}`),
+  and `List(T)`/`Option(T)`/`Result(T,E)` never mapped
+  (`{:function_call, ...}` vs `{:type_app, ...}`). All three fixed.
+- **Site test fixes**: `CureSite.StdlibTest` asserted a hard-coded module
+  count (91 vs 93) -- replaced with real invariants; `CureSiteWeb.EvalTest`
+  was killed by the sandbox's heap cap (`:killed`, indistinguishable from
+  a timeout kill) -- both limits are now configurable via `Eval.eval/2`.
 
 ## Released: v0.39.0 -- Audited Trusted FFI, Ergonomics Sugar & Compiler Tips
 
@@ -241,13 +253,11 @@ Deferred to v0.33.0 and beyond:
 - **Typed hot code upgrades** (`cure release --upgrade-from`,
   `@migration`, E057/E058) -- the appup/relup machinery is large and
   fragile; it continues to get its own cycle.
-- **Automatic PGO instrumentation** -- inject
-  `Cure.PGO.Recorder.tick/1` at every compiled function's entry.
-  v0.31.0 ships the data layer; users who want PGO today drive ticks
-  manually or via `Cure.Profiler`.
-- **`cure export-types --target typescript` and `--target rust`** --
-  the Protobuf backend (v0.32.0) proved the extractor API; additional
-  emitters are additive.
+- **Automatic PGO instrumentation** -- dropped. The `Cure.PGO` data layer
+  was deleted with the classic compiler (see the v0.31.0 note above), so
+  this is a from-scratch feature rather than the small follow-up the
+  bullet once described. `Cure.Profiler` profiles *compilation stages*,
+  not runtime, and is not a substitute.
 
 ## Implemented: v0.30.0 -- John
 

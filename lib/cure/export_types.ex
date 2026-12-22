@@ -9,6 +9,10 @@ defmodule Cure.ExportTypes do
   ## Supported targets
 
     * `:protobuf` -- proto3 `.proto` files via `Cure.ExportTypes.Protobuf`.
+    * `:typescript` -- TypeScript `type` / `interface` declarations via
+      `Cure.ExportTypes.TypeScript`.
+    * `:rust` -- Rust `struct` / `enum` / `type` declarations via
+      `Cure.ExportTypes.Rust`.
 
   ## Usage
 
@@ -24,9 +28,9 @@ defmodule Cure.ExportTypes do
   partial exports are still useful.
   """
 
-  alias Cure.ExportTypes.Protobuf
+  alias Cure.ExportTypes.{Protobuf, Rust, TypeScript}
 
-  @type target :: :protobuf
+  @type target :: :protobuf | :typescript | :rust
   @type type_def :: map()
 
   @doc """
@@ -126,8 +130,8 @@ defmodule Cure.ExportTypes do
     end
   end
 
-  defp collect_type_defs({:type_annotation, meta, _body}) when is_list(meta) do
-    [parse_type_alias(meta)]
+  defp collect_type_defs({:type_annotation, meta, body}) when is_list(meta) do
+    [parse_type_alias(meta, body)]
   end
 
   defp collect_type_defs(_), do: []
@@ -184,12 +188,24 @@ defmodule Cure.ExportTypes do
   defp function_call_name({:function_call, m, _}) when is_list(m), do: Keyword.get(m, :name, "?")
   defp function_call_name(other), do: to_string(other)
 
+  # A `rec` field parses to `{:named_implicit_pat, meta, [type_ast]}` with the
+  # field name in `meta[:name]` -- not `{:param, ...}` / `{:field, ...}`, which
+  # is what this used to match. Those shapes never appear in a `rec` body, so
+  # records exported with **zero fields** and every target emitted an empty
+  # struct/interface/message. Both spellings are kept: the old ones in case a
+  # declaration-shaped node still reaches here, and the real one.
   defp parse_record(meta, body) do
     name = Keyword.get(meta, :name, "Unknown")
     doc = Keyword.get(meta, :doc)
 
     fields =
       Enum.flat_map(body, fn
+        {:named_implicit_pat, pm, [type_ast]} when is_list(pm) ->
+          case Keyword.get(pm, :name) do
+            fname when is_binary(fname) -> [%{name: fname, type: type_ast}]
+            _ -> []
+          end
+
         {:param, pm, fname} ->
           type_ast = Keyword.get(pm, :type)
           [%{name: fname, type: type_ast}]
@@ -205,10 +221,21 @@ defmodule Cure.ExportTypes do
     %{kind: :record, name: name, doc: doc, fields: fields}
   end
 
-  defp parse_type_alias(meta) do
+  # A type alias parses to `{:type_annotation, meta, [rhs_ast]}`: the RHS is the
+  # node's *children*, not `meta[:rhs]` (which does not exist). Reading the
+  # missing key yielded `nil` for every alias, so every target emitted
+  # `unknown` / `()` for the right-hand side.
+  defp parse_type_alias(meta, body) do
     name = Keyword.get(meta, :name, "Unknown")
     doc = Keyword.get(meta, :doc)
-    rhs = Keyword.get(meta, :rhs)
+
+    rhs =
+      case body do
+        [single] -> single
+        many when is_list(many) and many != [] -> many
+        _ -> nil
+      end
+
     %{kind: :alias, name: name, doc: doc, rhs: rhs}
   end
 
@@ -218,5 +245,15 @@ defmodule Cure.ExportTypes do
     Protobuf.emit(defs, source_file: source_file)
   end
 
+  defp emit(:typescript, defs, source_file) do
+    TypeScript.emit(defs, source_file: source_file)
+  end
+
+  defp emit(:rust, defs, source_file) do
+    Rust.emit(defs, source_file: source_file)
+  end
+
   defp emit_filename(:protobuf, base), do: "#{base}.proto"
+  defp emit_filename(:typescript, base), do: "#{base}.ts"
+  defp emit_filename(:rust, base), do: "#{base}.rs"
 end

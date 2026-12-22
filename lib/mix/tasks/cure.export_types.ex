@@ -4,15 +4,17 @@ defmodule Mix.Tasks.Cure.ExportTypes do
 
   ## Usage
 
-      mix cure.export_types [--target protobuf] [--out <dir>] [files...]
+      mix cure.export_types [--target protobuf|typescript|rust] [--out <dir>] [files...]
 
   Without explicit `files`, processes every `lib/**/*.cure` file in the
   current project.
 
   ## Options
 
-    * `--target` -- target language schema. Currently only `protobuf`
-      (proto3) is supported. Default: `protobuf`.
+    * `--target` -- target language schema: `protobuf` (proto3),
+      `typescript` (TypeScript `type` / `interface` declarations), or
+      `rust` (Rust `struct` / `enum` / `type` declarations).
+      Default: `protobuf`.
     * `--out` -- output directory. Default:
       `_build/cure/export/<target>`.
     * `--verbose` / `-v` -- print one line per file processed.
@@ -23,6 +25,12 @@ defmodule Mix.Tasks.Cure.ExportTypes do
 
       # Export all project types to proto3
       mix cure.export_types --target protobuf
+
+      # Export all project types to TypeScript
+      mix cure.export_types --target typescript
+
+      # Export all project types to Rust
+      mix cure.export_types --target rust
 
       # Export specific files only
       mix cure.export_types --target protobuf lib/types.cure lib/events.cure
@@ -98,9 +106,11 @@ defmodule Mix.Tasks.Cure.ExportTypes do
   end
 
   defp parse_target("protobuf"), do: :protobuf
+  defp parse_target("typescript"), do: :typescript
+  defp parse_target("rust"), do: :rust
 
   defp parse_target(other) do
-    Output.usage_error("Unknown export target '#{other}'. Supported targets: protobuf")
+    Output.usage_error("Unknown export target '#{other}'. Supported targets: protobuf, typescript, rust")
   end
 
   defp maybe_put(opts, key, value, pred) do

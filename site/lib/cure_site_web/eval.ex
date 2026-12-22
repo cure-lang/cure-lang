@@ -36,9 +36,24 @@ defmodule CureSiteWeb.Eval do
 
   Returns `{:ok, stdout_output, return_value}` on success,
   or `{:error, error_message}` on compile/runtime failure or timeout.
+
+  Options:
+
+    * `:timeout_ms` -- wall-clock kill timer for the sandboxed process.
+      Defaults to #{@timeout_ms} ms, which is the right budget for the
+      public playground. Tests compile through the full dependent
+      pipeline and pass a larger value.
+
+    * `:max_heap_words` -- per-process heap cap. The VM kills a process
+      that exceeds it, and the exit reason arrives as `:killed` -- which
+      is indistinguishable from a timeout kill. The default
+      #{@max_heap_words} words is enough for a playground snippet but not
+      for the full compiler pipeline, so tests raise it.
   """
-  @spec eval(String.t()) :: result()
-  def eval(source) when is_binary(source) do
+  @spec eval(String.t(), keyword()) :: result()
+  def eval(source, opts \\ []) when is_binary(source) do
+    timeout_ms = Keyword.get(opts, :timeout_ms, @timeout_ms)
+    max_heap_words = Keyword.get(opts, :max_heap_words, @max_heap_words)
     parent = self()
     ref = make_ref()
 
@@ -48,7 +63,7 @@ defmodule CureSiteWeb.Eval do
           result = do_eval(source)
           send(parent, {ref, result})
         end,
-        max_heap_size: @max_heap_words,
+        max_heap_size: max_heap_words,
         message_queue_data: :off_heap
       )
 
@@ -62,10 +77,10 @@ defmodule CureSiteWeb.Eval do
       {:DOWN, ^monitor_ref, :process, ^child, reason} ->
         format_exit_reason(reason)
     after
-      @timeout_ms ->
+      timeout_ms ->
         Process.demonitor(monitor_ref, [:flush])
         Process.exit(child, :kill)
-        {:error, "Evaluation timed out after #{@timeout_ms} ms"}
+        {:error, "Evaluation timed out after #{timeout_ms} ms"}
     end
   end
 

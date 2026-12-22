@@ -6,9 +6,16 @@ defmodule CureSite.StdlibTest do
   test "modules/0 returns all standard library modules" do
     modules = Stdlib.modules()
     assert is_list(modules)
-    assert length(modules) == 91
 
+    # No hard-coded count: the stdlib grows, and a pinned number goes stale
+    # silently (it did -- 91 while there were 93). Assert the invariants that
+    # actually matter: non-empty, unique, sorted, and every entry named.
+    refute Enum.empty?(modules)
     names = Enum.map(modules, & &1.module)
+    assert names == Enum.uniq(names)
+    assert names == Enum.sort(names)
+    assert Enum.all?(names, &is_binary/1)
+
     assert "Std.Core" in names
     assert "Std.Actor" in names
     assert "Std.List" in names
@@ -49,7 +56,10 @@ defmodule CureSite.StdlibTest do
       |> Enum.flat_map(fn {_name, mods} -> mods end)
       |> Enum.map(& &1.module)
 
-    assert length(total_grouped_modules) == 91
+    # Every module `modules/0` reports must appear in exactly one group. That
+    # is the real invariant `groups/0` has to satisfy; a pinned count only
+    # restated the size of the stdlib and went stale the moment it grew.
+    assert Enum.sort(total_grouped_modules) == Enum.sort(Enum.map(Stdlib.modules(), & &1.module))
     assert Enum.uniq(total_grouped_modules) == total_grouped_modules
   end
 
