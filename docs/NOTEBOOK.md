@@ -112,6 +112,21 @@ cell that transitively depends on it. Cells outside that set are still
 *submitted* — they build the session the listed cells run against — but
 their output is suppressed.
 
+## Caching with `.cnb` (`cure notebook build`)
+
+`cure notebook build` runs the notebook and writes a compiled-artifact
+cache beside it (`tour.cure.md` -> `tour.cnb`):
+
+```bash
+cure notebook build examples/tour.cure.md
+```
+
+The `.cnb` file stores each cell's content hash (covering both its code
+and its tags), its last result, and the dependency graph. A subsequent
+`cure notebook run` loads the `.cnb` automatically, re-evaluates only
+the cells that became stale since the last run, and updates the cache.
+Pass `--no-cache` to ignore an existing `.cnb` and force a clean run.
+
 ### What counts as a dependency
 
 The reference scan is syntactic: it walks the parsed AST for variable

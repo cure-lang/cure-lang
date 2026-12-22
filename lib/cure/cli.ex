@@ -60,6 +60,7 @@ defmodule Cure.CLI do
           check: :boolean,
           print: :boolean,
           dry_run: :boolean,
+          diff: :boolean,
           hex: :boolean,
           handle: :string,
           token: :string,
@@ -99,6 +100,7 @@ defmodule Cure.CLI do
           no_history: :boolean,
           edited: :integer,
           watch: :boolean,
+          no_cache: :boolean,
           error_device: :string
         ],
         aliases: [o: :output_dir, v: :verbose, V: :version, h: :help, f: :filter, t: :template]
@@ -1535,7 +1537,8 @@ defmodule Cure.CLI do
       |> maybe_put_edited(source, opts)
 
     results =
-      case notebook_cache_path(path) |> Cure.Notebook.Cache.load() do
+      case !Keyword.get(opts, :no_cache, false) &&
+             notebook_cache_path(path) |> Cure.Notebook.Cache.load() do
         {:ok, cache} ->
           # A `.cnb` exists and parses: run against it, so only the cells the
           # edit invalidated are actually evaluated.
@@ -1543,7 +1546,7 @@ defmodule Cure.CLI do
           _ = Cure.Notebook.Cache.save(updated, notebook_cache_path(path))
           results
 
-        {:error, _} ->
+        _ ->
           Cure.Notebook.run(source, run_opts)
       end
 
@@ -1600,6 +1603,13 @@ defmodule Cure.CLI do
 
       index ->
         graph = Cure.Notebook.Graph.build(source, path: Keyword.get(run_opts, :path))
+
+        if index < 1 or index > graph.cells do
+          usage_error(
+            "Invalid --edited cell index #{index} (notebook has #{graph.cells} #{if graph.cells == 1, do: "cell", else: "cells"})"
+          )
+        end
+
         Keyword.put(run_opts, :only, Cure.Notebook.Graph.invalidated(graph, index))
     end
   end
@@ -1616,27 +1626,50 @@ defmodule Cure.CLI do
   end
 
   # Poll the notebook file and re-run on every change. The first pass runs
-  # immediately so the user sees output without waiting for a save.
+  # immediately so the user sees output without waiting for a save. Subsequent
+  # saves use the dependency graph + in-memory cache (`Cure.Notebook.Cache`)
+  # to re-evaluate only the cells the edit invalidated and announce them.
   defp notebook_watch(path, opts) do
     poll_ms = Keyword.get(opts, :poll_ms, 500)
     info("watching #{path} (press Ctrl-C to stop)")
-    notebook_watch_loop(path, poll_ms, nil)
+    notebook_watch_loop(path, poll_ms, nil, nil)
   end
 
-  defp notebook_watch_loop(path, poll_ms, previous_source) do
+  defp notebook_watch_loop(path, poll_ms, previous_source, cache) do
     source = notebook_source!(path)
 
     if source != previous_source do
-      results = Cure.Notebook.run(source, path: path, io: :stdio, project_dir: File.cwd!())
+      run_opts = [path: path, io: :stdio, project_dir: File.cwd!()]
+
+      {results, next_cache} =
+        case cache do
+          nil ->
+            results = Cure.Notebook.run(source, run_opts)
+            {results, Cure.Notebook.Cache.build(source, results, path: path)}
+
+          existing ->
+            stale = Cure.Notebook.Cache.stale_cells(existing, source, path: path)
+
+            case stale do
+              [] ->
+                info("(no cells invalidated)")
+                {Cure.Notebook.Cache.fresh_results(existing, []) |> Map.values(), existing}
+
+              indices ->
+                info("re-running invalidated cells: #{Enum.join(indices, ", ")}")
+                {:ok, results, updated} = Cure.Notebook.run_cached(existing, source, run_opts)
+                {results, updated}
+            end
+        end
 
       unless Cure.Notebook.success?(results) do
         info("(run failed -- fix the cell above and save again)")
       end
 
-      notebook_watch_loop(path, poll_ms, source)
+      notebook_watch_loop(path, poll_ms, source, next_cache)
     else
       Process.sleep(poll_ms)
-      notebook_watch_loop(path, poll_ms, previous_source)
+      notebook_watch_loop(path, poll_ms, previous_source, cache)
     end
   end
 
@@ -1749,7 +1782,7 @@ defmodule Cure.CLI do
       Keyword.get(opts, :check, false) ->
         fmt_check(cure_files)
 
-      Keyword.get(opts, :dry_run, false) ->
+      Keyword.get(opts, :dry_run, false) or Keyword.get(opts, :diff, false) ->
         fmt_diff(cure_files)
 
       true ->
@@ -2584,6 +2617,13 @@ defmodule Cure.CLI do
   # Green lines (+) are present in `formatted` but not in `original`.
   # Uses `List.myers_difference/2` so the output is minimal and
   # stable. No external tooling required.
+  #
+  # Only *changed* hunks are shown, with `@context` lines of surrounding
+  # context -- the same shape `git diff` produces. Printing every unchanged
+  # line made a one-line reformat of a 200-line file scroll the whole file
+  # past, which is the opposite of what a diff is for.
+  @diff_context 3
+
   defp render_unified_diff(file, original, formatted) do
     orig_lines = String.split(original, "\n")
     fmt_lines = String.split(formatted, "\n")
@@ -2598,16 +2638,93 @@ defmodule Cure.CLI do
     info("#{dim}+++ #{file} (formatted)#{reset}")
 
     List.myers_difference(orig_lines, fmt_lines)
-    |> Enum.each(fn
-      {:eq, lines} ->
-        Enum.each(lines, fn l -> IO.puts("#{dim} #{l}#{reset}") end)
+    |> diff_hunks()
+    |> Enum.each(fn hunk ->
+      info("#{dim}@@ -#{hunk.old_start},#{hunk.old_count} +#{hunk.new_start},#{hunk.new_count} @@#{reset}")
 
-      {:del, lines} ->
-        Enum.each(lines, fn l -> IO.puts("#{red}-#{l}#{reset}") end)
-
-      {:ins, lines} ->
-        Enum.each(lines, fn l -> IO.puts("#{green}+#{l}#{reset}") end)
+      Enum.each(hunk.lines, fn
+        {:eq, l} -> IO.puts("#{dim} #{l}#{reset}")
+        {:del, l} -> IO.puts("#{red}-#{l}#{reset}")
+        {:ins, l} -> IO.puts("#{green}+#{l}#{reset}")
+      end)
     end)
+  end
+
+  # Collapse a myers diff into hunks: runs of changes plus `@diff_context`
+  # unchanged lines either side. Two change runs separated by no more than
+  # `2 * @diff_context` unchanged lines are merged into one hunk, so a pair of
+  # nearby edits reads as a single block instead of two with an orphaned
+  # context line between them.
+  defp diff_hunks(diff) do
+    # Annotate each entry with its exact 1-based line numbers in both files.
+    {entries, _old, _new} =
+      Enum.reduce(diff, {[], 1, 1}, fn
+        {:eq, lines}, {acc, old, new} ->
+          numbered =
+            lines
+            |> Enum.with_index()
+            |> Enum.map(fn {l, i} -> {:eq, l, old + i, new + i} end)
+
+          {acc ++ numbered, old + length(lines), new + length(lines)}
+
+        {:del, lines}, {acc, old, new} ->
+          numbered =
+            lines
+            |> Enum.with_index()
+            |> Enum.map(fn {l, i} -> {:del, l, old + i, new} end)
+
+          {acc ++ numbered, old + length(lines), new}
+
+        {:ins, lines}, {acc, old, new} ->
+          numbered =
+            lines
+            |> Enum.with_index()
+            |> Enum.map(fn {l, i} -> {:ins, l, old, new + i} end)
+
+          {acc ++ numbered, old, new + length(lines)}
+      end)
+
+    # Indices of the changed entries.
+    changed =
+      entries
+      |> Enum.with_index()
+      |> Enum.filter(fn {{tag, _l, _o, _n}, _i} -> tag != :eq end)
+      |> Enum.map(&elem(&1, 1))
+
+    case changed do
+      [] ->
+        []
+
+      _ ->
+        changed
+        |> Enum.map(&{max(&1 - @diff_context, 0), min(&1 + @diff_context, length(entries) - 1)})
+        |> merge_ranges()
+        |> Enum.map(fn {from, to} -> build_hunk(Enum.slice(entries, from..to)) end)
+    end
+  end
+
+  # Merge overlapping or adjacent index ranges.
+  defp merge_ranges(ranges) do
+    ranges
+    |> Enum.sort()
+    |> Enum.reduce([], fn
+      {from, to}, [{pf, pt} | rest] when from <= pt + 1 -> [{pf, max(pt, to)} | rest]
+      range, acc -> [range | acc]
+    end)
+    |> Enum.reverse()
+  end
+
+  defp build_hunk(entries) do
+    old_lines = Enum.filter(entries, fn {tag, _, _, _} -> tag in [:eq, :del] end)
+    new_lines = Enum.filter(entries, fn {tag, _, _, _} -> tag in [:eq, :ins] end)
+
+    %{
+      old_start: entries |> List.first() |> elem(2),
+      old_count: length(old_lines),
+      new_start: entries |> List.first() |> elem(3),
+      new_count: length(new_lines),
+      lines: Enum.map(entries, fn {tag, line, _o, _n} -> {tag, line} end)
+    }
   end
 
   # v0.21.0: `cure fmt --check` runs through the algebra formatter so
@@ -3088,12 +3205,16 @@ defmodule Cure.CLI do
       --edition YYYY         Target language edition for `migrate`
       --title / --main       `cure doc` HTML title and landing page (--extras PATH)
       --raw | --theme NAME   `cure repl` terminal mode, theme, --mode emacs|vi, --history PATH, --no-history
+      --edited N             `cure notebook run --edited N` re-runs only cell N and its dependents
+      --watch                `cure notebook run --watch` re-runs invalidated cells on every save
+      --no-cache             `cure notebook run --no-cache` ignores an existing .cnb cache
       --lib | --app | --fsm  `cure new` template selector
       --template NAME        `cure new` template by name: lib (default) | app | fsm
       --filter PATTERN       `cure test` filter; `cure draw --filter` lifted|all
       --doctests             `cure test` includes doctests
       --cover                `cure test --cover` emits _build/cure/cover/index.html
       --dry-run              `cure fix --dry-run`, `cure publish --dry-run`
+      --diff                 `cure fmt --diff` prints a unified diff (same as --dry-run)
       --hex                  `cure publish --hex` -- Hex-compatible tarball
       --handle HANDLE        Maintainer handle for `cure publish`
       --token TOKEN          Upload token for `cure publish`

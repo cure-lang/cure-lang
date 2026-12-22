@@ -39,6 +39,8 @@ defmodule CureSiteWeb.Notebook do
   @registry CureSiteWeb.Notebook.Registry
   @supervisor CureSiteWeb.Notebook.Supervisor
   @run_timeout_ms 5_000
+  @max_heap_words 64_000_000
+  @idle_timeout_ms :timer.minutes(30)
 
   # -- Public API --------------------------------------------------------------
 
@@ -76,6 +78,10 @@ defmodule CureSiteWeb.Notebook do
   @spec cells(GenServer.server()) :: [Notebook.cell()]
   def cells(server), do: GenServer.call(server, :cells)
 
+  @doc "Return the last run's results."
+  @spec results(GenServer.server()) :: [Notebook.result()]
+  def results(server), do: GenServer.call(server, :results)
+
   @doc "Replace the cell list (a list of `%{code: ...}` maps)."
   @spec set_cells(GenServer.server(), [map()]) :: :ok
   def set_cells(server, cells) when is_list(cells),
@@ -93,7 +99,10 @@ defmodule CureSiteWeb.Notebook do
   """
   @spec run(GenServer.server(), keyword()) ::
           {:ok, [Notebook.result()]} | {:error, String.t()}
-  def run(server, opts \\ []), do: GenServer.call(server, {:run, opts}, @run_timeout_ms + 1_000)
+  def run(server, opts \\ []) do
+    timeout = Keyword.get(opts, :timeout_ms, @run_timeout_ms)
+    GenServer.call(server, {:run, opts}, timeout + 1_000)
+  end
 
   @doc "The Markdown source of the notebook, in document order."
   @spec markdown(GenServer.server()) :: String.t()
@@ -104,53 +113,79 @@ defmodule CureSiteWeb.Notebook do
   @impl true
   def init(opts) do
     cells = Keyword.get(opts, :cells, [])
+    idle_timeout_ms = Keyword.get(opts, :idle_timeout_ms, @idle_timeout_ms)
 
     {:ok,
      %{
        cells: normalize_cells(cells),
        results: [],
-       cache: nil
-     }}
+       cache: nil,
+       idle_timeout_ms: idle_timeout_ms
+     }, idle_timeout_ms}
   end
 
   @impl true
-  def handle_call(:cells, _from, state), do: {:reply, state.cells, state}
+  def handle_call(:cells, _from, state),
+    do: {:reply, state.cells, state, state.idle_timeout_ms}
 
-  def handle_call(:markdown, _from, state), do: {:reply, to_markdown(state.cells), state}
+  def handle_call(:results, _from, state),
+    do: {:reply, state.results, state, state.idle_timeout_ms}
+
+  def handle_call(:markdown, _from, state),
+    do: {:reply, to_markdown(state.cells), state, state.idle_timeout_ms}
 
   def handle_call({:set_cells, cells}, _from, state) do
-    {:reply, :ok, %{state | cells: normalize_cells(cells)}}
+    {:reply, :ok, %{state | cells: normalize_cells(cells)}, state.idle_timeout_ms}
   end
 
   def handle_call({:run, opts}, _from, state) do
     markdown = to_markdown(state.cells)
 
-    case run_isolated(markdown, state.cache, run_opts(opts)) do
+    case run_isolated(markdown, state.cache, opts) do
       {:ok, results, cache} ->
-        {:reply, {:ok, results}, %{state | results: results, cache: cache}}
+        {:reply, {:ok, results}, %{state | results: results, cache: cache},
+         state.idle_timeout_ms}
 
       {:error, reason} ->
-        {:reply, {:error, reason}, state}
+        {:reply, {:error, reason}, state, state.idle_timeout_ms}
     end
   end
 
-  # Evaluate in a separate process with a hard kill timer, so a cell that
-  # never terminates cannot hang the session. Same technique
-  # `CureSiteWeb.Eval` uses: spawn, monitor, kill on timeout.
+  @impl true
+  def handle_info(:timeout, state) do
+    {:stop, :normal, state}
+  end
+
+  # Evaluate in a separate process with a hard kill timer and heap cap, so a
+  # cell that never terminates or allocates without bound cannot hang or OOM
+  # the session. Same technique `CureSiteWeb.Eval` uses: `spawn_opt` with
+  # `:max_heap_size` + `:monitor`, kill on timeout.
   #
-  # The evaluation must NOT run in the GenServer itself -- a runaway cell
-  # would block every subsequent `cells/1` / `set_cells/2` call, and the
-  # `GenServer.call` timeout in `run/2` would only time out the *caller*,
-  # leaving the work running.
+  # Runs inside a node-local `:global.trans/3` lock so concurrent notebook
+  # sessions do not clobber the process-global `:"Cure.Repl.Session"` BEAM
+  # module mid-evaluation; if the worker crashes or is killed, `:global`
+  # releases the lock automatically.
   defp run_isolated(markdown, cache, opts) do
+    timeout_ms = Keyword.get(opts, :timeout_ms, @run_timeout_ms)
+    max_heap_words = Keyword.get(opts, :max_heap_words, @max_heap_words)
+    eval_opts = run_opts(opts)
     parent = self()
     ref = make_ref()
 
     {pid, monitor} =
-      spawn_monitor(fn ->
-        result = do_run(markdown, cache, opts)
-        send(parent, {ref, result})
-      end)
+      :erlang.spawn_opt(
+        fn ->
+          result =
+            :global.trans(
+              {__MODULE__, :repl_session},
+              fn -> do_run(markdown, cache, eval_opts) end,
+              [node()]
+            )
+
+          send(parent, {ref, result})
+        end,
+        [:monitor, max_heap_size: max_heap_words, message_queue_data: :off_heap]
+      )
 
     receive do
       {^ref, result} ->
@@ -160,10 +195,10 @@ defmodule CureSiteWeb.Notebook do
       {:DOWN, ^monitor, :process, ^pid, reason} ->
         {:error, "evaluation crashed: #{inspect(reason)}"}
     after
-      @run_timeout_ms ->
+      timeout_ms ->
         Process.demonitor(monitor, [:flush])
         Process.exit(pid, :kill)
-        {:error, "evaluation timed out after #{@run_timeout_ms} ms"}
+        {:error, "evaluation timed out after #{timeout_ms} ms"}
     end
   end
 

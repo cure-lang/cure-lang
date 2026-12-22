@@ -170,7 +170,7 @@ defmodule Cure.Notebook do
     |> Enum.reduce_while({state, []}, fn cell, {state, acc} ->
       {result, state} = run_cell(cell, state, opts, only)
 
-      unless quiet? do
+      unless quiet? or silent_ok?(cell, result) do
         emit(result, io)
       end
 
@@ -272,8 +272,14 @@ defmodule Cure.Notebook do
 
     # Only the cells we actually re-run lose their cached result. A stale cell
     # the caller did not ask for keeps its cached output, so it must not be
-    # dropped from the merge.
-    carried = Cure.Notebook.Cache.fresh_results(cache, only)
+    # dropped from the merge. Indices that no longer exist (when the notebook
+    # shrank) are pruned so deleted cells cannot linger in the merged results.
+    current_indices = markdown |> cells(path) |> Enum.map(& &1.index)
+
+    carried =
+      cache
+      |> Cure.Notebook.Cache.fresh_results(only)
+      |> Map.take(current_indices)
 
     fresh =
       markdown
@@ -378,9 +384,13 @@ defmodule Cure.Notebook do
       end
 
     status = cell_status(cell, new_state)
+    output = if status == :ok and MapSet.member?(cell.tags, "silent"), do: "", else: output
 
     {%{result_base(cell) | status: status, output: output}, new_state}
   end
+
+  defp silent_ok?(%{tags: tags}, %{status: :ok}), do: MapSet.member?(tags, "silent")
+  defp silent_ok?(_cell, _result), do: false
 
   # `Cure.REPL.__submit__/2` records whether the submission succeeded in
   # `:last_status` (`:ok` | `:error`) and, on failure, the diagnostic code in

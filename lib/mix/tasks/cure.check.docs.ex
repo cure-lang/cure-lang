@@ -96,8 +96,17 @@ defmodule Mix.Tasks.Cure.Check.Docs do
       Cure.Stdlib.Preload.preload(kind: :all, stdlib_ebin: stdlib_ebin, source_jit: false)
     end
 
+    # `.cure.md` files are stateful notebooks: their cells share a single
+    # session and support `skip` / `silent` tags, so checking them fence-by-
+    # fence as isolated doc snippets would spuriously fail. Partition them out
+    # and verify each notebook via `Cure.Notebook.run_file/2` instead.
+    {notebook_files, markdown_files} =
+      root
+      |> Snippets.markdown_files()
+      |> Enum.split_with(&String.ends_with?(&1, ".cure.md"))
+
     snippets =
-      Enum.flat_map(Snippets.markdown_files(root), &extract_markdown/1) ++
+      Enum.flat_map(markdown_files, &extract_markdown/1) ++
         Enum.flat_map(Snippets.cure_files(root), &extract_cure/1)
 
     # Both stdlib source trees are on the snippet source path. `lib/std` was
@@ -108,7 +117,8 @@ defmodule Mix.Tasks.Cure.Check.Docs do
     snippet_roots = [Path.expand("lib", root), stdlib_source, Path.expand("lib/trusted", root)]
 
     results =
-      Enum.map(snippets, &check(&1, support, snippet_roots, stdlib_ebin, verbose?))
+      Enum.map(snippets, &check(&1, support, snippet_roots, stdlib_ebin, verbose?)) ++
+        Enum.flat_map(notebook_files, &check_notebook(&1, verbose?))
 
     passed = Enum.count(results, &(&1 == :pass))
     failed = Enum.count(results, &(&1 == :fail))
@@ -119,6 +129,28 @@ defmodule Mix.Tasks.Cure.Check.Docs do
 
     if failed > 0 or coverage_failed? do
       exit({:shutdown, 1})
+    end
+  end
+
+  defp check_notebook(path, verbose?) do
+    rel = Path.relative_to_cwd(path)
+
+    case Cure.Notebook.run_file(path, quiet: true) do
+      {:ok, results} ->
+        Enum.map(results, fn
+          %{status: :error, line: line, output: output} ->
+            IO.puts("  FAIL #{rel}:#{line}")
+            if output != "", do: IO.puts(output)
+            :fail
+
+          %{line: line} ->
+            if verbose?, do: IO.puts("  ok   #{rel}:#{line}")
+            :pass
+        end)
+
+      {:error, reason} ->
+        IO.puts("  FAIL #{rel}: #{inspect(reason)}")
+        [:fail]
     end
   end
 

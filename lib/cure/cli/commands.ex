@@ -28,7 +28,7 @@ defmodule Cure.CLI.Commands do
     {"mcp", "", "Start the Model Context Protocol server"},
     {"stdlib", "", "Compile the standard library"},
     {"doc", "[path|dir]", "Generate HTML documentation"},
-    {"fmt", "[path|dir]", "Format .cure source files (algebra by default; --safe, --aggressive, --check)"},
+    {"fmt", "[path|dir]", "Format .cure source files (algebra by default; --safe, --aggressive, --check, --diff)"},
     {"migrate", "[path|dir]", "Port source to an edition (--check, --print, --strict, --edition YYYY)"},
     {"repl", "", "Interactive Cure session (multi-line, :help for commands)"},
     {"notebook", "run|build <file.cure.md>", "Evaluate a Markdown notebook's Cure cells in order"},

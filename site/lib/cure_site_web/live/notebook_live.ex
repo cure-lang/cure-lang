@@ -27,6 +27,7 @@ defmodule CureSiteWeb.NotebookLive do
     {:ok, pid} = Notebook.ensure_started(id)
 
     cells = Notebook.cells(pid)
+    results = pid |> Notebook.results() |> Map.new(&{&1.index, &1})
 
     {:ok,
      socket
@@ -34,7 +35,7 @@ defmodule CureSiteWeb.NotebookLive do
      |> assign(:notebook_id, id)
      |> assign(:notebook, pid)
      |> assign(:cells, cells)
-     |> assign(:results, %{})
+     |> assign(:results, results)
      |> assign(:run_error, nil)}
   end
 
@@ -55,6 +56,19 @@ defmodule CureSiteWeb.NotebookLive do
     {:noreply, assign(socket, :cells, cells)}
   end
 
+  def handle_event("toggle_skip", %{"index" => index}, socket) do
+    target = String.to_integer(index)
+
+    cells =
+      Enum.map(socket.assigns.cells, fn cell ->
+        if cell.index == target, do: %{cell | skip: !cell.skip}, else: cell
+      end)
+
+    :ok = Notebook.set_cells(socket.assigns.notebook, cells)
+
+    {:noreply, assign(socket, :cells, cells)}
+  end
+
   def handle_event("remove_cell", %{"index" => index}, socket) do
     target = String.to_integer(index)
 
@@ -64,9 +78,20 @@ defmodule CureSiteWeb.NotebookLive do
       |> Enum.with_index(1)
       |> Enum.map(fn {cell, i} -> %{cell | index: i} end)
 
+    results =
+      socket.assigns.results
+      |> Enum.reject(fn {i, _res} -> i == target end)
+      |> Map.new(fn {i, res} ->
+        new_i = if i > target, do: i - 1, else: i
+        {new_i, %{res | index: new_i}}
+      end)
+
     :ok = Notebook.set_cells(socket.assigns.notebook, cells)
 
-    {:noreply, assign(socket, :cells, cells)}
+    {:noreply,
+     socket
+     |> assign(:cells, cells)
+     |> assign(:results, results)}
   end
 
   def handle_event("run", _params, socket) do
@@ -106,11 +131,20 @@ defmodule CureSiteWeb.NotebookLive do
             <div class="cure-code-window-bar">
               <span class="cure-code-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
               <span class="cure-code-window-label">cell {cell.index}</span>
+              <label class="ml-auto flex items-center gap-1 text-xs text-base-content/60">
+                <input
+                  type="checkbox"
+                  checked={cell.skip}
+                  phx-click="toggle_skip"
+                  phx-value-index={cell.index}
+                  class="checkbox checkbox-xs"
+                /> skip
+              </label>
               <button
                 type="button"
                 phx-click="remove_cell"
                 phx-value-index={cell.index}
-                class="ml-auto rounded-md px-2 py-1 text-xs text-base-content/60 hover:text-error"
+                class="rounded-md px-2 py-1 text-xs text-base-content/60 hover:text-error"
               >
                 remove
               </button>

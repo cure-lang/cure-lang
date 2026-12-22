@@ -2,9 +2,7 @@ defmodule CureSiteWeb.NotebookLiveTest do
   use CureSiteWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
-  import Phoenix.LiveViewTest
 
-  defp notebook_id
   defp notebook_id, do: "live-#{System.unique_integer([:positive])}"
 
   test "renders the notebook page with an empty cell list", %{conn: conn} do
@@ -74,15 +72,38 @@ defmodule CureSiteWeb.NotebookLiveTest do
     refute html =~ "cell 1"
   end
 
-  test "the notebook session persists across a remount", %{conn: conn} do
+  test "the notebook session persists cells and results across a remount", %{conn: conn} do
     id = notebook_id()
     {:ok, view, _html} = live(conn, "/notebook/#{id}")
 
     view |> element("button", "Add cell") |> render_click()
 
-    # A second mount with the same id sees the cell the first one added.
+    view
+    |> form("form[phx-value-index='1']", %{code: "1 + 1"})
+    |> render_change()
+
+    view |> element("button", "Run") |> render_click()
+
+    # A second mount with the same id sees both the cell and its last result.
     {:ok, _view2, html} = live(conn, "/notebook/#{id}")
 
     assert html =~ "cell 1"
+    assert html =~ "=&gt; 2"
+  end
+
+  test "toggling skip prevents a cell from being evaluated", %{conn: conn} do
+    id = notebook_id()
+    {:ok, view, _html} = live(conn, "/notebook/#{id}")
+
+    view |> element("button", "Add cell") |> render_click()
+
+    view
+    |> form("form[phx-value-index='1']", %{code: "nope()"})
+    |> render_change()
+
+    view |> element("input[type='checkbox'][phx-value-index='1']") |> render_click()
+    html = view |> element("button", "Run") |> render_click()
+
+    assert html =~ "skipped"
   end
 end

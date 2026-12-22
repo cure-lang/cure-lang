@@ -666,6 +666,123 @@ defmodule Cure.CLITest do
     end
   end
 
+  describe "cure fmt --diff" do
+    # `--diff` is the explicit spelling of `--dry-run`: print a unified diff of
+    # what the formatter would change, write nothing, exit 1 if anything would
+    # change.
+    test "prints a unified diff and leaves the file untouched" do
+      path = Path.join(System.tmp_dir!(), "cure_fmt_diff_#{System.unique_integer([:positive])}.cure")
+      # Deliberately badly formatted but parseable.
+      original = "mod M\n  fn f(  a: Int ,  b: Int ) -> Int = a+b\n"
+      File.write!(path, original)
+      on_exit(fn -> File.rm_rf!(path) end)
+
+      output =
+        capture_io(fn ->
+          capture_io(:stderr, fn ->
+            catch_exit(Cure.CLI.main(["fmt", "--diff", path]))
+          end)
+        end)
+
+      # The file is not modified.
+      assert File.read!(path) == original
+
+      # A unified diff header names the file, includes a hunk header, and
+      # shows both removed and inserted lines.
+      assert output =~ "--- #{path}"
+      assert output =~ "+++ #{path}"
+      assert output =~ "@@ -"
+      assert output =~ "-"
+      assert output =~ "+"
+    end
+
+    test "a well-formatted file reports success and exits 0" do
+      path = Path.join(System.tmp_dir!(), "cure_fmt_diff_ok_#{System.unique_integer([:positive])}.cure")
+      # Format a real file first so it is already canonical.
+      File.write!(path, "mod M\n  fn f() -> Int = 1\n")
+      on_exit(fn -> File.rm_rf!(path) end)
+
+      {:ok, formatted} = Cure.Compiler.Formatter.format_algebra(File.read!(path))
+      File.write!(path, formatted)
+
+      output = capture_io(fn -> Cure.CLI.main(["fmt", "--diff", path]) end)
+
+      assert output =~ "All files are formatted"
+    end
+  end
+
+  describe "cure notebook" do
+    test "runs examples/tour.cure.md end-to-end" do
+      output =
+        capture_io(fn ->
+          assert :ok = Cure.CLI.main(["notebook", "run", "--no-cache", "examples/tour.cure.md"])
+        end)
+
+      assert output =~ "defined add/2"
+      assert output =~ "5"
+      assert output =~ "42"
+      refute output =~ "defined double/1"
+    end
+
+    test "build writes a .cnb cache and run reuses it" do
+      dir = Path.join(System.tmp_dir!(), "cure_nb_cli_#{System.unique_integer([:positive])}")
+      File.mkdir_p!(dir)
+      on_exit(fn -> File.rm_rf!(dir) end)
+
+      nb_path = Path.join(dir, "demo.cure.md")
+      cnb_path = Path.join(dir, "demo.cnb")
+
+      File.write!(nb_path, """
+      ```cure
+      fn inc(x: Int) -> Int = x + 1
+      ```
+
+      ```cure
+      inc(41)
+      ```
+      """)
+
+      build_out =
+        capture_io(fn ->
+          assert :ok = Cure.CLI.main(["notebook", "build", nb_path])
+        end)
+
+      assert File.regular?(cnb_path)
+      assert build_out =~ "42"
+
+      # Unchanged notebook: nothing is stale so no cell re-emits output.
+      run_out =
+        capture_io(fn ->
+          assert :ok = Cure.CLI.main(["notebook", "run", nb_path])
+        end)
+
+      refute run_out =~ "cell 1"
+      refute run_out =~ "cell 2"
+
+      # --no-cache forces a clean run.
+      nocache_out =
+        capture_io(fn ->
+          assert :ok = Cure.CLI.main(["notebook", "run", "--no-cache", nb_path])
+        end)
+
+      assert nocache_out =~ "cell 1"
+      assert nocache_out =~ "42"
+    end
+
+    test "run --edited rejects an out-of-range cell index" do
+      path = Path.join(System.tmp_dir!(), "cure_nb_edited_#{System.unique_integer([:positive])}.cure.md")
+      File.write!(path, "```cure\n1 + 1\n```\n")
+      on_exit(fn -> File.rm(path) end)
+
+      stderr =
+        capture_io(:stderr, fn ->
+          assert {:shutdown, 1} = catch_exit(Cure.CLI.main(["notebook", "run", "--edited", "5", path]))
+        end)
+
+      assert stderr =~ "Invalid --edited cell index 5"
+    end
+  end
+
   describe "cure deps" do
     setup do
       tmp = Path.join(System.tmp_dir!(), "cure_cli_deps_test_#{System.unique_integer([:positive])}")

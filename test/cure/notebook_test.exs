@@ -143,6 +143,46 @@ defmodule Cure.NotebookTest do
       assert Enum.at(results, 1).status == :ok
     end
 
+    test "a silent cell is evaluated for its session effects but prints nothing" do
+      markdown = """
+      ```cure silent
+      fn secret(x: Int) -> Int = x + 1
+      ```
+
+      ```cure
+      secret(41)
+      ```
+      """
+
+      {:ok, io} = StringIO.open("")
+      results = Notebook.run(markdown, io: io)
+      {:ok, {_in, emitted}} = StringIO.close(io)
+
+      assert Enum.at(results, 0).status == :ok
+      assert Enum.at(results, 0).output == ""
+      assert Enum.at(results, 1).status == :ok
+      assert Enum.at(results, 1).output =~ "42"
+
+      refute emitted =~ "cell 1"
+      assert emitted =~ "cell 2"
+      assert emitted =~ "42"
+    end
+
+    test "a failing silent cell still reports its error" do
+      markdown = """
+      ```cure silent
+      nope()
+      ```
+      """
+
+      {:ok, io} = StringIO.open("")
+      results = Notebook.run(markdown, io: io)
+      {:ok, {_in, emitted}} = StringIO.close(io)
+
+      assert hd(results).status == :error
+      assert emitted =~ "cell 1"
+    end
+
     test "success?/1 reflects whether every cell succeeded" do
       ok_markdown = "```cure\n1 + 1\n```\n"
       bad_markdown = "```cure\nnope()\n```\n"

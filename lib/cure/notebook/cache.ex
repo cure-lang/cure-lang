@@ -83,7 +83,7 @@ defmodule Cure.Notebook.Cache do
           index: cell.index,
           line: cell.line,
           code: cell.code,
-          hash: hash(cell.code),
+          hash: cell_hash(cell),
           status: (result && result.status) || :skipped,
           output: (result && result.output) || ""
         }
@@ -166,13 +166,13 @@ defmodule Cure.Notebook.Cache do
 
     cached_by_index = Map.new(cached, &{&1.index, &1})
 
-    # A cell is directly stale when it is new or its code changed.
+    # A cell is directly stale when it is new, its code changed, or its tags changed.
     directly_stale =
       current
       |> Enum.filter(fn cell ->
         case Map.get(cached_by_index, cell.index) do
           nil -> true
-          entry -> entry.hash != hash(cell.code)
+          entry -> entry.hash != cell_hash(cell)
         end
       end)
       |> Enum.map(& &1.index)
@@ -212,6 +212,17 @@ defmodule Cure.Notebook.Cache do
     :crypto.hash(:sha256, text)
     |> Base.encode16(case: :lower)
     |> binary_part(0, 16)
+  end
+
+  # Hash a cell's code together with its tags so toggling `skip`, `silent`,
+  # or an `E###` tag invalidates the cell even when the code is unchanged.
+  defp cell_hash(%{code: code, tags: tags}) do
+    if MapSet.size(tags) == 0 do
+      hash(code)
+    else
+      tag_str = tags |> MapSet.to_list() |> Enum.sort() |> Enum.join(",")
+      hash(tag_str <> "\0" <> code)
+    end
   end
 
   # -- Internal ----------------------------------------------------------------

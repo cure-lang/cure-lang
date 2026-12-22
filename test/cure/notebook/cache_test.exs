@@ -126,6 +126,15 @@ defmodule Cure.Notebook.CacheTest do
 
       assert Cache.stale_cells(cache, extended) == [3]
     end
+
+    test "toggling a cell tag makes that cell stale" do
+      results = Notebook.run(@markdown, quiet: true)
+      cache = Cache.build(@markdown, results)
+
+      tagged = String.replace(@markdown, "```cure\nadd(1, 2)", "```cure skip\nadd(1, 2)")
+
+      assert Cache.stale_cells(cache, tagged) == [2]
+    end
   end
 
   describe "fresh_results/2" do
@@ -182,6 +191,19 @@ defmodule Cure.Notebook.CacheTest do
 
       assert Enum.at(merged, 0).output =~ "defined add/2"
       assert Enum.at(merged, 1).output =~ "3"
+    end
+
+    test "shrinking a notebook prunes deleted cells from merged results" do
+      results = Notebook.run(@markdown, quiet: true)
+      cache = Cache.build(@markdown, results)
+
+      shrunk = "```cure\nfn add(a: Int, b: Int) -> Int = a + b\n```\n"
+
+      assert {:ok, merged, updated} = Notebook.run_cached(cache, shrunk, quiet: true)
+
+      assert length(merged) == 1
+      assert hd(merged).index == 1
+      assert length(updated.cells) == 1
     end
   end
 end

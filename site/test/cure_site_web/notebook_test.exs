@@ -131,4 +131,22 @@ defmodule CureSiteWeb.NotebookTest do
       on_exit(fn -> if Process.alive?(pid2), do: GenServer.stop(pid2) end)
     end
   end
+
+  describe "results/1 and idle shutdown" do
+    test "results/1 returns the last run's results" do
+      pid = start_notebook([%{code: "1 + 1"}])
+
+      assert Notebook.results(pid) == []
+      assert {:ok, results} = Notebook.run(pid)
+      assert Notebook.results(pid) == results
+    end
+
+    test "shuts down cleanly after idle_timeout_ms" do
+      id = "idle-#{System.unique_integer([:positive])}"
+      {:ok, pid} = Notebook.start_link(id: id, idle_timeout_ms: 30)
+      ref = Process.monitor(pid)
+
+      assert_receive {:DOWN, ^ref, :process, ^pid, :normal}, 500
+    end
+  end
 end
