@@ -164,3 +164,33 @@ diagnostic rendering. Nothing about evaluation is reimplemented here.
 
 A notebook session is a REPL session with an in-memory-only history, so
 running a notebook never reads or writes `~/.cure_history`.
+
+## Browser notebook
+
+The Cure site ships a browser notebook at `/notebook/:id`.
+
+  * Each cell is an editable Cure code block. **Add cell** appends one,
+    **remove** deletes one, **Run** evaluates the notebook.
+  * Editing a cell and pressing **Run** re-evaluates only the cells the
+    edit invalidated — `Cure.Notebook.Graph` decides which — and carries
+    the rest of the results over from the previous run.
+  * The notebook id comes from the URL, so a link is shareable and a
+    reload or a second tab sees the same cells and results.
+
+### Session lifecycle
+
+The notebook's state lives in a `CureSiteWeb.Notebook` process, not in
+the LiveView. A supervised `GenServer` per notebook means the session
+survives reconnects, and a crash is contained by the supervisor rather
+than taking the LiveView down with it.
+
+Evaluation runs in a separate process with a hard kill timer (the same
+technique `CureSiteWeb.Eval` uses). A cell that never terminates is
+killed and reported rather than allowed to hang the session — running it
+in the `GenServer` would block every subsequent `cells/1` /
+`set_cells/2` call.
+
+Evaluation delegates to `Cure.Notebook`, so a browser cell and a
+`cure notebook run` cell take identical code paths. Cells round-trip
+through the same fence-tag convention: the browser's per-cell *skip*
+flag becomes the `skip` tag.

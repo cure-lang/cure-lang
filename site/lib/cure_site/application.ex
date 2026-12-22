@@ -13,6 +13,10 @@ defmodule CureSite.Application do
       CureSiteWeb.Telemetry,
       {DNSCluster, query: Application.get_env(:cure_site, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: CureSite.PubSub},
+      # Browser notebook sessions: a Registry for lookup by id and a
+      # DynamicSupervisor so each notebook is its own supervised process.
+      {Registry, keys: :unique, name: CureSiteWeb.Notebook.Registry},
+      {DynamicSupervisor, name: CureSiteWeb.Notebook.Supervisor, strategy: :one_for_one},
       # Start a worker by calling: CureSite.Worker.start_link(arg)
       # {CureSite.Worker, arg},
       # Start to serve requests, typically the last entry

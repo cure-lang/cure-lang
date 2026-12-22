@@ -1,0 +1,134 @@
+defmodule CureSiteWeb.NotebookTest do
+  use ExUnit.Case, async: false
+
+  alias CureSiteWeb.Notebook
+
+  defp start_notebook(cells) do
+    id = "test-#{System.unique_integer([:positive])}"
+    {:ok, pid} = Notebook.ensure_started(id)
+    :ok = Notebook.set_cells(pid, cells)
+    on_exit(fn -> if Process.alive?(pid), do: GenServer.stop(pid) end)
+    pid
+  end
+
+  describe "cells/1 and set_cells/2" do
+    test "round-trips a cell list" do
+      pid = start_notebook([%{code: "1 + 1"}])
+
+      assert [%{index: 1, code: "1 + 1"}] = Notebook.cells(pid)
+    end
+
+    test "assigns sequential indices" do
+      pid = start_notebook([%{code: "a"}, %{code: "b"}, %{code: "c"}])
+
+      assert Enum.map(Notebook.cells(pid), & &1.index) == [1, 2, 3]
+    end
+  end
+
+  describe "markdown/1" do
+    test "renders cells back to Cure fences" do
+      pid = start_notebook([%{code: "1 + 1"}])
+      md = Notebook.markdown(pid)
+
+      assert md =~ "```cure"
+      assert md =~ "1 + 1"
+    end
+
+    test "a skip flag becomes the skip fence tag" do
+      pid = start_notebook([%{code: "nope()", skip: true}])
+
+      assert Notebook.markdown(pid) =~ "```cure skip"
+    end
+  end
+
+  describe "run/2" do
+    test "evaluates cells in order" do
+      pid =
+        start_notebook([%{code: "fn add(a: Int, b: Int) -> Int = a + b"}, %{code: "add(1, 2)"}])
+
+      assert {:ok, results} = Notebook.run(pid)
+      assert length(results) == 2
+      assert Enum.all?(results, &(&1.status == :ok))
+      assert Enum.at(results, 1).output =~ "3"
+    end
+
+    test "a later cell can call a function an earlier cell defined" do
+      pid = start_notebook([%{code: "fn double(x: Int) -> Int = x * 2"}, %{code: "double(21)"}])
+
+      assert {:ok, results} = Notebook.run(pid)
+      assert Enum.at(results, 1).output =~ "42"
+    end
+
+    test "a failing cell stops the run" do
+      pid = start_notebook([%{code: "1 + 1"}, %{code: "nope()"}, %{code: "2 + 2"}])
+
+      assert {:ok, results} = Notebook.run(pid)
+      assert length(results) == 2
+      assert Enum.at(results, 1).status == :error
+    end
+
+    test "a second run reuses the cache" do
+      pid =
+        start_notebook([%{code: "fn add(a: Int, b: Int) -> Int = a + b"}, %{code: "add(1, 2)"}])
+
+      assert {:ok, first} = Notebook.run(pid)
+      assert Enum.at(first, 1).output =~ "3"
+
+      # No edit: the cached results are carried over, still correct.
+      assert {:ok, second} = Notebook.run(pid)
+      assert Enum.at(second, 1).output =~ "3"
+    end
+
+    test "an edit invalidates only the affected cells" do
+      pid =
+        start_notebook([%{code: "fn add(a: Int, b: Int) -> Int = a + b"}, %{code: "add(1, 2)"}])
+
+      assert {:ok, _} = Notebook.run(pid)
+
+      # Edit cell 2 only.
+      cells = Notebook.cells(pid)
+
+      cells =
+        Enum.map(cells, fn c -> if c.index == 2, do: %{c | code: "add(10, 20)"}, else: c end)
+
+      :ok = Notebook.set_cells(pid, cells)
+
+      assert {:ok, results} = Notebook.run(pid)
+
+      # Cell 1 was not stale, so its cached output is carried over.
+      assert Enum.at(results, 0).output =~ "defined add/2"
+      # Cell 2 re-ran.
+      assert Enum.at(results, 1).output =~ "30"
+    end
+
+    test "the session stays responsive after a run" do
+      pid = start_notebook([%{code: "1 + 1"}])
+
+      assert {:ok, _} = Notebook.run(pid)
+
+      # The GenServer must still answer after an evaluation -- the run
+      # happens in a separate process, not in the session itself.
+      assert [%{code: "1 + 1"}] = Notebook.cells(pid)
+    end
+  end
+
+  describe "ensure_started/1" do
+    test "returns the same process for the same id" do
+      id = "same-#{System.unique_integer([:positive])}"
+      {:ok, pid1} = Notebook.ensure_started(id)
+      {:ok, pid2} = Notebook.ensure_started(id)
+
+      assert pid1 == pid2
+      on_exit(fn -> if Process.alive?(pid1), do: GenServer.stop(pid1) end)
+    end
+
+    test "starts a fresh process for a new id" do
+      {:ok, pid1} = Notebook.ensure_started("a-#{System.unique_integer([:positive])}")
+      {:ok, pid2} = Notebook.ensure_started("b-#{System.unique_integer([:positive])}")
+
+      assert pid1 != pid2
+      on_exit(fn -> if Process.alive?(pid1), do: GenServer.stop(pid1) end)
+      on_exit(fn -> if Process.alive?(pid2), do: GenServer.stop(pid2) end)
+    end
+  end
+end

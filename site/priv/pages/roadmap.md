@@ -32,6 +32,14 @@ run to that set; `--watch` re-runs on every save.
 programmatic drivers can tell a failed submission from a successful one
 (`:n` advances unconditionally, and no other field distinguishes them).
 - **New doc:** `docs/NOTEBOOK.md`.
+- **`.cnb` compiled artifact** (`Cure.Notebook.Cache`) -- per-cell content
+  hashes plus the dependency graph, so a later run re-evaluates only the
+  cells an edit invalidated. `cure notebook build` writes it;
+  `notebook run` uses it when present.
+- **Browser notebook** (`/notebook/:id`, `CureSiteWeb.NotebookLive`) --
+  editable cells, add/remove, Run. Session state lives in a supervised
+  `CureSiteWeb.Notebook` GenServer so it survives reconnects; evaluation
+  runs in a separate process with a kill timer.
 
 ## Released: v0.39.0 -- Audited Trusted FFI, Ergonomics Sugar & Compiler Tips
 

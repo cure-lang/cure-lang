@@ -51,6 +51,7 @@ defmodule CureSiteWeb.Router do
     get("/blog", BlogController, :index)
     get("/blog/:id", BlogController, :show)
     live("/playground", PlaygroundLive, :index)
+    live("/notebook/:id", NotebookLive, :index)
     live("/repl", ErrorLive, :index)
     live("/errors/:status", ErrorLive, :index)
 

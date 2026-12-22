@@ -69,13 +69,13 @@ state migration functions. New error codes `E057 Unmigrated State`,
 
 ## Developer UX -- polish that users feel
 
-### 10. Cure-native notebook  [Phase 1 + 2 shipped]
+### 10. Cure-native notebook  [shipped: Phases 1-4]
 `.cure.md` documents whose `cure` fenced blocks are cells, evaluated by
 `cure notebook run`. Shipped: `Cure.Notebook` (cells/run/rerun),
 `Cure.Notebook.Graph` (dependency graph + `--edited`/`--watch`), cell
-tags (`silent`, `skip`, `E###`), and `docs/NOTEBOOK.md`. Still open:
-the `.cnb` compiled artifact (per-cell hashing) and the LiveView
-notebook app.
+tags (`silent`, `skip`, `E###`), `Cure.Notebook.Cache` (the `.cnb`
+compiled artifact, per-cell hashing), the browser notebook at
+`/notebook/:id`, and `docs/NOTEBOOK.md`.
 
 ### 11. Typed holes with synthesis  [v0.27.0]
 Extend `?` holes (v0.17.0) with `cure synth path/file.cure:line`
