@@ -7,6 +7,32 @@
 }
 ---
 
+## Unreleased -- Cure notebooks
+
+Executable `.cure.md` notebooks: Markdown files whose `cure` fenced
+blocks are cells, evaluated top-to-bottom against one stateful REPL
+session.
+
+- **`cure notebook run <file.cure.md>`** -- evaluate every cell in
+document order. Cell tags: `silent` (evaluate, print nothing), `skip`
+(do not evaluate), and an `E###` diagnostic code (the cell must fail
+with exactly that code -- the same convention `Cure.Doc.Snippets` uses
+for doc fences). A failing cell stops the run; the process exits
+non-zero.
+- **`Cure.Notebook`** -- `cells/2`, `run/2`, `run_file/2`, `format/1`,
+`success?/1`, and `rerun/3`. Evaluation is delegated to
+`Cure.REPL.__new_state__/1` and `__submit__/2`, so a notebook cell and
+an interactive submission take identical code paths.
+- **`Cure.Notebook.Graph`** -- the cell dependency graph. An edge i -> j
+when cell j references a name cell i defines. `invalidated/2` answers
+"which cells must re-run when cell N changes": N plus every cell that
+transitively depends on it. `cure notebook run --edited N` restricts a
+run to that set; `--watch` re-runs on every save.
+- **REPL**: `:last_status` and `:last_error_code` on the REPL state, so
+programmatic drivers can tell a failed submission from a successful one
+(`:n` advances unconditionally, and no other field distinguishes them).
+- **New doc:** `docs/NOTEBOOK.md`.
+
 ## Released: v0.39.0 -- Audited Trusted FFI, Ergonomics Sugar & Compiler Tips
 
 v0.35–v0.39 build on the single dependent pipeline with full Agda-style
@@ -204,9 +230,6 @@ pipeline; the profile format remains historical design material.
 - **New docs:** `docs/PGO.md`, retained as historical optimizer design.
 
 Deferred to v0.33.0 and beyond:
-- **Cure-native notebook** (v0.33.0 target) -- first-class `.cnb`
-  format evaluated by a Livebook-style runner. Groundwork in place:
-  `Cure.Doc.Mermaid`, `Cure.Doc.HtmlGenerator`, `Cure.REPL` pipeline.
 - **Typed hot code upgrades** (`cure release --upgrade-from`,
   `@migration`, E057/E058) -- the appup/relup machinery is large and
   fragile; it continues to get its own cycle.

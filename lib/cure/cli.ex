@@ -216,8 +216,14 @@ defmodule Cure.CLI do
           ["notebook", "run" | _] ->
             usage_error("Usage: cure notebook run <file.cure.md>")
 
+          ["notebook", "build", path] ->
+            cmd_notebook_build(path, opts)
+
+          ["notebook", "build" | _] ->
+            usage_error("Usage: cure notebook build <file.cure.md>")
+
           ["notebook" | _] ->
-            usage_error("Usage: cure notebook run <file.cure.md>")
+            usage_error("Usage: cure notebook run|build <file.cure.md>")
 
           ["repl"] ->
             cmd_repl(opts)
@@ -1528,13 +1534,61 @@ defmodule Cure.CLI do
       [path: path, io: :stdio, project_dir: File.cwd!()]
       |> maybe_put_edited(source, opts)
 
-    results = Cure.Notebook.run(source, run_opts)
+    results =
+      case notebook_cache_path(path) |> Cure.Notebook.Cache.load() do
+        {:ok, cache} ->
+          # A `.cnb` exists and parses: run against it, so only the cells the
+          # edit invalidated are actually evaluated.
+          {:ok, results, updated} = Cure.Notebook.run_cached(cache, source, run_opts)
+          _ = Cure.Notebook.Cache.save(updated, notebook_cache_path(path))
+          results
+
+        {:error, _} ->
+          Cure.Notebook.run(source, run_opts)
+      end
 
     if Cure.Notebook.success?(results) do
       :ok
     else
       exit({:shutdown, 1})
     end
+  end
+
+  # `cure notebook build <file.cure.md>` -- run the notebook and write a
+  # `.cnb` cache beside it, so a later `cure notebook run` only re-evaluates
+  # the cells an edit invalidated.
+  defp cmd_notebook_build(path, opts) do
+    _ = opts
+
+    unless File.regular?(path) do
+      error_diagnostic(Cure.Diagnostic.Operational.file_read(path, :enoent))
+      exit({:shutdown, 1})
+    end
+
+    source = notebook_source!(path)
+    results = Cure.Notebook.run(source, path: path, io: :stdio, project_dir: File.cwd!())
+    cache = Cure.Notebook.Cache.build(source, results, path: path)
+    cache_path = notebook_cache_path(path)
+
+    case Cure.Notebook.Cache.save(cache, cache_path) do
+      :ok ->
+        info("wrote #{cache_path}")
+
+      {:error, reason} ->
+        error_diagnostic(Cure.Diagnostic.Operational.file_write(cache_path, reason))
+        exit({:shutdown, 1})
+    end
+
+    if Cure.Notebook.success?(results) do
+      :ok
+    else
+      exit({:shutdown, 1})
+    end
+  end
+
+  # The `.cnb` cache lives beside the notebook: `tour.cure.md` -> `tour.cnb`.
+  defp notebook_cache_path(path) do
+    Path.rootname(path, Path.extname(path)) <> ".cnb"
   end
 
   # `--edited N` restricts the run to the cells the edit to cell N

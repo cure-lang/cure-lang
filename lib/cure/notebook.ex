@@ -29,6 +29,12 @@ defmodule Cure.Notebook do
       cells whose value is noise.
     * `skip` -- do not evaluate the cell at all. Useful for cells that
       only illustrate syntax.
+    * an `E###` diagnostic code (e.g. `E091`) -- the cell must fail with
+      exactly that code. A cell that compiles, or that fails with a
+      different code, is reported as an error. This is the same tag
+      convention `Cure.Doc.Snippets.expected_diagnostic/1` uses for doc
+      fences, so a fence means the same thing in a doc page and in a
+      notebook.
 
   Attribute tokens (`path=demo.cure`) are metadata, not tags, and are
   ignored by the runner.
@@ -44,8 +50,8 @@ defmodule Cure.Notebook do
   A cell that fails to compile or raises stops the run: the diagnostic is
   printed and no further cells are evaluated. This is deliberate -- a
   notebook is a program, and a broken cell invalidates everything below
-  it. (Per-cell opt-out via an `expect-error` tag is planned for a later
-  phase.)
+  it. A cell tagged with an `E###` code is the exception: it is *expected*
+  to fail, so the run continues past it.
 
   ## Output
 
@@ -235,6 +241,59 @@ defmodule Cure.Notebook do
     {:ok, merged}
   end
 
+  @doc """
+  Run a notebook using a `.cnb` cache to skip cells that are still fresh.
+
+  Given the cached artifact and the current Markdown, this works out which
+  cells are stale (`Cure.Notebook.Cache.stale_cells/3`) and re-runs only
+  those, carrying the cached results over for the rest. The result is the
+  merged list plus the updated cache, ready to be written back.
+
+  Returns `{:ok, results, cache}`.
+
+  Options are those of `run/2`.
+  """
+  @spec run_cached(Cure.Notebook.Cache.t(), String.t(), keyword()) ::
+          {:ok, [result()], Cure.Notebook.Cache.t()}
+  def run_cached(cache, markdown, opts \\ []) when is_map(cache) and is_binary(markdown) do
+    path = Keyword.get(opts, :path, "nofile.cure.md")
+
+    stale = Cure.Notebook.Cache.stale_cells(cache, markdown, path: path)
+
+    # A caller may already have narrowed the run (the CLI's `--edited N` sets
+    # `:only`). Honour both restrictions: evaluate a cell only when it is both
+    # stale *and* requested. Without this, `run_cached` would silently drop the
+    # caller's `:only`.
+    only =
+      case Keyword.get(opts, :only) do
+        nil -> stale
+        requested -> Enum.filter(stale, &(&1 in requested))
+      end
+
+    # Only the cells we actually re-run lose their cached result. A stale cell
+    # the caller did not ask for keeps its cached output, so it must not be
+    # dropped from the merge.
+    carried = Cure.Notebook.Cache.fresh_results(cache, only)
+
+    fresh =
+      markdown
+      |> run(Keyword.put(opts, :only, only))
+      |> Map.new(&{&1.index, &1})
+
+    # A cell outside `:only` came back `:skipped` -- it was submitted only to
+    # rebuild the session, so its fresh result carries no information. Keep
+    # the cached result for it.
+    replayed = Map.filter(fresh, fn {_index, result} -> result.status != :skipped end)
+
+    merged =
+      carried
+      |> Map.merge(replayed)
+      |> Map.values()
+      |> Enum.sort_by(& &1.index)
+
+    {:ok, merged, Cure.Notebook.Cache.build(markdown, merged, path: path)}
+  end
+
   # -- Session ----------------------------------------------------------------
 
   # A notebook session is a REPL session with the caller's colour choice and
@@ -318,18 +377,42 @@ defmodule Cure.Notebook do
         0 -> state
       end
 
-    status = cell_status(new_state)
+    status = cell_status(cell, new_state)
 
     {%{result_base(cell) | status: status, output: output}, new_state}
   end
 
   # `Cure.REPL.__submit__/2` records whether the submission succeeded in
-  # `:last_status` (`:ok` | `:error`). It cannot be inferred from the rest of
-  # the state: `:n` advances unconditionally, and a failed definition leaves
-  # `:defs` untouched while a failed expression leaves every field alone.
-  defp cell_status(%{last_status: :error}), do: :error
-  defp cell_status(%{last_status: :ok}), do: :ok
-  defp cell_status(_state), do: :error
+  # `:last_status` (`:ok` | `:error`) and, on failure, the diagnostic code in
+  # `:last_error_code`. Neither can be inferred from the rest of the state:
+  # `:n` advances unconditionally, and a failed definition leaves `:defs`
+  # untouched while a failed expression leaves every field alone.
+  #
+  # A cell tagged with an `E###` code inverts the expectation: it must fail
+  # with exactly that code. This mirrors `Cure.Doc.Snippets.expected_diagnostic/1`,
+  # so the same fence tag means the same thing in a doc page and in a notebook.
+  defp cell_status(cell, %{last_status: :error, last_error_code: code}) do
+    case expected_error(cell) do
+      nil -> :error
+      ^code -> :ok
+      _other -> :error
+    end
+  end
+
+  defp cell_status(cell, %{last_status: :ok}) do
+    # A cell that promised to fail but compiled is a failure of the claim.
+    if expected_error(cell), do: :error, else: :ok
+  end
+
+  defp cell_status(_cell, _state), do: :error
+
+  # The `E###` code a cell declares it must fail with, or `nil`.
+  defp expected_error(%{tags: tags}) do
+    case tags |> Enum.filter(&Regex.match?(~r/^E\d{3}$/, &1)) |> Enum.sort() do
+      [code] -> code
+      _ -> nil
+    end
+  end
 
   # Redirect the current process's group leader to a StringIO device for the
   # duration of `fun`, so REPL output lands in a string rather than the

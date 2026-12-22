@@ -60,6 +60,8 @@ used throughout.
 
 - [`REPL.md`](REPL.md) -- the interactive session: submission semantics,
   meta-commands, and inspection.
+- [`NOTEBOOK.md`](NOTEBOOK.md) -- executable `.cure.md` notebooks: cell tags,
+  the dependency graph, and selective re-evaluation.
 - [`DOC.md`](DOC.md) -- the `cure doc` pipeline, `[doc]` config, placeholder
   interpolation, and the REPL Markdown renderer.
 - [`OBSERVABILITY.md`](OBSERVABILITY.md) -- `Cure.OTel`, `cure top`, `cure

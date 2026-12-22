@@ -237,6 +237,7 @@ defmodule Cure.MixProject do
         "docs/STDLIB.md",
         "docs/TRUSTED.md",
         "docs/REPL.md",
+        "docs/NOTEBOOK.md",
         "docs/OBSERVABILITY.md",
         "docs/PROTOCOL.md",
         "docs/TEMPORAL.md",
@@ -309,6 +310,7 @@ defmodule Cure.MixProject do
       ],
       Tooling: [
         "docs/REPL.md",
+        "docs/NOTEBOOK.md",
         "docs/DOC.md",
         "docs/OBSERVABILITY.md",
         "docs/JOHN.md",

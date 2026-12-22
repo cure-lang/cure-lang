@@ -83,7 +83,8 @@ defmodule Cure.REPL do
             error_device: :stderr,
             stdlib_kind: :none,
             running: true,
-            last_status: nil
+            last_status: nil,
+            last_error_code: nil
 
   @type t :: %__MODULE__{}
 
@@ -734,13 +735,14 @@ defmodule Cure.REPL do
   # the source and retry without losing previously-installed bindings.
   #
   # `:last_status` records whether the submission succeeded (`:ok`) or
-  # failed (`:error`). The interactive loop ignores it -- a human reads the
-  # diagnostic on screen -- but programmatic drivers (`Cure.Notebook`) have
-  # no other way to tell: `:n` advances unconditionally and a failed
-  # submission otherwise leaves the state indistinguishable from a
-  # successful one.
+  # failed (`:error`), and `:last_error_code` carries the diagnostic code of
+  # the failure (e.g. `"E091"`). The interactive loop ignores both -- a human
+  # reads the diagnostic on screen -- but programmatic drivers
+  # (`Cure.Notebook`) have no other way to tell: `:n` advances unconditionally
+  # and a failed submission otherwise leaves the state indistinguishable from
+  # a successful one.
   defp handle_submission(state, src) do
-    state = %{state | last_status: nil}
+    state = %{state | last_status: nil, last_error_code: nil}
 
     case Session.classify(src) do
       {:definitions, entries} -> add_definitions(state, entries)
@@ -1940,8 +1942,10 @@ defmodule Cure.REPL do
 
     # Every failure in the REPL funnels through here, so this is the one place
     # that has to record it. `handle_submission/2` reads the flag back to
-    # decide `:last_status`.
-    %{state | last_status: :error}
+    # decide `:last_status`. The diagnostic's code is kept alongside so a
+    # programmatic driver can match it against an expected code (a notebook
+    # cell tagged `E091` must fail with exactly that code).
+    %{state | last_status: :error, last_error_code: diagnostic.code}
   end
 
   # ==========================================================================

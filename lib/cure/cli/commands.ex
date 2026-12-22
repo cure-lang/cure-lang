@@ -31,7 +31,7 @@ defmodule Cure.CLI.Commands do
     {"fmt", "[path|dir]", "Format .cure source files (algebra by default; --safe, --aggressive, --check)"},
     {"migrate", "[path|dir]", "Port source to an edition (--check, --print, --strict, --edition YYYY)"},
     {"repl", "", "Interactive Cure session (multi-line, :help for commands)"},
-    {"notebook", "run <file.cure.md>", "Evaluate a Markdown notebook's Cure cells in order"},
+    {"notebook", "run|build <file.cure.md>", "Evaluate a Markdown notebook's Cure cells in order"},
     {"watch", "[path]", "Recompile/check/test on every save"},
     {"new", "<name>", "Scaffold a new project (--lib | --app | --fsm)"},
     {"init", "<name>", "Same as `new --lib`"},

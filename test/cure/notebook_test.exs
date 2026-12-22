@@ -152,6 +152,62 @@ defmodule Cure.NotebookTest do
     end
   end
 
+  describe "expect-error tag (E###)" do
+    test "a cell that fails with the expected code passes" do
+      markdown = """
+      ```cure E091
+      nope()
+      ```
+      """
+
+      results = Notebook.run(markdown, quiet: true)
+
+      assert hd(results).status == :ok
+    end
+
+    test "a cell that fails with a different code is an error" do
+      markdown = """
+      ```cure E042
+      nope()
+      ```
+      """
+
+      results = Notebook.run(markdown, quiet: true)
+
+      assert hd(results).status == :error
+    end
+
+    test "a cell that compiles when it promised to fail is an error" do
+      markdown = """
+      ```cure E091
+      1 + 1
+      ```
+      """
+
+      results = Notebook.run(markdown, quiet: true)
+
+      assert hd(results).status == :error
+    end
+
+    test "the run continues past an expected failure" do
+      markdown = """
+      ```cure E091
+      nope()
+      ```
+
+      ```cure
+      1 + 1
+      ```
+      """
+
+      results = Notebook.run(markdown, quiet: true)
+
+      assert Enum.at(results, 0).status == :ok
+      assert Enum.at(results, 1).status == :ok
+      assert Notebook.success?(results)
+    end
+  end
+
   describe "format/1" do
     test "renders a header per cell" do
       results = [
