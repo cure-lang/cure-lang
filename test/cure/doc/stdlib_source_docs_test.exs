@@ -1,6 +1,8 @@
 defmodule Cure.Doc.StdlibSourceDocsTest do
   use ExUnit.Case, async: false
 
+  import ExUnit.CaptureIO
+
   alias Cure.Compiler.{Lexer, Parser}
   alias Cure.Doc.Extractor
 
@@ -26,6 +28,41 @@ defmodule Cure.Doc.StdlibSourceDocsTest do
       end)
 
     assert missing == [], "stdlib modules without source documentation: #{inspect(missing)}"
+  end
+
+  @tag :tmp_dir
+  test "ExDoc rebuilds indexes without selecting stale Phoenix digests", %{tmp_dir: output} do
+    dist = Path.join(output, "dist")
+    File.mkdir_p!(dist)
+
+    stale =
+      for index <- ~w(sidebar_items search_data), suffix <- ~w(.js .js.gz) do
+        path = Path.join(dist, "#{index}-00000000-00000000000000000000000000000000#{suffix}")
+        File.write!(path, "stale index")
+        path
+      end
+
+    custom = Path.join(dist, "custom.js")
+    File.write!(custom, "custom asset")
+
+    capture_io(fn -> Mix.Tasks.Cure.Docs.Stdlib.run(["--output", output]) end)
+
+    for path <- stale, do: refute(File.exists?(path))
+    assert File.read!(custom) == "custom asset"
+
+    for index <- ~w(sidebar_items search_data) do
+      [path] = Path.wildcard(Path.join(dist, "#{index}-*.js"))
+      assert Regex.match?(~r/-[A-F0-9]{8}\.js$/, path)
+    end
+
+    for page <- ~w(api-reference.html search.html) do
+      body = File.read!(Path.join(output, page))
+      refute body =~ "00000000"
+
+      for [asset] <- Regex.scan(~r/src="(dist\/[^"]+\.js)"/, body, capture: :all_but_first) do
+        assert File.regular?(Path.join(output, asset))
+      end
+    end
   end
 
   test "the static stdlib renderer consumes the extracted source docs" do

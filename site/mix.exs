@@ -80,6 +80,9 @@ defmodule CureSite.MixProject do
   defp aliases do
     [
       setup: ["deps.get", "assets.setup", "assets.build"],
+      # ExDoc is a development dependency of the parent project. Generate its
+      # complete bundle before digesting assets or packaging a production release.
+      "docs.build": ["cmd --cd .. env MIX_ENV=dev mix docs.site"],
       "assets.setup": [
         "tailwind.install --if-missing",
         "esbuild.install --if-missing",
@@ -90,20 +93,33 @@ defmodule CureSite.MixProject do
       # priv/static/assets/css/fonts, where the relative `url(fonts/...)`
       # references inlined into the Tailwind bundle resolve. It has to run
       # before `phx.digest` so the fonts are digested too.
-      "assets.build": ["compile", "tailwind cure_site", "esbuild cure_site", "katex.fonts"],
+      "assets.build": [
+        "docs.build",
+        "compile",
+        "tailwind cure_site",
+        "esbuild cure_site",
+        "katex.fonts"
+      ],
       # Rebuilds the playground's highlighting grammar after a change to
       # ../tree-sitter-cure. Needs the tree-sitter CLI.
       "assets.grammar": [
         "cmd tree-sitter build --wasm -o assets/vendor/tree-sitter-cure.wasm ../tree-sitter-cure"
       ],
       "assets.deploy": [
+        "docs.build",
         "cmd --cd assets npm ci",
         "tailwind cure_site --minify",
         "esbuild cure_site --minify",
         "katex.fonts",
         "phx.digest"
       ],
-      precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]
+      precommit: [
+        "docs.build",
+        "compile --warnings-as-errors",
+        "deps.unlock --unused",
+        "format",
+        "test"
+      ]
     ]
   end
 end

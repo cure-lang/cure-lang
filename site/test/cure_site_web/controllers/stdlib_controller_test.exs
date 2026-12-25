@@ -32,6 +32,32 @@ defmodule CureSiteWeb.StdlibControllerTest do
     assert html_response(conn, 404) =~ "Page not found"
   end
 
+  test "ExDoc pages serve their stylesheets, scripts, and fonts", %{conn: conn} do
+    for page <- ~w(api-reference.html Cure.Std.Core.html search.html) do
+      body = conn |> get("/stdlib/#{page}") |> html_response(200)
+
+      [stylesheet] =
+        Regex.run(~r/<link rel="stylesheet" href="([^"]+)"/, body, capture: :all_but_first)
+
+      css = assert_static_asset(stylesheet, "text/css")
+      fonts = Regex.scan(~r/url\(["']?([^)"']+\.woff2)["']?\)/, css, capture: :all_but_first)
+      assert [_ | _] = fonts
+
+      for [font] <- fonts do
+        asset = URI.merge("https://cure-lang.org/stdlib/#{stylesheet}", font).path
+        assert_static_asset(asset, "font/woff2")
+      end
+
+      scripts = Regex.scan(~r/<script[^>]+src="([^"]+)"/, body, capture: :all_but_first)
+      assert [_, _ | _] = scripts
+
+      # ExDoc's optional version-dropdown configuration is not generated.
+      for [script] <- scripts, script != "docs_config.js" do
+        assert_static_asset(script, "text/javascript")
+      end
+    end
+  end
+
   test "GET /docs/latest redirects to canonical HexDocs", %{conn: conn} do
     conn = get(conn, ~p"/docs/latest")
     assert redirected_to(conn, 302) == "https://hexdocs.pm/cure/"
@@ -43,5 +69,14 @@ defmodule CureSiteWeb.StdlibControllerTest do
 
     conn = get(conn, ~p"/docs/v0.37.2")
     assert redirected_to(conn, 302) == "https://hexdocs.pm/cure/0.37.2/"
+  end
+
+  defp assert_static_asset(path, content_type) do
+    path = if String.starts_with?(path, "/"), do: path, else: "/stdlib/#{path}"
+    conn = get(build_conn(), path)
+    body = response(conn, 200)
+    assert get_resp_header(conn, "content-type") == [content_type]
+    assert byte_size(body) > 0
+    body
   end
 end

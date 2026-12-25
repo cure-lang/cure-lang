@@ -64,8 +64,18 @@ defmodule Mix.Tasks.Cure.Docs.Stdlib do
     ]
 
     Mix.shell().info("Generating Cure Standard Library docs into #{output}...")
+    remove_stale_indexes!(output)
     apply(ExDoc, :generate, ["Cure Standard Library", version, [beam_dir], ex_doc_opts])
     Mix.shell().info("View stdlib docs at \"#{Path.join(output, "index.html")}\"")
+  end
+
+  defp remove_stale_indexes!(output) do
+    # ExDoc discovers these indexes with a wildcard. Phoenix-digested copies
+    # left by a previous deployment can sort before the freshly generated file.
+    for index <- ~w(sidebar_items search_data),
+        path <- Path.wildcard(Path.join([output, "dist", "#{index}-*.js{,.gz}"])) do
+      File.rm!(path)
+    end
   end
 
   defp active_stdlib_beam_dir! do
