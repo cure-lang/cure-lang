@@ -1,0 +1,87 @@
+# A Cure Notebook Tour
+
+```elixir
+Mix.install([
+  {:cure, "~> 0.41"},
+  {:kino, "~> 0.14"}
+])
+
+use Cure.Livebook, reset: true
+```
+
+A Cure notebook is ordinary Markdown whose `cure` fenced code blocks
+execute top-to-bottom against a single stateful session.
+
+Run it from the repository root:
+
+```bash
+cure notebook run examples/tour.cure.md
+```
+
+## 1. Definitions and expressions
+
+Functions defined in one cell remain in scope for every cell below it:
+
+<!-- livebook:{"attrs":{"assign_to":"","expect_error":"","mode":"normal","session":"default","source":"fn add(a: Int, b: Int) -> Int = a + b"},"chunks":null,"kind":"Elixir.Cure.Livebook.SmartCell","livebook_object":"smart_cell"} -->
+
+```elixir
+Cure.Livebook.eval("fn add(a: Int, b: Int) -> Int = a + b")
+```
+
+Now call `add/2`:
+
+<!-- livebook:{"attrs":{"assign_to":"","expect_error":"","mode":"normal","session":"default","source":"add(2, 3)"},"chunks":null,"kind":"Elixir.Cure.Livebook.SmartCell","livebook_object":"smart_cell"} -->
+
+```elixir
+Cure.Livebook.eval("add(2, 3)")
+```
+
+## 2. Silent setup cells
+
+A `silent` cell is evaluated for its session effects, without printing
+anything to stdout:
+
+<!-- livebook:{"attrs":{"assign_to":"","expect_error":"","mode":"silent","session":"default","source":"fn double(x: Int) -> Int = x * 2"},"chunks":null,"kind":"Elixir.Cure.Livebook.SmartCell","livebook_object":"smart_cell"} -->
+
+```elixir
+Cure.Livebook.eval("fn double(x: Int) -> Int = x * 2", [tags: ["silent"]])
+```
+
+The definition is available in subsequent cells:
+
+<!-- livebook:{"attrs":{"assign_to":"","expect_error":"","mode":"normal","session":"default","source":"double(21)"},"chunks":null,"kind":"Elixir.Cure.Livebook.SmartCell","livebook_object":"smart_cell"} -->
+
+```elixir
+Cure.Livebook.eval("double(21)")
+```
+
+## 3. Skipped illustrative cells
+
+A `skip` cell is left untouched by the runner — useful for pseudo-code or
+snippets that only illustrate syntax:
+
+<!-- livebook:{"attrs":{"assign_to":"","expect_error":"","mode":"skip","session":"default","source":"this_is_not_evaluated()"},"chunks":null,"kind":"Elixir.Cure.Livebook.SmartCell","livebook_object":"smart_cell"} -->
+
+```elixir
+Cure.Livebook.eval("this_is_not_evaluated()", [tags: ["skip"]])
+```
+
+## 4. Documenting expected errors
+
+Tagging a cell with a diagnostic code (`E###`) asserts that the cell
+fails with that exact code and lets the notebook continue:
+
+<!-- livebook:{"attrs":{"assign_to":"","expect_error":"E091","mode":"expect_error","session":"default","source":"unknown_symbol()"},"chunks":null,"kind":"Elixir.Cure.Livebook.SmartCell","livebook_object":"smart_cell"} -->
+
+```elixir
+Cure.Livebook.eval("unknown_symbol()", [tags: ["E091"]])
+```
+
+Cells below an expected failure still run normally:
+
+<!-- livebook:{"attrs":{"assign_to":"","expect_error":"","mode":"normal","session":"default","source":"add(10, 32)"},"chunks":null,"kind":"Elixir.Cure.Livebook.SmartCell","livebook_object":"smart_cell"} -->
+
+```elixir
+Cure.Livebook.eval("add(10, 32)")
+```
+

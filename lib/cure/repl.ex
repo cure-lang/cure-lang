@@ -84,7 +84,8 @@ defmodule Cure.REPL do
             stdlib_kind: :none,
             running: true,
             last_status: nil,
-            last_error_code: nil
+            last_error_code: nil,
+            last_value: nil
 
   @type t :: %__MODULE__{}
 
@@ -742,7 +743,7 @@ defmodule Cure.REPL do
   # and a failed submission otherwise leaves the state indistinguishable from
   # a successful one.
   defp handle_submission(state, src) do
-    state = %{state | last_status: nil, last_error_code: nil}
+    state = %{state | last_status: nil, last_error_code: nil, last_value: nil}
 
     case Session.classify(src) do
       {:definitions, entries} -> add_definitions(state, entries)
@@ -860,7 +861,7 @@ defmodule Cure.REPL do
     case DirectEval.eval(src, state) do
       {:ok, result} ->
         render_value(state, result)
-        state
+        %{state | last_value: result}
 
       {:raised, kind, reason} ->
         render_reason_error(state, Cure.Diagnostic.Operational.command_failure("repl", {kind, reason}))
@@ -896,7 +897,7 @@ defmodule Cure.REPL do
         try do
           result = module.main()
           render_value(state, result)
-          state
+          %{state | last_value: result}
         catch
           kind, reason ->
             render_reason_error(state, Cure.Diagnostic.Operational.command_failure("repl", {kind, reason}))

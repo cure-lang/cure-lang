@@ -221,7 +221,7 @@ defmodule Cure.CLI do
             cmd_notebook_run(path, opts)
 
           ["notebook", "run" | _] ->
-            usage_error("Usage: cure notebook run <file.cure.md>")
+            usage_error("Usage: cure notebook run <file.cure.md|file.livemd>")
 
           ["notebook", "build", path] ->
             cmd_notebook_build(path, opts)
@@ -229,8 +229,20 @@ defmodule Cure.CLI do
           ["notebook", "build" | _] ->
             usage_error("Usage: cure notebook build <file.cure.md>")
 
+          ["notebook", "export", path] ->
+            cmd_notebook_export(path, opts)
+
+          ["notebook", "export" | _] ->
+            usage_error("Usage: cure notebook export <file.cure.md> [--out <file.livemd>] [--mode smart_cell|sigil]")
+
+          ["notebook", "import", path] ->
+            cmd_notebook_import(path, opts)
+
+          ["notebook", "import" | _] ->
+            usage_error("Usage: cure notebook import <file.livemd> [--out <file.cure.md>]")
+
           ["notebook" | _] ->
-            usage_error("Usage: cure notebook run|build <file.cure.md>")
+            usage_error("Usage: cure notebook run|build|export|import <file>")
 
           ["repl"] ->
             cmd_repl(opts)
@@ -1535,7 +1547,7 @@ defmodule Cure.CLI do
   end
 
   defp notebook_run_once(path, opts) do
-    source = notebook_source!(path)
+    source = notebook_run_source!(path)
 
     run_opts =
       [path: path, io: :stdio, project_dir: File.cwd!()]
@@ -1594,6 +1606,55 @@ defmodule Cure.CLI do
     end
   end
 
+  # `cure notebook export <file.cure.md> [--out <file.livemd>] [--mode smart_cell|sigil]`
+  defp cmd_notebook_export(path, opts) do
+    unless File.regular?(path) do
+      error_diagnostic(Cure.Diagnostic.Operational.file_read(path, :enoent))
+      exit({:shutdown, 1})
+    end
+
+    mode =
+      case Keyword.get(opts, :mode, "smart_cell") do
+        "smart_cell" -> :smart_cell
+        "sigil" -> :sigil
+        other -> usage_error("Unknown --mode #{inspect(other)} (expected smart_cell or sigil)")
+      end
+
+    out_path = Keyword.get(opts, :out) || Cure.Notebook.Livebook.livemd_path_for(path)
+    source = notebook_source!(path)
+    livemd = Cure.Notebook.Livebook.to_livemd(source, mode: mode)
+
+    case File.write(out_path, livemd) do
+      :ok ->
+        info("wrote #{out_path}")
+
+      {:error, reason} ->
+        error_diagnostic(Cure.Diagnostic.Operational.file_write(out_path, reason))
+        exit({:shutdown, 1})
+    end
+  end
+
+  # `cure notebook import <file.livemd> [--out <file.cure.md>]`
+  defp cmd_notebook_import(path, opts) do
+    unless File.regular?(path) do
+      error_diagnostic(Cure.Diagnostic.Operational.file_read(path, :enoent))
+      exit({:shutdown, 1})
+    end
+
+    out_path = Keyword.get(opts, :out) || Cure.Notebook.Livebook.cure_md_path_for(path)
+    source = notebook_source!(path)
+    cure_md = Cure.Notebook.Livebook.from_livemd(source)
+
+    case File.write(out_path, cure_md) do
+      :ok ->
+        info("wrote #{out_path}")
+
+      {:error, reason} ->
+        error_diagnostic(Cure.Diagnostic.Operational.file_write(out_path, reason))
+        exit({:shutdown, 1})
+    end
+  end
+
   # The `.cnb` cache lives beside the notebook: `tour.cure.md` -> `tour.cnb`.
   # The naming rule lives with the cache (`Cure.Notebook.Cache.path_for/1`) so
   # it is unit-tested rather than buried in the CLI.
@@ -1627,6 +1688,16 @@ defmodule Cure.CLI do
       {:error, reason} ->
         error_diagnostic(Cure.Diagnostic.Operational.file_read(path, reason))
         exit({:shutdown, 1})
+    end
+  end
+
+  defp notebook_run_source!(path) do
+    raw = notebook_source!(path)
+
+    if String.ends_with?(path, ".livemd") do
+      Cure.Notebook.Livebook.from_livemd(raw)
+    else
+      raw
     end
   end
 

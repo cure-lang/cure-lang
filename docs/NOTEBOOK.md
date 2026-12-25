@@ -208,4 +208,92 @@ in the `GenServer` would block every subsequent `cells/1` /
 Evaluation delegates to `Cure.Notebook`, so a browser cell and a
 `cure notebook run` cell take identical code paths. Cells round-trip
 through the same fence-tag convention: the browser's per-cell *skip*
-flag becomes the `skip` tag.
+and *silent* toggles become `skip` and `silent` tags.
+
+The browser notebook also supports:
+
+  * **Mixed Markdown and Cure cells** with rendered Markdown preview and
+    inline editing.
+  * **Per-cell staleness badges** (`fresh`, `stale`, `error`, `skipped`)
+    derived from `Cure.Notebook.Graph` and `Cure.Notebook.Cache`, plus
+    single-cell **Run cell** and **Reset**.
+  * **Live multi-tab synchronization** over `Phoenix.PubSub`.
+  * **Import and export** for both `.cure.md` and Elixir Livebook `.livemd`.
+
+## Using Cure inside Elixir Livebook
+
+Because Cure compiles and executes directly on the BEAM, you can run Cure
+code natively inside [Elixir Livebook](https://livebook.dev) with no
+external runtime.
+
+### Setup cell
+
+Add `:cure` (and `:kino` for Smart Cells and rich rendering) to your
+Livebook's setup cell:
+
+```elixir
+Mix.install([
+  {:cure, "~> 0.41"},
+  {:kino, "~> 0.14"}
+])
+
+use Cure.Livebook, reset: true
+```
+
+### Cure Smart Cell
+
+When `:kino` is installed, `:cure` automatically registers a **Cure**
+Smart Cell (`Cure.Livebook.SmartCell`) in Livebook's **+ Smart** menu.
+It provides Livebook's collaborative code editor alongside controls for:
+
+  * **Mode**: `normal`, `silent`, `skip`, or `expect_error` (`E###`).
+  * **Assign to**: optional Elixir variable name to bind the raw BEAM
+    value returned by the Cure expression.
+  * **Session**: named stateful session (defaults to `"default"`), so
+    definitions persist across cells.
+
+### `~CURE` sigil and Elixir interop
+
+You can also evaluate Cure code in regular Elixir cells using the
+`~CURE` sigil or `Cure.Livebook.eval/2`:
+
+```elixir
+~CURE"""
+fn add(a: Int, b: Int) -> Int = a + b
+"""
+
+# Returns a %Cure.Livebook.Result{} rendered richly via Kino.Render
+~CURE"""
+add(20, 22)
+"""
+
+# Use the `v` modifier (or `Cure.Livebook.eval!/2`) to get the raw BEAM value
+answer = ~CURE"""
+add(20, 22)
+"""v
+#=> 42
+```
+
+Modifiers supported by `~CURE`:
+
+  * *(none)* — returns `%Cure.Livebook.Result{}`
+  * `v` — returns the raw BEAM value (raises on error)
+  * `s` — `silent` tag
+  * `k` — `skip` tag
+
+### Converting between `.cure.md` and `.livemd`
+
+```bash
+# Export a .cure.md notebook to Elixir Livebook (.livemd)
+cure notebook export examples/tour.cure.md
+cure notebook export examples/tour.cure.md --mode sigil --out tour_sigil.livemd
+
+# Import a .livemd notebook back to .cure.md
+cure notebook import examples/tour.livemd
+
+# Run a .livemd notebook directly from the CLI
+cure notebook run examples/tour.livemd
+```
+
+See `examples/tour.livemd` for a ready-to-open Livebook generated from
+`examples/tour.cure.md`.

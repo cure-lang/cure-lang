@@ -106,4 +106,33 @@ defmodule CureSiteWeb.NotebookLiveTest do
 
     assert html =~ "skipped"
   end
+
+  test "adds a Markdown cell and exports .livemd", %{conn: conn} do
+    id = notebook_id()
+    {:ok, view, _html} = live(conn, "/notebook/#{id}")
+
+    view |> element("button", "Add Markdown") |> render_click()
+    view |> element("button", "Add cell") |> render_click()
+
+    view
+    |> form("form[phx-value-index='2']", %{code: "20 + 22"})
+    |> render_change()
+
+    html = view |> element("button", "Evaluate") |> render_click()
+    assert html =~ "=&gt; 42"
+
+    exported = view |> element("button", "Export .livemd") |> render_click()
+    assert exported =~ "Cure.Livebook"
+    assert exported =~ "SmartCell"
+  end
+
+  test "broadcasts updates across two mounted views on the same session", %{conn: conn} do
+    id = notebook_id()
+    {:ok, view1, _html} = live(conn, "/notebook/#{id}")
+    {:ok, view2, _html} = live(conn, "/notebook/#{id}")
+
+    view1 |> element("button", "Add cell") |> render_click()
+
+    assert render(view2) =~ "cell 1"
+  end
 end

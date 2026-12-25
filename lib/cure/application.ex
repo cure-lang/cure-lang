@@ -13,8 +13,12 @@ defmodule Cure.Application do
     ensure_cache_table(:cure_otel_spans, :ordered_set)
 
     children = [
-      {Registry, keys: :duplicate, name: Cure.Pipeline.Events.Registry}
+      {Registry, keys: :duplicate, name: Cure.Pipeline.Events.Registry},
+      {Registry, keys: :unique, name: Cure.Livebook.SessionRegistry},
+      {DynamicSupervisor, strategy: :one_for_one, name: Cure.Livebook.SessionSupervisor}
     ]
+
+    Cure.Livebook.register_smart_cell()
 
     opts = [strategy: :one_for_one, name: Cure.Supervisor]
     Supervisor.start_link(children, opts)

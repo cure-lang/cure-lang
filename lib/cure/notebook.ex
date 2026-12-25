@@ -126,7 +126,7 @@ defmodule Cure.Notebook do
   end
 
   @doc """
-  Read and run a notebook file.
+  Read and run a notebook file (`.cure.md` or `.livemd`).
 
   Returns `{:ok, results}` on success, or `{:error, reason}` when the
   file cannot be read.
@@ -134,8 +134,18 @@ defmodule Cure.Notebook do
   @spec run_file(Path.t(), keyword()) :: {:ok, [result()]} | {:error, term()}
   def run_file(path, opts \\ []) when is_binary(path) do
     case File.read(path) do
-      {:ok, markdown} -> {:ok, run(markdown, Keyword.put(opts, :path, path))}
-      {:error, reason} -> {:error, reason}
+      {:ok, raw} ->
+        markdown =
+          if String.ends_with?(path, ".livemd") do
+            Cure.Notebook.Livebook.from_livemd(raw)
+          else
+            raw
+          end
+
+        {:ok, run(markdown, Keyword.put(opts, :path, path))}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 

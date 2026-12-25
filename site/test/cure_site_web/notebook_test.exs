@@ -149,4 +149,78 @@ defmodule CureSiteWeb.NotebookTest do
       assert_receive {:DOWN, ^ref, :process, ^pid, :normal}, 500
     end
   end
+
+  describe "Livebook-parity features" do
+    test "supports mixed markdown and Cure cells" do
+      pid =
+        start_notebook([
+          %{type: :markdown, code: "# Intro"},
+          %{type: :code, code: "fn add(a: Int, b: Int) -> Int = a + b"},
+          %{type: :markdown, code: "Call it:"},
+          %{type: :code, code: "add(20, 22)"}
+        ])
+
+      assert {:ok, results} = Notebook.run(pid)
+      assert Enum.map(results, & &1.index) == [2, 4]
+      assert Enum.at(results, 1).output =~ "42"
+    end
+
+    test "tracks stale cells after edits" do
+      pid =
+        start_notebook([
+          %{code: "fn add(a: Int, b: Int) -> Int = a + b"},
+          %{code: "add(1, 2)"}
+        ])
+
+      assert MapSet.equal?(Notebook.stale_indices(pid), MapSet.new([1, 2]))
+      assert {:ok, _} = Notebook.run(pid)
+      assert MapSet.size(Notebook.stale_indices(pid)) == 0
+
+      :ok =
+        Notebook.set_cells(pid, [
+          %{code: "fn add(a: Int, b: Int) -> Int = a * b"},
+          %{code: "add(1, 2)"}
+        ])
+
+      assert MapSet.equal?(Notebook.stale_indices(pid), MapSet.new([1, 2]))
+    end
+
+    test "run_cell/2 evaluates a single target cell" do
+      pid =
+        start_notebook([
+          %{code: "fn sq(x: Int) -> Int = x * x"},
+          %{code: "sq(6)"}
+        ])
+
+      assert {:ok, results} = Notebook.run_cell(pid, 2)
+      res2 = Enum.find(results, &(&1.index == 2))
+      assert res2.status == :ok
+      assert res2.output =~ "36"
+    end
+
+    test "moves and inserts cells" do
+      pid = start_notebook([%{code: "1 + 1"}, %{code: "2 + 2"}])
+      moved = Notebook.move_cell(pid, 2, :up)
+      assert Enum.map(moved, & &1.code) == ["2 + 2", "1 + 1"]
+
+      inserted = Notebook.insert_cell(pid, 2, %{type: :markdown, code: "Middle"})
+      assert Enum.map(inserted, & &1.type) == [:code, :markdown, :code]
+    end
+
+    test "exports and imports .livemd" do
+      pid =
+        start_notebook([
+          %{type: :markdown, code: "# Tour"},
+          %{type: :code, code: "1 + 2"}
+        ])
+
+      livemd = Notebook.export_livemd(pid)
+      assert livemd =~ "Cure.Livebook"
+      assert livemd =~ "SmartCell"
+
+      pid2 = start_notebook([])
+      cells = Notebook.import_source(pid2, livemd)
+      assert Enum.any?(cells, &(&1.type == :code and &1.code == "1 + 2"))
+    end
+  end
 end

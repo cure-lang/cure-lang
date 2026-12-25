@@ -111,6 +111,10 @@ defmodule Cure.MixProject do
       # Observability -- optional, used by Cure.Telemetry when loaded
       {:telemetry, "~> 1.3", optional: true},
 
+      # Livebook -- optional, enables Cure.Livebook.SmartCell and Kino.Render
+      # when running Cure inside Elixir Livebook (e.g. via Mix.install/2).
+      {:kino, "~> 0.14", optional: true},
+
       # TOML -- pure-Erlang parser (no NIF, escript-safe) used by
       # `Cure.REPL.Config` to load `.cure.repl.toml` on REPL start.
       {:toml, "~> 0.7"},
