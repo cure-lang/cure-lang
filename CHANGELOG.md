@@ -4,6 +4,22 @@ All notable changes to Cure are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.41.3] -- Elixir Livebook Integration & Browser Notebook Improvements -- 2026-12-25
+
+### Added
+
+- **Elixir Livebook integration (`Cure.Livebook`, `Cure.Livebook.Session`, `Cure.Livebook.Result`, `Cure.Livebook.SmartCell`)**:
+  - Added the `~CURE` sigil and evaluation APIs with stateful sessions, session reset and definition inspection, and raw BEAM value interoperability.
+  - Added optional Kino integration for rich result rendering and a Cure Smart Cell with cell tags, session selection, and optional Elixir variable binding.
+- **Livebook notebook interchange (`Cure.Notebook.Livebook`, `Cure.CLI`)**:
+  - Added bidirectional `.cure.md` / `.livemd` conversion, CLI notebook import/export, and `.livemd` execution support.
+  - Added `examples/tour.livemd`, expanded `docs/NOTEBOOK.md`, and added Livebook integration, conversion, and browser notebook regression tests.
+
+### Changed
+
+- **Browser notebooks (`CureSiteWeb.Notebook`, `CureSiteWeb.NotebookLive`)**: added mixed Markdown/Cure cells, staleness badges, single-cell execution and session reset, PubSub synchronization, and `.livemd` import/export.
+- **REPL value tracking (`Cure.REPL`)**: track `last_value` so Livebook sessions can return raw BEAM expression results to Elixir.
+
 ## [0.41.2] -- Executable Notebooks, TypeScript/Rust Type Export & Experimental Typed Hot Code Upgrades -- 2026-12-22
 
 ### Added
