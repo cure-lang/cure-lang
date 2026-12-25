@@ -10509,7 +10509,8 @@ defmodule Cure.Compiler.Parser do
     name_start = peek(state)
     {name, name_end, state} = parse_dotted_name_owned(state)
     state = skip_newlines(state)
-    {body_stmts, state} = parse_definition_block(state)
+    leading_fenced? = match?(%Token{type: :doc_comment, lexeme: "###"}, peek(state))
+    {body_stmts, leading_doc, state} = parse_definition_block_with_lead_doc(state)
 
     meta = [
       container_type: :proof,
@@ -10520,6 +10521,8 @@ defmodule Cure.Compiler.Parser do
     ]
 
     meta = put_body_declaration_source_info(meta, token, name_start, name_end, body_stmts)
+    meta = if leading_doc != "", do: Keyword.put(meta, :doc, leading_doc), else: meta
+    meta = if leading_doc != "" and leading_fenced?, do: Keyword.put(meta, :doc_style, :fenced), else: meta
 
     {{:container, meta, body_stmts}, state}
   end

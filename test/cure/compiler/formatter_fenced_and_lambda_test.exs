@@ -123,4 +123,19 @@ defmodule Cure.Compiler.FormatterFencedAndLambdaTest do
     assert formatted =~ "[a, b, c | rest]"
     assert {:ok, ^formatted} = Formatter.format_algebra(formatted)
   end
+
+  test "a fenced doc block in a proof container survives formatting" do
+    src = """
+    proof P
+      ###
+      A doc block.
+      ###
+
+      fn refl_int(x: Int) -> Equivalent(Int, x, x) = reflexive(x)
+    """
+
+    assert {:ok, formatted} = Formatter.format_algebra(src)
+    assert formatted =~ "###\n  A doc block.\n  ###"
+    assert {:ok, ^formatted} = Formatter.format_algebra(formatted)
+  end
 end
