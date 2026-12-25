@@ -64,7 +64,8 @@ defmodule Mix.Tasks.Cure.Docs.StageStdlib do
   # copy that ships with a release; it is checked second so a local build
   # always wins.
   defp active_generation do
-    ["_build/cure/ebin", "priv/ebin"]
+    [Cure.Stdlib.Paths.build_beam_dir(Mix.env(), System.pid()), "_build/cure/ebin", "priv/ebin"]
+    |> Enum.uniq()
     |> Enum.find_value(fn root ->
       with {:ok, gen} <- File.read(Path.join(root, "current")),
            dir = Path.join([root, ".cure_generations", String.trim(gen)]),

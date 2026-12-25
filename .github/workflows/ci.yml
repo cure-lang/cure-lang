@@ -115,6 +115,12 @@ jobs:
       - name: Compile Cure standard library
         run: mix cure.compile_stdlib
 
+      - name: Build documentation (ExDoc)
+        if: runner.os == 'Linux'
+        run: |
+          mix docs
+          mix docs.stdlib
+
       # The `Trusted.*` layer is deliberately NOT kernel-checked, so this is the
       # mechanical gate that keeps it honest: T1 (total surface), T2 (declared
       # boundary), T3 (no proof claims), and T4 (reviewed trust snapshots).

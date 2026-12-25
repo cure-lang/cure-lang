@@ -69,7 +69,8 @@ defmodule Mix.Tasks.Cure.Docs.Stdlib do
   end
 
   defp active_stdlib_beam_dir! do
-    ["_build/cure/ebin", "priv/ebin"]
+    [Cure.Stdlib.Paths.build_beam_dir(Mix.env(), System.pid()), "_build/cure/ebin", "priv/ebin"]
+    |> Enum.uniq()
     |> Enum.map(&Cure.Compiler.Artifacts.Writer.resolve/1)
     |> Enum.find(fn dir ->
       File.dir?(dir) and Path.wildcard(Path.join(dir, "Cure.Std.*.beam")) != []

@@ -5,18 +5,18 @@
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="generator" content="ExDoc v0.40.5">
-    <meta name="project" content="Cure Standard Library v0.39.0">
+    <meta name="project" content="Cure Standard Library v0.41.3">
 
       <meta name="author" content="Aleksei Matiushkin">
 
 
-    <title>Std.List — Cure Standard Library v0.39.0</title>
+    <title>Std.List — Cure Standard Library v0.41.3</title>
 
     <link rel="stylesheet" href="dist/html-QAIJMREP.css" />
 
       <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.List.html" />
 
-    <script defer src="dist/sidebar_items-2501AD16.js"></script>
+    <script defer src="dist/sidebar_items-FF3A3794.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-TOTKIH64.js"></script>
 <style>
@@ -70,7 +70,7 @@
 Cure Standard Library
         </a>
         <div class="sidebar-projectVersion" translate="no">
-          v0.39.0
+          v0.41.3
         </div>
       </div>
     </div>
@@ -127,14 +127,14 @@ Cure Standard Library
   <div class="heading-with-actions top-heading">
     <h1>
       <span translate="no">Std.<wbr />List</span> 
-      <small class="app-vsn" translate="no">(Cure Standard Library v0.39.0)</small>
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.41.3)</small>
 
     </h1>
 
 
 
 
-      <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
@@ -446,6 +446,14 @@ tail-recursive, so expect O(length) stack on very long lists.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#replicate_nat/2" data-no-tooltip="" translate="no">replicate_nat(k: Nat, value: t) -&gt; List(t)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#reverse/1" data-no-tooltip="" translate="no">reverse(list: List(t)) -&gt; List(t)</a>
 
       </div>
@@ -600,7 +608,7 @@ result is always a <code class="inline">%[head, tail]</code> pair.</p></div>
       <h1 class="signature" translate="no">type List(l, a) indices ()</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L47" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L47" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -648,7 +656,7 @@ with the builtin decorator; <code class="inline">builtin_list_drift_test.exs</co
       <h1 class="signature" translate="no">all(list: List(t), pred: (t) -&gt; Bool) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L246" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L246" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -676,7 +684,7 @@ with the builtin decorator; <code class="inline">builtin_list_drift_test.exs</co
       <h1 class="signature" translate="no">any(list: List(t), pred: (t) -&gt; Bool) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L237" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L237" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -704,7 +712,7 @@ with the builtin decorator; <code class="inline">builtin_list_drift_test.exs</co
       <h1 class="signature" translate="no">append(a: List(t), b: List(t)) -&gt; List(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L90" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L90" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -732,7 +740,7 @@ with the builtin decorator; <code class="inline">builtin_list_drift_test.exs</co
       <h1 class="signature" translate="no">at(list: List(t), idx: Int) -&gt; Option(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L171" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L171" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -763,7 +771,7 @@ recursion; a negative index falls off the end and yields <code class="inline">No
       <h1 class="signature" translate="no">concat(lists: List(List(t))) -&gt; List(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L96" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L96" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -791,7 +799,7 @@ recursion; a negative index falls off the end and yields <code class="inline">No
       <h1 class="signature" translate="no">cons(elem: t, list: List(t)) -&gt; List(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L87" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L87" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -819,7 +827,7 @@ recursion; a negative index falls off the end and yields <code class="inline">No
       <h1 class="signature" translate="no">contains(list: List(t), elem: t) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L219" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L219" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -849,7 +857,7 @@ recursion; a negative index falls off the end and yields <code class="inline">No
       <h1 class="signature" translate="no">count(list: List(t), pred: (t) -&gt; Bool) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L280" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L280" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -877,7 +885,7 @@ recursion; a negative index falls off the end and yields <code class="inline">No
       <h1 class="signature" translate="no">drop(list: List(t), n: Int) -&gt; List(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L203" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L203" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -905,7 +913,7 @@ recursion; a negative index falls off the end and yields <code class="inline">No
       <h1 class="signature" translate="no">drop_rest(list: List(t), n: Int) -&gt; List(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L209" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L209" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -933,7 +941,7 @@ recursion; a negative index falls off the end and yields <code class="inline">No
       <h1 class="signature" translate="no">filter(list: List(t), pred: (t) -&gt; Bool) -&gt; List(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L119" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L119" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -961,7 +969,7 @@ recursion; a negative index falls off the end and yields <code class="inline">No
       <h1 class="signature" translate="no">find(list: List(t), pred: (t) -&gt; Bool, default: t) -&gt; t</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L228" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L228" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -989,7 +997,7 @@ recursion; a negative index falls off the end and yields <code class="inline">No
       <h1 class="signature" translate="no">flat_map(list: List(t), f: (t) -&gt; List(u)) -&gt; List(u)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L143" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L143" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1017,7 +1025,7 @@ recursion; a negative index falls off the end and yields <code class="inline">No
       <h1 class="signature" translate="no">foldl(list: List(t), acc: u, f: (t) -&gt; (u) -&gt; u) -&gt; u</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L129" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L129" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1046,7 +1054,7 @@ Reduces <code class="inline">list</code> starting from the head.</p>
       <h1 class="signature" translate="no">foldr(list: List(t), acc: u, f: (t) -&gt; (u) -&gt; u) -&gt; u</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L137" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L137" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1076,7 +1084,7 @@ tail-recursive, so expect O(length) stack on very long lists.</p>
       <h1 class="signature" translate="no">head(list: List(t), default: t) -&gt; t</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L66" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L66" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1104,7 +1112,7 @@ tail-recursive, so expect O(length) stack on very long lists.</p>
       <h1 class="signature" translate="no">insert_by(x: t, sorted: List(t), before: (t) -&gt; (t) -&gt; Bool) -&gt; List(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L305" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L310" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1132,7 +1140,7 @@ tail-recursive, so expect O(length) stack on very long lists.</p>
       <h1 class="signature" translate="no">is_empty(list: List(t)) -&gt; Bool</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L58" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L58" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1160,7 +1168,7 @@ tail-recursive, so expect O(length) stack on very long lists.</p>
       <h1 class="signature" translate="no">last(list: List(t), default: t) -&gt; t</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L78" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L78" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1188,7 +1196,7 @@ tail-recursive, so expect O(length) stack on very long lists.</p>
       <h1 class="signature" translate="no">length(list: List(t)) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L55" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L55" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1216,7 +1224,7 @@ tail-recursive, so expect O(length) stack on very long lists.</p>
       <h1 class="signature" translate="no">map(list: List(t), f: (t) -&gt; u) -&gt; List(u)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L113" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L113" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1244,7 +1252,7 @@ tail-recursive, so expect O(length) stack on very long lists.</p>
       <h1 class="signature" translate="no">nth(list: List(t), idx: Int, default: t) -&gt; t</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L159" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L159" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1272,7 +1280,7 @@ tail-recursive, so expect O(length) stack on very long lists.</p>
       <h1 class="signature" translate="no">product(list: List(Int)) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L276" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L276" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1300,7 +1308,7 @@ tail-recursive, so expect O(length) stack on very long lists.</p>
       <h1 class="signature" translate="no">replicate(n: Int, value: t) -&gt; List(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L288" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L288" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1318,6 +1326,34 @@ tail-recursive, so expect O(length) stack on very long lists.</p>
 <p>Build a list containing <code class="inline">n</code> copies of <code class="inline">value</code> (<code class="inline">[]</code> when <code class="inline">n &lt;= 0</code>).</p>
   </section>
 </section>
+<section class="detail" id="replicate_nat/2">
+
+  <div class="detail-header">
+    <a href="#replicate_nat/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">replicate_nat(k: Nat, value: t) -&gt; List(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L293" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">replicate_nat</span><span class="p" data-group-id="group-1">(</span><span class="n">k</span><span class="p">:</span><span class="w"> </span><span class="nc">Nat</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
 <section class="detail" id="reverse/1">
 
   <div class="detail-header">
@@ -1328,7 +1364,7 @@ tail-recursive, so expect O(length) stack on very long lists.</p>
       <h1 class="signature" translate="no">reverse(list: List(t)) -&gt; List(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L102" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L102" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1356,7 +1392,7 @@ tail-recursive, so expect O(length) stack on very long lists.</p>
       <h1 class="signature" translate="no">reverse_acc(list: List(t), acc: List(t)) -&gt; List(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L105" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L105" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1384,7 +1420,7 @@ tail-recursive, so expect O(length) stack on very long lists.</p>
       <h1 class="signature" translate="no">set_at(list: List(t), idx: Int, value: t) -&gt; List(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L182" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L182" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1414,7 +1450,7 @@ Total; structural recursion. This is the putter half of the <code class="inline"
       <h1 class="signature" translate="no">sort_by(list: List(t), before: (t) -&gt; (t) -&gt; Bool) -&gt; List(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L302" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L307" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1442,7 +1478,7 @@ Total; structural recursion. This is the putter half of the <code class="inline"
       <h1 class="signature" translate="no">split_first(list: List(t), default: t) -&gt; Tuple(t, List(t))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L264" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L264" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1471,7 +1507,7 @@ result is always a <code class="inline">%[head, tail]</code> pair.</p>
       <h1 class="signature" translate="no">sum(list: List(Int)) -&gt; Int</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L272" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L272" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1499,7 +1535,7 @@ result is always a <code class="inline">%[head, tail]</code> pair.</p>
       <h1 class="signature" translate="no">tail(list: List(t)) -&gt; List(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L72" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L72" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1527,7 +1563,7 @@ result is always a <code class="inline">%[head, tail]</code> pair.</p>
       <h1 class="signature" translate="no">take(list: List(t), n: Int) -&gt; List(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L191" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L191" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1555,7 +1591,7 @@ result is always a <code class="inline">%[head, tail]</code> pair.</p>
       <h1 class="signature" translate="no">take_rest(list: List(t), n: Int) -&gt; List(t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L197" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L197" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1583,7 +1619,7 @@ result is always a <code class="inline">%[head, tail]</code> pair.</p>
       <h1 class="signature" translate="no">uncons(list: List(t)) -&gt; Option(Tuple(t, List(t)))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L257" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L257" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1611,7 +1647,7 @@ result is always a <code class="inline">%[head, tail]</code> pair.</p>
       <h1 class="signature" translate="no">with_index(list: List(t)) -&gt; List(Tuple(t, Int))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L294" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L299" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1639,7 +1675,7 @@ result is always a <code class="inline">%[head, tail]</code> pair.</p>
       <h1 class="signature" translate="no">with_index_from(list: List(t), idx: Int) -&gt; List(Tuple(t, Int))</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L296" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L301" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1667,7 +1703,7 @@ result is always a <code class="inline">%[head, tail]</code> pair.</p>
       <h1 class="signature" translate="no">zip_with(a: List(t), b: List(u), f: (t) -&gt; (u) -&gt; v) -&gt; List(v)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/list.cure#L148" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/list.cure#L148" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

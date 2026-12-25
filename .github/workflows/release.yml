@@ -92,6 +92,11 @@ jobs:
       - name: Build escript
         run: mix escript.build
 
+      - name: Build documentation (ExDoc)
+        run: |
+          mix docs
+          mix docs.stdlib
+
       # A release asset that cannot report its own version is not shippable.
       # `Cure.version/0` is resolved at compile time from `mix.exs`, so this
       # also catches a tag pushed without the accompanying version bump

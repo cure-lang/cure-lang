@@ -5,18 +5,18 @@
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="generator" content="ExDoc v0.40.5">
-    <meta name="project" content="Cure Standard Library v0.39.0">
+    <meta name="project" content="Cure Standard Library v0.41.3">
 
       <meta name="author" content="Aleksei Matiushkin">
 
 
-    <title>Std.Test — Cure Standard Library v0.39.0</title>
+    <title>Std.Test — Cure Standard Library v0.41.3</title>
 
     <link rel="stylesheet" href="dist/html-QAIJMREP.css" />
 
       <link rel="canonical" href="https://cure-lang.org/stdlib/Cure.Std.Test.html" />
 
-    <script defer src="dist/sidebar_items-2501AD16.js"></script>
+    <script defer src="dist/sidebar_items-FF3A3794.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-TOTKIH64.js"></script>
 <style>
@@ -70,7 +70,7 @@
 Cure Standard Library
         </a>
         <div class="sidebar-projectVersion" translate="no">
-          v0.39.0
+          v0.41.3
         </div>
       </div>
     </div>
@@ -127,14 +127,14 @@ Cure Standard Library
   <div class="heading-with-actions top-heading">
     <h1>
       <span translate="no">Std.<wbr />Test</span> 
-      <small class="app-vsn" translate="no">(Cure Standard Library v0.39.0)</small>
+      <small class="app-vsn" translate="no">(Cure Standard Library v0.41.3)</small>
 
     </h1>
 
 
 
 
-      <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/test.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
@@ -199,6 +199,57 @@ containers whose element dictionary is not otherwise in lexical scope.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#assert_forall/3" data-no-tooltip="" translate="no">assert_forall(gen: (Unit) -&gt; t, property: (t) -&gt; Bool, runs: Int) -&gt; Unit</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Assert that <code class="inline">property</code> holds for <code class="inline">runs</code> samples, shrinking failures via <code class="inline">Shrink(t)</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#assert_forall_default/2" data-no-tooltip="" translate="no">assert_forall_default(gen: (Unit) -&gt; t, property: (t) -&gt; Bool) -&gt; Unit</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Same as <a href="#assert_forall/3"><code class="inline">assert_forall/3</code></a> with a 100-run default.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#assert_forall_sized/5" data-no-tooltip="" translate="no">assert_forall_sized(gen: (Int) -&gt; t, shrinker: (t) -&gt; List(t), property: (t) -&gt; Bool, runs: Int, max_size: Int) -&gt; Unit</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Assert a sized property with an explicit <code class="inline">shrinker</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#assert_forall_sized_prop/4" data-no-tooltip="" translate="no">assert_forall_sized_prop(gen: (Int) -&gt; t, property: (t) -&gt; Bool, runs: Int, max_size: Int) -&gt; Unit</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Assert a sized property, shrinking failures via <code class="inline">Shrink(t)</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#assert_forall_with/4" data-no-tooltip="" translate="no">assert_forall_with(gen: (Unit) -&gt; t, shrinker: (t) -&gt; List(t), property: (t) -&gt; Bool, runs: Int) -&gt; Unit</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Assert that <code class="inline">property</code> holds for <code class="inline">runs</code> samples; on failure, shrink with
+<code class="inline">shrinker</code> and raise <code class="inline">{:property_failed, minimal_counterexample}</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#assert_gt/2" data-no-tooltip="" translate="no">assert_gt(a: t, b: t) -&gt; Unit</a>
 
       </div>
@@ -229,6 +280,14 @@ containers whose element dictionary is not otherwise in lexical scope.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#first_failing/2" data-no-tooltip="" translate="no">first_failing(candidates: List(t), property: (t) -&gt; Bool) -&gt; Option(t)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#forall/3" data-no-tooltip="" translate="no">forall(gen: (Unit) -&gt; t, property: (t) -&gt; Bool, runs: Int) -&gt; Unit</a>
 
       </div>
@@ -246,6 +305,27 @@ raises <code class="inline">:property_failed</code> on the first counterexample.
       </div>
 
         <div class="summary-synopsis"><p>Convenience wrapper that uses 100 runs by default.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#forall_prop/3" data-no-tooltip="" translate="no">forall_prop(gen: (Unit) -&gt; t, property: (t) -&gt; Bool, runs: Int) -&gt; Result(Unit, t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Run <code class="inline">property</code> against <code class="inline">runs</code> samples and shrink any counterexample using
+the <code class="inline">Shrink(t)</code> interface implementation for <code class="inline">t</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#forall_prop_default/2" data-no-tooltip="" translate="no">forall_prop_default(gen: (Unit) -&gt; t, property: (t) -&gt; Bool) -&gt; Result(Unit, t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Same as <a href="#forall_prop/3"><code class="inline">forall_prop/3</code></a> with a 100-run default.</p></div>
 
     </div>
 
@@ -272,11 +352,77 @@ shrink the counterexample until no smaller value also fails.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#forall_shrunk_with/4" data-no-tooltip="" translate="no">forall_shrunk_with(gen: (Unit) -&gt; t, shrinker: (t) -&gt; List(t), property: (t) -&gt; Bool, runs: Int) -&gt; Result(Unit, t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Run <code class="inline">property</code> against <code class="inline">runs</code> samples drawn from <code class="inline">gen</code>. On the first
+failure, iteratively minimise the counterexample using <code class="inline">shrinker</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#forall_sized/5" data-no-tooltip="" translate="no">forall_sized(gen: (Int) -&gt; t, shrinker: (t) -&gt; List(t), property: (t) -&gt; Bool, runs: Int, max_size: Int) -&gt; Result(Unit, t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Run <code class="inline">property</code> against <code class="inline">runs</code> samples from a sized generator <code class="inline">gen: Int -&gt; t</code>,
+ramping size linearly from <code class="inline">1</code> to <code class="inline">max_size</code>, shrinking failures with <code class="inline">shrinker</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#forall_sized_loop/6" data-no-tooltip="" translate="no">forall_sized_loop(gen: (Int) -&gt; t, shrinker: (t) -&gt; List(t), property: (t) -&gt; Bool, step: Int, total_runs: Int, max_size: Int) -&gt; Result(Unit, t)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#forall_sized_prop/4" data-no-tooltip="" translate="no">forall_sized_prop(gen: (Int) -&gt; t, property: (t) -&gt; Bool, runs: Int, max_size: Int) -&gt; Result(Unit, t)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Sized property runner using the <code class="inline">Shrink(t)</code> interface for <code class="inline">t</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#raise_error/1" data-no-tooltip="" translate="no">raise_error(reason: Atom) -&gt; Unit</a>
 
       </div>
 
         <div class="summary-synopsis"><p>Private: raise <code class="inline">reason</code> as an Erlang error.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#raise_property_failed/1" data-no-tooltip="" translate="no">raise_property_failed(reason: Tuple(Atom, t)) -&gt; Unit</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Private: raise <code class="inline">{:property_failed, counterexample}</code> as an Erlang error.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#shrink_with/4" data-no-tooltip="" translate="no">shrink_with(value: t, shrinker: (t) -&gt; List(t), property: (t) -&gt; Bool, fuel: Int) -&gt; t</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#size_for_step/3" data-no-tooltip="" translate="no">size_for_step(step: Int, total_runs: Int, max_size: Int) -&gt; Int</a>
+
+      </div>
 
     </div>
 
@@ -304,7 +450,7 @@ shrink the counterexample until no smaller value also fails.</p></div>
       <h1 class="signature" translate="no">assert(condition: Bool) -&gt; Unit</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/test.cure#L41" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L47" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -332,7 +478,7 @@ shrink the counterexample until no smaller value also fails.</p></div>
       <h1 class="signature" translate="no">assert_eq(a: t, b: t) -&gt; Unit</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/test.cure#L49" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L55" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -352,6 +498,147 @@ intentionally available for every runtime value, including generic
 containers whose element dictionary is not otherwise in lexical scope.</p>
   </section>
 </section>
+<section class="detail" id="assert_forall/3">
+
+  <div class="detail-header">
+    <a href="#assert_forall/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">assert_forall(gen: (Unit) -&gt; t, property: (t) -&gt; Bool, runs: Int) -&gt; Unit</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L192" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">assert_forall</span><span class="p" data-group-id="group-1">(</span><span class="n">gen</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">property</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p">,</span><span class="w"> </span><span class="n">runs</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Unit</span></code></pre>
+
+      </div>
+
+<p>Assert that <code class="inline">property</code> holds for <code class="inline">runs</code> samples, shrinking failures via <code class="inline">Shrink(t)</code>.</p>
+  </section>
+</section>
+<section class="detail" id="assert_forall_default/2">
+
+  <div class="detail-header">
+    <a href="#assert_forall_default/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">assert_forall_default(gen: (Unit) -&gt; t, property: (t) -&gt; Bool) -&gt; Unit</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L196" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">assert_forall_default</span><span class="p" data-group-id="group-1">(</span><span class="n">gen</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">property</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Unit</span></code></pre>
+
+      </div>
+
+<p>Same as <a href="#assert_forall/3"><code class="inline">assert_forall/3</code></a> with a 100-run default.</p>
+  </section>
+</section>
+<section class="detail" id="assert_forall_sized/5">
+
+  <div class="detail-header">
+    <a href="#assert_forall_sized/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">assert_forall_sized(gen: (Int) -&gt; t, shrinker: (t) -&gt; List(t), property: (t) -&gt; Bool, runs: Int, max_size: Int) -&gt; Unit</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L200" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">assert_forall_sized</span><span class="p" data-group-id="group-1">(</span><span class="n">gen</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">shrinker</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="n">property</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-5">(</span><span class="n">t</span><span class="p" data-group-id="group-5">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p">,</span><span class="w"> </span><span class="n">runs</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">max_size</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Unit</span></code></pre>
+
+      </div>
+
+<p>Assert a sized property with an explicit <code class="inline">shrinker</code>.</p>
+  </section>
+</section>
+<section class="detail" id="assert_forall_sized_prop/4">
+
+  <div class="detail-header">
+    <a href="#assert_forall_sized_prop/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">assert_forall_sized_prop(gen: (Int) -&gt; t, property: (t) -&gt; Bool, runs: Int, max_size: Int) -&gt; Unit</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L206" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">assert_forall_sized_prop</span><span class="p" data-group-id="group-1">(</span><span class="n">gen</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">property</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p">,</span><span class="w"> </span><span class="n">runs</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">max_size</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Unit</span></code></pre>
+
+      </div>
+
+<p>Assert a sized property, shrinking failures via <code class="inline">Shrink(t)</code>.</p>
+  </section>
+</section>
+<section class="detail" id="assert_forall_with/4">
+
+  <div class="detail-header">
+    <a href="#assert_forall_with/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">assert_forall_with(gen: (Unit) -&gt; t, shrinker: (t) -&gt; List(t), property: (t) -&gt; Bool, runs: Int) -&gt; Unit</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L186" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">assert_forall_with</span><span class="p" data-group-id="group-1">(</span><span class="n">gen</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">shrinker</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="n">property</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-5">(</span><span class="n">t</span><span class="p" data-group-id="group-5">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p">,</span><span class="w"> </span><span class="n">runs</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Unit</span></code></pre>
+
+      </div>
+
+<p>Assert that <code class="inline">property</code> holds for <code class="inline">runs</code> samples; on failure, shrink with
+<code class="inline">shrinker</code> and raise <code class="inline">{:property_failed, minimal_counterexample}</code>.</p>
+  </section>
+</section>
 <section class="detail" id="assert_gt/2">
 
   <div class="detail-header">
@@ -362,7 +649,7 @@ containers whose element dictionary is not otherwise in lexical scope.</p>
       <h1 class="signature" translate="no">assert_gt(a: t, b: t) -&gt; Unit</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/test.cure#L61" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L67" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -390,7 +677,7 @@ containers whose element dictionary is not otherwise in lexical scope.</p>
       <h1 class="signature" translate="no">assert_lt(a: t, b: t) -&gt; Unit</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/test.cure#L67" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L73" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -418,7 +705,7 @@ containers whose element dictionary is not otherwise in lexical scope.</p>
       <h1 class="signature" translate="no">assert_ne(a: t, b: t) -&gt; Unit</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/test.cure#L55" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L61" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -436,6 +723,34 @@ containers whose element dictionary is not otherwise in lexical scope.</p>
 <p>Assert <code class="inline">a != b</code>; raises <code class="inline">:unexpectedly_equal</code> when they match.</p>
   </section>
 </section>
+<section class="detail" id="first_failing/2">
+
+  <div class="detail-header">
+    <a href="#first_failing/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">first_failing(candidates: List(t), property: (t) -&gt; Bool) -&gt; Option(t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L119" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">first_failing</span><span class="p" data-group-id="group-1">(</span><span class="n">candidates</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p">,</span><span class="w"> </span><span class="n">property</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Option</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
 <section class="detail" id="forall/3">
 
   <div class="detail-header">
@@ -446,7 +761,7 @@ containers whose element dictionary is not otherwise in lexical scope.</p>
       <h1 class="signature" translate="no">forall(gen: (Unit) -&gt; t, property: (t) -&gt; Bool, runs: Int) -&gt; Unit</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/test.cure#L81" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L87" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -478,7 +793,7 @@ on every call.</p>
       <h1 class="signature" translate="no">forall_default(gen: (Unit) -&gt; t, property: (t) -&gt; Bool) -&gt; Unit</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/test.cure#L90" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L96" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -496,6 +811,63 @@ on every call.</p>
 <p>Convenience wrapper that uses 100 runs by default.</p>
   </section>
 </section>
+<section class="detail" id="forall_prop/3">
+
+  <div class="detail-header">
+    <a href="#forall_prop/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">forall_prop(gen: (Unit) -&gt; t, property: (t) -&gt; Bool, runs: Int) -&gt; Result(Unit, t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L148" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">forall_prop</span><span class="p" data-group-id="group-1">(</span><span class="n">gen</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">property</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p">,</span><span class="w"> </span><span class="n">runs</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-4">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Run <code class="inline">property</code> against <code class="inline">runs</code> samples and shrink any counterexample using
+the <code class="inline">Shrink(t)</code> interface implementation for <code class="inline">t</code>.</p>
+  </section>
+</section>
+<section class="detail" id="forall_prop_default/2">
+
+  <div class="detail-header">
+    <a href="#forall_prop_default/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">forall_prop_default(gen: (Unit) -&gt; t, property: (t) -&gt; Bool) -&gt; Result(Unit, t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L152" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">forall_prop_default</span><span class="p" data-group-id="group-1">(</span><span class="n">gen</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">property</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-4">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Same as <a href="#forall_prop/3"><code class="inline">forall_prop/3</code></a> with a 100-run default.</p>
+  </section>
+</section>
 <section class="detail" id="forall_shrunk/3">
 
   <div class="detail-header">
@@ -506,7 +878,7 @@ on every call.</p>
       <h1 class="signature" translate="no">forall_shrunk(gen: (Unit) -&gt; t, property: (t) -&gt; Bool, runs: Int) -&gt; Result(Unit, t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/test.cure#L105" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L111" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -540,7 +912,7 @@ value to return and is a caller error.</p>
       <h1 class="signature" translate="no">forall_shrunk_default(gen: (Unit) -&gt; t, property: (t) -&gt; Bool) -&gt; Result(Unit, t)</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/test.cure#L108" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L114" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -558,6 +930,120 @@ value to return and is a caller error.</p>
 <p>Same as <a href="#forall_shrunk/3"><code class="inline">forall_shrunk/3</code></a> but with a 100-run default.</p>
   </section>
 </section>
+<section class="detail" id="forall_shrunk_with/4">
+
+  <div class="detail-header">
+    <a href="#forall_shrunk_with/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">forall_shrunk_with(gen: (Unit) -&gt; t, shrinker: (t) -&gt; List(t), property: (t) -&gt; Bool, runs: Int) -&gt; Result(Unit, t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L137" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">forall_shrunk_with</span><span class="p" data-group-id="group-1">(</span><span class="n">gen</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="nc">Unit</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">shrinker</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="n">property</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-5">(</span><span class="n">t</span><span class="p" data-group-id="group-5">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p">,</span><span class="w"> </span><span class="n">runs</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-6">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-6">)</span></code></pre>
+
+      </div>
+
+<p>Run <code class="inline">property</code> against <code class="inline">runs</code> samples drawn from <code class="inline">gen</code>. On the first
+failure, iteratively minimise the counterexample using <code class="inline">shrinker</code>.</p>
+  </section>
+</section>
+<section class="detail" id="forall_sized/5">
+
+  <div class="detail-header">
+    <a href="#forall_sized/5" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">forall_sized(gen: (Int) -&gt; t, shrinker: (t) -&gt; List(t), property: (t) -&gt; Bool, runs: Int, max_size: Int) -&gt; Result(Unit, t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L173" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">forall_sized</span><span class="p" data-group-id="group-1">(</span><span class="n">gen</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">shrinker</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="n">property</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-5">(</span><span class="n">t</span><span class="p" data-group-id="group-5">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p">,</span><span class="w"> </span><span class="n">runs</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">max_size</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-6">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-6">)</span></code></pre>
+
+      </div>
+
+<p>Run <code class="inline">property</code> against <code class="inline">runs</code> samples from a sized generator <code class="inline">gen: Int -&gt; t</code>,
+ramping size linearly from <code class="inline">1</code> to <code class="inline">max_size</code>, shrinking failures with <code class="inline">shrinker</code>.</p>
+  </section>
+</section>
+<section class="detail" id="forall_sized_loop/6">
+
+  <div class="detail-header">
+    <a href="#forall_sized_loop/6" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">forall_sized_loop(gen: (Int) -&gt; t, shrinker: (t) -&gt; List(t), property: (t) -&gt; Bool, step: Int, total_runs: Int, max_size: Int) -&gt; Result(Unit, t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L161" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">forall_sized_loop</span><span class="p" data-group-id="group-1">(</span><span class="n">gen</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">shrinker</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p" data-group-id="group-4">)</span><span class="p">,</span><span class="w"> </span><span class="n">property</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-5">(</span><span class="n">t</span><span class="p" data-group-id="group-5">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p">,</span><span class="w"> </span><span class="n">step</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">total_runs</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">max_size</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-6">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-6">)</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="forall_sized_prop/4">
+
+  <div class="detail-header">
+    <a href="#forall_sized_prop/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">forall_sized_prop(gen: (Int) -&gt; t, property: (t) -&gt; Bool, runs: Int, max_size: Int) -&gt; Result(Unit, t)</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L179" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">forall_sized_prop</span><span class="p" data-group-id="group-1">(</span><span class="n">gen</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="nc">Int</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">property</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p">,</span><span class="w"> </span><span class="n">runs</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">max_size</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Result</span><span class="p" data-group-id="group-4">(</span><span class="nc">Unit</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-4">)</span></code></pre>
+
+      </div>
+
+<p>Sized property runner using the <code class="inline">Shrink(t)</code> interface for <code class="inline">t</code>.</p>
+  </section>
+</section>
 <section class="detail" id="raise_error/1">
 
   <div class="detail-header">
@@ -568,7 +1054,7 @@ value to return and is a caller error.</p>
       <h1 class="signature" translate="no">raise_error(reason: Atom) -&gt; Unit</h1>
 
 
-        <a href="https://github.com/cure-lang/cure-lang/blob/v0.39.0/lib/std/test.cure#L38" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L40" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -584,6 +1070,90 @@ value to return and is a caller error.</p>
       </div>
 
 <p>Private: raise <code class="inline">reason</code> as an Erlang error.</p>
+  </section>
+</section>
+<section class="detail" id="raise_property_failed/1">
+
+  <div class="detail-header">
+    <a href="#raise_property_failed/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">raise_property_failed(reason: Tuple(Atom, t)) -&gt; Unit</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L44" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">raise_property_failed</span><span class="p" data-group-id="group-1">(</span><span class="n">reason</span><span class="p">:</span><span class="w"> </span><span class="nc">Tuple</span><span class="p" data-group-id="group-2">(</span><span class="nc">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Unit</span></code></pre>
+
+      </div>
+
+<p>Private: raise <code class="inline">{:property_failed, counterexample}</code> as an Erlang error.</p>
+  </section>
+</section>
+<section class="detail" id="shrink_with/4">
+
+  <div class="detail-header">
+    <a href="#shrink_with/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">shrink_with(value: t, shrinker: (t) -&gt; List(t), property: (t) -&gt; Bool, fuel: Int) -&gt; t</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L127" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">shrink_with</span><span class="p" data-group-id="group-1">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">shrinker</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">(</span><span class="n">t</span><span class="p" data-group-id="group-2">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">List</span><span class="p" data-group-id="group-3">(</span><span class="n">t</span><span class="p" data-group-id="group-3">)</span><span class="p">,</span><span class="w"> </span><span class="n">property</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-4">(</span><span class="n">t</span><span class="p" data-group-id="group-4">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Bool</span><span class="p">,</span><span class="w"> </span><span class="n">fuel</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">t</span></code></pre>
+
+      </div>
+
+
+  </section>
+</section>
+<section class="detail" id="size_for_step/3">
+
+  <div class="detail-header">
+    <a href="#size_for_step/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">size_for_step(step: Int, total_runs: Int, max_size: Int) -&gt; Int</h1>
+
+
+        <a href="https://github.com/cure-lang/cure-lang/blob/v0.41.3/lib/std/test.cure#L155" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute"></span> <code class="makeup cure"><span class="kd">fn</span><span class="w"> </span><span class="nf">size_for_step</span><span class="p" data-group-id="group-1">(</span><span class="n">step</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">total_runs</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">max_size</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p" data-group-id="group-1">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nc">Int</span></code></pre>
+
+      </div>
+
+
   </section>
 </section>
 

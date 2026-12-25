@@ -78,3 +78,6 @@ dllb.redb.search/
 
 # Agda library registration created when HOME resolves to the project dir
 .config/
+
+/site/priv/static/stdlib/dist
+
