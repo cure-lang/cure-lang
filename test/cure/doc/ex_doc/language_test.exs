@@ -140,7 +140,9 @@ defmodule Cure.Doc.ExDoc.LanguageTest do
 
   describe "autolink_doc/2" do
     setup do
-      start_supervised!(ExDoc.Refs)
+      {:ok, _} = Application.ensure_all_started(:ex_doc)
+      ExDoc.Refs.clear()
+      on_exit(&ExDoc.Refs.clear/0)
       :ok
     end
 
